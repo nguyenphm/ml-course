@@ -1,0 +1,549 @@
+## Trực giác
+
+Bạn muốn biết một căn hộ 70 m² nên thuê giá bao nhiêu. Bạn hỏi được năm căn trong khu:
+
+| Diện tích (m²) | 30 | 45 | 60 | 75 | 90 |
+|---|---|---|---|---|---|
+| Giá thuê (triệu/tháng) | 6,0 | 8,1 | 9,8 | 12,4 | 13,7 |
+
+Không có căn nào đúng 70 m². Nhưng nhìn dãy số, bạn thấy cứ thêm 15 m² thì giá tăng khoảng 2 triệu, nên đoán ngay 11 tới 11,5 triệu. Bạn vừa làm **hồi quy tuyến tính** (linear regression): kẻ một đường thẳng qua các điểm rồi đọc giá trị trên đường đó.
+
+Vấn đề là năm điểm không thẳng hàng tuyệt đối, nên có vô số đường "trông hợp lý". Chọn đường nào? Ta cần ba thứ, và chúng cũng là ba thứ mà mọi mô hình trong khóa học này đều có:
+
+1. **Mô hình:** công thức biến đầu vào thành dự đoán, với vài tham số chưa biết.
+2. **Hàm loss:** con số đo mức độ sai của một bộ tham số.
+3. **Cách tìm tham số** khiến loss nhỏ nhất.
+
+Hồi quy tuyến tính là trường hợp hiếm hoi mà bước 3 có công thức giải thẳng. Nhờ vậy ta có đáp án chính xác để đối chiếu với gradient descent, cách sẽ phải dùng cho mọi mô hình về sau.
+
+## Nền tảng toán học
+
+### Mô hình
+
+Với một mẫu có $d$ đặc trưng, dự đoán là tổng có trọng số cộng một hằng số:
+
+$$
+\hat{y} = \mathbf{w}^\top \mathbf{x} + b,
+\qquad
+\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b
+\tag{1}
+$$
+
+- $\mathbf{x}$: $(d)$, một mẫu. $\mathbf{X}$: $(n \times d)$, mỗi hàng là một mẫu.
+- $\mathbf{w}$: $(d)$, **trọng số** (weights). $b$: vô hướng, **bias** hay **hệ số chặn** (intercept).
+- $\hat{y}$: vô hướng; $\hat{\mathbf{y}}$: $(n)$. Dấu mũ nghĩa là "giá trị dự đoán".
+
+Để khỏi xử lý riêng $b$, ta gắn thêm vào $\mathbf{X}$ một cột toàn số 1 và gộp hai loại tham số lại:
+
+$$
+\tilde{\mathbf{X}} = \begin{bmatrix} \mathbf{1} & \mathbf{X} \end{bmatrix},
+\qquad
+\boldsymbol{\theta} = \begin{bmatrix} b \\ \mathbf{w} \end{bmatrix},
+\qquad
+\hat{\mathbf{y}} = \tilde{\mathbf{X}}\boldsymbol{\theta}
+\tag{2}
+$$
+
+- $\mathbf{1}$: $(n \times 1)$, $\tilde{\mathbf{X}}$: $(n \times (d+1))$, $\boldsymbol{\theta}$: $(d + 1)$.
+
+### Loss: trung bình bình phương phần dư
+
+**Phần dư** (residual) của mẫu $i$ là $r_i = y_i - \hat{y}_i$, tức phần mà mô hình chưa giải thích được. **Mean squared error** (MSE) lấy trung bình bình phương của chúng:
+
+$$
+\mathcal{L}(\boldsymbol{\theta}) = \frac{1}{n}\sum_{i=1}^{n} r_i^2
+= \frac{1}{n}\,\lVert \mathbf{y} - \tilde{\mathbf{X}}\boldsymbol{\theta} \rVert_2^2
+\tag{3}
+$$
+
+- $\mathbf{y}$: $(n)$, nhãn thật. $\mathcal{L}$: vô hướng.
+
+Vì sao bình phương mà không lấy trị tuyệt đối? [Bài MLE và MAP](/lesson/uoc-luong-mle-va-map) đã trả lời: chọn MSE là ngầm giả định nhiễu có phân phối Gauss. Hệ quả thực tế là sai 4 triệu bị phạt gấp 16 lần sai 1 triệu, nên MSE rất để ý tới các mẫu lệch xa.
+
+### Một đặc trưng: tính được bằng tay
+
+Khi $d = 1$, cho hai đạo hàm riêng của (3) bằng 0 và rút gọn:
+
+$$
+w = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sum_i (x_i - \bar{x})^2},
+\qquad
+b = \bar{y} - w\,\bar{x}
+\tag{4}
+$$
+
+- $\bar{x}, \bar{y}$: trung bình của $x$ và $y$. Mọi đại lượng đều là vô hướng.
+
+Tử số đo $x$ và $y$ cùng tăng giảm tới đâu, mẫu số đo $x$ trải rộng tới đâu. Áp vào năm căn hộ: $\bar{x} = 60$, $\bar{y} = 10$, nên
+
+$$
+\begin{aligned}
+w &= \frac{120 + 28.5 + 0 + 36 + 111}{900 + 225 + 0 + 225 + 900} = \frac{295.5}{2250} \approx 0.1313 \\
+b &= 10 - 0.1313 \cdot 60 \approx 2.12
+\end{aligned}
+$$
+
+Mỗi mét vuông thêm khoảng 131 nghìn đồng, và căn 70 m² được dự đoán $2.12 + 0.1313 \cdot 70 \approx 11.3$ triệu. Công thức của $b$ còn cho biết đường tốt nhất luôn đi qua điểm trung bình $(\bar{x}, \bar{y})$.
+
+### Nhiều đặc trưng: normal equation
+
+[Bài chain rule](/lesson/dao-ham-gradient-chain-rule) đã suy ra gradient của MSE. Viết theo ký hiệu ở đây:
+
+$$
+\nabla \mathcal{L}(\boldsymbol{\theta}) = \frac{2}{n}\,\tilde{\mathbf{X}}^\top(\tilde{\mathbf{X}}\boldsymbol{\theta} - \mathbf{y})
+\tag{5}
+$$
+
+Shape: $((d+1) \times n)(n) = (d + 1)$, đúng bằng shape của $\boldsymbol{\theta}$. MSE là hàm lồi, nên nơi gradient bằng 0 chính là cực tiểu. Cho (5) bằng $\mathbf{0}$, ta được **normal equation** (phương trình chuẩn):
+
+$$
+\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}}\,\boldsymbol{\theta} = \tilde{\mathbf{X}}^\top\mathbf{y}
+\tag{6}
+$$
+
+- $\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}}$: $((d+1) \times (d+1))$. $\tilde{\mathbf{X}}^\top\mathbf{y}$: $(d+1)$.
+
+Đây là một hệ $d + 1$ phương trình bậc nhất. Hệ có nghiệm duy nhất khi các cột của $\tilde{\mathbf{X}}$ độc lập tuyến tính, tức không cột nào tính được từ các cột khác.
+
+### Ý nghĩa hình học
+
+Viết lại (6) thành $\tilde{\mathbf{X}}^\top(\mathbf{y} - \tilde{\mathbf{X}}\boldsymbol{\theta}) = \mathbf{0}$, hay $\tilde{\mathbf{X}}^\top\mathbf{r} = \mathbf{0}$. Đọc từng dòng: vector phần dư **vuông góc với mọi cột** của $\tilde{\mathbf{X}}$. Đây chính là phép chiếu trong [bài 1.1](/lesson/vector-va-ma-tran), chỉ khác là chiếu $\mathbf{y}$ lên không gian sinh bởi nhiều cột thay vì lên một vector. Chữ "normal" trong tên gọi nghĩa là vuông góc.
+
+Hai hệ quả kiểm tra được ngay trên dữ liệu huấn luyện:
+
+- Vuông góc với cột toàn số 1 nghĩa là $\sum_i r_i = 0$: phần dư luôn có trung bình bằng 0.
+- Vuông góc với một đặc trưng nghĩa là phần dư không còn tương quan với đặc trưng đó: mọi thông tin **tuyến tính** đã được khai thác hết.
+
+### Giải thẳng hay đi từng bước?
+
+Thay vì giải (6), ta có thể lặp $\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \eta\,\nabla\mathcal{L}(\boldsymbol{\theta})$ như trong [bài tối ưu](/lesson/toi-uu-voi-gradient-descent), với $\eta$ là learning rate.
+
+| | Normal equation | Gradient descent |
+|---|---|---|
+| Chi phí | $O(nd^2 + d^3)$, một lần | $O(nd)$ mỗi bước, nhiều bước |
+| Learning rate | Không cần | Phải chọn |
+| Chuẩn hóa đặc trưng | Không bắt buộc | Gần như bắt buộc |
+| Dữ liệu không vừa RAM | Cộng dồn được hai tích trong (6) | Dùng mini-batch |
+| Dùng cho mô hình khác | Chỉ khi loss là bậc hai | Mọi loss có gradient |
+
+Với vài trăm đặc trưng, giải thẳng nhanh và chính xác hơn. Với $d$ cỡ trăm nghìn, riêng ma trận $\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}}$ đã chiếm khoảng 80 GB ở float64.
+
+### Chuẩn hóa rồi đổi về đơn vị gốc
+
+**Feature scaling** đưa mọi đặc trưng về trung bình 0, độ lệch chuẩn 1: $z_j = (x_j - \mu_j)/s_j$. Sau khi huấn luyện trên $\mathbf{z}$ và được $\tilde{\mathbf{w}}, \tilde{b}$, thay ngược lại để có hệ số theo đơn vị gốc:
+
+$$
+w_j = \frac{\tilde{w}_j}{s_j},
+\qquad
+b = \tilde{b} - \sum_{j=1}^{d} \frac{\tilde{w}_j\,\mu_j}{s_j}
+\tag{7}
+$$
+
+- $\mu_j, s_j$: trung bình và độ lệch chuẩn của đặc trưng $j$, vô hướng. $\tilde{\mathbf{w}}$: $(d)$.
+
+Hai dạng trả lời hai câu hỏi khác nhau. $w_j$ cho biết thêm **một đơn vị** của đặc trưng $j$ thì giá đổi bao nhiêu, khi các đặc trưng còn lại giữ nguyên. $\tilde{w}_j$ cho biết thêm **một độ lệch chuẩn** thì giá đổi bao nhiêu, nên có thể đem so giữa các đặc trưng khác đơn vị.
+
+### Đo chất lượng: RMSE và hệ số xác định
+
+$\text{RMSE} = \sqrt{\mathcal{L}}$ có cùng đơn vị với nhãn, nên dễ giải thích: "thường lệch cỡ 1 triệu". **Hệ số xác định** $R^2$ so mô hình với cách đoán ngây thơ nhất là luôn trả lời $\bar{y}$:
+
+$$
+R^2 = 1 - \frac{\sum_i (y_i - \hat{y}_i)^2}{\sum_i (y_i - \bar{y})^2}
+\tag{8}
+$$
+
+$R^2 = 1$ là hoàn hảo, $R^2 = 0$ là ngang với đoán trung bình. Trên dữ liệu mới, $R^2$ **có thể âm**: mô hình tệ hơn cả việc luôn trả lời một con số.
+
+### "Tuyến tính" theo tham số
+
+Mô hình $\hat{y} = b + w_1 x + w_2 x^2$ vẽ ra đường cong nhưng vẫn là hồi quy tuyến tính, vì nó tuyến tính theo $b, w_1, w_2$. Chỉ cần thêm cột $x^2$ vào $\mathbf{X}$, công thức (6) dùng lại nguyên vẹn. Nhờ vậy, tạo đặc trưng tốt thường đáng giá hơn đổi sang mô hình phức tạp.
+
+## Trực quan hóa và video
+
+![Hai biểu đồ. Trái: năm căn hộ và đường hồi quy, các đoạn thẳng đứng nối điểm với đường là phần dư. Phải: phần dư theo giá trị dự đoán; mô hình đúng dạng cho phần dư rải ngẫu nhiên quanh 0, mô hình thiếu số hạng bậc hai cho phần dư uốn thành hình chữ U.](/images/hoi-quy-phan-du.svg)
+
+Bên trái, phần dư được phóng to cho dễ nhìn. Đường hồi quy là đường có tổng bình phương các đoạn thẳng đứng nhỏ nhất. Lưu ý đoạn này đo theo trục giá, không phải khoảng cách vuông góc tới đường. Bên phải là **biểu đồ phần dư** (residual plot), công cụ chẩn đoán đầu tiên nên vẽ. Nếu mô hình đã lấy hết quy luật, phần dư trông như nhiễu. Nếu còn thấy hình dạng, vẫn còn quy luật bị bỏ sót.
+
+**Tự thử:** trả lời trước, rồi sửa khối code đầu tiên ở phần dưới để kiểm tra.
+
+1. Đổi giá căn 90 m² từ 13,7 thành 23,7. Độ dốc tăng bao nhiêu? So với khi đổi giá căn 60 m² thêm 10 triệu, trường hợp nào kéo lệch đường mạnh hơn? Gợi ý: nhìn tử số của (4).
+2. Đổi diện tích từ m² sang cm² (nhân 10.000). Hệ số nào thay đổi, và dự đoán có thay đổi không?
+3. Xóa hết, chỉ giữ hai căn hộ. $R^2$ bằng bao nhiêu? Con số đó có đáng tin không?
+
+### Video tham khảo
+
+```video
+{
+  "title": "Linear Regression, Clearly Explained!!!",
+  "source": "StatQuest with Josh Starmer",
+  "searchQuery": "StatQuest Linear Regression Clearly Explained"
+}
+```
+
+```video
+{
+  "title": "CS229 Lecture 2: Linear Regression and Gradient Descent",
+  "source": "Stanford University, Andrew Ng",
+  "searchQuery": "Stanford CS229 Andrew Ng Lecture 2 Linear Regression and Gradient Descent"
+}
+```
+
+```video
+{
+  "title": "Projections onto subspaces",
+  "source": "MIT 18.06, Gilbert Strang",
+  "searchQuery": "MIT 18.06 Gilbert Strang projections onto subspaces least squares"
+}
+```
+
+## Code thực hành
+
+### Năm căn hộ, ba cách tính
+
+```python title="Công thức (4), (6) và tính vuông góc của phần dư"
+import numpy as np
+
+area = np.array([30.0, 45.0, 60.0, 75.0, 90.0])  # m2, shape: (5,)
+price = np.array([6.0, 8.1, 9.8, 12.4, 13.7])  # triệu đồng, shape: (5,)
+
+# Cách 1: công thức (4) cho một đặc trưng
+dx, dy = area - area.mean(), price - price.mean()
+w = (dx @ dy) / (dx @ dx)
+b = price.mean() - w * area.mean()
+print(f"công thức (4): w = {w:.4f}, b = {b:.4f}")
+
+# Cách 2: normal equation (6), cột đầu toàn số 1 ứng với bias
+X = np.column_stack([np.ones(5), area])  # shape: (5, 2)
+theta = np.linalg.solve(X.T @ X, X.T @ price)  # shape: (2,)
+print(f"công thức (6): w = {theta[1]:.4f}, b = {theta[0]:.4f}")
+
+# Cách 3: lstsq dùng SVD, không tạo X^T X nên ổn định số học hơn
+print("lstsq khớp:", np.allclose(np.linalg.lstsq(X, price)[0], theta))
+
+residual = price - X @ theta  # shape: (5,)
+print("phần dư:", residual.round(3))
+print("X^T r bằng 0:", np.allclose(X.T @ residual, 0, atol=1e-9))
+r2 = 1 - residual @ residual / (dy @ dy)  # công thức (8)
+print(f"R2 = {r2:.4f}, căn 70 m2: {theta @ [1, 70]:.2f} triệu")
+```
+
+```output
+công thức (4): w = 0.1313, b = 2.1200
+công thức (6): w = 0.1313, b = 2.1200
+lstsq khớp: True
+phần dư: [-0.06  0.07 -0.2   0.43 -0.24]
+X^T r bằng 0: True
+R2 = 0.9926, căn 70 m2: 11.31 triệu
+```
+
+Trong thực tế hãy dùng `lstsq`. Việc nhân $\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}}$ làm condition number bị bình phương, nên khi các cột gần phụ thuộc nhau, `solve` mất độ chính xác sớm hơn nhiều.
+
+### Mô hình hoàn chỉnh bằng gradient descent
+
+```python title="Huấn luyện trên dữ liệu chuẩn hóa, đối chiếu scikit-learn"
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+
+class LinearRegressionGD:
+    """Hồi quy tuyến tính, tự chuẩn hóa đặc trưng bên trong."""
+
+    def __init__(self, eta: float = 0.1, steps: int = 300) -> None:
+        self.eta, self.steps = eta, steps
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "LinearRegressionGD":
+        """X: (n, d), y: (n,)."""
+        n, d = X.shape
+        mean, std = X.mean(axis=0), X.std(axis=0)  # shape: (d,)
+        Z = (X - mean) / std  # shape: (n, d)
+        w, b = np.zeros(d), 0.0
+        self.history = []  # loss ở từng bước, để theo dõi hội tụ
+        for _ in range(self.steps):
+            error = Z @ w + b - y  # shape: (n,)
+            self.history.append(float(np.mean(error**2)))  # công thức (3)
+            w = w - self.eta * 2 / n * (Z.T @ error)  # công thức (5)
+            b = b - self.eta * 2 * error.mean()
+        self.scaled_coef = w
+        self.coef = w / std  # công thức (7): về đơn vị gốc
+        self.intercept = float(b - self.coef @ mean)
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return X @ self.coef + self.intercept  # công thức (1)
+
+
+def r2_score(y: np.ndarray, y_hat: np.ndarray) -> float:
+    """Công thức (8)."""
+    return float(1 - np.sum((y - y_hat) ** 2) / np.sum((y - y.mean()) ** 2))
+
+
+rng = np.random.default_rng(0)
+n = 500
+names = ["diện tích (m2)", "cách trung tâm (km)", "tuổi nhà (năm)"]
+X = np.column_stack(
+    [rng.normal(60, 15, n), rng.uniform(1, 15, n), rng.uniform(0, 30, n)]
+)
+y = 3 + 0.14 * X[:, 0] - 0.25 * X[:, 1] - 0.04 * X[:, 2]
+y = y + rng.normal(0, 1, n)  # nhiễu có độ lệch chuẩn 1 triệu
+X_train, X_test, y_train, y_test = X[:400], X[400:], y[:400], y[400:]
+
+mine = LinearRegressionGD().fit(X_train, y_train)
+reference = LinearRegression().fit(X_train, y_train)
+print("loss ở bước 0, 10, 299:",
+      [round(mine.history[t], 3) for t in (0, 10, 299)])
+for name, coef, scaled in zip(names, mine.coef, mine.scaled_coef):
+    print(f"{name:20s} gốc {coef:7.4f}   chuẩn hóa {scaled:6.3f}")
+print("khớp sklearn:", np.allclose(mine.coef, reference.coef_)
+      and np.isclose(mine.intercept, reference.intercept_))
+
+y_hat = mine.predict(X_test)
+rmse = np.sqrt(np.mean((y_test - y_hat) ** 2))
+r2 = r2_score(y_test, y_hat)
+print(f"tập test: RMSE = {rmse:.3f} triệu, R2 = {r2:.3f}")
+```
+
+```output
+loss ở bước 0, 10, 299: [81.722, 1.979, 1.043]
+diện tích (m2)       gốc  0.1372   chuẩn hóa  2.048
+cách trung tâm (km)  gốc -0.2443   chuẩn hóa -0.957
+tuổi nhà (năm)       gốc -0.0366   chuẩn hóa -0.323
+khớp sklearn: True
+tập test: RMSE = 1.034 triệu, R2 = 0.869
+```
+
+RMSE trên tập test xấp xỉ 1 triệu, đúng bằng độ lệch chuẩn của nhiễu mà ta đã cộng vào. Không mô hình nào làm tốt hơn mức này một cách bền vững, vì phần còn lại là ngẫu nhiên. Cột "chuẩn hóa" cho thấy diện tích ảnh hưởng mạnh nhất, dù hệ số gốc của nó nhỏ hơn hệ số của khoảng cách.
+
+### Dùng phần dư để phát hiện mô hình thiếu
+
+```python title="Quan hệ cong và cột bình phương"
+import numpy as np
+
+
+def fit_predict(X: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Thêm cột 1, giải bình phương tối thiểu, trả về dự đoán (n,)."""
+    design = np.column_stack([np.ones(len(X)), X])
+    return design @ np.linalg.lstsq(design, y)[0]
+
+
+rng = np.random.default_rng(0)
+temp = np.sort(rng.uniform(10, 38, 300))  # nhiệt độ ngoài trời
+# Tiền điện thấp nhất quanh 22 độ, tăng khi quá lạnh hoặc quá nóng
+bill = 0.6 + 0.008 * (temp - 22) ** 2 + rng.normal(0, 0.15, 300)
+
+linear = temp[:, None]  # shape: (300, 1)
+quadratic = np.column_stack([temp, temp**2])  # shape: (300, 2)
+for name, X in (("bậc 1", linear), ("bậc 2", quadratic)):
+    residual = bill - fit_predict(X, bill)
+    thirds = [part.mean() for part in np.split(residual, 3)]
+    print(f"{name}: RMSE = {np.sqrt(np.mean(residual**2)):.3f}, "
+          f"phần dư lạnh/vừa/nóng = {np.round(thirds, 2)}")
+```
+
+```output
+bậc 1: RMSE = 0.503, phần dư lạnh/vừa/nóng = [ 0.18 -0.48  0.3 ]
+bậc 2: RMSE = 0.145, phần dư lạnh/vừa/nóng = [-0.  0.  0.]
+```
+
+Cả hai mô hình đều có phần dư trung bình bằng 0 trên toàn bộ dữ liệu. Nhưng khi chia theo nhiệt độ, mô hình bậc 1 đoán thấp ở hai đầu và đoán cao ở giữa. Thêm đúng một cột là quy luật đó biến mất.
+
+### Cùng mô hình trong PyTorch
+
+```python no-run title="nn.Linear là công thức (1)"
+import numpy as np
+import torch
+from torch import nn
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(400, 3))  # đã ở thang chuẩn hóa
+y = X @ np.array([2.0, -1.0, 0.5]) + 10 + rng.normal(0, 1, 400)
+design = np.column_stack([X, np.ones(400)])  # cột cuối ứng với bias
+exact = np.linalg.lstsq(design, y)[0]  # shape: (4,)
+
+torch.manual_seed(0)
+inputs = torch.tensor(X, dtype=torch.float32)  # shape: (400, 3)
+targets = torch.tensor(y, dtype=torch.float32)[:, None]  # (400, 1)
+model = nn.Linear(3, 1)  # weight: (1, 3), bias: (1,)
+optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+loss_fn = nn.MSELoss()
+
+for _ in range(200):
+    optimizer.zero_grad()  # xóa gradient cũ
+    loss = loss_fn(model(inputs), targets)  # cả hai cùng (400, 1)
+    loss.backward()  # autograd tính công thức (5)
+    optimizer.step()  # một bước gradient descent
+
+learned = torch.cat([model.weight[0], model.bias]).detach().numpy()
+print("PyTorch:", learned.round(3))
+print("lstsq:  ", exact.round(3))
+```
+
+```output
+PyTorch: [ 2.101 -1.031  0.46  10.078]
+lstsq:   [ 2.101 -1.031  0.46  10.078]
+```
+
+Dòng `[:, None]` rất quan trọng. `model(inputs)` có shape `(400, 1)`. Nếu `targets` có shape `(400,)` thì phép trừ broadcast thành `(400, 400)`, đúng cái bẫy ở [bài NumPy](/lesson/numpy-va-vectorization), và mô hình học ra một hằng số.
+
+## Bẫy thường gặp trong production
+
+### Đa cộng tuyến: dự đoán tốt, hệ số vô nghĩa
+
+Khi hai đặc trưng gần như chứa cùng thông tin (**multicollinearity**), dữ liệu không đủ để phân chia công lao giữa chúng.
+
+```python title="Hai cột gần trùng nhau, huấn luyện trên các mẫu khác nhau"
+import numpy as np
+
+rng = np.random.default_rng(0)
+n = 200
+built = rng.normal(60, 15, n)  # diện tích tim tường
+usable = 0.92 * built + rng.normal(0, 0.3, n)  # diện tích thông thủy
+price = 3 + 0.14 * built + rng.normal(0, 1, n)
+X = np.column_stack([np.ones(n), built, usable])  # shape: (200, 3)
+
+print("tương quan:", np.corrcoef(built, usable)[0, 1].round(4))
+flat = np.array([1.0, 70.0, 64.4])  # căn hộ cần định giá
+for trial in range(4):
+    rows = rng.integers(0, n, n)  # lấy mẫu lại có hoàn lại
+    theta = np.linalg.lstsq(X[rows], price[rows])[0]
+    print(f"lần {trial}: hệ số {theta[1]:6.2f} và {theta[2]:6.2f}, "
+          f"tổng hợp {theta[1] + 0.92 * theta[2]:.3f}, "
+          f"dự đoán {flat @ theta:.2f}")
+```
+
+```output
+tương quan: 0.9997
+lần 0: hệ số  -0.12 và   0.29, tổng hợp 0.147, dự đoán 12.82
+lần 1: hệ số  -0.25 và   0.43, tổng hợp 0.143, dự đoán 12.77
+lần 2: hệ số   0.06 và   0.09, tổng hợp 0.143, dự đoán 12.84
+lần 3: hệ số   0.23 và  -0.09, tổng hợp 0.140, dự đoán 12.75
+```
+
+Hệ số thay đổi mạnh giữa các lần, có lần còn đổi dấu, trong khi dự đoán gần như đứng yên. Nếu chỉ cần dự đoán, điều này chấp nhận được. Nếu báo cáo "thêm 1 m² thông thủy làm giảm giá", bạn đang đọc nhiễu. Cách xử lý: bỏ bớt một cột, gộp chúng lại, hoặc dùng ridge.
+
+### Ngoại suy ra ngoài vùng dữ liệu
+
+Mô hình học từ căn hộ 30 tới 90 m² vẫn trả lời rất tự tin cho căn 500 m², và cho giá âm với một phòng 10 m² đã cũ và xa trung tâm. Công thức (1) không có khái niệm "tôi chưa thấy trường hợp này". Khi phục vụ, hãy lưu khoảng giá trị của từng đặc trưng lúc huấn luyện, rồi ghi log và cảnh báo khi đầu vào nằm ngoài khoảng đó.
+
+### Chuẩn hóa lúc huấn luyện, quên lúc phục vụ
+
+Mô hình học trên $\mathbf{z}$ nhưng API nhận $\mathbf{x}$ thô. Không có lỗi nào được ném ra: diện tích 70 được hiểu là "cao hơn trung bình 70 độ lệch chuẩn". Một biến thể khó thấy hơn là API tính lại $\mu, s$ trên từng batch request. Hãy đóng gói bộ chuẩn hóa và mô hình thành một khối, ví dụ `Pipeline` của scikit-learn, hoặc đổi hệ số về đơn vị gốc bằng (7) trước khi xuất.
+
+### Tin vào mức tăng của hệ số xác định trên tập train
+
+Thêm bất kỳ cột nào, kể cả số ngẫu nhiên, thì $R^2$ trên tập train cũng không giảm: tệ nhất mô hình đặt hệ số cột đó bằng 0. Vì vậy "thêm 50 đặc trưng, $R^2$ tăng từ 0,81 lên 0,84" chưa chứng minh được gì. Chỉ so sánh trên dữ liệu mà mô hình chưa thấy. [Bài đánh giá mô hình](/lesson/overfitting-va-danh-gia-mo-hinh) sẽ làm việc này đúng cách.
+
+## Kiểm tra hiểu bài
+
+```quiz id="kiem-tra"
+[
+  {
+    "id": "phan-du-hinh-u",
+    "prompt": "Mô hình dự đoán thời gian giao hàng có $R^2 = 0.88$ trên tập test. Biểu đồ phần dư ($y - \\hat{y}$) theo khoảng cách có hình chữ U: dương ở hai đầu, âm ở giữa. Nên làm gì tiếp?",
+    "options": [
+      { "text": "Không cần làm gì, vì $R^2$ đã cao", "explanation": "$R^2$ cao chỉ nói mô hình hơn hẳn việc đoán trung bình. Hình chữ U cho thấy còn quy luật có hệ thống chưa được dùng." },
+      { "text": "Thêm đặc trưng phi tuyến của khoảng cách, ví dụ bình phương", "explanation": "Đúng. Phần dư cong nghĩa là quan hệ thật cong hơn đường thẳng. Thêm cột $x^2$ vẫn giữ bài toán là hồi quy tuyến tính.", "correct": true },
+      { "text": "Thu thập thêm dữ liệu cùng loại", "explanation": "Thêm dữ liệu làm đường thẳng ổn định hơn, nhưng đường thẳng tốt nhất vẫn không cong được. Hình chữ U sẽ còn nguyên." },
+      { "text": "Trừ trung bình của phần dư khỏi dự đoán", "explanation": "Với mô hình có bias, trung bình phần dư trên tập train đã bằng 0. Vấn đề nằm ở hình dạng, không phải ở độ lệch chung." }
+    ]
+  },
+  {
+    "id": "he-so-doi-dau",
+    "prompt": "Mỗi tuần mô hình giá nhà được huấn luyện lại. RMSE ổn định, nhưng hệ số của `so_phong_ngu` lúc thì $+0.8$, lúc thì $-0.6$. Đặc trưng `dien_tich` cũng có trong mô hình. Nguyên nhân khả dĩ nhất?",
+    "options": [
+      { "text": "Số phòng ngủ và diện tích tương quan mạnh, nên dữ liệu không xác định được phần đóng góp riêng của từng cột", "explanation": "Đúng. Nhiều cặp hệ số cho dự đoán gần như nhau, nên nhiễu trong mẫu quyết định cặp nào được chọn. RMSE vì thế vẫn ổn định.", "correct": true },
+      { "text": "Learning rate quá lớn", "explanation": "Learning rate quá lớn làm loss dao động hoặc phân kỳ, và khi đó RMSE không thể ổn định." },
+      { "text": "Thị trường đổi chiều mỗi tuần", "explanation": "Nếu quan hệ thật đảo chiều hằng tuần, mô hình tuần trước sẽ dự đoán sai rõ rệt ở tuần sau và RMSE sẽ biến động." }
+    ]
+  },
+  {
+    "id": "so-sanh-he-so",
+    "prompt": "Hệ số theo đơn vị gốc: diện tích $0.14$ (triệu trên m²), khoảng cách $-0.25$ (triệu trên km). Đồng nghiệp kết luận khoảng cách quan trọng hơn diện tích. Phản hồi nào đúng?",
+    "options": [
+      { "text": "Đúng, vì $\\lvert -0.25 \\rvert > 0.14$", "explanation": "Hai con số có đơn vị khác nhau. Chỉ cần đổi km sang mét là hệ số khoảng cách còn $-0.00025$ mà mô hình không hề thay đổi." },
+      { "text": "Sai, vì hệ số âm nghĩa là không quan trọng", "explanation": "Dấu âm chỉ cho biết chiều ảnh hưởng: càng xa càng rẻ. Mức độ nằm ở độ lớn." },
+      { "text": "Chưa kết luận được, cần so hệ số sau khi chuẩn hóa", "explanation": "Đúng. Nhân với độ lệch chuẩn để đưa về cùng thang: diện tích là $0.14 \\cdot 15 = 2.1$, khoảng cách chỉ khoảng $0.25 \\cdot 4 = 1$.", "correct": true }
+    ]
+  },
+  {
+    "id": "r2-am",
+    "prompt": "Mô hình có $R^2 = 0.92$ trên dữ liệu năm ngoái và $R^2 = -0.4$ trên dữ liệu tháng này. Đồng nghiệp nói $R^2$ không thể âm nên chắc code đo bị lỗi. Bạn trả lời sao?",
+    "options": [
+      { "text": "Đồng ý, vì $R^2$ là bình phương của một số", "explanation": "$R^2$ chỉ trùng với bình phương của hệ số tương quan khi đo hồi quy tuyến tính có bias trên chính tập huấn luyện. Định nghĩa (8) không chặn dưới ở 0." },
+      { "text": "$R^2$ âm nghĩa là mô hình tệ hơn việc luôn đoán trung bình của tháng này, nên cần kiểm tra dữ liệu có thay đổi không", "explanation": "Đúng. Ví dụ giá tăng đồng loạt 30%: mô hình vẫn xếp đúng căn nào đắt hơn nhưng lệch hẳn mức giá, nên tổng bình phương sai số vượt mẫu số của (8).", "correct": true },
+      { "text": "Mô hình đảo dấu, chỉ cần nhân dự đoán với $-1$", "explanation": "Đảo dấu cho giá âm. $R^2$ âm nói về độ lớn của sai số, không nói rằng dự đoán ngược chiều." }
+    ]
+  }
+]
+```
+
+### Bài tập
+
+Giá thuê tháng trước đáng tin hơn giá của hai năm trước. Gán cho mỗi mẫu một trọng số $a_i > 0$ và cực tiểu hóa **bình phương tối thiểu có trọng số** (weighted least squares):
+
+$$
+\mathcal{L}(\boldsymbol{\theta}) = \sum_{i=1}^{n} a_i\,(y_i - \tilde{\mathbf{x}}_i^\top\boldsymbol{\theta})^2
+$$
+
+- $\tilde{\mathbf{x}}_i$: $(d + 1)$, hàng $i$ của $\tilde{\mathbf{X}}$ viết dạng cột. $\mathbf{a}$: $(n)$.
+
+1. Suy ra normal equation tương ứng.
+2. Viết hàm `weighted_fit(X, y, a)` mà không tạo ma trận chéo $(n \times n)$, rồi đối chiếu với `LinearRegression().fit(X, y, sample_weight=a)`.
+3. Dữ liệu 24 tháng, giá tăng dần theo thời gian. So sánh dự đoán cho hiện tại khi trọng số đều nhau và khi trọng số giảm một nửa sau mỗi 6 tháng.
+
+````solution title="Lời giải"
+Đưa $a_i$ vào trong bình phương: $a_i r_i^2 = (\sqrt{a_i}\,r_i)^2$. Vậy chỉ cần nhân mỗi hàng của $\tilde{\mathbf{X}}$ và mỗi phần tử của $\mathbf{y}$ với $\sqrt{a_i}$ rồi giải bài toán thường. Với $\mathbf{A} = \operatorname{diag}(\mathbf{a})$, shape $(n \times n)$, normal equation là
+
+$$
+\tilde{\mathbf{X}}^\top\mathbf{A}\tilde{\mathbf{X}}\,\boldsymbol{\theta} = \tilde{\mathbf{X}}^\top\mathbf{A}\,\mathbf{y}
+$$
+
+Trong code không cần tạo $\mathbf{A}$: broadcasting nhân từng hàng là đủ, tốn $O(nd)$ bộ nhớ thay vì $O(n^2)$.
+
+```python title="Bình phương tối thiểu có trọng số"
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+
+def weighted_fit(X: np.ndarray, y: np.ndarray, a: np.ndarray) -> np.ndarray:
+    """X: (n, d), y và a: (n,). Trả về theta (d + 1,), bias đứng đầu."""
+    if np.any(a < 0) or a.sum() == 0:
+        raise ValueError("trọng số phải không âm và có tổng dương")
+    root = np.sqrt(a)  # shape: (n,)
+    design = np.column_stack([np.ones(len(X)), X])  # shape: (n, d + 1)
+    # root[:, None] có shape (n, 1) nên nhân vào từng hàng
+    return np.linalg.lstsq(design * root[:, None], y * root)[0]
+
+
+rng = np.random.default_rng(0)
+n = 600
+area = rng.normal(60, 15, n)
+months_ago = rng.integers(0, 24, n)  # mẫu cách đây bao nhiêu tháng
+# Giá mỗi m2 tăng từ khoảng 0,12 lên 0,18 trong hai năm
+price = 2 + (0.18 - 0.0025 * months_ago) * area + rng.normal(0, 1, n)
+X = area[:, None]  # shape: (600, 1)
+
+uniform = np.ones(n)
+decayed = 0.5 ** (months_ago / 6)  # giảm một nửa sau mỗi 6 tháng
+print(f"giá thật hiện nay của căn 60 m2: {2 + 0.18 * 60:.2f}")
+for name, a in (("đều nhau", uniform), ("giảm dần", decayed)):
+    theta = weighted_fit(X, price, a)
+    model = LinearRegression().fit(X, price, sample_weight=a)
+    assert np.allclose(theta, [model.intercept_, *model.coef_])
+    print(f"trọng số {name}: dự đoán {theta @ [1, 60]:.2f}")
+```
+
+```output
+giá thật hiện nay của căn 60 m2: 12.80
+trọng số đều nhau: dự đoán 10.99
+trọng số giảm dần: dự đoán 11.72
+```
+
+Trọng số giảm dần kéo dự đoán lại gần hiện tại nhưng không xóa hết độ trễ, vì dữ liệu cũ vẫn có tiếng nói. Rút ngắn chu kỳ bán rã thì bám sát hơn, đổi lại số mẫu hữu hiệu ít đi và ước lượng nhiễu hơn. Một cách khác là đưa thẳng thời gian vào làm đặc trưng.
+````
+
+### Mang theo sang bài sau
+
+- Mô hình, loss và cách tối ưu là ba phần tách rời, thay từng phần được.
+- Normal equation là phép chiếu: phần dư vuông góc với mọi cột của ma trận dữ liệu.
+- Luôn xem biểu đồ phần dư, và so hệ số sau khi đưa về cùng thang đo.
+
+Hồi quy tuyến tính trả về một số thực bất kỳ. Muốn trả lời "có hay không" kèm xác suất, ta cần thêm một hàm bọc bên ngoài và một loss khác: [Hồi quy logistic](/lesson/hoi-quy-logistic-va-cross-entropy).

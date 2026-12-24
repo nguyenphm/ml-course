@@ -20,6 +20,7 @@ Mở `http://localhost:5173`. Khi chạy ở chế độ này có thêm trang `/
 | `npm run dev` | Chạy và tự tải lại khi sửa code |
 | `npm run typecheck` | Kiểm tra TypeScript |
 | `npm test` | Kiểm tra phần tính toán của các mô phỏng |
+| `npm run check:lessons` | Kiểm tra bài học: đủ 6 phần, quiz, KaTeX, link, chạy thật code Python |
 | `npm run build` | Kiểm tra TypeScript rồi build ra `dist/` |
 | `npm run preview` | Xem thử bản vừa build |
 

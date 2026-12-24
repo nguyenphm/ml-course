@@ -37,11 +37,15 @@ export function AppLayout() {
   useEffect(() => {
     if (lastPath.current === pathname) return
     lastPath.current = pathname
-    setPanel(null)
+    const isBack = navigationType === 'POP'
+    // Bấm link chỉ cần đóng drawer: ô tìm kiếm tự đóng, và nếu route tải trễ thì có thể
+    // người học đã mở lại nó. Nút Back thì đóng mọi hộp thoại đang che trang.
+    if (isBack) setPanel(null)
+    else close('menu')
     // Link có ?muc= thì useSections cuộn và chuyển focus tới đúng mục.
     if (new URLSearchParams(search).has('muc')) return
     // Với nút Back, trình duyệt tự khôi phục vị trí cuộn.
-    if (navigationType !== 'POP') window.scrollTo(0, 0)
+    if (!isBack) window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
   }, [pathname, search, navigationType])
 

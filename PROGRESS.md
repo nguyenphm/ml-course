@@ -4,7 +4,7 @@
 |---|---|---|
 | 1. Scaffold, kiến trúc và layout | **DONE** | `docs/prompts/phase-1-scaffold.md` |
 | 2. 7 visualizer và trang Playground | **DONE** | `docs/prompts/phase-2-visualizers.md` |
-| 3. Nội dung 6 module | 5/6 module **[Module 0 = DONE] [Module 1 = DONE] [Module 2 = DONE] [Module 3 = DONE] [Module 4 = DONE]** | `docs/prompts/phase-3-module-content.md` |
+| 3. Nội dung 6 module | **DONE** **[Module 0 = DONE] [Module 1 = DONE] [Module 2 = DONE] [Module 3 = DONE] [Module 4 = DONE] [Module 5 = DONE]** | `docs/prompts/phase-3-module-content.md` |
 | 4. Hậu kiểm 5 lớp | Chưa bắt đầu | `docs/prompts/phase-4-verification.md` |
 
 Chỉ đánh dấu khi tiêu chí đã chạy thật và đạt.
@@ -49,11 +49,11 @@ Cách viết: `docs/content-format.md`. Mỗi bài đủ 6 phần, tối thiểu
 - [x] Module 2: Machine Learning Cổ điển – Code from Scratch (5 bài) **DONE**
 - [x] Module 3: Deep Learning & PyTorch (5 bài) **DONE**
 - [x] Module 4: Modern AI & Transformers (4 bài) **DONE**
-- [ ] Module 5: ML Engineering, MLOps & System Design (4 bài)
+- [x] Module 5: ML Engineering, MLOps & System Design (4 bài) **DONE**
 
 Với từng module: `npx tsc --noEmit` 0 lỗi, mọi công thức qua `katex.renderToString` 0 lỗi, mọi snippet Python đã chạy thử. Hai điều kiện sau kiểm tra bằng `npm run check:lessons`.
 
-Khối `no-run` dùng PyTorch và XGBoost trong Module 1, 2, 3 và 4 đã chạy riêng bằng PyTorch 2.15.0 (CPU) và XGBoost 3.4.2, khớp output.
+Khối `no-run` dùng PyTorch và XGBoost trong Module 1, 2, 3 và 4 đã chạy riêng bằng PyTorch 2.15.0 (CPU) và XGBoost 3.4.2, khớp output. Khối `no-run` của Module 5 đã chạy riêng bằng MLflow 3.19.0, PyTorch 2.15.0, ONNX Runtime 1.32.0 và FastAPI 0.168.4; phần DVC chạy bằng DVC 3.67.1. Chưa chạy thật: `Dockerfile` (bài 5.3) và workflow CI mẫu (bài 5.2).
 
 Mọi video đang dùng `searchQuery`, chưa có `youtubeId`: môi trường soạn bài không truy cập được youtube.com để xác nhận ID.
 

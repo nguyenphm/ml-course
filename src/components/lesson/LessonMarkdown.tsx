@@ -1,0 +1,108 @@
+import { memo, type ComponentProps } from 'react'
+import Markdown, { type Components } from 'react-markdown'
+import { Link } from 'react-router-dom'
+import rehypeKatex from 'rehype-katex'
+import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
+import { CodeBlock } from './CodeBlock'
+import { CollapsibleSolution } from './CollapsibleSolution'
+import { InteractiveQuiz } from './InteractiveQuiz'
+import { MathBlock } from './MathBlock'
+import { VideoEmbed } from './VideoEmbed'
+import { VisualizerSlot } from './VisualizerSlot'
+import { parseQuiz, parseVideo, remarkLessonBlocks, type LessonBlock } from './lessonBlocks'
+
+interface LessonMarkdownProps {
+  slug: string
+  markdown: string
+  /** Tiền tố cho id tiêu đề, để tiêu đề trong lời giải không trùng với tiêu đề của bài. */
+  idPrefix?: string
+}
+
+function ContentError({ what, error }: { what: string; error: unknown }) {
+  return (
+    <p role="alert" className="rounded-md border border-bad p-4 font-sans text-sm">
+      Không đọc được khối {what}. {error instanceof Error ? error.message : String(error)}
+    </p>
+  )
+}
+
+function Block({ slug, block }: { slug: string; block: LessonBlock }) {
+  switch (block.kind) {
+    case 'code':
+      return <CodeBlock {...block} />
+    case 'math':
+      return <MathBlock expression={block.expression} />
+    case 'visualizer':
+      return <VisualizerSlot visualizerId={block.id} />
+    case 'solution':
+      return (
+        <CollapsibleSolution title={block.title}>
+          <LessonMarkdown slug={slug} markdown={block.markdown} idPrefix="loi-giai-" />
+        </CollapsibleSolution>
+      )
+    case 'video':
+      try {
+        return <VideoEmbed {...parseVideo(block.json)} />
+      } catch (error) {
+        return <ContentError what="video" error={error} />
+      }
+    case 'quiz':
+      try {
+        return <InteractiveQuiz storageKey={`${slug}/${block.id}`} questions={parseQuiz(block.json)} />
+      } catch (error) {
+        return <ContentError what="quiz" error={error} />
+      }
+  }
+}
+
+function Anchor({ href = '', children }: ComponentProps<'a'>) {
+  // HashRouter dùng phần sau dấu # cho route, nên link tới một mục phải đi qua ?muc=.
+  if (href.startsWith('#')) {
+    return (
+      <Link className="link" to={{ search: `?muc=${href.slice(1)}` }}>
+        {children}
+      </Link>
+    )
+  }
+  if (href.startsWith('/')) {
+    return (
+      <Link className="link" to={href}>
+        {children}
+      </Link>
+    )
+  }
+  return (
+    <a className="link" href={href} target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  )
+}
+
+export const LessonMarkdown = memo(function LessonMarkdown({ slug, markdown, idPrefix }: LessonMarkdownProps) {
+  const components = {
+    a: Anchor,
+    table: ({ children }: ComponentProps<'table'>) => (
+      <div className="table-scroll">
+        <table>{children}</table>
+      </div>
+    ),
+    img: ({ src = '', alt = '' }: ComponentProps<'img'>) => (
+      // "/images/..." trỏ vào thư mục public, phải thêm base path của GitHub Pages.
+      <img src={src.startsWith('/') ? import.meta.env.BASE_URL + src.slice(1) : src} alt={alt} loading="lazy" />
+    ),
+    'lesson-block': ({ block }: { block: string }) => <Block slug={slug} block={JSON.parse(block) as LessonBlock} />,
+  } as Components
+
+  return (
+    <div className="prose">
+      <Markdown
+        remarkPlugins={[remarkGfm, remarkMath, [remarkLessonBlocks, { idPrefix }]]}
+        rehypePlugins={[rehypeKatex]}
+        components={components}
+      >
+        {markdown}
+      </Markdown>
+    </div>
+  )
+})

@@ -14,8 +14,8 @@ Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên Git
 | Icon | `lucide-react` | Không dùng emoji làm icon |
 | Markdown | `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` | |
 | Toán | `katex` | Xem quy chuẩn KaTeX bên dưới |
-| Tô màu code | `shiki` (hoặc `prism-react-renderer`) | Phase 1 chọn một và ghi lại ở đây |
-| Chạy Python | Pyodide | Chỉ tải khi người học bấm Run lần đầu; offline thì hiện `expectedOutput` |
+| Tô màu code | `shiki` | Đóng gói sẵn 6 ngôn ngữ trong `src/lib/highlight.ts`, tải khi có khối code đầu tiên |
+| Chạy Python | Pyodide | Chạy trong Web Worker, chỉ tải khi người học bấm Chạy lần đầu; offline thì hiện `expectedOutput` |
 | Lưu trữ | `localStorage` | Theme, tiến độ, điểm quiz, ghi chú; có Export/Import JSON |
 | Deploy | GitHub Actions, `.github/workflows/deploy.yml` | Đặt `VITE_BASE_PATH=/<tên-repo>/` khi build |
 
@@ -24,9 +24,11 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 ## Cấu trúc chính
 
 - `src/data/curriculum.json`: nguồn duy nhất cho module, bài học, slug, prerequisites, `visualizerId`.
+- `src/content/lessons/<slug>.md`: nội dung bài học. Cú pháp các khối (code, quiz, video, visualizer, lời giải): `docs/content-format.md`.
 - `src/components/lesson/`: `MathBlock`, `CodeBlock`, `VideoEmbed`, `InteractiveQuiz`, `CollapsibleSolution`, `VisualizerSlot`.
-- `src/components/visualizers/`: 7 visualizer (Phase 2).
-- Route: `/`, `/lesson/:slug`, `/playground`.
+- `src/components/visualizers/`: 7 visualizer (Phase 2), khai báo trong `registry.ts`.
+- `src/styles/index.css`: token màu cho dark và light, font, style thân bài. Màu `--m0`…`--m5` chỉ dùng để chỉ module.
+- Route: `/`, `/lesson/:slug`, `/playground`. `HashRouter` đã dùng phần sau `#`, nên link tới một mục trong trang viết là `?muc=<id>`.
 - `PROGRESS.md`: trạng thái 4 phase.
 - `docs/prompts/`: prompt gốc của từng phase.
 

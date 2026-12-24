@@ -1,0 +1,63 @@
+# Tiến độ dự án
+
+| Phase | Trạng thái | Prompt |
+|---|---|---|
+| 1. Scaffold, kiến trúc và layout | **DONE** | `docs/prompts/phase-1-scaffold.md` |
+| 2. 7 visualizer và trang Playground | Chưa bắt đầu | `docs/prompts/phase-2-visualizers.md` |
+| 3. Nội dung 6 module | 0/6 module | `docs/prompts/phase-3-module-content.md` |
+| 4. Hậu kiểm 5 lớp | Chưa bắt đầu | `docs/prompts/phase-4-verification.md` |
+
+Chỉ đánh dấu khi tiêu chí đã chạy thật và đạt.
+
+## Phase 1: Scaffold, kiến trúc và layout
+
+- [x] Vite, React, TypeScript, Tailwind CSS; `base` đọc từ `VITE_BASE_PATH`
+- [x] `HashRouter` với các route `/`, `/lesson/:slug`, `/playground`
+- [x] Dark mode mặc định, light mode, lưu lựa chọn
+- [x] Layout 3 cột trên desktop, drawer trên mobile, % tiến độ từng module
+- [x] Tìm kiếm Ctrl/Cmd + K theo tên bài, khái niệm, tag và nội dung bài
+- [x] Đánh dấu hoàn thành, điểm quiz, ghi chú, xuất và nhập JSON
+- [x] `MathBlock`, `CodeBlock`, `VideoEmbed`, `InteractiveQuiz`, `CollapsibleSolution`, `VisualizerSlot`
+- [x] `src/data/curriculum.json`: 6 module, 28 bài
+- [x] `.github/workflows/deploy.yml`
+- [x] `README.md`, `PROGRESS.md`, `docs/content-format.md`
+- [x] `npx tsc --noEmit`: 0 lỗi
+- [x] `npm run build`: thành công với base `/` và `/ml-course/`
+
+## Phase 2: 7 visualizer và trang Playground
+
+Mỗi visualizer là một file trong `src/components/visualizers/`, gắn vào `component` của mục tương ứng trong `registry.ts`.
+
+- [ ] `LinearTransformLab.tsx` (`linear-transform`, bài 1.2)
+- [ ] `ProbabilityMleMapLab.tsx` (`probability-mle-map`, bài 1.5)
+- [ ] `OptimizerArena.tsx` (`optimizer-arena`, bài 1.6)
+- [ ] `DecisionBoundarySandbox.tsx` (`decision-boundary`, bài 2.3)
+- [ ] `BackpropStepper.tsx` (`backprop-stepper`, bài 3.1)
+- [ ] `SelfAttentionLab.tsx` (`self-attention`, bài 4.1)
+- [ ] `ServingMemoryCalc.tsx` (`serving-memory`, bài 5.3)
+- [ ] Mọi visualizer: 60fps, sắc nét trên màn Retina, dark và light, 390px và 1440px, có preset và chú thích theo thời gian thực
+- [ ] `/playground` có tab hoặc filter chọn từng visualizer
+- [ ] `npx tsc --noEmit` và `npm run build`: 0 lỗi
+
+## Phase 3: Nội dung
+
+Cách viết: `docs/content-format.md`. Mỗi bài đủ 6 phần, tối thiểu 1.000–1.500 từ.
+
+- [ ] Module 0: Nền tảng Lập trình & Hệ sinh thái MLE (4 bài)
+- [ ] Module 1: Toán học cốt lõi cho ML từ con số 0 (6 bài)
+- [ ] Module 2: Machine Learning Cổ điển – Code from Scratch (5 bài)
+- [ ] Module 3: Deep Learning & PyTorch (5 bài)
+- [ ] Module 4: Modern AI & Transformers (4 bài)
+- [ ] Module 5: ML Engineering, MLOps & System Design (4 bài)
+
+Với từng module: `npx tsc --noEmit` 0 lỗi, mọi công thức qua `katex.renderToString` 0 lỗi, mọi snippet Python đã chạy thử.
+
+## Phase 4: Hậu kiểm
+
+- [ ] `scripts/verify-all.mjs` và lệnh `npm run verify`
+- [ ] Lớp 1: build, type safety, base path của GitHub Pages
+- [ ] Lớp 2: nội dung và công thức KaTeX
+- [ ] Lớp 3: code Python và đối soát 6 công thức trọng yếu
+- [ ] Lớp 4: link nội bộ và video
+- [ ] Lớp 5: Playwright trên mọi route, desktop và mobile
+- [ ] `VERIFICATION_REPORT.md`

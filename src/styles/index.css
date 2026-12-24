@@ -1,0 +1,420 @@
+@import 'tailwindcss';
+
+/*
+  Bảng màu lấy từ viridis, colormap mặc định của matplotlib: nền tím sẫm, sáu module đi dần
+  từ tím sang vàng. Màu module luôn mang nghĩa "vị trí trong lộ trình", không dùng để trang trí.
+*/
+:root {
+  --bg: #1b1a2b;
+  --surface: #242338;
+  --raised: #2e2c46;
+  --line: #3b3956;
+  --control: #77749a;
+  --text: #e8e6f1;
+  --muted: #aeabc6;
+  --accent: #5cc9ae;
+  --on-accent: #10231f;
+  --good: #7ed08f;
+  --bad: #f39a9a;
+  --m0: #a78fe6;
+  --m1: #7f9be6;
+  --m2: #55b3cf;
+  --m3: #45c5a4;
+  --m4: #93d35f;
+  --m5: #efdf4a;
+  --backdrop: rgb(10 9 20 / 0.62);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #fbfbfd;
+  --surface: #f1f0f7;
+  --raised: #e6e4f0;
+  --line: #d8d6e4;
+  --control: #85829c;
+  --text: #211f33;
+  --muted: #5a5773;
+  --accent: #19676c;
+  --on-accent: #ffffff;
+  --good: #22703a;
+  --bad: #ab2f39;
+  --m0: #5f3da0;
+  --m1: #3f5aa8;
+  --m2: #216e86;
+  --m3: #167257;
+  --m4: #457114;
+  --m5: #756400;
+  --backdrop: rgb(33 31 51 / 0.38);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    /* Giữ sẵn chỗ cho thanh cuộn, để trang không xê dịch khi mở hộp thoại hay sang trang ngắn hơn. */
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+  button,
+  a,
+  summary {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line px-3.5 py-1.5 text-sm font-medium;
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 140ms ease,
+      border-color 140ms ease;
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--raised);
+        border-color: var(--control);
+      }
+    }
+  }
+  .btn-primary {
+    @apply border-transparent bg-accent text-on-accent;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: color-mix(in oklab, var(--accent) 86%, var(--text));
+        border-color: transparent;
+      }
+    }
+  }
+  .btn-icon {
+    @apply border-transparent px-0 text-muted;
+    width: 2.5rem;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        color: var(--text);
+        border-color: transparent;
+      }
+    }
+  }
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 140ms ease;
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* Hộp thoại dùng <dialog> gốc: trình duyệt lo giữ focus, phím Esc và lớp phủ. */
+  dialog {
+    color: inherit;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: var(--backdrop);
+  }
+  .drawer {
+    margin: 0;
+    height: 100dvh;
+    max-height: none;
+    width: min(21rem, 88vw);
+    transform: translateX(-100%);
+    transition:
+      transform 260ms var(--ease-drawer),
+      overlay 260ms allow-discrete,
+      display 260ms allow-discrete;
+    &::backdrop {
+      opacity: 0;
+      transition:
+        opacity 260ms ease,
+        overlay 260ms allow-discrete,
+        display 260ms allow-discrete;
+    }
+    &[open] {
+      transform: none;
+      &::backdrop {
+        opacity: 1;
+      }
+      @starting-style {
+        transform: translateX(-100%);
+        &::backdrop {
+          opacity: 0;
+        }
+      }
+    }
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  .chevron {
+    transition: transform 160ms var(--ease-out);
+  }
+  details[open] > summary .chevron {
+    transform: rotate(90deg);
+  }
+  summary {
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  /* Bản đồ lộ trình ở trang chủ (DescentMap). */
+  .map-contours {
+    opacity: 0.6;
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+      linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    mask-composite: intersect;
+  }
+  .map-intro {
+    animation: map-reveal 1000ms var(--ease-in-out) backwards;
+  }
+  @keyframes map-reveal {
+    from {
+      clip-path: inset(-1rem 100% -1rem -1rem);
+    }
+    to {
+      clip-path: inset(-1rem);
+    }
+  }
+  .map-node {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    transform: translate(-50%, -50%);
+  }
+  .map-node[data-start] {
+    z-index: 1;
+  }
+  .map-dot {
+    display: grid;
+    place-items: center;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    border-radius: 999px;
+    border: 2px solid var(--node);
+    background: var(--bg);
+    color: var(--node);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: transform 140ms var(--ease-out);
+  }
+  .map-node[data-start] .map-dot {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .map-node[data-done] .map-dot {
+    background: var(--node);
+    color: var(--on-accent);
+  }
+  .map-node[data-next] .map-dot {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .map-node:hover {
+      z-index: 2;
+    }
+    .map-node:hover .map-dot {
+      transform: scale(1.3);
+    }
+  }
+
+  /*
+    Thân bài học: chữ serif cho đoạn đọc dài, sans cho tiêu đề và phần điều khiển.
+    Khối tương tác (code, quiz, visualizer...) có class "widget" và không nhận các style này.
+  */
+  .prose {
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+
+    > * + * {
+      margin-top: 1.15em;
+    }
+    > :is(h2, h3, h4) {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      line-height: 1.3;
+      outline: none;
+    }
+    > h2 {
+      font-size: 1.625rem;
+      margin-top: 2.2em;
+      letter-spacing: -0.012em;
+    }
+    > h3 {
+      font-size: 1.25rem;
+      margin-top: 1.9em;
+    }
+    > h4 {
+      font-size: 1.0625rem;
+      margin-top: 1.6em;
+    }
+    > :first-child {
+      margin-top: 0;
+    }
+    > :is(h2, h3, h4) + * {
+      margin-top: 0.75em;
+    }
+    > hr {
+      border-color: var(--line);
+    }
+    :is(ul, ol):not(.widget *) {
+      padding-left: 1.4em;
+    }
+    ul:not(.widget *) {
+      list-style: disc;
+    }
+    ol:not(.widget *) {
+      list-style: decimal;
+    }
+    li:not(.widget *) {
+      &::marker {
+        color: var(--muted);
+      }
+      & + li,
+      > :is(ul, ol),
+      > p + p {
+        margin-top: 0.35em;
+      }
+    }
+    strong:not(.widget *) {
+      font-weight: 650;
+    }
+    blockquote:not(.widget *) {
+      border-left: 3px solid var(--line);
+      padding-left: 1.1em;
+      color: var(--muted);
+    }
+    code:not(.widget *) {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      background: var(--raised);
+      border-radius: 4px;
+      padding: 0.12em 0.35em;
+    }
+    .katex:not(.widget *) {
+      font-size: 1.08em;
+    }
+  }
+  .table-scroll {
+    overflow-x: auto;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th,
+    td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.6em 1em 0.6em 0;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-weight: 600;
+    }
+  }
+
+  .code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    font-variant-ligatures: none;
+    tab-size: 4;
+  }
+  .shiki span {
+    color: var(--shiki-dark);
+  }
+  [data-theme='light'] .shiki span {
+    color: var(--shiki-light);
+  }
+  .math-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.35rem;
+    .katex-display {
+      margin: 0;
+    }
+    /* Công thức dài cuộn từ mép trái, thay vì bị cắt mất phần đầu khi căn giữa. */
+    .katex-display > .katex {
+      width: max-content;
+      min-width: 100%;
+    }
+    /* Số thứ tự từ \tag được KaTeX đặt tuyệt đối ở mép phải, cần chừa chỗ để không đè lên công thức. */
+    .katex-html:has(> .katex-tag) {
+      padding-right: 3.5em;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

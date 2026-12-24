@@ -13,24 +13,17 @@ export function VisualizerSlot({ visualizerId }: { visualizerId: string }) {
     )
   }
 
-  const { component: Component, title, description } = visualizer
-  if (!Component) {
-    return (
-      <div data-visualizer={visualizerId} data-status="pending" className="widget rounded-md border border-dashed border-control p-5 font-sans">
-        <p className="font-medium">{title}</p>
-        <p className="mt-1 text-[0.9375rem] text-muted">{description}</p>
-        <p className="mt-3 text-sm text-muted">Mô phỏng này chưa được xây dựng.</p>
-      </div>
-    )
-  }
-
+  const { component: Component, title } = visualizer
   return (
-    <div data-visualizer={visualizerId} data-status="ready" className="widget font-sans text-base">
-      <ErrorBoundary message="Mô phỏng này gặp lỗi. Tải lại trang để thử lại.">
-        <Suspense fallback={<p className="py-10 text-center text-sm text-muted">Đang tải mô phỏng…</p>}>
-          <Component />
-        </Suspense>
-      </ErrorBoundary>
-    </div>
+    <section data-visualizer={visualizerId} aria-label={title} className="widget overflow-hidden rounded-md border border-line bg-surface font-sans text-base">
+      <p className="flex min-h-12 items-center border-b border-line px-4 text-sm text-muted">{title}</p>
+      <div className="@container p-4 sm:p-5">
+        <ErrorBoundary message="Mô phỏng này gặp lỗi. Tải lại trang để thử lại.">
+          <Suspense fallback={<p className="grid min-h-96 place-items-center text-sm text-muted">Đang tải mô phỏng…</p>}>
+            <Component />
+          </Suspense>
+        </ErrorBoundary>
+      </div>
+    </section>
   )
 }

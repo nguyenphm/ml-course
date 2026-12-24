@@ -3,7 +3,7 @@
 | Phase | Trạng thái | Prompt |
 |---|---|---|
 | 1. Scaffold, kiến trúc và layout | **DONE** | `docs/prompts/phase-1-scaffold.md` |
-| 2. 7 visualizer và trang Playground | Chưa bắt đầu | `docs/prompts/phase-2-visualizers.md` |
+| 2. 7 visualizer và trang Playground | **DONE** | `docs/prompts/phase-2-visualizers.md` |
 | 3. Nội dung 6 module | 0/6 module | `docs/prompts/phase-3-module-content.md` |
 | 4. Hậu kiểm 5 lớp | Chưa bắt đầu | `docs/prompts/phase-4-verification.md` |
 
@@ -26,18 +26,19 @@ Chỉ đánh dấu khi tiêu chí đã chạy thật và đạt.
 
 ## Phase 2: 7 visualizer và trang Playground
 
-Mỗi visualizer là một file trong `src/components/visualizers/`, gắn vào `component` của mục tương ứng trong `registry.ts`.
+Mỗi visualizer là một file trong `src/components/visualizers/`, gắn vào `component` của mục tương ứng trong `registry.ts`. Phần tính toán tách riêng trong `src/lib/viz/`, control và biểu đồ dùng chung nằm trong `src/components/visualizers/kit/`.
 
-- [ ] `LinearTransformLab.tsx` (`linear-transform`, bài 1.2)
-- [ ] `ProbabilityMleMapLab.tsx` (`probability-mle-map`, bài 1.5)
-- [ ] `OptimizerArena.tsx` (`optimizer-arena`, bài 1.6)
-- [ ] `DecisionBoundarySandbox.tsx` (`decision-boundary`, bài 2.3)
-- [ ] `BackpropStepper.tsx` (`backprop-stepper`, bài 3.1)
-- [ ] `SelfAttentionLab.tsx` (`self-attention`, bài 4.1)
-- [ ] `ServingMemoryCalc.tsx` (`serving-memory`, bài 5.3)
-- [ ] Mọi visualizer: 60fps, sắc nét trên màn Retina, dark và light, 390px và 1440px, có preset và chú thích theo thời gian thực
-- [ ] `/playground` có tab hoặc filter chọn từng visualizer
-- [ ] `npx tsc --noEmit` và `npm run build`: 0 lỗi
+- [x] `LinearTransformLab.tsx` (`linear-transform`, bài 1.2)
+- [x] `ProbabilityMleMapLab.tsx` (`probability-mle-map`, bài 1.5)
+- [x] `OptimizerArena.tsx` (`optimizer-arena`, bài 1.6)
+- [x] `DecisionBoundarySandbox.tsx` (`decision-boundary`, bài 2.3)
+- [x] `BackpropStepper.tsx` (`backprop-stepper`, bài 3.1)
+- [x] `SelfAttentionLab.tsx` (`self-attention`, bài 4.1)
+- [x] `ServingMemoryCalc.tsx` (`serving-memory`, bài 5.3)
+- [x] Mọi visualizer: 60fps, sắc nét trên màn Retina, dark và light, 390px và 1440px, có preset và chú thích theo thời gian thực
+- [x] `/playground` chọn từng visualizer, địa chỉ dạng `/playground?id=optimizer-arena`
+- [x] `npx tsc --noEmit` và `npm run build`: 0 lỗi
+- [x] `npm test`: phần tính toán trong `src/lib/viz/` khớp công thức và sai phân
 
 ## Phase 3: Nội dung
 

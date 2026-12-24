@@ -26,7 +26,8 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 - `src/data/curriculum.json`: nguồn duy nhất cho module, bài học, slug, prerequisites, `visualizerId`.
 - `src/content/lessons/<slug>.md`: nội dung bài học. Cú pháp các khối (code, quiz, video, visualizer, lời giải): `docs/content-format.md`.
 - `src/components/lesson/`: `MathBlock`, `CodeBlock`, `VideoEmbed`, `InteractiveQuiz`, `CollapsibleSolution`, `VisualizerSlot`.
-- `src/components/visualizers/`: 7 visualizer (Phase 2), khai báo trong `registry.ts`.
+- `src/components/visualizers/`: 7 visualizer (Phase 2), khai báo trong `registry.ts`; `kit/` là control và biểu đồ dùng chung.
+- `src/lib/viz/`: phần tính toán của visualizer, tách khỏi giao diện để `npm test` kiểm tra được.
 - `src/styles/index.css`: token màu cho dark và light, font, style thân bài. Màu `--m0`…`--m5` chỉ dùng để chỉ module.
 - Route: `/`, `/lesson/:slug`, `/playground`. `HashRouter` đã dùng phần sau `#`, nên link tới một mục trong trang viết là `?muc=<id>`.
 - `PROGRESS.md`: trạng thái 4 phase.

@@ -48,7 +48,17 @@ optimizer-arena
 ```
 ````
 
-Id nằm trong `src/components/visualizers/registry.ts`.
+Id nằm trong `src/components/visualizers/registry.ts`. Khi viết mục "Thử làm gì với visualizer này?", dùng đúng tên nút và quy ước của mô phỏng:
+
+| Id | Nút thử nhanh | Quy ước cần khớp với bài |
+|---|---|---|
+| `linear-transform` | Kéo giãn, Đối xứng, Trượt, Xoay 60°, Phản xạ, Suy biến | Cột của A là ảnh của î và ĵ |
+| `probability-mle-map` | Không có prior, Prior mạnh nhưng sai, 3 lần tung đều ngửa | Độ mạnh prior s tính bằng số mẫu ảo: MAP = (s·m + tổng) / (s + n). Beta(1 + s·m, 1 + s·(1 − m)); Gaussian có σ = 1 |
+| `optimizer-arena` | Convex bowl, Saddle point, Rosenbrock valley, Learning rate quá lớn, Đứng yên tại saddle, Nhiễu giúp thoát saddle | Momentum kiểu PyTorch: v = 0.9v + g. Adam có β₁ = 0.9, β₂ = 0.999. Rosenbrock dùng hệ số 10 |
+| `decision-boundary` | Underfitting, Vừa đủ, Overfitting, Bậc cao nhưng có L2 | Loss = BCE trung bình + (λ/2)‖w‖², không phạt bias. Loss hiển thị không gồm phần phạt |
+| `backprop-stepper` | Tanh và MSE, ReLU và BCE, ReLU chết, Tanh bão hòa | z = Wx + b, h = φ(z), z = v·h + c. MSE là (ŷ − y)², không có hệ số 1/2 |
+| `self-attention` | Ba câu mẫu, Causal mask, Temperature | Vector thiết kế tay, d_k = 4, không lấy từ model thật |
+| `serving-memory` | Llama 3 8B, Qwen2.5 14B, Llama 3 70B | GiB = 2³⁰ byte. INT8 và INT4 chỉ nén trọng số, KV-cache ở FP16 |
 
 ### Video (`VideoEmbed`)
 

@@ -19,6 +19,7 @@ Mở `http://localhost:5173`. Khi chạy ở chế độ này có thêm trang `/
 |---|---|
 | `npm run dev` | Chạy và tự tải lại khi sửa code |
 | `npm run typecheck` | Kiểm tra TypeScript |
+| `npm test` | Kiểm tra phần tính toán của các mô phỏng |
 | `npm run build` | Kiểm tra TypeScript rồi build ra `dist/` |
 | `npm run preview` | Xem thử bản vừa build |
 
@@ -43,6 +44,7 @@ VITE_BASE_PATH=/ml-course/ npm run preview
 | `src/content/lessons/` | Nội dung bài học, mỗi bài một file Markdown |
 | `src/components/lesson/` | Khối dùng trong bài: công thức, code, video, quiz, lời giải |
 | `src/components/visualizers/` | Mô phỏng tương tác và `registry.ts` |
+| `src/lib/viz/` | Phần tính toán của các mô phỏng, kèm test |
 | `src/components/layout/` | Header, sidebar, tìm kiếm, mục lục, xuất và nhập tiến độ |
 | `src/pages/` | Trang chủ, bài học, playground |
 | `src/lib/` | Tiến độ, tìm kiếm, theme, chạy Python, tô màu code |

@@ -1,0 +1,33 @@
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
+
+interface ScrollAreaProps extends ComponentProps<'div'> {
+  /** Đọc lên khi khung nhận focus, ví dụ "Công thức". */
+  label: string
+}
+
+/** Khung cuộn được bằng bàn phím. Chỉ nhận focus khi nội dung thật sự tràn, để không thêm điểm dừng Tab thừa. */
+export function ScrollArea({ label, children, ...props }: ScrollAreaProps) {
+  const box = useRef<HTMLDivElement>(null)
+  const [scrollable, setScrollable] = useState(false)
+
+  useEffect(() => {
+    const element = box.current
+    if (!element) return
+    const measure = () => setScrollable(element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    // Font tải xong làm chữ rộng ra mà không đổi kích thước khung, nên ResizeObserver không báo.
+    document.fonts.addEventListener('loadingdone', measure)
+    measure()
+    return () => {
+      observer.disconnect()
+      document.fonts.removeEventListener('loadingdone', measure)
+    }
+  }, [children, props.dangerouslySetInnerHTML?.__html])
+
+  return (
+    <div ref={box} {...props} {...(scrollable && { tabIndex: 0, role: 'group', 'aria-label': `${label}, cuộn được` })}>
+      {children}
+    </div>
+  )
+}

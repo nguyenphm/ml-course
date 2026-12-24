@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
+import { ScrollArea } from '../ScrollArea'
 import { CodeBlock } from './CodeBlock'
 import { CollapsibleSolution } from './CollapsibleSolution'
 import { InteractiveQuiz } from './InteractiveQuiz'
@@ -83,9 +84,9 @@ export const LessonMarkdown = memo(function LessonMarkdown({ slug, markdown, idP
   const components = {
     a: Anchor,
     table: ({ children }: ComponentProps<'table'>) => (
-      <div className="table-scroll">
+      <ScrollArea label="Bảng" className="table-scroll">
         <table>{children}</table>
-      </div>
+      </ScrollArea>
     ),
     img: ({ src = '', alt = '' }: ComponentProps<'img'>) => (
       // "/images/..." trỏ vào thư mục public, phải thêm base path của GitHub Pages.

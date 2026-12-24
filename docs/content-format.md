@@ -16,7 +16,7 @@ Xem mọi khối hoạt động thế nào: chạy `npm run dev` rồi mở `htt
 
 Mọi bài dùng đúng 6 tiêu đề `##` theo thứ tự: `Trực giác`, `Nền tảng toán học`, `Trực quan hóa và video`, `Code thực hành`, `Bẫy thường gặp trong production`, `Kiểm tra hiểu bài`. Chia nhỏ hơn bằng `###`.
 
-`scripts/check-lessons.mjs` kiểm tra tiêu đề, số từ, quiz, KaTeX, link, ảnh, độ dài dòng code và chạy từng khối Python. Đặt mỗi khối `python` cạnh một khối `output` rỗng rồi dùng `--write` để điền output từ lần chạy thật. Khối `no-run` bị bỏ qua, phải tự chạy.
+`scripts/check-lessons.mjs` kiểm tra tiêu đề, số từ, quiz, KaTeX, link, ảnh, độ dài dòng code và chạy từng khối Python. Đặt mỗi khối `python` cạnh một khối `output` rỗng rồi dùng `--write` để điền output từ lần chạy thật. Khối `no-run` bị bỏ qua; thêm `--all-python` để chạy cả các khối `no-run` có output, trong môi trường có PyTorch.
 
 ```bash
 uv venv --python 3.14 /tmp/lesson-env

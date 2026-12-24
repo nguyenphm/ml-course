@@ -15,6 +15,7 @@ import {
   type Precision,
   type ServingConfig,
 } from '../../lib/viz/serving'
+import { ScrollArea } from '../ScrollArea'
 import { Choices, Insight, Slider, Stats } from './kit/controls'
 
 type Model = Pick<ServingConfig, 'billions' | 'layers' | 'heads' | 'kvHeads'>
@@ -100,7 +101,7 @@ export default function ServingMemoryCalc() {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <ScrollArea label="Bảng" className="overflow-x-auto">
         <table className="w-full text-sm tabular-nums">
           <thead>
             <tr className="border-b border-line text-left text-muted">
@@ -146,7 +147,7 @@ export default function ServingMemoryCalc() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
       <Insight tone={total > Math.max(...thresholds) ? 'bad' : undefined}>{describe(config, usage)}</Insight>
 
       <div className="grid gap-x-8 gap-y-3 @xl:grid-cols-2">

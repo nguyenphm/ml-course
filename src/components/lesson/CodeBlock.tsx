@@ -2,6 +2,7 @@ import { Check, Copy, Play, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { highlight } from '../../lib/highlight'
 import { runPython, type RunEvent } from '../../lib/pyodide'
+import { ScrollArea } from '../ScrollArea'
 
 interface CodeBlockProps {
   code: string
@@ -106,7 +107,7 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
           ))}
       </figcaption>
 
-      <div className="code overflow-x-auto p-4">
+      <ScrollArea label="Code" className="code overflow-x-auto p-4">
         {html === null ? (
           <pre>
             <code>{code}</code>
@@ -114,7 +115,7 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
         ) : (
           <div dangerouslySetInnerHTML={{ __html: html }} />
         )}
-      </div>
+      </ScrollArea>
 
       {showRunPanel && (
         <div className="border-t border-line">
@@ -124,7 +125,9 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
           >
             {finishedSilently ? 'Đã chạy xong, đoạn code này không in gì ra.' : STATUS_TEXT[status]}
           </p>
-          <pre className="code max-h-96 overflow-auto px-4 pt-2 pb-4">{output}</pre>
+          <ScrollArea label="Kết quả" className="code max-h-96 overflow-auto px-4 pt-2 pb-4">
+            <pre>{output}</pre>
+          </ScrollArea>
         </div>
       )}
 
@@ -138,7 +141,9 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
           <summary className="flex min-h-11 items-center gap-2 px-4 text-sm text-muted hover:text-text">
             <Play size={10} className="chevron fill-current" aria-hidden /> Kết quả mong đợi
           </summary>
-          <pre className="code overflow-x-auto px-4 pb-4">{expectedOutput}</pre>
+          <ScrollArea label="Kết quả mong đợi" className="code overflow-x-auto px-4 pb-4">
+            <pre>{expectedOutput}</pre>
+          </ScrollArea>
         </details>
       )}
     </figure>

@@ -464,7 +464,7 @@ data = torch.stack([a // 10, a % 10, plus, b // 10, b % 10, equal,
 train, test = data[:8000], data[8000:]
 
 settings = {"đầy đủ": {}, "bỏ vị trí": {"position": False},
-            "bỏ residual": {"residual": False}}
+            "bỏ residual": {"residual": False, "L": 4}}  # 4 lớp
 for name, setting in settings.items():
     torch.manual_seed(0)
     model = GPT(V=12, T=9, **setting)
@@ -497,13 +497,13 @@ for name, setting in settings.items():
     80+52= 132
     03+66= 069
     90+79= 169
-bỏ vị trí    loss 0.408, đúng cả tổng 61.3%
-bỏ residual  loss 0.771, đúng cả tổng 8.6%
+bỏ vị trí    loss 0.322, đúng cả tổng 82.9%
+bỏ residual  loss 2.110, đúng cả tổng 0.9%
 ```
 
-Bản đầy đủ cộng đúng mọi cặp số chưa từng thấy, tức nó học được quy tắc chứ không học thuộc. Bỏ residual thì mô hình hai lớp đã học rất chậm.
+Bản đầy đủ cộng đúng mọi cặp số chưa từng thấy, tức nó học được quy tắc chứ không học thuộc. Dòng cuối dùng 4 lớp, vì residual chỉ thật sự cần khi mạng sâu. Thử 5 seed, mô hình 4 lớp không có residual lần nào cũng chỉ đúng dưới 1%, còn khi có residual thì 4 trong 5 lần đúng từ 99,9% trở lên. Với 2 lớp, bỏ residual vẫn thường học được: 4 trong 5 lần đúng trên 98%.
 
-Kết quả bỏ vị trí mới đáng ngẫm: vẫn đúng 61%, và nếu huấn luyện 2.000 bước thay vì 1.000 thì nó cũng đạt 100%. Lý do là **causal mask để lộ vị trí**. Token đầu nhìn thấy 1 token, token thứ năm nhìn thấy 5, nên mô hình tự suy ra được thứ tự. Kết luận "attention không biết thứ tự" chỉ đúng hoàn toàn khi không có mask. Positional encoding ở đây giúp học nhanh hơn, còn với encoder như BERT thì nó là bắt buộc.
+Kết quả bỏ vị trí mới đáng ngẫm: vẫn đúng 83%, và nếu huấn luyện 2.000 bước thay vì 1.000 thì nó cũng đạt 100%. Con số ở 1.000 bước đổi nhiều theo seed, từ 25% tới 83% trong 5 lần thử, vì mô hình đang học dở. Lý do nó học được là **causal mask để lộ vị trí**. Token đầu nhìn thấy 1 token, token thứ năm nhìn thấy 5, nên mô hình tự suy ra được thứ tự. Kết luận "attention không biết thứ tự" chỉ đúng hoàn toàn khi không có mask. Positional encoding ở đây giúp học nhanh hơn, còn với encoder như BERT thì nó là bắt buộc.
 
 ## Bẫy thường gặp trong production
 

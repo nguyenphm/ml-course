@@ -366,7 +366,7 @@ std 0.05 + BN  |grad| lớp 1: 6e+01, loss 0.069, test 0.969
 He + BN        |grad| lớp 1: 2e+01, loss 0.126, test 0.942
 ```
 
-Với `std 0.05`, loss đứng ở $\ln 10 \approx 2.30$. Mạng không học được gì vì tín hiệu đã tắt trước khi tới lớp cuối. He giữ được gradient nên mạng bắt đầu học, nhưng 600 bước vẫn chưa đủ. Batch norm cứu được cả khởi tạo xấu và học nhanh hơn hẳn.
+Với `std 0.05`, loss đứng ở $\ln 10 \approx 2.30$. Mạng không học được gì vì tín hiệu đã tắt trước khi tới lớp cuối. He giữ được gradient nên mạng bắt đầu học, nhưng 600 bước vẫn chưa đủ. Batch norm cứu được cả khởi tạo xấu và học nhanh hơn hẳn. Máy của bạn có thể cho số khác ở ba dòng cuối, vì sai số làm tròn đổi theo số luồng CPU và được khuếch đại qua 20 lớp, nhưng kết luận vẫn vậy.
 
 Để ý cột gradient của hai dòng cuối: ở bước 0, gradient của lớp đầu lại rất lớn. Batch norm giữ ổn định chiều xuôi, còn chiều ngược có thể lớn dần qua từng lớp. Đó là một lý do mạng sâu còn cần warmup và residual connection của [bài sau](/lesson/mang-tich-chap-cnn).
 

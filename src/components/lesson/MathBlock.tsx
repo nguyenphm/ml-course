@@ -1,5 +1,6 @@
 import katex from 'katex'
 import { useMemo } from 'react'
+import { ScrollArea } from '../ScrollArea'
 
 interface MathBlockProps {
   /** Nguồn LaTeX, không kèm dấu $$. */
@@ -25,7 +26,7 @@ export function MathBlock({ expression, caption }: MathBlockProps) {
           <pre className="code mt-2 overflow-x-auto">{expression}</pre>
         </div>
       ) : (
-        <div className="math-scroll" dangerouslySetInnerHTML={{ __html: html }} />
+        <ScrollArea label="Công thức" className="math-scroll" dangerouslySetInnerHTML={{ __html: html }} />
       )}
       {caption && <figcaption className="mt-2 text-center font-sans text-sm text-muted">{caption}</figcaption>}
     </figure>

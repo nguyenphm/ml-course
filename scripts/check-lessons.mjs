@@ -5,6 +5,10 @@
     node scripts/check-lessons.mjs                  mọi bài đã có nội dung
     node scripts/check-lessons.mjs <slug> ...       chỉ các bài nêu tên
     node scripts/check-lessons.mjs --write <slug>   ghi output thật vào các khối `output`
+    node scripts/check-lessons.mjs --static         không chạy Python
+    node scripts/check-lessons.mjs --all-python     chạy thêm các khối `no-run` có output (cần PyTorch, XGBoost,
+                                                    MLflow, ONNX Runtime; mất nhiều phút)
+    node scripts/check-lessons.mjs --json           thêm một dòng JSON số liệu ở cuối, cho verify-all.mjs
 
   Đặt PYTHON=/đường/dẫn/python để chọn môi trường có NumPy, pandas và scikit-learn.
 */
@@ -37,6 +41,8 @@ const LETTER_WITH_MARK = /[\u00c0-\u024f\u1e00-\u1eff]/
 
 const args = process.argv.slice(2)
 const write = args.includes('--write')
+const runsPython = !args.includes('--static')
+const allPython = args.includes('--all-python')
 const named = args.filter((arg) => !arg.startsWith('--'))
 const curriculum = JSON.parse(readFileSync(new URL('../src/data/curriculum.json', import.meta.url), 'utf8'))
 const allSlugs = curriculum.modules.flatMap((module) => module.lessons.map((lesson) => lesson.slug))
@@ -44,7 +50,7 @@ const slugs = named.length > 0 ? named : readdirSync(DIR).map((file) => file.rep
 
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath)
 const workDir = mkdtempSync(join(tmpdir(), 'lesson-'))
-const total = { formulas: 0, ran: 0, skipped: 0, questions: 0 }
+const total = { lessons: slugs.length, words: 0, formulas: 0, ran: 0, skipped: 0, questions: 0 }
 let failures = 0
 
 function checkFormula(expression, displayMode, fail) {
@@ -73,8 +79,8 @@ function checkQuiz(json, fail, onMarkdown) {
   }
 }
 
-/** Chạy một khối và trả về stdout, hoặc undefined nếu Python báo lỗi. */
-function runPython(code, fail) {
+/** Chạy một khối và trả về stdout, hoặc undefined nếu Python báo lỗi. MLflow và PyTorch ghi log vào stderr, nên khối `no-run` được phép. */
+function runPython(code, fail, allowStderr) {
   const file = join(workDir, 'snippet.py')
   writeFileSync(file, code)
   const result = spawnSync(PYTHON, [file], { cwd: workDir, encoding: 'utf8', env: { ...process.env, MPLBACKEND: 'AGG' } })
@@ -83,7 +89,7 @@ function runPython(code, fail) {
     fail(`Python lỗi:\n${result.error?.message ?? result.stderr}`)
     return undefined
   }
-  if (result.stderr) fail(`Python in cảnh báo:\n${result.stderr}`)
+  if (result.stderr && !allowStderr) fail(`Python in cảnh báo:\n${result.stderr}`)
   return result.stdout.trimEnd()
 }
 
@@ -121,13 +127,16 @@ for (const slug of slugs) {
       for (const line of node.value.split('\n')) {
         if ([...line].length > MAX_CODE_COLUMNS) fail(`dòng code dài quá ${MAX_CODE_COLUMNS} ký tự: ${line.trim()}`)
       }
-      if (/(^|\s)no-run(\s|$)/.test(node.meta ?? '')) {
+      if (!runsPython) return
+      const next = parent.children[index + 1]
+      const hasOutput = next?.type === 'code' && next.lang === 'output'
+      const noRun = /(^|\s)no-run(\s|$)/.test(node.meta ?? '')
+      if (noRun && !(allPython && hasOutput)) {
         total.skipped += 1
         return
       }
-      const actual = runPython(node.value, fail)
-      const next = parent.children[index + 1]
-      if (next?.type !== 'code' || next.lang !== 'output') return fail(`khối "${node.meta}" thiếu output`)
+      if (!hasOutput) return fail(`khối "${node.meta}" thiếu output`)
+      const actual = runPython(node.value, fail, noRun)
       if (actual === undefined || actual === next.value) return
       if (!write) return fail(`output của khối ${node.meta} khác lần chạy thật:\n${actual}`)
       const before = '```python ' + node.meta + '\n' + node.value + '\n```\n\n```output\n'
@@ -141,6 +150,7 @@ for (const slug of slugs) {
   for (const kind of ['video', 'quiz', 'solution']) if (!kinds.has(kind)) fail(`thiếu khối ${kind}`)
   if (words < MIN_WORDS) fail(`mới có ${words} từ`)
   if (write) writeFileSync(path, source)
+  total.words += words
   console.log(`${slug}: ${words} từ`)
 }
 
@@ -149,4 +159,5 @@ console.log(
   `${slugs.length} bài, ${total.formulas} công thức, ${total.ran} khối Python đã chạy, ${total.skipped} khối no-run bỏ qua, ` +
     `${total.questions} câu quiz, ${failures} lỗi`,
 )
+if (args.includes('--json')) console.log(JSON.stringify({ ...total, failures }))
 process.exitCode = failures > 0 ? 1 : 0

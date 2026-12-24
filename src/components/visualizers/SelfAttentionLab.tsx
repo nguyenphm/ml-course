@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { attend, attentionScores, D_K, entropy, softmax } from '../../lib/viz/attention'
 import { sentences } from '../../lib/viz/sentences'
+import { ScrollArea } from '../ScrollArea'
 import { Choices, Insight, Slider, Stats, Toggle } from './kit/controls'
 import { fixed } from './kit/format'
 import { useWidth } from './kit/hooks'
@@ -156,7 +157,7 @@ export default function SelfAttentionLab() {
         <p className="mb-2 text-sm">
           Phép tính cho query “{tokens[row]!.text}” và key có điểm cao nhất, “{tokens[top]!.text}”
         </p>
-        <div className="overflow-x-auto">
+        <ScrollArea label="Bảng" className="overflow-x-auto">
           <table className="w-full text-sm tabular-nums">
             <thead>
               <tr className="text-left text-muted">
@@ -175,7 +176,7 @@ export default function SelfAttentionLab() {
               <VectorRow name="Đầu ra Σ αⱼvⱼ" values={attend(active, tokens)} strong />
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         <p className="mt-2 text-sm">
           q · k / √{D_K} = {fixed(scores[row]![top]! * Math.sqrt(D_K))} / {Math.sqrt(D_K)} = {fixed(scores[row]![top]!)}
         </p>

@@ -1,11 +1,13 @@
 # Tiến độ dự án
 
+**Toàn dự án: COMPLETE.** Số liệu hậu kiểm và những phần chưa kiểm tra được: [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md).
+
 | Phase | Trạng thái | Prompt |
 |---|---|---|
 | 1. Scaffold, kiến trúc và layout | **DONE** | `docs/prompts/phase-1-scaffold.md` |
 | 2. 7 visualizer và trang Playground | **DONE** | `docs/prompts/phase-2-visualizers.md` |
 | 3. Nội dung 6 module | **DONE** **[Module 0 = DONE] [Module 1 = DONE] [Module 2 = DONE] [Module 3 = DONE] [Module 4 = DONE] [Module 5 = DONE]** | `docs/prompts/phase-3-module-content.md` |
-| 4. Hậu kiểm 5 lớp | Chưa bắt đầu | `docs/prompts/phase-4-verification.md` |
+| 4. Hậu kiểm 5 lớp | **DONE** | `docs/prompts/phase-4-verification.md` |
 
 Chỉ đánh dấu khi tiêu chí đã chạy thật và đạt.
 
@@ -53,16 +55,16 @@ Cách viết: `docs/content-format.md`. Mỗi bài đủ 6 phần, tối thiểu
 
 Với từng module: `npx tsc --noEmit` 0 lỗi, mọi công thức qua `katex.renderToString` 0 lỗi, mọi snippet Python đã chạy thử. Hai điều kiện sau kiểm tra bằng `npm run check:lessons`.
 
-Khối `no-run` dùng PyTorch và XGBoost trong Module 1, 2, 3 và 4 đã chạy riêng bằng PyTorch 2.15.0 (CPU) và XGBoost 3.4.2, khớp output. Khối `no-run` của Module 5 đã chạy riêng bằng MLflow 3.19.0, PyTorch 2.15.0, ONNX Runtime 1.32.0 và FastAPI 0.168.4; phần DVC chạy bằng DVC 3.67.1. Chưa chạy thật: `Dockerfile` (bài 5.3) và workflow CI mẫu (bài 5.2).
+Khối `no-run` dùng PyTorch và XGBoost trong Module 1, 2, 3 và 4 đã chạy riêng bằng PyTorch 2.15.0 (CPU) và XGBoost 3.4.2, khớp output. Khối `no-run` của Module 5 đã chạy riêng bằng MLflow 3.19.0, PyTorch 2.15.0, ONNX Runtime 1.32.0 và FastAPI 0.168.4; phần DVC chạy bằng DVC 3.67.1. Phase 4 đã build và chạy thật `Dockerfile` (bài 5.3). Workflow CI mẫu (bài 5.2) mới qua `actionlint`, chưa chạy trên GitHub.
 
 Mọi video đang dùng `searchQuery`, chưa có `youtubeId`: môi trường soạn bài không truy cập được youtube.com để xác nhận ID.
 
 ## Phase 4: Hậu kiểm
 
-- [ ] `scripts/verify-all.mjs` và lệnh `npm run verify`
-- [ ] Lớp 1: build, type safety, base path của GitHub Pages
-- [ ] Lớp 2: nội dung và công thức KaTeX
-- [ ] Lớp 3: code Python và đối soát 6 công thức trọng yếu
-- [ ] Lớp 4: link nội bộ và video
-- [ ] Lớp 5: Playwright trên mọi route, desktop và mobile
-- [ ] `VERIFICATION_REPORT.md`
+- [x] `scripts/verify-all.mjs` và lệnh `npm run verify`
+- [x] Lớp 1: build, type safety, base path của GitHub Pages
+- [x] Lớp 2: nội dung và công thức KaTeX
+- [x] Lớp 3: code Python và đối soát 6 công thức trọng yếu
+- [x] Lớp 4: link nội bộ và video
+- [x] Lớp 5: Playwright trên mọi route, desktop và mobile
+- [x] `VERIFICATION_REPORT.md`

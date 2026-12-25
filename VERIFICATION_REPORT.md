@@ -3,15 +3,15 @@
 Bảng dưới do `npm run verify` tự ghi. Các phần sau bảng viết tay.
 
 <!-- verify:start -->
-Chạy lúc 2026-12-25 13:36 UTC bằng `npm run verify`.
+Chạy lúc 2026-12-25 13:47 UTC bằng `npm run verify`.
 
 | Lớp | Kết quả | Số liệu |
 |---|---|---|
 | 1. Build, type safety, GitHub Pages | **PASS** | lỗi TypeScript: 0<br>bản build thành công: 2/2<br>địa chỉ file tĩnh trong HTML và CSS: 194 |
-| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 50/50<br>từ trong bài học: 87748<br>công thức KaTeX: 6205<br>câu quiz: 199<br>bài tập code: 136<br>bài toán có lời giải: 231<br>thẻ công thức: 289<br>thuật ngữ: 353<br>link nội bộ: 363<br>notebook cho Colab khớp với bài học: đạt |
-| 3. Python và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 324<br>khối đã chạy và khớp output: 283<br>khối `no-run` không chạy trong lệnh này: 41<br>bài tập code có lời giải đạt mọi test: 136<br>phép đối soát của 6 công thức: 29/29<br>unit test: 35 |
+| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 50/50<br>từ trong bài học: 88386<br>công thức KaTeX: 6207<br>câu quiz: 199<br>bài tập code: 136<br>bài toán có lời giải: 231<br>thẻ công thức: 289<br>thuật ngữ: 357<br>link nội bộ: 369<br>notebook cho Colab khớp với bài học: đạt |
+| 3. Python và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 325<br>khối đã chạy và khớp output: 284<br>khối `no-run` không chạy trong lệnh này: 41<br>bài tập code có lời giải đạt mọi test: 136<br>phép đối soát của 6 công thức: 29/29<br>unit test: 35 |
 | 4. Video và link ngoài | **PASS** | video trong bài học: 253<br>khóa học trọn bộ: 41<br>địa chỉ YouTube đã xác nhận nhúng được: 284/284<br>nguồn học thêm mở được từ máy này: 0/52 |
-| 5. E2E bằng Playwright | **PASS** | lượt mở trang: 711<br>link kiểm tra trên trang: 69147<br>lượt trả lời quiz: 597<br>ảnh đã tải: 132<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 15<br>chức năng cần Python thật: 6 |
+| 5. E2E bằng Playwright | **PASS** | lượt mở trang: 711<br>link kiểm tra trên trang: 69195<br>lượt trả lời quiz: 597<br>ảnh đã tải: 132<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 15<br>chức năng cần Python thật: 6 |
 <!-- verify:end -->
 
 ## Đối soát 6 công thức trọng yếu
@@ -31,7 +31,7 @@ Chạy lúc 2026-12-25 13:36 UTC bằng `npm run verify`.
 
 ## Chạy bằng Pyodide thật
 
-`npm run check:browser` bấm nút Chạy ở cả 283 khối code trong bài và nộp 136 lời giải mẫu, trong Chromium với Pyodide 314.0.8 tải từ jsDelivr. Lần chạy cuối trên bản này: 0 chỗ sai khác. Khối gradient boosting tự viết của bài 2.6 được phép lệch ở vài dòng, vì các cách chia hòa nhau và sai số làm tròn quyết định; bài đã ghi chú.
+`npm run check:browser` bấm nút Chạy ở cả 284 khối code trong bài và nộp 136 lời giải mẫu, trong Chromium với Pyodide 314.0.8 tải từ jsDelivr. Lần chạy cuối trên bản này: 0 chỗ sai khác. Khối gradient boosting tự viết của bài 2.6 được phép lệch ở vài dòng, vì các cách chia hòa nhau và sai số làm tròn quyết định; bài đã ghi chú.
 
 ## Lỗi bộ kiểm tra bắt được trong đợt nâng cấp
 
@@ -52,7 +52,9 @@ Chạy lúc 2026-12-25 13:36 UTC bằng `npm run verify`.
 - **Khối cần PyTorch, XGBoost, MLflow, ONNX Runtime:** cả 33 khối `no-run` có output đã chạy lại trên bản này bằng PyTorch 2.15.0 (CPU, 4 luồng), XGBoost 3.5.0, MLflow 3.19.0 và ONNX Runtime 1.32.0, khớp output. Khi chạy 1 hoặc 2 luồng thì ba khối huấn luyện của bài 3.3 và 3.4 ra số hơi khác; bài đã ghi chú. Kết luận của ví dụ mạng 40 lớp được thử lại với 8 seed.
 - **Khối `no-run` không có output:** `serve.py` của bài 5.3 chạy đúng với mô hình do `export.py` bản này xuất ra, đầu vào sai trả 422; `Dockerfile` của bài không đổi từ lần build thật ở Phase 4. Hai khối còn lại chỉ để minh họa.
 - **Đoạn trích của bài 5.5** được so từng ký tự với file trong `capstone/`. Dịch vụ này đã huấn luyện, chạy test, đóng gói Docker và đo tải thật.
-- **Notebook:** cả 50 file đã chạy trọn từ đầu tới cuối trong Jupyter. Sau lần đó chỉ có câu chữ thay đổi.
+- **Notebook:** cả 50 file đã chạy trọn từ đầu tới cuối trong Jupyter, không ô nào lỗi, trừ 2 ô `input()` cần người ngồi gõ. File nào đổi code sau lần đó thì đã chạy lại. Một số ít con số lệch ở chữ số cuối vì Colab và Jupyter dùng phiên bản thư viện mới hơn.
+- **Báo cáo review nội dung:** đối chiếu từng mục với bài hiện tại. Phần cuối cùng được bổ sung là hiệu chuẩn xác suất ở bài 5.1.
+- **Kiểm tra tự động trên GitHub:** mỗi pull request chạy lớp 1, 2 và 3 bằng `.github/workflows/check.yml`. Đã tập dượt đúng các bước đó trong một bản clone sạch, với Python chỉ có năm thư viện ghi trong file.
 - **Xem bằng mắt:** đủ 50 bài và mọi trang khác ở 1280px; các trang chính và một số bài ở 390px, cả nền tối lẫn nền sáng.
 - **Đường dẫn có dấu cách và chữ có dấu:** build, test, kiểm tra nội dung và lớp 5 chạy được trong một thư mục như vậy, trên Linux.
 

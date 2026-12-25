@@ -1,0 +1,388 @@
+## Trực giác
+
+Bạn mở quán cà phê và muốn biết trước vài điều. Trong 100 khách, bao nhiêu người gọi thêm bánh? Giờ tới có mấy khách bước vào? Khách kế tiếp phải chờ bao lâu mới tới? Một ly đong tay nặng lệch bao nhiêu gam?
+
+Không ai trả lời được chính xác. Nhưng mỗi câu có một **hình dạng** riêng: số nào hay gặp, số nào hiếm, có bị lệch về một phía không. Hình dạng đó gọi là **phân phối xác suất** (probability distribution).
+
+Điều hay là chỉ cần khoảng nửa tá hình dạng là mô tả được phần lớn mọi thứ quanh ta. Nhận ra "à, đây là kiểu Poisson" thì bạn có ngay trung bình, độ dao động, và cách tính những câu như "xác suất có hơn 20 khách là bao nhiêu". Chọn sai hình dạng thì mọi con số phía sau đều sai theo.
+
+Trong ML, chọn phân phối chính là chọn hàm loss. Giả định sai số có dạng chuẩn thì ra bình phương sai số. Giả định đáp án là có hoặc không thì ra cross-entropy. Bài [MLE và MAP](/lesson/uoc-luong-mle-va-map) sẽ nói rõ mối liên hệ này.
+
+```video
+{
+  "title": "Phân phối chuẩn là gì? Tại sao các phân phối khác chưa \"chuẩn\"?",
+  "source": "Bài Học 10 Phút",
+  "youtubeId": "hRbPKMFK9Ns",
+  "searchQuery": "Bài Học 10 Phút Phân phối chuẩn là gì Tại sao các phân phối khác chưa chuẩn",
+  "length": "6:23",
+  "lang": "vi",
+  "note": "Phân phối chuẩn là gì và vì sao gọi là \"chuẩn\", sáu phút tiếng Việt."
+}
+```
+
+## Nền tảng toán học
+
+### Rời rạc và liên tục
+
+**Biến ngẫu nhiên** (random variable) $X$ là một con số mà giá trị phụ thuộc vào may rủi.
+
+- **Rời rạc:** đếm được, như số khách. Mô tả bằng **hàm khối xác suất** $P(X = k)$, tổng mọi giá trị bằng 1.
+- **Liên tục:** đo được, như thời gian chờ. Mô tả bằng **hàm mật độ** $p(x)$, diện tích dưới đường cong bằng 1. Xác suất rơi đúng vào một điểm là 0, chỉ có xác suất rơi vào một khoảng.
+
+Cả hai loại đều có **hàm phân phối tích lũy** $F(x) = P(X \le x)$, đi từ 0 lên 1. Nhờ nó, xác suất rơi vào khoảng $(a, b]$ là $F(b) - F(a)$.
+
+Hai con số tóm tắt mọi phân phối:
+
+$$
+\mathbb{E}[X] = \mu
+\qquad
+\operatorname{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big] = \mathbb{E}[X^2] - \mu^2 = \sigma^2
+$$
+
+Kỳ vọng $\mu$ là trung bình về lâu dài. Phương sai $\sigma^2$ đo độ dao động. Căn bậc hai của nó, $\sigma$, là **độ lệch chuẩn**, cùng đơn vị với $X$ nên dễ hình dung hơn.
+
+### Sáu phân phối gặp nhiều nhất
+
+**Bernoulli** $(p)$: một lần thử có hoặc không. Khách có gọi bánh không, thư này có phải rác không.
+
+$$
+\begin{gathered}
+P(X = 1) = p, \qquad P(X = 0) = 1 - p \\
+\mathbb{E}[X] = p, \qquad \operatorname{Var}(X) = p(1-p)
+\end{gathered}
+$$
+
+**Nhị thức** (binomial) $(n, p)$: số lần "có" trong $n$ lần thử độc lập. Trong 100 khách, bao nhiêu người gọi bánh.
+
+$$
+\begin{gathered}
+P(X = k) = \binom{n}{k} p^k (1-p)^{n-k} \\
+\mathbb{E}[X] = np, \qquad \operatorname{Var}(X) = np(1-p)
+\end{gathered}
+$$
+
+Đọc công thức: chọn xem $k$ lần "có" nằm ở đâu, nhân với xác suất của một dãy cụ thể như vậy.
+
+**Poisson** $(\lambda)$: số sự kiện trong một khoảng thời gian, khi chúng xảy ra độc lập với tốc độ trung bình $\lambda$. Số khách mỗi giờ, số lỗi mỗi ngày.
+
+$$
+P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}
+\qquad \mathbb{E}[X] = \operatorname{Var}(X) = \lambda
+$$
+
+Kỳ vọng **bằng** phương sai là dấu hiệu nhận dạng rất tiện. Đếm thử dữ liệu của bạn mà thấy phương sai lớn gấp nhiều lần trung bình thì không phải Poisson.
+
+**Đều** (uniform) $(a, b)$: mọi giá trị trong đoạn có khả năng như nhau. Mật độ $\frac{1}{b-a}$, kỳ vọng $\frac{a+b}{2}$, phương sai $\frac{(b-a)^2}{12}$.
+
+**Mũ** (exponential) $(\lambda)$: thời gian chờ tới sự kiện kế tiếp, khi các sự kiện theo kiểu Poisson.
+
+$$
+p(x) = \lambda e^{-\lambda x} \;\; (x \ge 0)
+\qquad \mathbb{E}[X] = \frac{1}{\lambda}
+\qquad P(X > t) = e^{-\lambda t}
+$$
+
+Nó **không có trí nhớ**: đã chờ 10 phút rồi thì thời gian phải chờ thêm vẫn có phân phối y như lúc mới bắt đầu.
+
+**Chuẩn** (normal, Gaussian) $\mathcal{N}(\mu, \sigma^2)$: hình cái chuông đối xứng, là kết quả của rất nhiều tác động nhỏ cộng lại.
+
+$$
+p(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)
+$$
+
+Phần trong dấu $\exp$ nói rằng xác suất giảm theo **bình phương** khoảng cách tới trung tâm, còn phân số đứng trước chỉ để diện tích bằng 1. Quy tắc nhẩm: khoảng 68% nằm trong $\mu \pm \sigma$, 95% trong $\mu \pm 2\sigma$, 99,7% trong $\mu \pm 3\sigma$.
+
+### Chuẩn hóa: đưa về cùng một thước
+
+$$
+z = \frac{x - \mu}{\sigma} \tag{1}
+$$
+
+**z-score** cho biết giá trị cách trung bình mấy độ lệch chuẩn. Bạn được 8 điểm Toán (trung bình 6, lệch chuẩn 1) và 9 điểm Văn (trung bình 8, lệch chuẩn 2). Môn nào giỏi hơn so với cả lớp? Toán có $z = 2$, Văn có $z = 0{,}5$. Toán.
+
+Nếu $X \sim \mathcal{N}(\mu, \sigma^2)$ thì $z \sim \mathcal{N}(0, 1)$. Chuẩn hóa đặc trưng trước khi huấn luyện chính là công thức (1).
+
+### Định lý giới hạn trung tâm
+
+Lấy $n$ giá trị độc lập từ **bất kỳ** phân phối nào có trung bình $\mu$ và phương sai $\sigma^2$ hữu hạn. Tính trung bình của chúng. Khi $n$ lớn dần:
+
+$$
+\bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i \;\approx\; \mathcal{N}\!\left(\mu, \frac{\sigma^2}{n}\right) \tag{2}
+$$
+
+Phân phối gốc méo mó cỡ nào cũng được, trung bình của nhiều mẫu vẫn ra hình chuông. Đây là lý do phân phối chuẩn có mặt khắp nơi, và là nền của mọi khoảng tin cậy ở [bài thống kê](/lesson/thong-ke-suy-luan).
+
+### Hai biến cùng lúc: hiệp phương sai và tương quan
+
+$$
+\operatorname{Cov}(X, Y) = \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big]
+\qquad
+\rho = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y} \in [-1, 1]
+$$
+
+Dương nghĩa là hai biến hay cùng cao cùng thấp, âm nghĩa là cái này cao thì cái kia thấp. **Tương quan** $\rho$ là hiệp phương sai đã bỏ đơn vị.
+
+Hai công thức cộng cần nhớ. Kỳ vọng của tổng luôn bằng tổng kỳ vọng. Phương sai thì phải thêm phần chung:
+
+$$
+\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)
+$$
+
+Với $d$ biến, gom mọi hiệp phương sai vào ma trận $\boldsymbol{\Sigma}$ $(d \times d)$, trong đó $\boldsymbol{\Sigma}_{ij} = \operatorname{Cov}(X_i, X_j)$. **Phân phối chuẩn nhiều chiều** với trung bình $\boldsymbol{\mu}$ $(d)$ có mật độ
+
+$$
+p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \lvert\boldsymbol{\Sigma}\rvert}}
+\exp\!\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)
+$$
+
+So với bản một chiều: $\sigma^2$ được thay bằng $\boldsymbol{\Sigma}$, phép chia được thay bằng nghịch đảo. Các đường đồng mức của nó là hình elip, trục của elip là vector riêng của $\boldsymbol{\Sigma}$. Bài về PCA sẽ dùng đúng ý này.
+
+## Trực quan hóa và video
+
+![Sáu ô, mỗi ô một phân phối: nhị thức, Poisson, đều, mũ, chuẩn, và ô cuối là định lý giới hạn trung tâm: trung bình của 1, 5 và 30 giá trị lấy từ phân phối mũ, càng nhiều giá trị càng giống hình chuông.](/images/cac-phan-phoi.svg)
+
+Nhìn hình rồi tự gán câu chuyện cho từng ô: số bánh bán được trên 20 khách, số khách mỗi giờ, thời điểm xe buýt tới, thời gian chờ khách kế tiếp, trọng lượng ly cà phê. Ô cuối cho thấy phân phối mũ lệch hẳn về một bên, vậy mà trung bình của 30 giá trị đã gần đối xứng.
+
+```video
+{
+  "title": "Binomial distributions | Probabilities of probabilities, part 1",
+  "source": "3Blue1Brown",
+  "youtubeId": "8idr1WZ1A7Q",
+  "searchQuery": "3Blue1Brown Binomial distributions Probabilities of probabilities, part 1",
+  "length": "12:34",
+  "lang": "en",
+  "note": "Phân phối nhị thức qua câu hỏi: nên tin người bán có 10 đánh giá tốt hay 200 đánh giá?"
+}
+```
+
+```video
+{
+  "title": "But what is the Central Limit Theorem?",
+  "source": "3Blue1Brown",
+  "youtubeId": "zeJD6dqJ5lo",
+  "searchQuery": "3Blue1Brown But what is the Central Limit Theorem",
+  "length": "31:15",
+  "lang": "en",
+  "note": "Định lý giới hạn trung tâm bằng hình động tuyệt đẹp."
+}
+```
+
+```video
+{
+  "title": "Định lý giới hạn trung tâm (Central Limit Theorem) | Phân Tích Thống Kê 12 | Learn to do SCIENCE",
+  "source": "Learn to do SCIENCE",
+  "youtubeId": "Lf-xdLt_DPI",
+  "searchQuery": "Learn to do SCIENCE Định lý giới hạn trung tâm (Central Limit Theorem) Phân Tích Thống Kê 12 Learn to do SCIENCE",
+  "length": "21:34",
+  "lang": "vi",
+  "note": "Định lý giới hạn trung tâm giải thích chậm bằng tiếng Việt, có ví dụ nghiên cứu."
+}
+```
+
+```video
+{
+  "title": "An Introduction to the Poisson Distribution",
+  "source": "jbstatistics",
+  "youtubeId": "jmqZG6roVqU",
+  "searchQuery": "jbstatistics An Introduction to the Poisson Distribution",
+  "length": "9:03",
+  "lang": "en",
+  "note": "Phân phối Poisson và điều kiện để dùng nó."
+}
+```
+
+```video
+{
+  "title": "Multivariate Normal (Gaussian) Distribution Explained",
+  "source": "DataMListic",
+  "youtubeId": "UVvuwv-ne1I",
+  "searchQuery": "DataMListic Multivariate Normal (Gaussian) Distribution Explained",
+  "length": "7:08",
+  "lang": "en",
+  "note": "Phân phối chuẩn nhiều chiều và ý nghĩa của ma trận hiệp phương sai."
+}
+```
+
+## Code thực hành
+
+### Công thức đối chiếu với mô phỏng
+
+```python title="Poisson: công thức và mô phỏng"
+import math
+import numpy as np
+
+rng = np.random.default_rng(0)
+lam = 12                                       # trung bình 12 khách mỗi giờ
+
+
+def poisson(k: int, lam: float) -> float:
+    return lam**k * math.exp(-lam) / math.factorial(k)
+
+
+khach = rng.poisson(lam, size=200_000)
+print(f"Trung bình {khach.mean():.2f}, phương sai {khach.var():.2f}")
+
+hon_20 = 1 - sum(poisson(k, lam) for k in range(21))
+print(f"P(hơn 20 khách): công thức {hon_20:.4f},"
+      f" mô phỏng {(khach > 20).mean():.4f}")
+```
+
+```output
+Trung bình 11.99, phương sai 11.99
+P(hơn 20 khách): công thức 0.0116, mô phỏng 0.0116
+```
+
+Trung bình 12 khách mà có giờ lên tới hơn 20 khách thì có cần thuê thêm người không? Giờ bạn có con số để quyết định: chuyện đó xảy ra khoảng 1% số giờ.
+
+### Giới hạn trung tâm và mẫu chuẩn nhiều chiều
+
+```python title="Trung bình của phân phối méo vẫn thành hình chuông"
+import numpy as np
+
+rng = np.random.default_rng(0)
+for n in (1, 5, 30, 200):
+    tb = rng.exponential(1.0, size=(50_000, n)).mean(axis=1)
+    lech = ((tb - tb.mean()) ** 3).mean() / tb.std() ** 3
+    trong = (np.abs(tb - 1) < 1 / np.sqrt(n)).mean()
+    print(f"n = {n:>3}: độ lệch {lech:4.2f},"
+          f" {trong:.1%} nằm trong 1 độ lệch chuẩn")
+```
+
+```output
+n =   1: độ lệch 2.02, 86.3% nằm trong 1 độ lệch chuẩn
+n =   5: độ lệch 0.89, 69.6% nằm trong 1 độ lệch chuẩn
+n =  30: độ lệch 0.37, 68.9% nằm trong 1 độ lệch chuẩn
+n = 200: độ lệch 0.14, 68.3% nằm trong 1 độ lệch chuẩn
+```
+
+Độ lệch (skewness) bằng 0 khi đối xứng, và tỉ lệ cuối tiến về con số 68% của phân phối chuẩn.
+
+```python title="Lấy mẫu chuẩn nhiều chiều từ số ngẫu nhiên thường"
+import numpy as np
+
+rng = np.random.default_rng(0)
+mu = np.array([165.0, 60.0])                    # chiều cao, cân nặng
+Sigma = np.array([[49.0, 42.0], [42.0, 81.0]])  # (2, 2)
+
+L = np.linalg.cholesky(Sigma)                   # Sigma = L L^T
+z = rng.normal(size=(100_000, 2))               # các biến độc lập N(0, 1)
+x = mu + z @ L.T                                # (100000, 2)
+
+print("Trung bình:", x.mean(axis=0).round(1))
+print("Hiệp phương sai:\n", np.cov(x, rowvar=False).round(0))
+print("Tương quan:", np.corrcoef(x, rowvar=False)[0, 1].round(2))
+```
+
+```output
+Trung bình: [165.  60.]
+Hiệp phương sai:
+ [[49. 42.]
+ [42. 81.]]
+Tương quan: 0.66
+```
+
+Nhân với $\mathbf{L}$ là kéo giãn và nghiêng đám mây tròn thành elip. Mô hình sinh ảnh cũng bắt đầu từ nhiễu $\mathcal{N}(0, 1)$ rồi biến đổi dần như vậy, chỉ là phép biến đổi phức tạp hơn nhiều.
+
+## Bẫy thường gặp trong production
+
+**1. Mặc định mọi thứ là phân phối chuẩn.** Thu nhập, lượt xem, giá trị đơn hàng, độ trễ của máy chủ đều có **đuôi dài**: phần lớn nhỏ, vài cái khổng lồ. Trung bình bị vài giá trị đó kéo lên. Với độ trễ, hãy báo cáo phân vị 50, 95 và 99 thay vì trung bình và độ lệch chuẩn. Với tiền, thử lấy log trước.
+
+```python title="Trung bình nói dối khi đuôi dài"
+import numpy as np
+
+ms = np.random.default_rng(0).lognormal(mean=3.5, sigma=1.0, size=100_000)
+p50, p95, p99 = np.percentile(ms, [50, 95, 99])
+print(f"Trung bình {ms.mean():.0f} ms, trung vị {p50:.0f} ms")
+print(f"p95 {p95:.0f} ms, p99 {p99:.0f} ms")
+print(f"Chậm hơn trung bình: {(ms > ms.mean()).mean():.0%} số lần gọi")
+```
+
+```output
+Trung bình 55 ms, trung vị 33 ms
+p95 170 ms, p99 341 ms
+Chậm hơn trung bình: 31% số lần gọi
+```
+
+**2. Hiểu nhầm mật độ là xác suất.** Mật độ có thể lớn hơn 1. Nó chỉ thành xác suất sau khi nhân với bề rộng của khoảng. Thấy `norm.pdf(...)` trả về 3,9 đừng vội đi tìm lỗi.
+
+**3. Tương quan bằng 0 mà vẫn phụ thuộc.** Tương quan chỉ đo quan hệ **theo đường thẳng**. Nếu $X$ đối xứng quanh 0 và $Y = X^2$ thì tương quan bằng 0 dù biết $X$ là biết chắc $Y$. Loại bỏ đặc trưng chỉ vì tương quan thấp có thể vứt đi thông tin quý. Hãy vẽ biểu đồ.
+
+**4. Chia cho $n$ hay $n - 1$?** `np.var` và `np.std` chia cho $n$, còn pandas `.var()` và `.std()` chia cho $n - 1$. Tính cùng một cột bằng hai thư viện ra hai số khác nhau là vì vậy. Với mẫu, $n - 1$ cho ước lượng không lệch, ghi `ddof=1` trong NumPy. Dữ liệu lớn thì khác biệt không đáng kể, nhưng phải thống nhất giữa lúc huấn luyện và lúc chạy thật.
+
+## Kiểm tra hiểu bài
+
+```quiz id="phan-phoi"
+[
+  {
+    "id": "chon-phan-phoi",
+    "prompt": "Muốn mô hình hóa **số** cuộc gọi tới tổng đài trong một phút. Bắt đầu từ phân phối nào?",
+    "options": [
+      { "text": "Chuẩn, vì nó phổ biến nhất", "explanation": "Số cuộc gọi là số nguyên không âm, thường nhỏ, nên hình chuông liên tục không hợp." },
+      { "text": "Mũ", "explanation": "Phân phối mũ mô tả thời gian giữa hai cuộc gọi, không phải số cuộc gọi." },
+      { "text": "Poisson", "explanation": "Đúng. Đếm sự kiện độc lập trong một khoảng thời gian. Nhớ kiểm tra phương sai có gần bằng trung bình không.", "correct": true },
+      { "text": "Bernoulli", "explanation": "Bernoulli chỉ có hai kết quả là 0 và 1." }
+    ]
+  },
+  {
+    "id": "cong-phuong-sai",
+    "prompt": "Tổng của 100 biến độc lập, mỗi biến có độ lệch chuẩn 2. Độ lệch chuẩn của tổng là?",
+    "options": [
+      { "text": "200", "explanation": "Phương sai cộng với nhau, còn độ lệch chuẩn thì không." },
+      { "text": "20", "explanation": "Đúng. Phương sai của tổng là 100 × 4 = 400, lấy căn được 20.", "correct": true },
+      { "text": "2", "explanation": "Đó là của một biến." },
+      { "text": "0,2", "explanation": "Đó là độ lệch chuẩn của **trung bình** 100 biến." }
+    ]
+  },
+  {
+    "id": "z-score",
+    "prompt": "Chiều cao có trung bình 165 cm, độ lệch chuẩn 7 cm, gần chuẩn. Khoảng bao nhiêu phần trăm người cao hơn 179 cm?",
+    "options": [
+      { "text": "5%", "explanation": "5% là cả hai đuôi cộng lại, tính cả người thấp dưới 151 cm." },
+      { "text": "2,5%", "explanation": "Đúng. 179 là $z = 2$. Ngoài hai độ lệch chuẩn có 5%, chia đều hai bên.", "correct": true },
+      { "text": "16%", "explanation": "Đó là phần cao hơn một độ lệch chuẩn." },
+      { "text": "32%", "explanation": "Đó là cả hai đuôi ngoài một độ lệch chuẩn." }
+    ]
+  },
+  {
+    "id": "clt",
+    "prompt": "Thời gian một yêu cầu có phân phối lệch rất mạnh. Trung bình của mỗi nhóm 500 yêu cầu có dạng gì?",
+    "options": [
+      { "text": "Lệch y như phân phối gốc", "explanation": "Trung bình của nhiều giá trị làm hình dạng gốc mờ đi." },
+      { "text": "Gần phân phối chuẩn, tập trung quanh trung bình thật", "explanation": "Đúng, theo định lý giới hạn trung tâm, miễn là phương sai hữu hạn.", "correct": true },
+      { "text": "Đều", "explanation": "Không có cơ chế nào tạo ra phân phối đều ở đây." },
+      { "text": "Không biết được gì", "explanation": "Định lý giới hạn trung tâm áp dụng cho mọi phân phối có phương sai hữu hạn." }
+    ]
+  }
+]
+```
+
+**Bài tập nhỏ.** Trung bình cứ 4 phút có một khách vào quán. Bạn vừa đi rửa tay 3 phút. Xác suất có ít nhất một khách phải chờ là bao nhiêu? Tính bằng hai cách: phân phối mũ và phân phối Poisson.
+
+````solution
+Tốc độ là $\frac{1}{4}$ khách mỗi phút.
+
+- **Mũ:** không có ai tới trong 3 phút nghĩa là thời gian chờ lớn hơn 3, xác suất $e^{-3/4}$.
+- **Poisson:** trong 3 phút trung bình có $0{,}75$ khách, xác suất có 0 khách là $\frac{0{,}75^0 e^{-0{,}75}}{0!} = e^{-0{,}75}$.
+
+Hai cách trùng nhau, vì chúng là hai góc nhìn của cùng một quá trình.
+
+```python title="Kiểm tra bằng mô phỏng"
+import math
+import numpy as np
+
+rng = np.random.default_rng(0)
+print("Công thức:", round(1 - math.exp(-3 / 4), 3))
+print("Mũ:       ", (rng.exponential(4, 200_000) <= 3).mean().round(3))
+print("Poisson:  ", (rng.poisson(3 / 4, 200_000) >= 1).mean().round(3))
+```
+
+```output
+Công thức: 0.528
+Mũ:        0.53
+Poisson:   0.527
+```
+
+NumPy nhận tham số của phân phối mũ là **trung bình** (4), không phải tốc độ (1/4). Nhầm chỗ này rất phổ biến.
+````
+
+Bài tính tay: [bộ đề phân phối xác suất](/problems/phan-phoi). Bài sau đi ngược lại: có dữ liệu rồi, làm sao [đoán ra tham số](/lesson/uoc-luong-mle-va-map) của phân phối?

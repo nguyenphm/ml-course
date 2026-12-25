@@ -3,15 +3,15 @@
 Bảng dưới do `npm run verify` tự ghi. Các phần sau bảng viết tay.
 
 <!-- verify:start -->
-Chạy lúc 2026-12-25 02:34 UTC bằng `npm run verify`.
+Chạy lúc 2026-12-25 13:47 UTC bằng `npm run verify`.
 
 | Lớp | Kết quả | Số liệu |
 |---|---|---|
-| 1. Build, type safety, GitHub Pages | **PASS** | lỗi TypeScript: 0<br>bản build: 2<br>địa chỉ file tĩnh trong HTML và CSS: 194 |
-| 2. Nội dung và KaTeX | **PASS** | bài học: 28/28<br>từ: 68407<br>công thức KaTeX: 2576<br>câu quiz: 112 |
-| 3. Python và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 193<br>khối đã chạy và khớp output: 157<br>khối `no-run` không chạy trong lệnh này: 36<br>phép đối soát của 6 công thức: 29/29<br>test phần tính toán của visualizer: 11 |
-| 4. Link nội bộ và video | **PASS** | link nội bộ trong bài: 127<br>video: 77<br>YouTube ID đã xác nhận: 67/67<br>video dùng link tìm kiếm: 10 |
-| 5. E2E bằng Playwright | **PASS** | route: 37<br>lượt mở trang (2 bản build, 2 cỡ màn hình): 148<br>link kiểm tra trên trang: 16032<br>lượt trả lời quiz: 448<br>ảnh đã tải: 96<br>visualizer (desktop + mobile): 14<br>thao tác trên visualizer: 290<br>chức năng chung: 8<br>nút Chạy với Pyodide thật: đạt: output trong trình duyệt khớp kết quả mong đợi |
+| 1. Build, type safety, GitHub Pages | **PASS** | lỗi TypeScript: 0<br>bản build thành công: 2/2<br>địa chỉ file tĩnh trong HTML và CSS: 194 |
+| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 50/50<br>từ trong bài học: 88386<br>công thức KaTeX: 6207<br>câu quiz: 199<br>bài tập code: 136<br>bài toán có lời giải: 231<br>thẻ công thức: 289<br>thuật ngữ: 357<br>link nội bộ: 369<br>notebook cho Colab khớp với bài học: đạt |
+| 3. Python và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 325<br>khối đã chạy và khớp output: 284<br>khối `no-run` không chạy trong lệnh này: 41<br>bài tập code có lời giải đạt mọi test: 136<br>phép đối soát của 6 công thức: 29/29<br>unit test: 35 |
+| 4. Video và link ngoài | **PASS** | video trong bài học: 253<br>khóa học trọn bộ: 41<br>địa chỉ YouTube đã xác nhận nhúng được: 284/284<br>nguồn học thêm mở được từ máy này: 0/52 |
+| 5. E2E bằng Playwright | **PASS** | lượt mở trang: 711<br>link kiểm tra trên trang: 69195<br>lượt trả lời quiz: 597<br>ảnh đã tải: 132<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 15<br>chức năng cần Python thật: 6 |
 <!-- verify:end -->
 
 ## Đối soát 6 công thức trọng yếu
@@ -20,38 +20,48 @@ Chạy lúc 2026-12-25 02:34 UTC bằng `npm run verify`.
 
 | Công thức | Bài | Cách đối soát | Kết quả |
 |---|---|---|---|
-| Gradient descent, Adam | 1.6, (1), (2), (7) | Nghiệm đóng của hàm bậc hai; trung bình có trọng số tính trên toàn bộ lịch sử gradient | Khớp, sai lệch dưới 1e-10 |
+| Gradient descent, Adam | 1.10, (1), (2), (7) | Nghiệm đóng của hàm bậc hai; trung bình có trọng số tính trên toàn bộ lịch sử gradient | Khớp, sai lệch dưới 1e-10 |
 | Backpropagation | 3.1, (3) | Sai phân cho cả 4 nhóm tham số | Khớp, sai lệch dưới 1e-7 |
-| BCE, CE, log-sum-exp | 2.2, (3), (4), (6), (7), (8) | Định nghĩa trực tiếp, sai phân, logit bằng 1000 | Khớp, không tràn số |
-| Bayes, MAP | 1.4, (5), (6); 1.5, (7), (8), (9) | Phép đếm 99/1098, tìm đỉnh posterior trên lưới, gradient tại nghiệm ridge | Khớp |
+| BCE, CE, log-sum-exp | 2.2, (3), (4), (6) đến (9) | Định nghĩa trực tiếp, sai phân, logit bằng 1000 | Khớp, không tràn số |
+| Bayes, MAP | 1.12, (2), (3), (4); 1.14, (7), (8), (9) | Phép đếm 99/1098, tìm đỉnh posterior trên lưới, gradient tại nghiệm ridge | Khớp |
 | Scaled dot-product attention | 4.1, (2) đến (6) | Vòng lặp từng token, có và không có mask; phương sai của tích vô hướng; sai phân của softmax | Khớp |
 | Bộ nhớ KV-cache | 5.3, (6), (7) | Cộng số byte của tensor thật; Llama 3 8B: 128 KiB mỗi token, 1 GiB cho 8.192 token | Khớp |
 
-## Lỗi đã phát hiện và sửa
+Đáp án của bộ đề toán được tự chấm bằng chính bộ chấm của trang, và mọi đáp án dạng số đã được tính lại bằng Python khi soạn.
+
+## Chạy bằng Pyodide thật
+
+`npm run check:browser` bấm nút Chạy ở cả 284 khối code trong bài và nộp 136 lời giải mẫu, trong Chromium với Pyodide 314.0.8 tải từ jsDelivr. Lần chạy cuối trên bản này: 0 chỗ sai khác. Khối gradient boosting tự viết của bài 2.6 được phép lệch ở vài dòng, vì các cách chia hòa nhau và sai số làm tròn quyết định; bài đã ghi chú.
+
+## Lỗi bộ kiểm tra bắt được trong đợt nâng cấp
 
 | Lỗi | Cách sửa |
 |---|---|
-| Công thức, bảng và code dài cuộn ngang được bằng chuột nhưng không chắc tới được bằng bàn phím (axe-core báo 257 chỗ) | Thêm `src/components/ScrollArea.tsx`: khung chỉ nhận focus khi nội dung tràn. Lớp 5 nay kiểm tra điều này trên mọi trang |
-| Bài 4.2: "bỏ residual thì mô hình hai lớp học rất chậm" dựa trên một lần chạy và không lặp lại được (8,6% trong bài, 100% khi chạy lại) | Đo lại với 5 seed: 2 lớp thường vẫn học được, 4 lớp thì cả 5 lần đều hỏng. Đổi ví dụ sang 4 lớp, viết lại kết luận và ghi mức dao động theo seed |
-| Khối dùng scikit-learn in thêm cảnh báo `JsProxy.as_object_map() is deprecated` khi chạy trong trình duyệt | Tắt riêng cảnh báo này trong `src/lib/pyodide.worker.ts` |
-| 67 video chỉ có link tìm kiếm | Nhúng video đã xác nhận, đổi tiêu đề ở những chỗ chưa khớp với video thật |
-| Bài 3.3: số trong ví dụ mạng 20 lớp đổi theo số luồng CPU, người học có thể tưởng mình làm sai | Thêm một câu giải thích ngay dưới kết quả |
-| Phép đo tràn ngang trong prompt (`scrollWidth` so với `window.innerWidth`) luôn đạt khi giả lập điện thoại, vì `innerWidth` giãn theo trang | So với cỡ màn hình đã đặt. Đo lại: không trang nào tràn |
+| Trang Công thức sập trên Chrome mới: `scrollIntoView()` nay trả về Promise, và một effect đã trả luôn giá trị đó cho React | Không trả về gì từ effect; lớp 5 mở mọi trang bằng link tới từng mục |
+| Gõ nhanh vào ô tìm kiếm ngay khi mở bị mất vài chữ đầu | Ô nhập có sẵn trước khi dữ liệu tìm kiếm tải xong |
+| Khối code có `input()` không chạy được trong trình duyệt | Thêm ô nhập dữ liệu cho `input()`, điền sẵn câu trả lời mẫu |
+| NumPy trong trình duyệt nghịch đảo ma trận suy biến ra `nan` thay vì báo `LinAlgError` | Kiểm tra kết quả và báo lỗi như NumPy trên máy, trong `src/lib/python/worker.ts` |
+| Hai khối ra kết quả khác bản ghi vì Pyodide dùng `int32` | Ghi rõ `dtype` trong bài |
+| Công thức rộng hơn cột chữ trên laptop 1280px | Tách dòng, và bỏ khoảng trống thừa hai bên cột chữ |
+| Trang Video nói mọi video xem được tại chỗ, trong khi 10 bài giảng không cho nhúng | Sửa câu chữ, các video đó có link tìm trên YouTube |
 
-Bộ kiểm định cũng được thử ngược trên một bản sao có cài sẵn lỗi: placeholder, công thức sai cú pháp, link hỏng, ảnh thiếu, output sai, lỗi cú pháp Python, công thức attention sai, slider không phản ứng, nút Play gây lỗi, đường dẫn viết cứng, `console.error`, bảng tràn ngang. Mọi lỗi đều bị báo, riêng tràn ngang chỉ sau khi sửa phép đo ở trên.
+22 lỗi sản phẩm trong báo cáo giao diện, tính năng và cài đặt cũng đã sửa, trong đó có các lỗi làm `npm run verify` không chạy được trên Windows.
 
 ## Kiểm tra thêm, chạy riêng ngoài `npm run verify`
 
-- 33 trong 36 khối `no-run` có output đã chạy lại bằng PyTorch 2.15.0 (CPU), XGBoost 3.4.1, MLflow 3.19.0 và ONNX Runtime 1.32.0. 31 khối khớp output sau khi sửa bài 4.2. Hai khối lệch do máy: mạng 20 lớp của bài 3.3 (đã ghi chú trong bài) và `export.py` của bài 5.3, chỉ khác sai số làm tròn của ONNX (2e-07 so với 4e-07). Khi chạy 4 luồng, ví dụ AdamW của bài 3.3 lệch ở chữ số cuối.
-- Kết luận rút từ một lần huấn luyện mới được thử nhiều seed ở bài 4.2; các ví dụ PyTorch khác chỉ được chạy lại với đúng seed trong bài.
-- Ba khối không có output: `serve.py` (bài 5.3) đã chạy trong Docker; khối vẽ EDA (bài 0.3) chạy không lỗi; ví dụ "Cách viết làm sập máy" (bài 0.1) cố ý không chạy.
-- `Dockerfile` bài 5.3: build được, `/healthz` và `/predict` trả đúng như trong bài, đầu vào sai trả 422, không chạy bằng root. Image nền có thêm chứng chỉ của mạng nơi kiểm tra.
-- Nút Chạy: đã bấm cả 157 khối trong Chromium với Pyodide 314.0.8 tải từ jsDelivr. 156 khối khớp kết quả mong đợi. Khối còn lại, gradient boosting tự viết của bài 2.4, lệch từ chữ số thứ hai ở vài dòng vì các cách chia hòa nhau; bài đã ghi chú.
-- Video: 67 trong 77 video có YouTube ID, ID nào cũng trả về 200 từ oEmbed và đúng tiêu đề, đúng kênh.
+- **Khối cần PyTorch, XGBoost, MLflow, ONNX Runtime:** cả 33 khối `no-run` có output đã chạy lại trên bản này bằng PyTorch 2.15.0 (CPU, 4 luồng), XGBoost 3.5.0, MLflow 3.19.0 và ONNX Runtime 1.32.0, khớp output. Khi chạy 1 hoặc 2 luồng thì ba khối huấn luyện của bài 3.3 và 3.4 ra số hơi khác; bài đã ghi chú. Kết luận của ví dụ mạng 40 lớp được thử lại với 8 seed.
+- **Khối `no-run` không có output:** `serve.py` của bài 5.3 chạy đúng với mô hình do `export.py` bản này xuất ra, đầu vào sai trả 422; `Dockerfile` của bài không đổi từ lần build thật ở Phase 4. Hai khối còn lại chỉ để minh họa.
+- **Đoạn trích của bài 5.5** được so từng ký tự với file trong `capstone/`. Dịch vụ này đã huấn luyện, chạy test, đóng gói Docker và đo tải thật.
+- **Notebook:** cả 50 file đã chạy trọn từ đầu tới cuối trong Jupyter, không ô nào lỗi, trừ 2 ô `input()` cần người ngồi gõ. File nào đổi code sau lần đó thì đã chạy lại. Một số ít con số lệch ở chữ số cuối vì Colab và Jupyter dùng phiên bản thư viện mới hơn.
+- **Báo cáo review nội dung:** đối chiếu từng mục với bài hiện tại. Phần cuối cùng được bổ sung là hiệu chuẩn xác suất ở bài 5.1.
+- **Ảnh bìa video:** tải được cả 278 ảnh khác nhau từ máy chủ của YouTube. Mở trang Video trong Chromium thì hiện đủ 243 ảnh của video theo bài và 41 ảnh của khóa học.
+- **Kiểm tra tự động trên GitHub:** mỗi pull request chạy lớp 1, 2 và 3 bằng `.github/workflows/check.yml`. Đã tập dượt đúng các bước đó trong một bản clone sạch, với Python chỉ có năm thư viện ghi trong file.
+- **Xem bằng mắt:** đủ 50 bài và mọi trang khác ở 1280px; các trang chính và một số bài ở 390px, cả nền tối lẫn nền sáng.
+- **Đường dẫn có dấu cách và chữ có dấu:** build, test, kiểm tra nội dung và lớp 5 chạy được trong một thư mục như vậy, trên Linux.
 
 ## Chưa kiểm tra được
 
-- 10 video vẫn dùng link tìm kiếm: phần lớn là bài giảng Stanford và PyCon không cho nhúng, còn lại là video chưa tìm được bản khớp.
-- Workflow CI mẫu của bài 5.2 mới qua `actionlint`, chưa chạy trên GitHub. Phần DVC không chạy lại trong phase này.
-- Deploy thật lên GitHub Pages: chưa có, vì chưa merge vào `main`.
-- Chỉ thử trên Chromium, chưa thử Safari và Firefox.
+- Trang đã deploy và link mở bằng Google Colab: tới lúc viết báo cáo này, bản mới chưa được merge vào `main`.
+- 52 link ở trang Nguồn học thêm: mạng của máy kiểm tra không cho mở các trang này. Lớp 4 sẽ thử lại khi chạy ở máy có mạng bình thường.
+- Windows thật, Safari và Firefox.
+- Workflow CI mẫu trong bài 5.2 và trong `capstone/` chưa chạy trên GitHub.

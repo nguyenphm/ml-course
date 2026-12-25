@@ -8,10 +8,11 @@ interface SliderProps {
   step?: number
   /** Giá trị hiển thị cạnh nhãn, mặc định là chính `value`. */
   display?: string
+  disabled?: boolean
   onChange: (value: number) => void
 }
 
-export function Slider({ label, value, min, max, step = 1, display = String(value), onChange }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, display = String(value), disabled = false, onChange }: SliderProps) {
   const id = useId()
   return (
     <div className="min-w-0">
@@ -30,6 +31,7 @@ export function Slider({ label, value, min, max, step = 1, display = String(valu
         max={max}
         step={step}
         value={value}
+        disabled={disabled}
         aria-valuetext={display}
         onChange={(event) => onChange(event.target.valueAsNumber)}
       />
@@ -106,7 +108,7 @@ export function NumberField({ label, value, min, max, step, onChange }: NumberFi
       min={min}
       max={max}
       step={step}
-      value={draft ?? String(Number(value.toFixed(2)))}
+      value={draft ?? String(Number(value.toPrecision(3)))}
       onChange={(event) => {
         setDraft(event.target.value)
         const next = event.target.valueAsNumber

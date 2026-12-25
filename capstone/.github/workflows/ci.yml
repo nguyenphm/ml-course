@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python -m gia_thue.train    # chưa đạt tiêu chí thì dừng tại đây
+      - run: python -m pytest -q
+      - run: docker build -t gia-thue .
+      - name: Khởi động thử image
+        run: |
+          docker run -d --name api -p 8000:8000 gia-thue
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS \
+            http://localhost:8000/health

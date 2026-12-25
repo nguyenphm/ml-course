@@ -1,19 +1,35 @@
 ## Trực giác
 
-Một ứng dụng học trực tuyến muốn biết học viên nào sắp bỏ khóa học để nhắn tin động viên kịp thời. Nhãn chỉ có hai giá trị: 1 là hoàn thành, 0 là bỏ. Bạn có số giờ học mỗi tuần và muốn dự đoán.
+Bạn mở một lớp học online. Sau hai tuần, bạn muốn biết học viên nào sắp bỏ cuộc để nhắn tin hỏi thăm. Dữ liệu các khóa trước cho biết mỗi người học bao nhiêu giờ một tuần, và cuối cùng có hoàn thành hay không: 1 là hoàn thành, 0 là bỏ.
 
-Ý đầu tiên thường là dùng luôn [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh) trên nhãn 0 và 1, rồi coi kết quả trên 0,5 là "hoàn thành". Cách này hỏng ở hai chỗ:
+Lần này câu trả lời không phải một con số như giá nhà, mà là **có hoặc không**. Bài toán kiểu này tên là **phân loại** (classification). Thư này có phải rác không, ảnh này có mèo không, giao dịch này có gian lận không, đều là phân loại.
 
-1. **Kết quả không phải xác suất.** Đường thẳng đi mãi về hai phía, nên người học 20 giờ được dự đoán 2,3, người học 0 giờ được dự đoán âm. Không ai hiểu "xác suất 230%" là gì.
-2. **Mẫu dễ lại làm hỏng ranh giới.** Thêm vài học viên cực chăm, học 30 tới 40 giờ và đương nhiên hoàn thành. Chúng không mang thông tin gì mới về ranh giới, nhưng MSE phạt đường thẳng vì "đoán quá cao" ở đó và kéo cả đường nằm xuống. Ranh giới vì thế bị dời đi.
+Cách dễ nghĩ nhất là cứ dùng [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh) cho nhãn 0 và 1, ra trên 0,5 thì đoán "hoàn thành". Nhưng nó hỏng ở hai chỗ:
 
-Ta muốn một mô hình vẫn cộng điểm từ các đặc trưng như cũ, nhưng cuối cùng **nén** điểm số vào khoảng từ 0 tới 1. Và ta muốn một loss biết rằng đoán 0,99 cho một mẫu dương là rất tốt, còn đoán 0,01 là sai lầm nghiêm trọng. Hai mảnh ghép đó là **sigmoid** và **cross-entropy**. Chúng không chỉ nằm trong bài này: lớp cuối của ResNet, BERT hay GPT đều là phiên bản nhiều lớp của đúng cặp công thức này.
+1. **Kết quả vô nghĩa.** Đường thẳng đi mãi về hai phía, nên người học 20 giờ được dự đoán 2,3, người học 0 giờ được số âm. Xác suất 230% là gì?
+2. **Người giỏi lại làm hỏng mô hình.** Thêm vài học viên siêu chăm, học 40 giờ một tuần và tất nhiên hoàn thành. Họ chẳng cho biết gì mới về những người đang lưỡng lự. Vậy mà đường thẳng bị "đoán quá cao" ở đó nên phải nằm bẹt xuống, và ranh giới bị dời đi.
+
+Ta muốn một mô hình vẫn cộng điểm như cũ, nhưng cuối cùng **nén** điểm vào khoảng từ 0 tới 1. Và một loss biết rằng đoán 0,99 mà đúng là rất tốt, còn đoán 0,99 mà sai là tai hại. Hai mảnh ghép đó tên là **sigmoid** và **cross-entropy**.
+
+```video
+{
+  "title": "Machine Learning Cơ Bản: Logistic Regression (Hồi Quy Logistic) trong 15 PHÚT",
+  "source": "Học Lập Trình cùng Phát",
+  "youtubeId": "sOnRdhDgAWA",
+  "searchQuery": "Học Lập Trình cùng Phát Machine Learning Cơ Bản: Logistic Regression (Hồi Quy Logistic) trong 15 PHÚT",
+  "length": "15:29",
+  "lang": "vi",
+  "note": "Hồi quy logistic trong 15 phút, tiếng Việt, đi từ đúng câu hỏi \"sao không dùng đường thẳng\"."
+}
+```
+
+Học kỹ bài này rất đáng công: lớp cuối cùng của ChatGPT cũng dùng đúng cặp công thức này, chỉ là chọn giữa hàng trăm nghìn từ thay vì hai lựa chọn.
 
 ## Nền tảng toán học
 
 ### Từ điểm số tới xác suất
 
-Giữ nguyên phần tuyến tính và gọi kết quả là **logit**. Sau đó đưa qua hàm **sigmoid**:
+Vẫn cộng điểm như hồi quy tuyến tính, gọi tổng điểm là **logit**. Sau đó cho qua hàm **sigmoid**:
 
 $$
 z = \mathbf{w}^\top\mathbf{x} + b,
@@ -22,48 +38,62 @@ p = \sigma(z) = \frac{1}{1 + e^{-z}}
 \tag{1}
 $$
 
-- $\mathbf{x}, \mathbf{w}$: $(d)$. $z, b, p$: vô hướng. Với cả bộ dữ liệu, $\mathbf{z} = \mathbf{X}\mathbf{w} + b$ có shape $(n)$.
-- $p$ là ước lượng của $P(y = 1 \mid \mathbf{x})$, luôn nằm giữa 0 và 1.
+- $\mathbf{x}, \mathbf{w}$: $(d)$. $z$, $b$, $p$: mỗi cái là một con số.
+- $p$: xác suất thuộc lớp 1, luôn nằm giữa 0 và 1.
 
-Vì sao là sigmoid mà không phải hàm hình chữ S nào khác? Giải ngược (1) theo $z$:
+Vài giá trị để có cảm giác:
+
+| Logit $z$ | $-5$ | $-2$ | 0 | 2 | 5 |
+|---|---|---|---|---|---|
+| Xác suất $p$ | 0,7% | 12% | 50% | 88% | 99,3% |
+
+Điểm 0 là phân vân 50/50. Điểm càng dương càng chắc là "có", càng âm càng chắc là "không". Và dù điểm lớn cỡ nào, xác suất cũng không vượt 100%.
+
+### Vì sao lại là sigmoid?
+
+Có nhiều hàm hình chữ S, sao chọn hàm này? Giải ngược (1) để tìm $z$ theo $p$:
 
 $$
-z = \ln\frac{p}{1 - p}
+z = \log\frac{p}{1 - p}
 \tag{2}
 $$
 
-Vế phải là log của **odds** (tỉ lệ cược) đã gặp trong [bài Bayes](/lesson/xac-suat-va-bayes). Vậy hồi quy logistic giả định rằng **log-odds là hàm tuyến tính của đặc trưng**. Mỗi đặc trưng góp thêm hoặc bớt một lượng bằng chứng, và các bằng chứng cộng lại. Đọc hệ số cũng theo cách đó: tăng $x_j$ một đơn vị thì odds được **nhân** với $e^{w_j}$. Với $w_j = 0.7$, odds tăng khoảng gấp đôi.
+Phân số bên phải là **odds** (tỉ lệ cược) ở [bài Bayes](/lesson/xac-suat-va-bayes). Bài đó cho thấy mỗi bằng chứng *nhân* odds lên một số lần, tức là *cộng* vào log của odds. Hồi quy logistic làm đúng việc đó: mỗi đặc trưng cộng thêm một chút bằng chứng.
 
-### Decision boundary
+Nhờ vậy ta đọc được hệ số. Tăng $x_j$ thêm một đơn vị thì odds được **nhân** với $e^{w_j}$. Ví dụ $w_j = 0{,}7$ cho "số giờ học": cứ học thêm một giờ thì odds hoàn thành tăng $e^{0{,}7} \approx 2$ lần.
 
-Chọn ngưỡng 0,5 thì dự đoán lớp 1 khi $p > 0.5$, tức khi $z > 0$. **Decision boundary** (ranh giới quyết định) là tập các điểm có $\mathbf{w}^\top\mathbf{x} + b = 0$: một đường thẳng khi $d = 2$, một siêu phẳng khi $d$ lớn hơn.
+### Ranh giới quyết định
+
+Đoán "có" khi $p > 0{,}5$, tức là khi $z > 0$. Những điểm nằm đúng chỗ phân vân, $\mathbf{w}^\top\mathbf{x} + b = 0$, tạo thành **decision boundary** (ranh giới quyết định). Có hai đặc trưng thì nó là một đường thẳng, ba đặc trưng thì là một mặt phẳng, nhiều hơn nữa thì gọi chung là **siêu phẳng**.
 
 - $\mathbf{w}$ vuông góc với ranh giới và chỉ về phía lớp 1.
-- Khoảng cách có dấu từ $\mathbf{x}$ tới ranh giới là $z / \lVert \mathbf{w} \rVert_2$. Càng xa ranh giới, mô hình càng tự tin.
-- Đổi ngưỡng từ 0,5 sang giá trị khác chỉ dời ranh giới song song, không xoay nó.
+- Càng xa ranh giới, mô hình càng chắc chắn.
+- Đổi ngưỡng từ 0,5 sang số khác chỉ dời ranh giới song song, không xoay nó.
 
-Dù có sigmoid cong, ranh giới vẫn thẳng. Muốn ranh giới cong phải thêm đặc trưng, ví dụ các lũy thừa như ở [bài sau](/lesson/overfitting-va-danh-gia-mo-hinh).
+Sigmoid thì cong nhưng ranh giới vẫn *thẳng*. Muốn ranh giới cong thì phải thêm đặc trưng, như $x^2$ ở bài trước.
 
-### Suy ra cross-entropy từ likelihood
+### Loss: phạt nặng khi sai mà tự tin
 
-Với nhãn $y_i \in \{0, 1\}$, mô hình gán cho nhãn thật xác suất $p_i$ nếu $y_i = 1$ và $1 - p_i$ nếu $y_i = 0$. Viết gộp thành $p_i^{y_i}(1 - p_i)^{1 - y_i}$. Nhân các mẫu độc lập, lấy log, đổi dấu rồi chia cho $n$:
+Với người có hoàn thành ($y = 1$), xác suất mô hình gán cho sự thật là $p$. Với người bỏ ($y = 0$), xác suất đó là $1 - p$. Lấy trừ log của nó làm mức phạt:
+
+| Mô hình gán cho sự thật | 0,99 | 0,9 | 0,5 | 0,1 | 0,01 |
+|---|---|---|---|---|---|
+| Mức phạt $-\log$ | 0,01 | 0,11 | 0,69 | 2,30 | 4,61 |
+
+Đúng và tự tin thì gần như không bị phạt. Sai mà tự tin thì phạt tăng mãi không giới hạn. Viết gộp cho $n$ người:
 
 $$
-\mathcal{L}(\mathbf{w}, b) = -\frac{1}{n}\sum_{i=1}^{n} \bigl[\, y_i \ln p_i + (1 - y_i)\ln(1 - p_i) \,\bigr]
+\mathcal{L}(\mathbf{w}, b) = -\frac{1}{n}\sum_{i=1}^{n} \bigl[\, y_i \log p_i + (1 - y_i)\log(1 - p_i) \,\bigr]
 \tag{3}
 $$
 
-Đây là **binary cross-entropy** (BCE), và cực tiểu hóa nó chính là làm [MLE](/lesson/uoc-luong-mle-va-map) với nhãn Bernoulli. Với một mẫu dương, loss là $-\ln p$:
+- $y_i$ bằng 0 hoặc 1, nên mỗi mẫu chỉ có một trong hai phần còn lại.
 
-| Dự đoán $p$ cho mẫu dương | 0,99 | 0,9 | 0,5 | 0,1 | 0,01 |
-|---|---|---|---|---|---|
-| Loss | 0,01 | 0,11 | 0,69 | 2,30 | 4,61 |
-
-Loss tăng không giới hạn khi mô hình vừa sai vừa tự tin. Con số $\ln 2 \approx 0.693$ ở giữa đáng nhớ: đó là loss của một mô hình hai lớp chưa biết gì.
+Đây là **binary cross-entropy** (BCE). Nó chính là [MLE](/lesson/uoc-luong-mle-va-map) của đồng xu, chỉ khác là mỗi người có một đồng xu riêng. Hãy nhớ con số $\log 2 \approx 0{,}693$: đó là loss của mô hình hai lớp chưa biết gì.
 
 ### Gradient gọn bất ngờ
 
-Bài tập của [bài chain rule](/lesson/dao-ham-gradient-chain-rule) đã suy ra rằng đạo hàm của sigmoid triệt tiêu với mẫu số của log, chỉ còn lại sai số:
+Bài tập của [bài chain rule](/lesson/dao-ham-gradient-chain-rule) đã tìm ra rằng mọi thứ rắc rối triệt tiêu nhau, chỉ còn lại "dự đoán trừ sự thật":
 
 $$
 \frac{\partial \mathcal{L}}{\partial \mathbf{w}} = \frac{1}{n}\,\mathbf{X}^\top(\mathbf{p} - \mathbf{y}),
@@ -74,82 +104,106 @@ $$
 
 - $\mathbf{X}$: $(n \times d)$; $\mathbf{p}, \mathbf{y}$: $(n)$; gradient theo $\mathbf{w}$: $(d)$.
 
-Công thức giống hệt hồi quy tuyến tính, chỉ thay dự đoán bằng $\mathbf{p}$. Khác biệt là không còn nghiệm viết sẵn, vì $\mathbf{p}$ phụ thuộc phi tuyến vào $\mathbf{w}$. Bù lại loss vẫn **lồi**: Hessian theo $\mathbf{w}$ là $\frac{1}{n}\mathbf{X}^\top\mathbf{S}\mathbf{X}$ với $\mathbf{S}$: $(n \times n)$ là ma trận chéo chứa $p_i(1 - p_i) > 0$, nên không có cực tiểu địa phương nào khác để mắc kẹt.
+Giống hệt hồi quy tuyến tính. Khác một điều là không có công thức giải thẳng, vì $\mathbf{p}$ phụ thuộc vào $\mathbf{w}$ theo đường cong. Bù lại, loss này vẫn **lồi**, tức là một cái bát, nên cứ đi xuống là tới đúng đáy.
 
-### Nhiều lớp: softmax
+```video
+{
+  "title": "Softmax Regression - Bài toán phân loại nhiều lớp - Chứng minh công thức Cross Entropy",
+  "source": "ProtonX",
+  "youtubeId": "uWc8VQPjJnQ",
+  "searchQuery": "ProtonX Softmax Regression - Bài toán phân loại nhiều lớp - Chứng minh công thức Cross Entropy",
+  "length": "32:47",
+  "lang": "vi",
+  "note": "Bài giảng đầy đủ 33 phút, từ công thức tới cách huấn luyện. Hợp khi bạn muốn nghe lại phần toán."
+}
+```
 
-Với $K$ lớp, mỗi lớp có một vector trọng số và một điểm số riêng. **Softmax** biến $K$ điểm số thành $K$ xác suất có tổng bằng 1:
+### Nhiều hơn hai lớp: softmax
+
+Ảnh này là chữ số nào trong mười chữ số? Mỗi lớp có một bộ trọng số riêng và chấm một điểm riêng. **Softmax** biến các điểm đó thành xác suất: lấy $e$ mũ điểm cho hết âm, rồi chia cho tổng:
+
+$$
+P_{k} = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}
+\tag{5}
+$$
+
+- $K$: số lớp. $z_k$: điểm của lớp $k$. $P_k$: xác suất lớp $k$, cộng hết lại bằng 1.
+
+Ví dụ ba lớp có điểm $(2, 1, 0)$. Lũy thừa thành $(7{,}39;\ 2{,}72;\ 1)$, tổng 11,11. Chia ra được $(0{,}665;\ 0{,}245;\ 0{,}090)$.
+
+Hai điều nên nhớ:
+
+- **Cộng cùng một số vào mọi điểm thì kết quả không đổi.** Điểm $(2, 1, 0)$ và $(102, 101, 100)$ cho cùng xác suất. Chỉ khoảng chênh mới có nghĩa.
+- **Có hai lớp thì softmax trở thành sigmoid** của hiệu hai điểm.
+
+Viết cho cả $n$ mẫu cùng lúc:
 
 $$
 \mathbf{Z} = \mathbf{X}\mathbf{W} + \mathbf{b}^\top,
 \qquad
-P_{ik} = \frac{e^{Z_{ik}}}{\sum_{j=1}^{K} e^{Z_{ij}}}
-\tag{5}
-$$
-
-- $\mathbf{W}$: $(d \times K)$, $\mathbf{b}$: $(K)$, $\mathbf{Z}$ và $\mathbf{P}$: $(n \times K)$. Mỗi hàng của $\mathbf{P}$ có tổng bằng 1.
-
-Ví dụ điểm số $(2, 1, 0)$ cho xác suất khoảng $(0.665,\ 0.245,\ 0.090)$. Hai tính chất cần nhớ:
-
-- **Cộng cùng một số vào mọi logit không đổi kết quả**, vì thừa số $e^c$ có ở cả tử và mẫu. Chỉ hiệu giữa các logit mới có nghĩa.
-- Với $K = 2$, chia cả tử và mẫu cho $e^{Z_{i1}}$ ta được $P_{i2} = \sigma(Z_{i2} - Z_{i1})$. Sigmoid là softmax của hai lớp.
-
-Gọi $c_i$ là lớp đúng của mẫu $i$ và $\mathbf{Y}$: $(n \times K)$ là ma trận **one-hot**, mỗi hàng có một số 1 tại cột $c_i$. Loss và gradient là
-
-$$
-\begin{aligned}
-\mathcal{L} &= -\frac{1}{n}\sum_{i=1}^{n} \ln P_{i c_i} \\
-\frac{\partial \mathcal{L}}{\partial \mathbf{Z}} &= \frac{1}{n}(\mathbf{P} - \mathbf{Y}),
-\qquad
-\frac{\partial \mathcal{L}}{\partial \mathbf{W}} = \frac{1}{n}\,\mathbf{X}^\top(\mathbf{P} - \mathbf{Y})
-\end{aligned}
+\mathcal{L} = -\frac{1}{n}\sum_{i=1}^{n} \log P_{i c_i}
 \tag{6}
 $$
 
-Shape của gradient cuối: $(d \times n)(n \times K) = (d \times K)$, khớp với $\mathbf{W}$. Mô hình chưa biết gì có loss $\ln K$, ví dụ $\ln 10 \approx 2.30$ với 10 lớp. Nếu bước đầu tiên của bạn cho loss khác xa con số này, hãy nghi ngờ code.
+- $\mathbf{W}$: $(d \times K)$, mỗi cột là bộ trọng số của một lớp. $\mathbf{Z}, \mathbf{P}$: $(n \times K)$.
+- $\mathbf{b}$: $(K)$. Viết $\mathbf{b}^\top$ nghĩa là cộng cùng một hàng $(1 \times K)$ vào **mọi hàng** của $\mathbf{X}\mathbf{W}$, như broadcasting trong NumPy.
+- $c_i$: số thứ tự lớp đúng của mẫu $i$. Loss chỉ nhìn xác suất gán cho lớp đúng.
 
-### Log-sum-exp: tính mà không tràn số
+Mô hình chưa biết gì chia đều xác suất nên có loss $\log K$, ví dụ $\log 10 \approx 2{,}30$ với 10 lớp. Bước đầu tiên của bạn cho loss khác xa con số này thì hãy nghi ngờ code.
 
-Float64 biểu diễn được tới khoảng $e^{709}$. Logit bằng 1000 khiến $e^{1000}$ thành vô hạn, và vô hạn chia vô hạn là `nan`. Điều ta thật sự cần là $\ln P_{ik}$, nên hãy tính thẳng nó:
+### Vì sao gradient của softmax cũng gọn
+
+Lấy một mẫu có lớp đúng là $c$. Loss là $-\log P_c = -z_c + \log\sum_j e^{z_j}$. Đạo hàm theo điểm $z_k$ của từng lớp:
 
 $$
-\begin{aligned}
-\ln P_{ik} &= Z_{ik} - \operatorname{LSE}(\mathbf{z}_i) \\
-\operatorname{LSE}(\mathbf{z}) &= \ln\sum_{j=1}^{K} e^{z_j} = m + \ln\sum_{j=1}^{K} e^{z_j - m},
-\quad m = \max_j z_j
-\end{aligned}
+\frac{\partial \mathcal{L}}{\partial z_k}
+= -[k = c] + \frac{e^{z_k}}{\sum_j e^{z_j}}
+= P_k - Y_k
 \tag{7}
 $$
 
-- $\mathbf{z}_i$: $(K)$, hàng $i$ của $\mathbf{Z}$. $\operatorname{LSE}$ và $m$: vô hướng.
+- $[k = c]$ bằng 1 khi $k$ là lớp đúng, bằng 0 khi không phải. Ký hiệu nó là $Y_k$. Hàng gồm một số 1 và còn lại là 0 như vậy gọi là **one-hot**.
 
-Đẳng thức cuối đúng với mọi $m$, vì chỉ là rút $e^m$ ra ngoài. Chọn $m$ là giá trị lớn nhất thì mọi số mũ đều không dương, nên không gì tràn trên được. Đây là **log-sum-exp trick**. Phiên bản cho hai lớp, tính thẳng từ logit:
+Phần đầu là đạo hàm của $-z_c$. Phần sau là đạo hàm của log: một chia cho tổng, nhân với đạo hàm của tổng. Kết quả lại là "dự đoán trừ sự thật". Với cả bảng thì $\frac{\partial \mathcal{L}}{\partial \mathbf{W}} = \frac{1}{n}\,\mathbf{X}^\top(\mathbf{P} - \mathbf{Y})$, shape $(d \times n)(n \times K) = (d \times K)$, khớp với $\mathbf{W}$.
+
+### Tính sao cho máy không tràn số
+
+Số lớn nhất mà `float64` ghi được cỡ $e^{709}$. Điểm bằng 1000 thì $e^{1000}$ thành vô hạn, vô hạn chia vô hạn ra `nan`. Mẹo: vì cộng trừ cùng một số không đổi kết quả, hãy trừ mọi điểm cho điểm lớn nhất $m$ trước khi lấy lũy thừa:
 
 $$
-\mathcal{L}_i = \max(z_i, 0) - z_i y_i + \ln\bigl(1 + e^{-\lvert z_i \rvert}\bigr)
+\log P_{k} = z_k - m - \log\sum_{j=1}^{K} e^{z_j - m},
+\qquad m = \max_j z_j
 \tag{8}
+$$
+
+Giờ mọi số mũ đều không dương nên không gì tràn được. Mẹo này tên là **log-sum-exp**. Phiên bản cho hai lớp, tính thẳng từ logit:
+
+$$
+\mathcal{L}_i = \max(z_i, 0) - z_i y_i + \log\bigl(1 + e^{-\lvert z_i \rvert}\bigr)
+\tag{9}
 $$
 
 ## Trực quan hóa và video
 
 ![Hai biểu đồ theo logit z. Trái: đường sigmoid hình chữ S, đi qua 0,5 tại z = 0, vùng z âm dự đoán lớp 0 và vùng z dương dự đoán lớp 1. Phải: loss của một mẫu dương; cross-entropy tăng gần như đường thẳng khi z âm dần, còn bình phương sai số phẳng lại quanh 1.](/images/sigmoid-va-cross-entropy.svg)
 
-Biểu đồ bên phải giải thích vì sao không dùng MSE sau sigmoid. Tại $z = -6$, mô hình sai rất nặng. Cross-entropy vẫn dốc với độ dốc gần $-1$, nên gradient đẩy mạnh về phía đúng. Bình phương sai số lại gần như phẳng, nên mẫu sai nặng nhất hầu như không được sửa.
+Biểu đồ bên phải trả lời câu hỏi "sao không dùng bình phương sai số sau sigmoid?". Ở $z = -6$, mô hình sai rất nặng. Cross-entropy vẫn dốc nên đẩy mạnh về phía đúng. Bình phương sai số thì phẳng lì, nên mẫu sai nặng nhất lại gần như không được sửa.
 
 **Tự thử:** ước lượng bằng hình hoặc bằng tay, rồi kiểm tra bằng code.
 
-1. Logit phải bằng bao nhiêu để $p = 0.9$? Còn $p = 0.99$? Dùng (2). Vì sao mỗi lần giảm tỉ lệ sai 10 lần, logit chỉ tăng thêm khoảng 2,3?
+1. Logit phải bằng bao nhiêu để $p = 0{,}9$? Còn $p = 0{,}99$? Dùng (2).
 2. Tính softmax của $(3, 1)$ và $(103, 101)$. So sánh hai kết quả.
-3. Mở [Playground](/playground?id=decision-boundary), chọn bộ dữ liệu **Linear** và đặt **Bậc đa thức d** bằng 1. Đó chính là mô hình của bài này. Rồi chuyển sang **XOR** với cùng bậc 1: vì sao độ chính xác tụt về gần mức đoán bừa?
-
-### Video tham khảo
+3. Mở [trang Mô phỏng](/playground?id=decision-boundary), chọn bộ dữ liệu **Linear** và đặt **Bậc đa thức d** bằng 1. Đó chính là mô hình của bài này. Rồi chuyển sang **XOR** với cùng bậc 1: vì sao độ chính xác tụt về gần mức đoán bừa?
 
 ```video
 {
   "title": "StatQuest: Logistic Regression",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "yIYKR4sgzI8",
-  "searchQuery": "StatQuest Logistic Regression"
+  "searchQuery": "StatQuest with Josh Starmer StatQuest: Logistic Regression",
+  "length": "8:48",
+  "lang": "en",
+  "note": "Hồi quy logistic theo cách của StatQuest, có phụ đề."
 }
 ```
 
@@ -158,23 +212,29 @@ Biểu đồ bên phải giải thích vì sao không dùng MSE sau sigmoid. T�
   "title": "Neural Networks Part 6: Cross Entropy",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "6ArSys5qHAU",
-  "searchQuery": "StatQuest Neural Networks Cross Entropy softmax"
+  "searchQuery": "StatQuest with Josh Starmer Neural Networks Part 6: Cross Entropy",
+  "length": "9:31",
+  "lang": "en",
+  "note": "Cross-entropy sau softmax, tính từng con số một."
 }
 ```
 
 ```video
 {
-  "title": "CS229 Lecture 3: Weighted Least Squares, Logistic Regression, Newton's Method",
-  "source": "Stanford University, Andrew Ng",
-  "searchQuery": "Stanford CS229 Andrew Ng Lecture 3 locally weighted logistic regression Newton's method"
+  "title": "Locally Weighted & Logistic Regression | Stanford CS229: Machine Learning - Lecture 3",
+  "source": "Stanford Online",
+  "searchQuery": "Stanford Online Locally Weighted & Logistic Regression Stanford CS229 Machine Learning - Lecture 3",
+  "length": "1:19:34",
+  "lang": "en",
+  "note": "Bài giảng của Andrew Ng, xem khi muốn nghe phần chứng minh."
 }
 ```
 
 ## Code thực hành
 
-### Vì sao không dùng hồi quy tuyến tính trên nhãn 0 và 1
+### Ba học viên siêu chăm làm hỏng đường thẳng
 
-```python title="Ba mẫu dễ làm dời ranh giới"
+```python title="Cùng dữ liệu, hai mô hình"
 import numpy as np
 
 
@@ -213,9 +273,11 @@ tuyến tính ranh giới: 4.50 giờ -> 5.63 giờ
 logistic   ranh giới: 4.50 giờ -> 4.50 giờ
 ```
 
-Ba mẫu hoàn toàn dễ đoán kéo ranh giới của hồi quy tuyến tính đi khá xa. Với hồi quy logistic, chúng đã nằm sâu trong vùng đúng nên sai số $p - y$ gần bằng 0 và hầu như không đóng góp vào gradient.
+Ba người hoàn toàn dễ đoán đã kéo ranh giới của hồi quy tuyến tính đi hơn một giờ. Với hồi quy logistic, họ nằm sâu trong vùng đúng nên $p - y$ gần bằng 0 và hầu như không ảnh hưởng gì.
 
 ### Hồi quy logistic từ đầu
+
+Dữ liệu là số đo của 569 khối u, cần đoán lành tính hay ác tính:
 
 ```python title="Phân loại khối u, đối chiếu với scikit-learn"
 import numpy as np
@@ -229,7 +291,7 @@ def sigmoid(z: np.ndarray) -> np.ndarray:
 
 
 def bce_from_logits(z: np.ndarray, y: np.ndarray) -> float:
-    """Công thức (8), không cần tính p. z, y: (n,)."""
+    """Công thức (9), không cần tính p. z, y: (n,)."""
     loss = np.maximum(z, 0) - z * y + np.log1p(np.exp(-np.abs(z)))
     return float(loss.mean())
 
@@ -278,18 +340,20 @@ khớp sklearn: True
 accuracy trên test: 0.958
 ```
 
-Loss ở bước 0 đúng bằng $\ln 2$ vì mọi trọng số bằng 0. Dòng tính `lam` đáng chú ý: `C` của scikit-learn là **nghịch đảo** độ mạnh regularization, và nó nhân với **tổng** chứ không phải trung bình.
+Loss ở bước 0 đúng bằng $\log 2$, vì lúc đó mọi trọng số bằng 0 và mô hình chưa biết gì.
 
-### Softmax regression cho mười chữ số
+Tham số `C` của scikit-learn hay làm người mới bối rối: nó là **nghịch đảo** của độ mạnh regularization, `C` càng nhỏ thì phạt càng mạnh. Từ phiên bản 1.10, scikit-learn đổi sang tham số `alpha` cho dễ hiểu, với `alpha = 1 / C`. Nếu máy bạn hiện `FutureWarning: 'C' was deprecated` thì chỉ cần viết `LogisticRegression(alpha=1.0)`. Khung code trong trang này dùng bản 1.8 nên vẫn viết `C`.
 
-```python title="Công thức (5), (6), (7) trên ảnh 8x8"
+### Nhận diện mười chữ số
+
+```python title="Softmax trên ảnh 8x8"
 import numpy as np
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 
 
 def log_softmax(Z: np.ndarray) -> np.ndarray:
-    """Công thức (7) cho từng hàng. Z: (n, K), trả về (n, K)."""
+    """Công thức (8) cho từng hàng. Z: (n, K), trả về (n, K)."""
     top = Z.max(axis=1, keepdims=True)  # shape: (n, 1)
     log_sum = top + np.log(np.exp(Z - top).sum(axis=1, keepdims=True))
     return Z - log_sum
@@ -338,7 +402,7 @@ bước  100: loss = 0.4042, test = 0.933
 bước 1000: loss = 0.1206, test = 0.964
 ```
 
-Loss ban đầu đúng bằng $\ln 10$. Khi dự đoán, ta lấy `argmax` thẳng trên logit, vì softmax giữ nguyên thứ tự nên không cần tính.
+Loss ban đầu đúng bằng $\log 10$. Khi dự đoán, ta lấy `argmax` thẳng trên điểm số: softmax giữ nguyên thứ tự nên khỏi cần tính. Chỉ với phép cộng điểm đơn giản này, mô hình đã đọc đúng hơn 96% chữ số.
 
 ### Đối chiếu với PyTorch
 
@@ -349,7 +413,7 @@ import torch.nn.functional as F
 
 
 def cross_entropy(Z: np.ndarray, labels: np.ndarray) -> float:
-    """Công thức (6) và (7). Z: (n, K), labels: (n,)."""
+    """Công thức (6) và (8). Z: (n, K), labels: (n,)."""
     top = Z.max(axis=1, keepdims=True)
     log_sum = top + np.log(np.exp(Z - top).sum(axis=1, keepdims=True))
     return float(-(Z - log_sum)[np.arange(len(Z)), labels].mean())
@@ -382,7 +446,7 @@ gradient hàng đầu, (P - Y) / n: [-0.1116  0.0816  0.03  ]
 
 ## Bẫy thường gặp trong production
 
-### Tính sigmoid rồi mới lấy log
+### Tính xác suất rồi mới lấy log
 
 ```python title="Cùng một loss, hai cách tính"
 import numpy as np
@@ -393,7 +457,7 @@ y = np.array([1.0, 1.0, 1.0, 0.0])  # nhãn
 with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
     p = 1 / (1 + np.exp(-z))
     naive = -(y * np.log(p) + (1 - y) * np.log(1 - p))  # công thức (3)
-stable = np.maximum(z, 0) - z * y + np.log1p(np.exp(-np.abs(z)))  # (8)
+stable = np.maximum(z, 0) - z * y + np.log1p(np.exp(-np.abs(z)))  # (9)
 print("tính qua p:   ", naive.round(4).tolist())
 print("tính từ logit:", stable.round(4).tolist())
 ```
@@ -403,15 +467,15 @@ tính qua p:    [inf, 40.0, 0.1269, inf]
 tính từ logit: [800.0, 40.0, 0.1269, 40.0]
 ```
 
-Ở mẫu cuối, $p$ bị làm tròn thành đúng 1 nên $\ln(1 - p)$ là $-\infty$, dù loss thật chỉ là 40. Chỉ một mẫu như vậy là loss của cả batch thành vô hạn. Cắt $p$ vào $[\varepsilon, 1 - \varepsilon]$ giấu được triệu chứng nhưng gradient tại đó bằng 0. Cách đúng là dùng hàm nhận logit: `BCEWithLogitsLoss`, `CrossEntropyLoss`, `log_softmax`.
+Ở mẫu cuối, $p$ bị làm tròn thành đúng 1 nên $\log(1 - p)$ là âm vô hạn, dù loss thật chỉ là 40. Chỉ một mẫu như vậy là loss của cả batch hỏng. Hãy dùng các hàm nhận thẳng logit: `BCEWithLogitsLoss`, `CrossEntropyLoss`.
 
 ### Softmax hai lần
 
-Đây là lỗi ở cuối khối PyTorch phía trên. Mô hình kết thúc bằng một lớp softmax, trong khi `CrossEntropyLoss` lại tự làm softmax thêm lần nữa. Không có thông báo lỗi nào, mô hình vẫn học được chút ít, nhưng với 10 lớp thì loss không bao giờ xuống dưới 1,46 và gradient rất yếu. Hãy để mô hình trả về logit, và chỉ gọi softmax khi cần hiển thị xác suất.
+Đây là lỗi ở cuối khối PyTorch phía trên. Mô hình kết thúc bằng một lớp softmax, trong khi `CrossEntropyLoss` lại tự làm softmax thêm lần nữa. Không có báo lỗi, mô hình vẫn học được chút ít, nhưng với 10 lớp thì loss không bao giờ xuống dưới 1,46. Hãy để mô hình trả về logit, và chỉ gọi softmax khi cần hiển thị xác suất.
 
-### Dữ liệu tách được hoàn toàn thì trọng số tăng mãi
+### Trọng số tăng mãi không dừng
 
-Nếu có một mặt phẳng chia đúng 100% tập train, nhân đôi $\mathbf{w}$ luôn làm loss nhỏ hơn. Loss không có cực tiểu, chỉ tiến dần về 0 khi trọng số tiến ra vô hạn.
+Nếu có một ranh giới chia đúng 100% dữ liệu huấn luyện, thì nhân đôi $\mathbf{w}$ luôn làm loss nhỏ hơn. Loss không có đáy, trọng số cứ thế lớn lên:
 
 ```python title="Loss giảm mãi, trọng số không dừng"
 import numpy as np
@@ -434,15 +498,15 @@ lambda = 0.0: w sau 100, 10.000, 100.000 bước = [4.02, 8.52, 10.82]
 lambda = 0.01: w sau 100, 10.000, 100.000 bước = [2.89, 2.9, 2.9]
 ```
 
-Trên thực tế, chuyện này xảy ra khi số đặc trưng nhiều hơn số mẫu, hoặc khi có một cột vô tình chứa đáp án. Dấu hiệu là cảnh báo không hội tụ, hệ số rất lớn và mọi xác suất đều sát 0 hoặc 1. Regularization L2 làm nghiệm hữu hạn và duy nhất. Nhưng trước tiên hãy tìm xem có cột nào làm lộ nhãn không.
+Chuyện này xảy ra khi số đặc trưng nhiều hơn số mẫu, hoặc khi có một cột vô tình *chứa luôn đáp án*. Dấu hiệu là cảnh báo không hội tụ, hệ số rất lớn và mọi xác suất đều sát 0 hoặc 1. Thêm regularization L2 là hết, nhưng trước tiên hãy tìm xem có cột nào làm lộ đáp án không.
 
-### Coi 0,5 là ngưỡng mặc nhiên
+### Mặc nhiên dùng ngưỡng 0,5
 
-Mô hình cho ra xác suất, còn quyết định phụ thuộc vào chi phí. Nếu bỏ sót một ca gian lận tốn gấp 50 lần kiểm tra nhầm một giao dịch thật, và xác suất đáng tin, thì nên kiểm tra ngay khi $p > 1/(1 + 50) \approx 0.02$. Ngưỡng 0,5 chỉ tối ưu khi hai loại sai lầm có giá như nhau. Hãy lưu ngưỡng như một phần của cấu hình, và chọn nó trên tập validation.
+Mô hình cho ra xác suất, còn quyết định thì tùy cái giá phải trả. Nếu bỏ sót một vụ gian lận tốn gấp 50 lần kiểm tra nhầm một giao dịch thật, thì nên kiểm tra ngay khi $p > 1/(1 + 50) \approx 0{,}02$. Ngưỡng 0,5 chỉ hợp lý khi hai loại sai lầm tốn kém như nhau.
 
-### Regularization mặc định của scikit-learn
+### Quên chuẩn hóa khi dùng scikit-learn
 
-`LogisticRegression()` không phải là hồi quy logistic thuần: mặc định `C=1.0` tức là có phạt L2. Nếu quên chuẩn hóa, mức phạt tác động không đều giữa các đặc trưng. Cột đo bằng milimét cần hệ số rất nhỏ nên hầu như không bị phạt, còn cột đo bằng kilômét thì bị ép mạnh. Đổi đơn vị là đổi mô hình. Hãy chuẩn hóa trước, rồi chọn `C` bằng cross-validation.
+`LogisticRegression()` mặc định *có* phạt L2. Cột đo bằng milimét cần hệ số rất nhỏ nên hầu như không bị phạt, còn cột đo bằng kilômét cần hệ số lớn nên bị ép mạnh. Đổi đơn vị là đổi luôn mô hình. Hãy chuẩn hóa trước.
 
 ## Kiểm tra hiểu bài
 
@@ -452,37 +516,37 @@ Mô hình cho ra xác suất, còn quyết định phụ thuộc vào chi phí. 
     "id": "loss-ban-dau",
     "prompt": "Bạn huấn luyện bộ phân loại 1.000 lớp với trọng số khởi tạo rất nhỏ. Loss ở bước đầu tiên là 42. Nhận định nào hợp lý nhất?",
     "options": [
-      { "text": "Bình thường, vì nhiều lớp thì loss ban đầu phải lớn", "explanation": "Loss ban đầu có tăng theo số lớp, nhưng chỉ theo log: $\\ln 1000 \\approx 6.9$." },
-      { "text": "Đáng ngờ, vì mô hình chưa biết gì phải có loss khoảng $\\ln 1000 \\approx 6.9$", "explanation": "Đúng. Loss 42 nghĩa là mô hình rất tự tin vào đáp án sai ngay từ đầu. Hãy kiểm tra thang của logit, dữ liệu chưa chuẩn hóa, hoặc cách khởi tạo.", "correct": true },
+      { "text": "Bình thường, vì nhiều lớp thì loss ban đầu phải lớn", "explanation": "Có tăng theo số lớp, nhưng chỉ theo log: $\\log 1000 \\approx 6{,}9$." },
+      { "text": "Đáng ngờ, vì mô hình chưa biết gì phải có loss khoảng $\\log 1000 \\approx 6{,}9$", "explanation": "Đúng. Loss 42 nghĩa là mô hình rất tự tin vào đáp án sai ngay từ đầu. Hãy kiểm tra dữ liệu đã chuẩn hóa chưa và cách khởi tạo trọng số.", "correct": true },
       { "text": "Learning rate quá lớn", "explanation": "Ở bước đầu tiên chưa có cập nhật nào, nên learning rate chưa ảnh hưởng gì tới con số này." }
     ]
   },
   {
     "id": "loss-ket-1-46",
-    "prompt": "Bộ phân loại 10 lớp trong PyTorch đạt accuracy train 100% nhưng loss không xuống dưới 1,46. Mô hình kết thúc bằng `nn.Softmax(dim=1)`, loss là `nn.CrossEntropyLoss()`. Sửa thế nào?",
+    "prompt": "Bộ phân loại 10 lớp trong PyTorch đoán đúng 100% dữ liệu huấn luyện, nhưng loss không xuống dưới 1,46. Mô hình kết thúc bằng `nn.Softmax(dim=1)`, loss là `nn.CrossEntropyLoss()`. Sửa thế nào?",
     "options": [
-      { "text": "Huấn luyện lâu hơn vì loss sẽ còn giảm", "explanation": "Đầu vào của softmax thứ hai bị kẹt trong khoảng từ 0 tới 1, nên loss nhỏ nhất có thể là $-\\ln\\frac{e}{e + 9} \\approx 1.46$. Đây là giới hạn cứng." },
-      { "text": "Thêm lớp ẩn để tăng sức mạnh mô hình", "explanation": "Accuracy train đã là 100%. Giới hạn đến từ cách tính loss, không từ mô hình." },
-      { "text": "Bỏ lớp `nn.Softmax`, để mô hình trả về logit", "explanation": "Đúng. `CrossEntropyLoss` đã gồm log-softmax bên trong. Khi bỏ lớp thừa, logit lớn tùy ý nên loss có thể tiến về 0.", "correct": true },
-      { "text": "Đổi sang `MSELoss`", "explanation": "MSE sau softmax cho gradient gần bằng 0 với các mẫu sai nặng, nên còn học chậm hơn." }
+      { "text": "Huấn luyện lâu hơn vì loss sẽ còn giảm", "explanation": "Đầu vào của softmax thứ hai bị kẹt từ 0 tới 1, nên loss nhỏ nhất có thể là $-\\log\\frac{e}{e + 9} \\approx 1{,}46$. Đây là giới hạn cứng." },
+      { "text": "Dùng mô hình lớn hơn", "explanation": "Đã đúng 100% rồi. Giới hạn đến từ cách tính loss, không từ mô hình." },
+      { "text": "Bỏ lớp `nn.Softmax`, để mô hình trả về logit", "explanation": "Đúng. `CrossEntropyLoss` đã có softmax bên trong. Bỏ lớp thừa thì loss có thể tiến về 0.", "correct": true },
+      { "text": "Đổi sang bình phương sai số", "explanation": "Sau softmax, bình phương sai số cho gradient gần bằng 0 ở các mẫu sai nặng, nên còn học chậm hơn." }
     ]
   },
   {
     "id": "accuracy-khong-doi-loss-tang",
-    "prompt": "Trên tập validation, accuracy giữ nguyên 91% qua 10 epoch, nhưng cross-entropy tăng từ 0,28 lên 0,55. Chuyện gì đang xảy ra?",
+    "prompt": "Trên dữ liệu chưa thấy, tỉ lệ đoán đúng giữ nguyên 91% qua 10 epoch, nhưng cross-entropy tăng từ 0,28 lên 0,55. Chuyện gì đang xảy ra?",
     "options": [
-      { "text": "Mô hình ngày càng tự tin, kể cả trên những mẫu nó đoán sai", "explanation": "Đúng. Accuracy chỉ nhìn phía nào của ranh giới, còn cross-entropy phạt theo mức tự tin. Đây là dấu hiệu overfitting, và xác suất trả ra không còn đáng tin.", "correct": true },
-      { "text": "Có lỗi, vì accuracy không đổi thì loss cũng phải không đổi", "explanation": "Hai chỉ số đo hai thứ khác nhau. Một mẫu sai đi từ $p = 0.4$ xuống $p = 0.01$ vẫn chỉ là một mẫu sai, nhưng loss tăng từ 0,92 lên 4,61." },
-      { "text": "Mô hình đang underfitting", "explanation": "Underfitting cho loss cao ngay từ đầu trên cả train lẫn validation. Ở đây validation loss từng thấp rồi mới tăng." }
+      { "text": "Mô hình ngày càng tự tin, kể cả trên những mẫu nó đoán sai", "explanation": "Đúng. Tỉ lệ đoán đúng chỉ nhìn phía nào của ranh giới, còn cross-entropy phạt theo mức tự tin. Đây là dấu hiệu học vẹt, và xác suất trả ra không còn đáng tin.", "correct": true },
+      { "text": "Có lỗi, vì tỉ lệ đoán đúng không đổi thì loss cũng phải không đổi", "explanation": "Hai con số đo hai thứ khác nhau. Một mẫu sai đi từ $p = 0{,}4$ xuống $p = 0{,}01$ vẫn chỉ là một mẫu sai, nhưng loss của nó tăng từ 0,92 lên 4,61." },
+      { "text": "Mô hình học chưa đủ", "explanation": "Học chưa đủ thì loss cao ngay từ đầu. Ở đây loss từng thấp rồi mới tăng." }
     ]
   },
   {
     "id": "he-so-odds",
-    "prompt": "Mô hình rời bỏ dịch vụ có hệ số $w = 1.1$ cho đặc trưng `so_lan_khieu_nai`. Khách A đang có $p = 0.02$, khách B có $p = 0.5$. Cả hai thêm một khiếu nại. Điều gì đúng?",
+    "prompt": "Mô hình đoán khách rời bỏ dịch vụ có hệ số $w = 1{,}1$ cho đặc trưng `so_lan_khieu_nai`. Khách A đang có $p = 0{,}02$, khách B có $p = 0{,}5$. Cả hai thêm một lần khiếu nại. Điều gì đúng?",
     "options": [
       { "text": "Xác suất của cả hai tăng thêm 1,1", "explanation": "Xác suất không thể vượt 1. Hệ số cộng vào logit, không cộng vào xác suất." },
-      { "text": "Xác suất của cả hai nhân 3", "explanation": "Khách B sẽ thành 1,5, điều không thể xảy ra. Chính **odds** mới được nhân với $e^{1.1} \\approx 3$." },
-      { "text": "Odds của cả hai nhân khoảng 3, nên A lên khoảng 0,06 còn B lên khoảng 0,75", "explanation": "Đúng. Odds của A từ $0.0204$ lên $0.0613$, tức $p \\approx 0.058$. Odds của B từ 1 lên 3, tức $p = 0.75$. Cùng hệ số nhưng mức tăng xác suất khác hẳn nhau.", "correct": true }
+      { "text": "Xác suất của cả hai nhân 3", "explanation": "Khách B sẽ thành 1,5, không thể nào. Chính *odds* mới được nhân với $e^{1{,}1} \\approx 3$." },
+      { "text": "Odds của cả hai nhân khoảng 3, nên A lên khoảng 0,06 còn B lên khoảng 0,75", "explanation": "Đúng. Odds của A từ 0,0204 lên 0,0613, tức $p \\approx 0{,}058$. Odds của B từ 1 lên 3, tức $p = 0{,}75$.", "correct": true }
     ]
   }
 ]
@@ -490,27 +554,27 @@ Mô hình cho ra xác suất, còn quyết định phụ thuộc vào chi phí. 
 
 ### Bài tập
 
-Nhãn one-hot yêu cầu mô hình đẩy xác suất lớp đúng lên đúng 1, tức logit phải ra vô hạn. **Label smoothing** nới yêu cầu đó: chia đều một phần nhỏ $\varepsilon$ cho mọi lớp.
+Nhãn one-hot bắt mô hình đẩy xác suất lớp đúng lên đúng 1, tức là điểm số phải ra vô hạn. **Label smoothing** nới yêu cầu đó: chia đều một phần nhỏ $\varepsilon$ (đọc "ép-xi-lon") cho mọi lớp.
 
 $$
 \mathbf{Y}^{\varepsilon} = (1 - \varepsilon)\,\mathbf{Y} + \frac{\varepsilon}{K},
 \qquad
-\mathcal{L} = -\frac{1}{n}\sum_{i=1}^{n}\sum_{k=1}^{K} Y^{\varepsilon}_{ik} \ln P_{ik}
+\mathcal{L} = -\frac{1}{n}\sum_{i=1}^{n}\sum_{k=1}^{K} Y^{\varepsilon}_{ik} \log P_{ik}
 $$
 
-- $\mathbf{Y}, \mathbf{Y}^{\varepsilon}, \mathbf{P}$: $(n \times K)$. $\varepsilon \in [0, 1)$: vô hướng.
+- $\mathbf{Y}, \mathbf{Y}^{\varepsilon}, \mathbf{P}$: $(n \times K)$. $\varepsilon$: một số từ 0 tới dưới 1.
 
-1. Viết hàm `smoothed_cross_entropy(Z, labels, eps)` không tạo ma trận $\mathbf{Y}$, ổn định với logit lớn.
-2. Với một mẫu, tìm hiệu giữa logit lớp đúng và logit các lớp khác khiến loss nhỏ nhất. Tính với $K = 10$, $\varepsilon = 0.1$ và kiểm chứng bằng cách quét lưới.
+1. Viết hàm `smoothed_cross_entropy(Z, labels, eps)` không tạo ma trận $\mathbf{Y}$ và không tràn số khi điểm lớn.
+2. Với một mẫu, tìm khoảng chênh giữa điểm lớp đúng và điểm các lớp khác làm loss nhỏ nhất. Tính với $K = 10$, $\varepsilon = 0{,}1$, rồi kiểm tra bằng cách thử hết trên lưới.
 
 ````solution title="Lời giải"
-Thay $\mathbf{Y}^{\varepsilon}$ vào và tách tổng: loss là $(1 - \varepsilon)$ lần cross-entropy thường, cộng $\varepsilon$ lần trung bình của $-\ln P_{ik}$ trên mọi lớp.
+Thay $\mathbf{Y}^{\varepsilon}$ vào và tách tổng: loss là $(1 - \varepsilon)$ lần cross-entropy thường, cộng $\varepsilon$ lần trung bình của $-\log P_{ik}$ trên mọi lớp.
 
 Loss nhỏ nhất khi $\mathbf{P} = \mathbf{Y}^{\varepsilon}$. Khi đó lớp đúng có xác suất $1 - \varepsilon + \varepsilon/K$, mỗi lớp khác có $\varepsilon/K$. Hiệu logit là log của tỉ số hai xác suất:
 
 $$
-\Delta = \ln\frac{1 - \varepsilon + \varepsilon/K}{\varepsilon/K}
-= \ln\frac{0.91}{0.01} \approx 4.51
+\Delta = \log\frac{1 - \varepsilon + \varepsilon/K}{\varepsilon/K}
+= \log\frac{0{,}91}{0{,}01} \approx 4{,}51
 $$
 
 ```python title="Cross-entropy có label smoothing"
@@ -553,10 +617,9 @@ công thức: 4.51
 Không có smoothing, điểm tốt nhất luôn nằm ở mép phải của lưới: mô hình muốn logit lớn vô hạn. Có smoothing, mục tiêu trở nên hữu hạn. Đổi lại, loss nhỏ nhất không còn là 0, nên đừng so trực tiếp loss giữa hai lần chạy dùng $\varepsilon$ khác nhau. Trong PyTorch, tham số tương ứng là `label_smoothing` của `CrossEntropyLoss`.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm:
 
-- Logit là log-odds và cộng tuyến tính. Sigmoid và softmax đổi logit thành xác suất.
-- Cross-entropy là negative log-likelihood, và gradient theo logit chỉ là $\mathbf{p} - \mathbf{y}$.
-- Luôn tính loss từ logit. Kiểm tra loss ban đầu có gần $\ln K$ không.
+- Viết code có máy chấm: [BCE từ logit](/practice/bce-tu-logit), [hồi quy logistic từ đầu](/practice/logistic-tu-dau), [softmax ổn định](/practice/softmax-on-dinh), [gradient của softmax](/practice/softmax-ce-gradient).
+- [Bộ đề học có giám sát](/problems/hoc-co-giam-sat): tính tay logit, odds và cross-entropy.
 
-Accuracy và loss trên tập train giờ đã đẹp. Liệu chúng có giữ được trên dữ liệu mới không? Đó là câu hỏi của bài [Overfitting và đánh giá mô hình](/lesson/overfitting-va-danh-gia-mo-hinh).
+Trên dữ liệu huấn luyện, mọi con số giờ đã đẹp. Chúng có giữ được với người chưa gặp bao giờ không? Đó là câu hỏi của bài [overfitting và đánh giá mô hình](/lesson/overfitting-va-danh-gia-mo-hinh).

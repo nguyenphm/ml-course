@@ -1,7 +1,7 @@
 import { Eraser, Shuffle } from 'lucide-react'
 import { useCallback, useDeferredValue, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { contourSegments } from '../../lib/viz/contour'
-import { fit, logit, makeDataset, meanLoss, polynomialFeatures, featureCount, sigmoid, type DatasetId, type Label, type Sample } from '../../lib/viz/polyLogistic'
+import { conflicting, fit, logit, makeDataset, meanLoss, polynomialFeatures, featureCount, sigmoid, type DatasetId, type Label, type Sample } from '../../lib/viz/polyLogistic'
 import { Canvas, type Frame } from './kit/Canvas'
 import { Choices, Insight, LegendItem, Slider, Stats, Toggle } from './kit/controls'
 import { compact } from './kit/format'
@@ -26,16 +26,20 @@ const presets = [
 ] as const
 
 interface Data {
+  /** Bỏ trống sau khi bấm "Xóa hết": chỉ còn các điểm tự vẽ. */
   dataset?: DatasetId
   noise: number
   seed: number
-  samples: Sample[]
+  generated: Sample[]
+  /** Điểm người học tự thêm. Giữ riêng để đổi độ nhiễu hay lấy mẫu khác không làm mất chúng. */
+  drawn: Sample[]
 }
-const generate = (dataset: DatasetId, noise: number, seed: number): Data => ({
+const generate = (dataset: DatasetId, noise: number, seed: number, drawn: Sample[] = []): Data => ({
   dataset,
   noise,
   seed,
-  samples: makeDataset(dataset, COUNT, noise, seed),
+  generated: makeDataset(dataset, COUNT, noise, seed),
+  drawn,
 })
 const circles = datasets[1]!
 
@@ -48,7 +52,7 @@ export default function DecisionBoundarySandbox() {
   const [showValidation, setShowValidation] = useState(true)
   const [cursor, setCursor] = useState<{ x: number; y: number }>()
   const lambda = 10 ** exponent
-  const { samples } = data
+  const samples = useMemo(() => [...data.generated, ...data.drawn], [data.generated, data.drawn])
 
   const { train, validation } = useMemo(
     () => ({
@@ -78,8 +82,8 @@ export default function DecisionBoundarySandbox() {
 
   const addPoint = (x: number, y: number, label: Label) =>
     setData((current) => {
-      const added = current.samples.length + 1
-      return { ...current, dataset: undefined, samples: [...current.samples, { x, y, label, split: added % 3 === 0 ? 'validation' : 'train' }] }
+      const split = (current.drawn.length + 1) % 3 === 0 ? 'validation' : 'train'
+      return { ...current, drawn: [...current.drawn, { x, y, label, split }] }
     })
   const onPress = (event: MouseEvent<HTMLCanvasElement>, label: Label) => {
     const box = event.currentTarget.getBoundingClientRect()
@@ -102,10 +106,14 @@ export default function DecisionBoundarySandbox() {
     [samples, train, showValidation, cursor],
   )
 
-  const activePreset = data.dataset === 'circles' ? presets.find((preset) => preset.degree === degree && preset.exponent === exponent)?.id : undefined
-  const regenerate = (next: Partial<Data>) => {
-    const { dataset = 'circles', noise, seed } = { ...data, ...next }
-    setData(generate(dataset, noise, seed))
+  const activePreset =
+    data.dataset === 'circles' && data.drawn.length === 0
+      ? presets.find((preset) => preset.degree === degree && preset.exponent === exponent)?.id
+      : undefined
+  /** Sinh lại phần dữ liệu có sẵn, giữ nguyên các điểm tự vẽ. */
+  const regenerate = (next: { noise?: number; seed?: number }) => {
+    const { dataset, noise, seed, drawn } = { ...data, ...next }
+    if (dataset) setData(generate(dataset, noise, seed, drawn))
   }
 
   return (
@@ -165,7 +173,16 @@ export default function DecisionBoundarySandbox() {
             display={compact(Number(lambda.toPrecision(2)))}
             onChange={setExponent}
           />
-          <Slider label="Độ nhiễu của dữ liệu" value={data.noise} min={0} max={0.3} step={0.01} display={data.noise.toFixed(2)} onChange={(noise) => regenerate({ noise })} />
+          <Slider
+            label="Độ nhiễu của bộ dữ liệu"
+            value={data.noise}
+            min={0}
+            max={0.3}
+            step={0.01}
+            display={data.dataset ? data.noise.toFixed(2) : 'chưa chọn bộ dữ liệu'}
+            disabled={!data.dataset}
+            onChange={(noise) => regenerate({ noise })}
+          />
           <Choices
             label="Bấm vào hình để thêm điểm của"
             options={[
@@ -176,10 +193,10 @@ export default function DecisionBoundarySandbox() {
             onChange={(id) => setBrush(id === '0' ? 0 : 1)}
           />
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn" onClick={() => regenerate({ seed: data.seed + 1 })}>
+            <button type="button" className="btn" disabled={!data.dataset} onClick={() => regenerate({ seed: data.seed + 1 })}>
               <Shuffle size={15} aria-hidden /> Lấy mẫu khác
             </button>
-            <button type="button" className="btn" onClick={() => setData({ ...data, dataset: undefined, samples: [] })}>
+            <button type="button" className="btn" onClick={() => setData({ ...data, dataset: undefined, generated: [], drawn: [] })}>
               <Eraser size={15} aria-hidden /> Xóa hết
             </button>
           </div>
@@ -195,7 +212,7 @@ export default function DecisionBoundarySandbox() {
           { label: 'Validation accuracy', value: accuracy(weights, degree, validation) },
         ]}
       />
-      <Insight>{describe(train, trainLoss, validationLoss, degree, exponent)}</Insight>
+      <Insight>{describe(train, validation, trainLoss, validationLoss, degree, exponent)}</Insight>
 
       <Choices
         label="So sánh loss theo"
@@ -226,7 +243,8 @@ export default function DecisionBoundarySandbox() {
         </span>
       </LineChart>
       <p className="text-sm text-muted">
-        Bấm chuột phải để thêm điểm của lớp còn lại. Cứ 3 điểm bạn thêm thì có 1 điểm vào tập validation. Mô hình là logistic regression trên các đặc
+        Bấm chuột phải để thêm điểm của lớp còn lại. Cứ 3 điểm bạn thêm thì có 1 điểm vào tập validation; đổi độ nhiễu hay lấy mẫu khác vẫn giữ các điểm
+        này, còn chọn bộ dữ liệu khác thì bắt đầu lại từ đầu. Mô hình là logistic regression trên các đặc
         trưng đa thức, được huấn luyện lại tới hội tụ sau mỗi thay đổi.
       </p>
     </div>
@@ -330,19 +348,39 @@ function paintPoints({ context, width, colors }: Frame, samples: Sample[], curso
   }
 }
 
-function describe(train: Sample[], trainLoss: number | null, validationLoss: number | null, degree: number, exponent: number): string {
+/** Dưới số điểm này thì hai loss dao động mạnh theo từng điểm, chưa nên kết luận gì. */
+const FEW = 12
+
+function describe(
+  train: Sample[],
+  validation: Sample[],
+  trainLoss: number | null,
+  validationLoss: number | null,
+  degree: number,
+  exponent: number,
+): string {
   if (new Set(train.map(({ label }) => label)).size < 2) {
     return 'Tập train cần có điểm của cả hai lớp thì mô hình mới học được ranh giới. Hãy thêm điểm vào hình.'
   }
   if (trainLoss === null || validationLoss === null) return 'Thêm vài điểm nữa để có tập validation, rồi so sánh hai loss.'
+  if (train.length < FEW || validation.length < FEW / 2) {
+    return `Mới có ${train.length} điểm train và ${validation.length} điểm validation. Thêm hoặc bớt một điểm cũng làm loss nhảy mạnh, nên chưa đủ để kết luận mô hình thiếu hay thừa.`
+  }
   const ratio = validationLoss / Math.max(trainLoss, 1e-3)
   if (trainLoss > 0.45) {
-    return exponent >= -0.5
-      ? 'Underfitting: λ quá lớn ép mọi trọng số về gần 0, nên cả hai loss cùng cao. Giảm λ trước khi nghĩ tới việc tăng bậc.'
-      : `Underfitting: cả train loss và validation loss đều cao. Ranh giới bậc ${degree} chưa đủ linh hoạt, thử tăng bậc.`
+    const conflicts = conflicting(train)
+    if (conflicts >= 0.15 * train.length) {
+      return `Có ${conflicts} trên ${train.length} điểm train nằm sát một điểm khác nhãn. Không ranh giới nào tách được chúng, nên loss cao ở đây phần lớn do dữ liệu nhiễu chứ chưa chắc do mô hình đơn giản.`
+    }
+    if (exponent >= -0.5) {
+      return 'Có thể là underfitting: λ quá lớn ép mọi trọng số về gần 0, nên cả hai loss cùng cao. Giảm λ trước khi nghĩ tới việc tăng bậc.'
+    }
+    return degree < MAX_DEGREE
+      ? `Có thể là underfitting: cả train loss và validation loss đều cao. Ranh giới bậc ${degree} có lẽ chưa đủ linh hoạt, thử tăng bậc.`
+      : `Bậc ${degree} đã là bậc cao nhất ở đây mà loss vẫn cao. Thử giảm λ, hoặc xem lại dữ liệu: có thể hai lớp chồng lên nhau.`
   }
   if (ratio > 3 && validationLoss > 0.25) {
-    return `Overfitting: validation loss gấp ${ratio > 100 ? 'hơn 100' : compact(Number(ratio.toPrecision(2)))} lần train loss. Ranh giới uốn theo từng điểm nhiễu của tập train. Thử tăng λ hoặc giảm bậc.`
+    return `Dấu hiệu overfitting: validation loss gấp ${ratio > 100 ? 'hơn 100' : compact(Number(ratio.toPrecision(2)))} lần train loss. Ranh giới uốn theo từng điểm nhiễu của tập train. Thử tăng λ hoặc giảm bậc.`
   }
   if (degree >= 5 && exponent >= -3) {
     return `Bậc ${degree} có ${featureCount(degree)} trọng số nhưng L2 giữ chúng nhỏ, nên ranh giới vẫn mượt và validation loss không tách xa train loss.`

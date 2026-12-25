@@ -1,4 +1,4 @@
-"""Vẽ public/images/broadcasting.svg cho bài 0.2.
+"""Vẽ public/images/broadcasting.svg cho bài numpy-va-vectorization.
 
 Chạy từ thư mục gốc: python scripts/figures/broadcasting.py
 """
@@ -59,4 +59,3 @@ ax.set(xlim=(-0.3, 12.3), ylim=(6.8, -0.9), aspect="equal")
 ax.axis("off")
 fig.subplots_adjust(0, 0, 1, 1)
 fig.savefig("public/images/broadcasting.svg", facecolor=SURFACE, metadata={"Date": None})
-fig.savefig("/tmp/w/b.png", facecolor=SURFACE, dpi=80)

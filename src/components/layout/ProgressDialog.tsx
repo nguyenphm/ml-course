@@ -1,32 +1,26 @@
 import { Download, Upload, X } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
-import {
-  countCompleted,
-  mergeProgress,
-  parseFile,
-  replaceProgress,
-  toFile,
-  useProgress,
-  useSaveFailed,
-  type Progress,
-} from '../../lib/progress'
+import { parseFile, restoreBackup, toFile, useBackup, type Backup } from '../../lib/backup'
+import { download } from '../../lib/download'
+import { countCompleted } from '../../lib/progress'
+import { useSaveFailed } from '../../lib/store'
 import { Dialog } from '../Dialog'
 
-function download(progress: Progress) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(toFile(progress), null, 2)], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
+const exportFile = (backup: Backup) =>
   // Locale "sv" cho ngày dạng YYYY-MM-DD theo giờ địa phương.
-  link.download = `ml-course-tien-do-${new Date().toLocaleDateString('sv')}.json`
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}
+  download(`ml-course-tien-do-${new Date().toLocaleDateString('sv')}.json`, JSON.stringify(toFile(backup), null, 2), 'application/json')
 
-const summarize = (progress: Progress) =>
-  `${countCompleted(progress)} bài đã học xong, ${Object.keys(progress.quizzes).length} bài quiz, ${Object.keys(progress.notes).length} ghi chú`
+const size = (record: object) => Object.keys(record).length
+const summarize = (backup: Backup) =>
+  [
+    `${countCompleted(backup)} bài đã học xong`,
+    `${size(backup.quizzes)} bài quiz`,
+    `${size(backup.solved) + size(backup.problems)} bài tập đã giải`,
+    `${size(backup.notes)} ghi chú`,
+    `${size(backup.notebooks)} notebook`,
+  ].join(', ')
 
-const isEmpty = (progress: Progress) =>
-  [progress.completed, progress.quizzes, progress.notes].every((record) => Object.keys(record).length === 0)
+const isEmpty = (backup: Backup) => Object.values(backup).every((record) => size(record) === 0)
 
 interface ProgressDialogProps {
   open: boolean
@@ -47,12 +41,12 @@ export function ProgressDialog({ open, onClose }: ProgressDialogProps) {
 }
 
 function ProgressPanel({ onClose }: { onClose: () => void }) {
-  const progress = useProgress()
+  const backup = useBackup()
   const saveFailed = useSaveFailed()
   const input = useRef<HTMLInputElement>(null)
-  const [incoming, setIncoming] = useState<Progress>()
-  /** Tiến độ ngay trước lần nhập gần nhất, để hoàn tác. */
-  const [previous, setPrevious] = useState<Progress>()
+  const [incoming, setIncoming] = useState<Backup>()
+  /** Dữ liệu ngay trước lần nhập gần nhất, để hoàn tác. */
+  const [previous, setPrevious] = useState<Backup>()
   const [error, setError] = useState('')
 
   const readFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -66,10 +60,10 @@ function ProgressPanel({ onClose }: { onClose: () => void }) {
     setError(parsed ? '' : `“${file.name}” không phải file tiến độ của khóa học này. Chọn file .json bạn đã xuất từ đây.`)
   }
 
-  const accept = (apply: (value: Progress) => void) => {
+  const accept = (how: 'merge' | 'replace') => {
     if (!incoming) return
-    setPrevious(progress)
-    apply(incoming)
+    setPrevious(backup)
+    restoreBackup(incoming, how)
     setIncoming(undefined)
   }
 
@@ -83,9 +77,9 @@ function ProgressPanel({ onClose }: { onClose: () => void }) {
       </div>
 
       <p className="text-[0.9375rem] text-muted">
-        Tiến độ, điểm quiz và ghi chú chỉ nằm trong trình duyệt này. Xuất ra file để sao lưu hoặc chuyển sang máy khác.
+        Tiến độ, điểm quiz, ghi chú, code và notebook của bạn chỉ nằm trong trình duyệt này. Xuất ra file để sao lưu hoặc chuyển sang máy khác.
       </p>
-      <p className="text-[0.9375rem]">Hiện có {summarize(progress)}.</p>
+      <p className="text-[0.9375rem]">Hiện có {summarize(backup)}.</p>
       {saveFailed && (
         <p role="alert" className="text-[0.9375rem] text-bad">
           Trình duyệt không cho lưu dữ liệu. Hãy xuất ra file trước khi đóng trang.
@@ -96,11 +90,11 @@ function ProgressPanel({ onClose }: { onClose: () => void }) {
         <div className="space-y-3 rounded-md bg-surface p-4">
           <p className="text-[0.9375rem]">File bạn chọn có {summarize(incoming)}.</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-primary" onClick={() => accept(mergeProgress)}>
-              {isEmpty(progress) ? 'Nhập' : 'Gộp vào tiến độ hiện tại'}
+            <button type="button" className="btn btn-primary" onClick={() => accept('merge')}>
+              {isEmpty(backup) ? 'Nhập' : 'Gộp vào tiến độ hiện tại'}
             </button>
-            {!isEmpty(progress) && (
-              <button type="button" className="btn" onClick={() => accept(replaceProgress)}>
+            {!isEmpty(backup) && (
+              <button type="button" className="btn" onClick={() => accept('replace')}>
                 Thay toàn bộ tiến độ hiện tại
               </button>
             )}
@@ -111,7 +105,7 @@ function ProgressPanel({ onClose }: { onClose: () => void }) {
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" onClick={() => download(progress)}>
+          <button type="button" className="btn btn-primary" onClick={() => exportFile(backup)}>
             <Download size={16} aria-hidden /> Xuất file JSON
           </button>
           <button type="button" className="btn" onClick={() => input.current?.click()}>
@@ -137,7 +131,7 @@ function ProgressPanel({ onClose }: { onClose: () => void }) {
               type="button"
               className="link min-h-10"
               onClick={() => {
-                replaceProgress(previous)
+                restoreBackup(previous, 'replace')
                 setPrevious(undefined)
               }}
             >

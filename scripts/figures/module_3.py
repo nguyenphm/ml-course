@@ -1,10 +1,10 @@
 """Vẽ năm hình minh họa của Module 3 vào public/images/.
 
-- xor-khong-gian-an.svg (bài 3.1): XOR trước và sau lớp ẩn.
-- vong-lap-huan-luyen.svg (bài 3.2): vòng lặp huấn luyện và nhánh đánh giá.
-- khoi-tao-va-lich-learning-rate.svg (bài 3.3): std qua 30 lớp, warmup và cosine.
-- convolution-va-receptive-field.svg (bài 3.4): feature map và receptive field.
-- tri-nho-rnn-va-nut-co-chai.svg (bài 3.5): trí nhớ theo khoảng cách, seq2seq.
+- xor-khong-gian-an.svg (bài mang-neural-va-backpropagation): XOR trước và sau lớp ẩn.
+- vong-lap-huan-luyen.svg (bài pytorch-va-training-loop): vòng lặp huấn luyện và nhánh đánh giá.
+- khoi-tao-va-lich-learning-rate.svg (bài huan-luyen-mang-sau): std qua 30 lớp, warmup và cosine.
+- convolution-va-receptive-field.svg (bài mang-tich-chap-cnn): feature map và receptive field.
+- tri-nho-rnn-va-nut-co-chai.svg (bài mo-hinh-chuoi-rnn-lstm): trí nhớ theo khoảng cách, seq2seq.
 
 Chạy từ thư mục gốc: python scripts/figures/module_3.py
 """
@@ -133,7 +133,10 @@ def convolution():
 
 
 def influence(scale, steps=60, m=64):
-    """Chuẩn phổ của tích (3) theo số bước lùi lại, W_h = scale nhân ma trận trực giao."""
+    """Chuẩn Frobenius chia căn m của tích (3) theo số bước lùi lại.
+
+    W_h là scale nhân ma trận trực giao, nên khi chưa lùi bước nào giá trị này đúng bằng 1.
+    """
     rng = np.random.default_rng(0)
     W = scale * np.linalg.qr(rng.normal(size=(m, m)))[0]
     h, factors = np.zeros(m), []

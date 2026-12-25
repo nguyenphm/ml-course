@@ -6,6 +6,8 @@ export interface Sentence {
   tokens: Token[]
   /** Token được chọn sẵn, là từ mơ hồ của câu. */
   focus: number
+  /** Các token mà câu hỏi và lời giải thích dưới đây nói tới. Chọn token khác thì hiện lời đọc chung. */
+  about: number[]
   question: string
   explanation: string
   causalExplanation: string
@@ -42,6 +44,7 @@ export const sentences: Sentence[] = [
       token('no', [1.8, 0.2, 0.9, 0.3], [0.7, 0, 2.1, 0.2], [0.6, 0, 1, 0]),
     ],
     focus: 5,
+    about: [5],
     question: '“nó” là con mèo hay cá?',
     explanation: 'Chỉ sinh vật mới “no”, nên query của “nó” nghiêng về key của “Con mèo”.',
     causalExplanation:
@@ -61,6 +64,7 @@ export const sentences: Sentence[] = [
       token('mặn', [0.2, 1.8, 0.9, 0.3], [0, 0.7, 2.1, 0.2], [0, 0.6, 1, 0]),
     ],
     focus: 5,
+    about: [5],
     question: '“nó” là con mèo hay cá?',
     explanation: 'Chỉ đổi “no” thành “mặn” là nghĩa của “nó” đổi theo: món ăn mới “mặn”, nên attention chuyển sang “cá”.',
     causalExplanation:
@@ -79,10 +83,11 @@ export const sentences: Sentence[] = [
       token('kẹt xe', [1.4, 0.8, 0, 1.2], [1.4, 0, 0.3, 2.6], [0.7, 0, 0.3, 1]),
     ],
     focus: 4,
+    about: [0, 4],
     question: 'Hai chữ “đường” có cùng nghĩa không?',
     explanation:
       'Chữ “Đường” đầu câu nhìn vào “ngọt” (đường ăn), chữ “đường” sau nhìn vào “kẹt xe” (đường đi). Bấm từng chữ để so sánh.',
     causalExplanation:
-      '“kẹt xe” đứng sau nên bị che. Chữ “đường” thứ hai chỉ còn thấy phần đầu câu, nơi có “Đường” và “ngọt”, nên nghiêng về nghĩa đường ăn.',
+      '“kẹt xe” đứng sau nên bị che. Chữ “đường” thứ hai chỉ còn thấy phần đầu câu, nơi có “Đường” và “ngọt”, nên nghiêng về nghĩa đường ăn. Chữ “Đường” đầu câu thì chỉ nhìn được chính nó.',
   },
 ]

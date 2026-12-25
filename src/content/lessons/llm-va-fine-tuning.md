@@ -1,37 +1,51 @@
 ## Trực giác
 
-Bạn tải về một mô hình ngôn ngữ vừa huấn luyện xong trên hàng nghìn tỉ từ và hỏi: "Thủ đô của Việt Nam là gì?". Nó trả lời:
+Bạn tải về một mô hình ngôn ngữ vừa đọc xong hàng nghìn tỉ từ trên Internet, rồi hỏi: "Thủ đô của Việt Nam là gì?". Nó trả lời:
 
 > Thủ đô của Lào là gì? Thủ đô của Campuchia là gì?
 
-Mô hình không hỏng. Nó được dạy đúng một việc: **viết tiếp văn bản**. Trên mạng, sau một câu hỏi địa lý thường là các câu hỏi địa lý khác, như trong một đề kiểm tra. Kiến thức đã có sẵn trong trọng số, nhưng mô hình chưa biết rằng bạn muốn một câu trả lời.
+Nó không hỏng. Nó được dạy đúng một việc: **viết tiếp văn bản**. Trên mạng, sau một câu hỏi địa lý thường là những câu hỏi địa lý khác, như trong đề kiểm tra. Kiến thức thì có sẵn rồi, nhưng nó chưa biết là bạn muốn một *câu trả lời*.
 
-Hành trình từ đó tới một trợ lý dùng được có ba giai đoạn, giống việc đào tạo một nhân viên:
+Từ đó tới một trợ lý như ChatGPT cần ba giai đoạn, giống việc đào tạo một nhân viên mới:
 
-1. **Pre-training:** đọc cả thư viện. Tốn kém nhất, cho kiến thức và ngôn ngữ.
-2. **Supervised fine-tuning** (SFT): xem vài nghìn tới vài triệu ví dụ mẫu về cách trả lời.
-3. **Alignment** (căn chỉnh): nhận phản hồi "câu này tốt hơn câu kia" và điều chỉnh theo.
+1. **Đọc cả thư viện** (pre-training). Tốn kém nhất. Kết quả: biết ngôn ngữ, biết nhiều thứ, nhưng chưa biết cư xử.
+2. **Xem mẫu** (supervised fine-tuning, viết tắt SFT). Đọc vài nghìn tới vài triệu cuộc hội thoại mẫu, để biết khi được hỏi thì phải trả lời ra sao.
+3. **Nghe góp ý** (alignment, căn chỉnh). Nhận phản hồi "câu này hay hơn câu kia" rồi tự điều chỉnh.
 
-Phần lớn kỹ sư không bao giờ làm giai đoạn 1. Công việc thật của bạn thường là lấy một mô hình có sẵn rồi quyết định: chỉ cần viết prompt tốt, cần cho nó tra tài liệu, hay cần fine-tune? Muốn quyết định đúng thì phải biết mỗi giai đoạn thay đổi điều gì.
+**LLM** (large language model, mô hình ngôn ngữ lớn) là tên chung của những mô hình như vậy. Hầu hết kỹ sư không bao giờ làm giai đoạn 1. Việc thật của bạn thường là lấy một mô hình có sẵn, rồi quyết định: chỉ cần viết câu lệnh tốt, cho nó tra tài liệu, hay phải tinh chỉnh thêm? Muốn chọn đúng, bạn cần biết mỗi giai đoạn thay đổi điều gì.
+
+```video
+{
+  "title": "Cẩm nang về LLMs dành cho những người không muốn tối cổ về AI | Minh Triết",
+  "source": "Sâu Kén",
+  "youtubeId": "ZRpgQ1vLWhI",
+  "searchQuery": "Sâu Kén Cẩm nang về LLMs dành cho những người không muốn tối cổ về AI Minh Triết",
+  "length": "31:11",
+  "lang": "vi",
+  "note": "LLM là gì, giải thích không cần nền tảng."
+}
+```
 
 ## Nền tảng toán học
 
-### Tokenization và BPE
+### Token: máy đọc chữ thế nào?
 
-Mô hình nhận số, không nhận chữ. Tách theo từ thì từ vựng quá lớn và luôn gặp từ mới. Tách theo ký tự thì chuỗi quá dài, mà [chi phí attention](/lesson/self-attention) tăng theo bình phương độ dài. **Byte pair encoding** (BPE) đứng ở giữa:
+Mô hình nhận số, không nhận chữ, nên phải cắt văn bản thành mảnh rồi đánh số. Cắt theo từ thì từ điển quá to, và luôn gặp từ lạ. Cắt theo chữ cái thì câu quá dài, mà [attention](/lesson/self-attention) tốn theo bình phương độ dài. **Byte pair encoding** (BPE) chọn đường giữa:
 
-1. Bắt đầu với 256 token, mỗi token là một byte của mã UTF-8.
-2. Đếm mọi cặp token đứng cạnh nhau trong dữ liệu.
-3. Gộp cặp xuất hiện nhiều nhất thành một token mới.
-4. Lặp lại tới khi đủ cỡ từ vựng $V$.
+1. Bắt đầu từ các mảnh nhỏ nhất: 256 giá trị của một byte.
+2. Đếm mọi cặp mảnh đứng cạnh nhau trong dữ liệu.
+3. Cặp nào gặp nhiều nhất thì dán lại thành một mảnh mới.
+4. Lặp lại cho tới khi đủ số mảnh mong muốn.
 
-Chuỗi hay gặp thành một token, chuỗi hiếm bị chia nhỏ, và không bao giờ có từ "không biết" vì tệ nhất cũng còn từng byte.
+Mỗi mảnh gọi là một **token**. Cụm hay gặp thành một token, từ hiếm bị chia nhỏ, và không bao giờ có từ "không biết", vì tệ nhất cũng còn từng byte.
 
-Với tiếng Việt có một điều cần nhớ: chữ cái có dấu chiếm 2 hoặc 3 byte trong UTF-8. Nếu tokenizer được huấn luyện chủ yếu trên tiếng Anh, tiếng Việt bị chia vụn, và cùng một nội dung sẽ tốn nhiều token hơn, tức đắt hơn, chậm hơn và nhanh đầy context hơn.
+Với tiếng Việt có điều cần nhớ: một chữ có dấu chiếm 2 hoặc 3 byte. Bộ tách token học chủ yếu từ tiếng Anh sẽ chia vụn tiếng Việt. Cùng một nội dung thì tốn nhiều token hơn, nghĩa là đắt hơn và chậm hơn.
 
-### Pre-training, perplexity và quy mô
+Token cũng là thước đo sức chứa. Số token nhiều nhất mà mô hình nhìn được trong một lần gọi là **context window** (độ dài ngữ cảnh), tính gộp câu hỏi, tài liệu kèm theo, lịch sử trò chuyện và cả câu trả lời. Llama 3 8B nhìn được 8.192 token, nhiều mô hình ra sau nhìn được hơn 100.000. Giữa hai lần gọi, mô hình không nhớ gì cả: app phải gửi lại cả đoạn chat mỗi lần. Vì vậy khi cuộc trò chuyện dài quá sức chứa, app đành bỏ bớt phần đầu, và bạn thấy mô hình "quên" điều mình dặn lúc mới vào.
 
-Pre-training tối thiểu hóa đúng loss cross-entropy $\mathcal{L}$ của [bài trước](/lesson/kien-truc-transformer). Người ta thường báo cáo nó dưới dạng **perplexity**:
+### Giai đoạn 1: đọc cả thư viện
+
+Pre-training dùng đúng loss $\mathcal{L}$ của [bài trước](/lesson/kien-truc-transformer): đoán từ kế tiếp. Người ta hay báo cáo nó dưới dạng **perplexity** (độ phân vân), đã gặp ở [bài lý thuyết thông tin](/lesson/ly-thuyet-thong-tin):
 
 $$
 \operatorname{PPL} = e^{\mathcal{L}}
@@ -39,106 +53,129 @@ $$
 \tag{1}
 $$
 
-- $T$: số token được chấm. $\mathcal{L}$ dùng log tự nhiên. Cả hai vế là vô hướng.
+- $T$: số token được chấm. $w_{<t}$: mọi token đứng trước $w_t$. Kết quả là một con số.
 
-Perplexity bằng 8 nghĩa là mô hình phân vân ở mức như đang chọn đều giữa 8 token. Đoán đều trên cả từ vựng cho perplexity bằng $V$. Lưu ý: perplexity tính **trên mỗi token**, nên không so được giữa hai mô hình dùng tokenizer khác nhau.
+Perplexity bằng 8 nghĩa là mô hình phân vân cỡ như đang chọn bừa giữa 8 token. Đoán đều trên cả từ điển thì perplexity bằng $V$. Nhớ rằng số này tính **trên mỗi token**, nên không so được hai mô hình tách token khác nhau.
 
-Chi phí huấn luyện ước lượng rất nhanh được. Lượt xuôi cần khoảng 2 phép tính cho mỗi tham số trên mỗi token (một nhân, một cộng), lượt ngược cần khoảng gấp đôi lượt xuôi:
+Muốn nhẩm chi phí huấn luyện, dùng công thức:
 
 $$
-\text{FLOPs} \approx 6 N D
+\mathrm{FLOPs} \approx 6 N D
 \tag{2}
 $$
 
-- $N$: số tham số. $D$: số token huấn luyện.
+- $N$: số tham số. $D$: số token đem học. **FLOPs**: số phép tính cộng trừ nhân chia trên số thực.
 
-Với $N = 8 \times 10^9$ và $D = 15 \times 10^{12}$, cỡ của Llama 3 8B, ta được $7.2 \times 10^{23}$ phép tính. Một GPU đạt $4 \times 10^{14}$ phép tính mỗi giây trong thực tế sẽ cần khoảng 57 năm. Vì thế pre-training chạy trên hàng nghìn GPU.
+Số 6 từ đâu ra? Mỗi tham số, mỗi token: lượt xuôi cần 2 phép (một nhân, một cộng), lượt ngược cần khoảng gấp đôi. Với Llama 3 8B, $N = 8 \times 10^9$ và $D = 15 \times 10^{12}$, ta được $7{,}2 \times 10^{23}$ phép tính. Một GPU làm được khoảng $4 \times 10^{14}$ phép mỗi giây sẽ mất chừng 57 năm.
 
-Các **scaling law** cho thấy loss giảm đều đặn theo hàm lũy thừa khi tăng $N$ và $D$. Nghiên cứu Chinchilla ước lượng rằng với ngân sách tính toán cố định, nên dùng khoảng 20 token cho mỗi tham số. Các mô hình gần đây dùng nhiều dữ liệu hơn hẳn mức đó, vì một mô hình nhỏ được học kỹ sẽ rẻ hơn trong suốt thời gian phục vụ.
+Vì vậy phải dùng hàng nghìn GPU cùng lúc. Có hai kiểu chia việc bạn sẽ hay nghe tên:
 
-### Supervised fine-tuning
+- **Chia dữ liệu** (DDP): mỗi GPU giữ một bản sao mô hình, học một phần của mẻ, rồi cùng lấy trung bình gradient.
+- **Chia cả mô hình** (FSDP, ZeRO): khi một GPU không chứa nổi mô hình, người ta xé trọng số, gradient và trạng thái của Adam ra nhiều GPU.
 
-Dữ liệu SFT là các hội thoại, ghép thành một chuỗi bằng **chat template** với các token đặc biệt đánh dấu ai đang nói. Loss vẫn là cross-entropy, nhưng chỉ tính trên phần trả lời:
+Các **scaling law** (quy luật mở rộng) cho thấy loss giảm đều đặn khi tăng $N$ và $D$. Nghiên cứu Chinchilla ước lượng nên dùng khoảng 20 token cho mỗi tham số. Các mô hình gần đây học nhiều hơn hẳn mức đó, vì một mô hình nhỏ được học kỹ sẽ rẻ hơn suốt thời gian phục vụ.
+
+### Giai đoạn 2: xem mẫu
+
+Mỗi hội thoại mẫu được ghép thành một chuỗi bằng **chat template**, có các token đặc biệt đánh dấu ai đang nói. Loss vẫn như cũ, nhưng chỉ chấm điểm phần trả lời:
 
 $$
-\mathcal{L}_{\text{SFT}} = -\frac{\sum_{t} m_t \log P(w_t \mid w_{<t})}{\sum_t m_t}
+\mathcal{L}_{\mathrm{SFT}} = -\frac{\sum_{t} m_t \log P(w_t \mid w_{<t})}{\sum_t m_t}
 \tag{3}
 $$
 
-- $m_t$ bằng 1 nếu token $t$ thuộc câu trả lời của trợ lý, kể cả token kết thúc lượt, ngược lại bằng 0. $\mathbf{m}$: $(T)$.
+- $m_t$ bằng 1 nếu token $t$ thuộc câu trả lời, kể cả token "hết lượt", ngược lại bằng 0. $\mathbf{m}$: $(T)$.
 
-Ta muốn mô hình học cách trả lời, không phải học cách đặt câu hỏi giống người dùng.
+Ta muốn mô hình học cách *trả lời*, không phải học cách đặt câu hỏi giống khách.
 
-### LoRA
+### LoRA: chỉ học phần chênh lệch
 
-Fine-tune toàn bộ mô hình 8 tỉ tham số bằng Adam cần giữ trọng số, gradient và hai moment. Ở `float32` là 16 byte mỗi tham số, tức 128 GB trước khi tính activation. **LoRA** (low-rank adaptation) đóng băng ma trận gốc và chỉ học một phần bù có hạng thấp:
+```video
+{
+  "title": "AI Talk Việt | Ep30 - Fine-Tuning LLM 2: Các kỹ thuật Adapters, LoRA, QLoRA hoạt động như thế nào?",
+  "source": "AI Talk Việt",
+  "youtubeId": "66R7Sk7X60o",
+  "searchQuery": "AI Talk Việt AI Talk Việt Ep30 - Fine-Tuning LLM 2: Các kỹ thuật Adapters, LoRA, QLoRA hoạt động như thế nào",
+  "length": "11:53",
+  "lang": "vi",
+  "note": "LoRA và QLoRA trong 12 phút, xem trước khi đọc công thức."
+}
+```
+
+Tinh chỉnh cả 8 tỉ tham số bằng Adam cần giữ trọng số, gradient và hai trạng thái của Adam. Mỗi tham số tốn 16 byte, tức 128 GB. Không mấy ai có GPU như vậy.
+
+**LoRA** (low-rank adaptation) để yên ma trận gốc, chỉ học một phần **cộng thêm** thật gầy. Giống như không in lại cả cuốn sách, mà chỉ dán thêm vài mẩu ghi chú:
 
 $$
 \mathbf{W}' = \mathbf{W} + \frac{\alpha}{r} \mathbf{B}\mathbf{A}
 \tag{4}
 $$
 
-- $\mathbf{W}$: $(d_{out} \times d_{in})$, đóng băng. $\mathbf{A}$: $(r \times d_{in})$, $\mathbf{B}$: $(d_{out} \times r)$, được học. $r$ là hạng, thường từ 8 tới 64. $\alpha$: vô hướng, chỉnh độ lớn của phần bù.
+- $\mathbf{W}$: $(d_{\mathrm{out}} \times d_{\mathrm{in}})$, đứng yên. $\mathbf{A}$: $(r \times d_{\mathrm{in}})$ và $\mathbf{B}$: $(d_{\mathrm{out}} \times r)$, được học.
+- $r$: hạng, thường từ 8 tới 64. $\alpha$ (đọc "an-pha"): một con số chỉnh độ mạnh của phần thêm.
 
-Số tham số phải học giảm từ $d_{out} d_{in}$ xuống $r(d_{out} + d_{in})$. Với ma trận $4096 \times 4096$ và $r = 16$, đó là 131 nghìn thay cho 16,8 triệu, ít hơn 128 lần.
+Số tham số phải học giảm từ $d_{\mathrm{out}} d_{\mathrm{in}}$ xuống $r(d_{\mathrm{out}} + d_{\mathrm{in}})$. Với ma trận $4096 \times 4096$ và $r = 16$, đó là 131 nghìn thay cho 16,8 triệu, ít hơn 128 lần.
 
-$\mathbf{B}$ khởi tạo bằng 0 nên lúc đầu $\mathbf{W}' = \mathbf{W}$: mô hình bắt đầu đúng từ chỗ cũ. $\mathbf{A}$ phải khác 0, vì gradient của $\mathbf{B}$ tỉ lệ với $\mathbf{A}$ và ngược lại. Nếu cả hai bằng 0 thì không gì học được.
+$\mathbf{B}$ bắt đầu bằng 0, nên lúc đầu mô hình y hệt bản gốc. $\mathbf{A}$ thì phải khác 0: gradient của ma trận này tỉ lệ với ma trận kia, cả hai cùng bằng 0 thì không gì học được.
 
-Giả định của LoRA là thay đổi cần thiết để thích nghi nằm trong một không gian ít chiều, đúng tinh thần của [SVD và PCA](/lesson/kmeans-va-pca). **QLoRA** đi thêm một bước: lưu $\mathbf{W}$ đóng băng ở 4 bit, nên mô hình 8 tỉ tham số chỉ chiếm khoảng 4 GB.
+LoRA tin rằng thay đổi cần thiết khá "đơn giản", chỉ nằm trong vài hướng, đúng tinh thần nén hạng thấp của [SVD](/lesson/ma-tran-doi-xung-va-svd). **QLoRA** đi thêm một bước: lưu phần đứng yên ở 4 bit, nên mô hình 8 tỉ tham số chỉ chiếm khoảng 4 GB.
 
-### Căn chỉnh theo phản hồi: RLHF và DPO
+### Giai đoạn 3: nghe góp ý
 
-Viết câu trả lời hoàn hảo rất khó, còn chọn câu tốt hơn trong hai câu thì dễ. Dữ liệu ở giai đoạn này là các bộ ba: prompt $x$, câu được chọn $y_w$ và câu bị loại $y_l$.
+Viết ra câu trả lời hoàn hảo thì khó, nhưng chọn câu hay hơn trong hai câu thì dễ. Dữ liệu ở đây là các bộ ba: câu hỏi $x$, câu được chọn $y_w$ (thắng) và câu bị loại $y_l$ (thua).
 
-**RLHF** (reinforcement learning from human feedback) làm hai bước. Trước hết học một **reward model** $r_{\boldsymbol{\phi}}$ chấm điểm sao cho câu được chọn có điểm cao hơn. Đây chính là [hồi quy logistic](/lesson/hoi-quy-logistic-va-cross-entropy) trên hiệu điểm:
+**RLHF** (reinforcement learning from human feedback) làm hai bước. Bước một, dạy một mô hình **chấm điểm**, sao cho câu thắng có điểm cao hơn câu thua. Đây chính là [hồi quy logistic](/lesson/hoi-quy-logistic-va-cross-entropy) trên hiệu điểm:
 
 $$
-\mathcal{L}_{\text{RM}} = -\log \sigma\left(r_{\boldsymbol{\phi}}(x, y_w) - r_{\boldsymbol{\phi}}(x, y_l)\right)
+\mathcal{L}_{\mathrm{RM}} = -\log \sigma\left(r_{\boldsymbol{\phi}}(x, y_w) - r_{\boldsymbol{\phi}}(x, y_l)\right)
 \tag{5}
 $$
 
-Sau đó dùng reinforcement learning (thường là thuật toán PPO) để tối đa hóa điểm, kèm một dây neo giữ mô hình không trôi xa bản gốc:
+- $r_{\boldsymbol{\phi}}(x, y)$: điểm cho câu trả lời $y$, một con số. $\boldsymbol{\phi}$: các tham số của mô hình chấm điểm. $\sigma$: hàm sigmoid.
+
+Bước hai, chỉnh mô hình để được điểm cao, nhưng buộc một sợi dây để nó không trôi quá xa bản gốc:
 
 $$
-\max_{\pi} \; \mathbb{E}_{y \sim \pi}\left[r_{\boldsymbol{\phi}}(x, y)\right] - \beta \operatorname{KL}\left(\pi \,\|\, \pi_{\text{ref}}\right)
+\max_{\pi} \; \mathbb{E}_{y \sim \pi}\left[r_{\boldsymbol{\phi}}(x, y)\right] - \beta \operatorname{KL}\left(\pi \,\|\, \pi_{\mathrm{ref}}\right)
 \tag{6}
 $$
 
-- $\pi(y \mid x)$: xác suất mô hình đang học sinh ra $y$. $\pi_{\text{ref}}$: mô hình sau SFT, đóng băng. $\beta > 0$: độ mạnh của dây neo. $\operatorname{KL}$ là khoảng cách giữa hai phân phối, bằng 0 khi chúng trùng nhau.
+- $\pi(y \mid x)$ (đọc "pi"): xác suất mô hình đang học viết ra $y$. $\pi_{\mathrm{ref}}$: mô hình sau giai đoạn 2, đứng yên. $\beta > 0$ (đọc "bê-ta"): độ căng của sợi dây.
+- $\operatorname{KL}(\pi \,\|\, \pi_{\mathrm{ref}}) = \sum_y \pi(y \mid x) \log \frac{\pi(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)}$, độ lệch giữa hai phân phối, luôn không âm và bằng 0 khi chúng trùng nhau. Đổi chỗ hai bên thì ra số khác, nên đừng coi nó là khoảng cách. Xem lại ở [bài lý thuyết thông tin](/lesson/ly-thuyet-thong-tin).
 
-Bài toán (6) có nghiệm đóng:
+Bài toán (6) giải được bằng giấy bút. Đáp án: lấy bản gốc, rồi nhân thêm vào những câu được điểm cao:
 
 $$
-\pi^*(y \mid x) \propto \pi_{\text{ref}}(y \mid x) \exp\left(\frac{r(x, y)}{\beta}\right)
+\pi^*(y \mid x) \propto \pi_{\mathrm{ref}}(y \mid x) \exp\left(\frac{r(x, y)}{\beta}\right)
 \tag{7}
 $$
 
-**DPO** (direct preference optimization) nhận ra rằng có thể đảo (7) để viết $r$ theo $\pi$, rồi thế vào (5). Reward model và reinforcement learning cùng biến mất, chỉ còn một loss phân loại:
+**DPO** (direct preference optimization) có một nhận xét rất khéo: đã biết đáp án dạng (7) thì viết ngược điểm $r$ theo $\pi$, rồi thế vào (5). Mô hình chấm điểm biến mất, chỉ còn một loss phân loại bình thường:
 
 $$
-\mathcal{L}_{\text{DPO}} = -\log \sigma\left(
-\beta \log \frac{\pi(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)}
-- \beta \log \frac{\pi(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}
+\mathcal{L}_{\mathrm{DPO}} = -\log \sigma\left(
+\beta \log \frac{\pi(y_w \mid x)}{\pi_{\mathrm{ref}}(y_w \mid x)}
+- \beta \log \frac{\pi(y_l \mid x)}{\pi_{\mathrm{ref}}(y_l \mid x)}
 \right)
 \tag{8}
 $$
 
-- Mọi đại lượng trong (5) tới (8) là vô hướng cho mỗi cặp. $\log \pi(y \mid x)$ là tổng log xác suất của các token trong $y$.
+- Mọi thứ trong (5) tới (8) là một con số cho mỗi cặp. $\log \pi(y \mid x)$ là tổng log xác suất của mọi token trong $y$.
 
-DPO đơn giản và ổn định hơn nên là lựa chọn khởi đầu phổ biến. Reinforcement learning vẫn mạnh ở những việc chấm được tự động, ví dụ lời giải toán có đáp số hoặc code có bộ test.
+Đọc: "hãy tăng xác suất câu thắng, giảm xác suất câu thua, so với bản gốc". DPO đơn giản nên thường là lựa chọn đầu tiên. Học tăng cường (reinforcement learning) vẫn mạnh ở những việc máy tự chấm được, như toán có đáp số hoặc code có bộ test. Các mô hình "biết suy nghĩ từng bước rồi mới trả lời" được luyện kiểu đó.
 
-### Sinh văn bản
+### Chọn token để viết ra
 
-Mô hình trả về logit $\mathbf{y}$, còn chọn token nào là việc của bạn. **Temperature** $\tau$ chỉnh độ nhọn của phân phối:
+Mô hình chỉ cho điểm số. Chọn token nào là việc của bạn. **Temperature** $\tau$ (đọc "tau") chỉnh độ liều:
 
 $$
 p_i = \frac{\exp(y_i / \tau)}{\sum_{j=1}^{V} \exp(y_j / \tau)}
 \tag{9}
 $$
 
-- $\mathbf{y}, \mathbf{p}$: $(V)$. $\tau \to 0$ thành chọn token lớn nhất (greedy). $\tau > 1$ làm phân phối phẳng hơn.
+- $\mathbf{y}$: $(V)$, điểm của mọi token. $\mathbf{p}$: $(V)$, xác suất.
 
-**Top-k** chỉ giữ $k$ token có xác suất cao nhất. **Top-p** (nucleus sampling) giữ tập nhỏ nhất có tổng xác suất đạt $p$, nên số token được giữ tự co giãn: ít khi mô hình chắc chắn, nhiều khi nó phân vân.
+$\tau$ nhỏ thì luôn chọn từ chắc ăn nhất. $\tau$ lớn thì chịu thử từ lạ. **Top-k** chỉ giữ $k$ token điểm cao nhất. **Top-p** giữ vài token đầu bảng, vừa đủ để tổng xác suất đạt $p$, nên số token được giữ tự co giãn: ít khi mô hình chắc chắn, nhiều khi nó phân vân.
 
 ## Trực quan hóa và video
 
@@ -146,18 +183,43 @@ $$
 
 **Tự thử:**
 
-1. Ở hình phải, với mỗi temperature hãy ước lượng cần bao nhiêu token để đạt tổng xác suất 0,9. Đó là số token mà top-p = 0,9 giữ lại.
-2. Mở [Self-attention lab](/playground?id=self-attention) và kéo **Temperature**. Phép toán giống hệt (9), nhưng ở đó nó chia điểm attention, còn ở đây nó chia logit của từ vựng.
-3. Trích xuất số hóa đơn từ email nên dùng temperature nào? Đặt tên cho quán cà phê thì sao?
+1. Ở hình phải, với mỗi temperature hãy ước lượng cần bao nhiêu token để tổng xác suất đạt 0,9. Đó là số token mà top-p = 0,9 giữ lại.
+2. Mở [mô phỏng Self-attention](/playground?id=self-attention) và kéo **Temperature**. Phép toán giống hệt (9), chỉ khác là ở đó nó chia điểm attention.
+3. Đọc số hóa đơn từ email thì nên để temperature bao nhiêu? Đặt tên cho quán cà phê thì sao?
 
-### Video tham khảo
+```video
+{
+  "title": "AI Talk Việt | Ep29 - Fine-Tuning LLM 1: Khái Niệm, Phương Pháp & Quy Trình Chuẩn",
+  "source": "AI Talk Việt",
+  "youtubeId": "duYB73JvOdE",
+  "searchQuery": "AI Talk Việt AI Talk Việt Ep29 - Fine-Tuning LLM 1: Khái Niệm, Phương Pháp & Quy Trình Chuẩn",
+  "length": "12:09",
+  "lang": "vi",
+  "note": "Fine-tuning là gì, có những cách nào, quy trình ra sao."
+}
+```
+
+```video
+{
+  "title": "Finetune Large Language Model để trả lời ngon hơn, nuột hơn cùng Unsloth - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "b8XJrNACyUA",
+  "searchQuery": "Mì AI Finetune Large Language Model để trả lời ngon hơn, nuột hơn cùng Unsloth - Mì AI",
+  "length": "40:05",
+  "lang": "vi",
+  "note": "Tự tay tinh chỉnh một LLM bằng LoRA với thư viện Unsloth."
+}
+```
 
 ```video
 {
   "title": "Deep Dive into LLMs like ChatGPT",
   "source": "Andrej Karpathy",
+  "youtubeId": "7xTGNNLPyMI",
   "searchQuery": "Andrej Karpathy Deep Dive into LLMs like ChatGPT",
-  "youtubeId": "7xTGNNLPyMI"
+  "length": "3:31:24",
+  "lang": "en",
+  "note": "Toàn cảnh cách tạo ra ChatGPT, dành cho người mới. Dài nhưng rất đáng xem."
 }
 ```
 
@@ -165,22 +227,30 @@ $$
 {
   "title": "Let's build the GPT Tokenizer",
   "source": "Andrej Karpathy",
+  "youtubeId": "zduSFxRajkE",
   "searchQuery": "Andrej Karpathy Let's build the GPT Tokenizer",
-  "youtubeId": "zduSFxRajkE"
+  "length": "2:13:35",
+  "lang": "en",
+  "note": "Viết bộ tách token từ đầu."
 }
 ```
 
 ```video
 {
-  "title": "Stanford CS229: Building Large Language Models (LLMs)",
-  "source": "Stanford Online, Yann Dubois",
-  "searchQuery": "Stanford CS229 Building Large Language Models Yann Dubois"
+  "title": "Stanford CS229 I Machine Learning I Building Large Language Models (LLMs)",
+  "source": "Stanford Online",
+  "searchQuery": "Stanford Online Stanford CS229 I Machine Learning I Building Large Language Models (LLMs)",
+  "length": "1:44:31",
+  "lang": "en",
+  "note": "Bài giảng Stanford về cách xây một LLM."
 }
 ```
 
 ## Code thực hành
 
-### BPE từ đầu
+### Tự viết bộ tách token
+
+Dòng `re.findall(r"\s?\S+|\s", text)` nghĩa là: tìm mọi đoạn gồm "có thể có một dấu cách, theo sau là các ký tự không phải khoảng trắng". Nhờ vậy dấu cách dính vào từ đứng sau nó.
 
 ```python title="Huấn luyện và dùng một tokenizer BPE"
 import re
@@ -258,9 +328,9 @@ print("giải mã đúng bản gốc:", back == text)
 giải mã đúng bản gốc: True
 ```
 
-"Dữ liệu" gặp nhiều nên chỉ còn hai token, còn "machine" chưa từng gặp nên gần như bị chia thành từng byte. Hàng thứ hai cho thấy một chi tiết dễ bỏ qua: dấu cách thuộc về token, nên cùng một từ có hoặc không có dấu cách đứng trước cho kết quả khác nhau. Giải mã luôn trả lại đúng bản gốc. Tokenizer thật dùng cùng ý tưởng trên lượng văn bản lớn hơn rất nhiều, với hàng chục tới hàng trăm nghìn phép gộp.
+"Dữ liệu" gặp nhiều nên chỉ còn hai token. "Machine" chưa gặp bao giờ nên gần như bị xé thành từng byte. Để ý hai dòng đầu: cùng một chữ mà có hay không có dấu cách phía trước lại ra token khác nhau. Thử thay `corpus` bằng một đoạn văn của bạn xem cặp nào được dán trước.
 
-### Perplexity
+### Đo độ phân vân
 
 ```python title="Ba mô hình ký tự, từ đoán đều tới bigram"
 import numpy as np
@@ -305,7 +375,7 @@ train    đoán đều  21.0 | unigram  14.1 | bigram   2.9
 câu mới  đoán đều  21.0 | unigram  21.1 | bigram   4.8
 ```
 
-Đoán đều cho đúng $V$. Biết thêm một ký tự ngữ cảnh làm perplexity giảm mạnh. Trên câu mới, bigram kém hẳn so với trên tập train vì vài cặp ký tự chưa từng gặp, còn unigram không hơn gì đoán đều: cùng một câu chuyện [overfitting](/lesson/overfitting-va-danh-gia-mo-hinh), chỉ khác tên metric.
+Đoán đều cho đúng $V$. Chỉ cần biết thêm *một* ký tự đứng trước, perplexity đã giảm mạnh. Ở câu mới, cả hai mô hình đếm đều kém hơn trên tập train: lại là chuyện [học vẹt](/lesson/overfitting-va-danh-gia-mo-hinh), chỉ khác tên thước đo.
 
 ### Temperature, top-k và top-p
 
@@ -317,6 +387,8 @@ def sample_probs(logits: np.ndarray, temperature: float = 1.0,
                  top_k: int | None = None, top_p: float = 1.0
                  ) -> np.ndarray:
     """logits: (V,). Trả về phân phối dùng để lấy mẫu, (V,)."""
+    if temperature == 0:  # không chia cho 0, luôn chọn token cao nhất
+        return np.eye(len(logits))[logits.argmax()]
     s = logits / temperature
     p = np.exp(s - s.max())
     p /= p.sum()
@@ -336,7 +408,8 @@ sure = np.array([6.0, 3.0, 2.5, 2.0, 1.0, 0.5, -2.0, -3.0])
 unsure = np.array([2.0, 1.9, 1.8, 1.6, 1.5, 1.2, -2.0, -3.0])
 print(" " * 21, *(f"{w:>5s}" for w in words))
 for name, logits in (("chắc chắn", sure), ("phân vân", unsure)):
-    for label, options in (("t=1", {}), ("t=0.5", {"temperature": 0.5}),
+    for label, options in (("t=1", {}), ("t=0", {"temperature": 0.0}),
+                           ("t=0.5", {"temperature": 0.5}),
                            ("t=2", {"temperature": 2.0}),
                            ("k=3", {"top_k": 3}),
                            ("p=0.9", {"top_p": 0.9})):
@@ -348,18 +421,20 @@ for name, logits in (("chắc chắn", sure), ("phân vân", unsure)):
 ```output
                         mai   kia   thứ   chủ    lễ  nghỉ  xanh    ăn
 chắc chắn  t=1    8 |  0.90  0.04  0.03  0.02  0.01  0.00  0.00  0.00
+chắc chắn  t=0    1 |  1.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00
 chắc chắn  t=0.5  8 |  1.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00
 chắc chắn  t=2    8 |  0.59  0.13  0.10  0.08  0.05  0.04  0.01  0.01
 chắc chắn  k=3    3 |  0.93  0.05  0.03  0.00  0.00  0.00  0.00  0.00
 chắc chắn  p=0.9  1 |  1.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00
 phân vân   t=1    8 |  0.22  0.20  0.18  0.15  0.14  0.10  0.00  0.00
+phân vân   t=0    1 |  1.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00
 phân vân   t=0.5  8 |  0.29  0.23  0.19  0.13  0.10  0.06  0.00  0.00
 phân vân   t=2    8 |  0.19  0.18  0.17  0.15  0.15  0.13  0.03  0.02
 phân vân   k=3    3 |  0.37  0.33  0.30  0.00  0.00  0.00  0.00  0.00
 phân vân   p=0.9  6 |  0.22  0.20  0.18  0.15  0.14  0.10  0.00  0.00
 ```
 
-Cột số trước dấu gạch là số token còn lại. Cùng `top_p=0.9`, mô hình chỉ giữ một token khi chắc chắn nhưng giữ nhiều token khi phân vân. Top-k luôn giữ đúng ba, kể cả khi hai trong số đó gần như vô lý.
+Cột số trước dấu gạch là số token còn lại. Cùng `top_p=0.9`, mô hình chỉ giữ một token khi chắc chắn, nhưng giữ sáu khi phân vân. Top-k thì lúc nào cũng giữ đúng ba, kể cả khi hai trong số đó gần như vô lý.
 
 ### LoRA: phép toán và bộ nhớ
 
@@ -406,11 +481,11 @@ LoRA, gốc FP16      16.1 GB
 QLoRA, gốc 4 bit     4.1 GB
 ```
 
-Các con số trên chưa gồm activation, phần tăng theo batch và độ dài chuỗi. Dù vậy thứ bậc rất rõ: QLoRA đưa việc fine-tune mô hình 8 tỉ tham số về một GPU phổ thông.
+Các con số trên chưa tính các kết quả trung gian lúc huấn luyện. Dù vậy thứ bậc rất rõ: QLoRA đưa việc tinh chỉnh mô hình 8 tỉ tham số về một GPU phổ thông.
 
 ### LoRA bằng PyTorch
 
-Ta mô phỏng fine-tuning trên bài toán nhỏ: mô hình gốc học đọc chữ số viết tay, rồi phải thích nghi với ảnh bị **chuyển vị** (đổi hàng và cột) mà chỉ có 300 mẫu.
+Ta mô phỏng việc tinh chỉnh trên một bài toán nhỏ. Mô hình gốc học đọc chữ số viết tay. Sau đó nó phải quen với ảnh bị **đổi hàng thành cột**, mà chỉ có 300 mẫu:
 
 ```python no-run title="So sánh ba cách fine-tune"
 import copy
@@ -488,11 +563,11 @@ LoRA            4392      0.91       0.29
 toàn bộ        85002      0.93       0.39
 ```
 
-LoRA học khoảng 5% số tham số mà gần bằng fine-tune toàn bộ, và hơn hẳn việc chỉ học lớp cuối. Cột cuối cho thấy **catastrophic forgetting**: mọi cách đều làm hỏng tác vụ cũ. Lợi thế của LoRA là tháo adapter ra thì mô hình gốc còn nguyên, và một mô hình gốc có thể phục vụ nhiều adapter cho nhiều khách hàng.
+LoRA chỉ học khoảng 5% số tham số mà gần bằng học lại toàn bộ, và hơn hẳn việc chỉ học lớp cuối. Nhìn cột cuối: cách nào cũng làm hỏng việc cũ, gọi là **catastrophic forgetting** (học trò mới, quên trò cũ). Lợi thế của LoRA là gỡ phần thêm ra thì mô hình gốc còn nguyên, và một mô hình gốc phục vụ được nhiều khách, mỗi khách một phần thêm riêng.
 
-### DPO tìm đúng nghiệm của RLHF
+### DPO tìm đúng đáp án của RLHF
 
-Cho một prompt có bốn câu trả lời khả dĩ. Người chấm chọn theo điểm ẩn $r$: xác suất $a$ thắng $b$ là $\sigma(r_a - r_b)$. DPO chỉ thấy kết quả so sánh, không thấy $r$. Theo lý thuyết, nó phải hội tụ về (7).
+Một câu hỏi có bốn cách trả lời. Người chấm có điểm trong đầu là $r$ và chọn $a$ thay vì $b$ với xác suất $\sigma(r_a - r_b)$. DPO chỉ thấy ai thắng ai, không thấy $r$. Theo lý thuyết, nó phải đi tới đúng (7):
 
 ```python title="Công thức (7) và (8) gặp nhau"
 import numpy as np
@@ -518,8 +593,9 @@ def dpo(beta: float, steps: int = 20_000, lr: float = 0.5) -> np.ndarray:
     for _ in range(steps):
         u = beta * (theta - np.log(ref))  # hằng số chuẩn hóa triệt tiêu
         gap = sigmoid(u[:, None] - u[None, :]) - prefer  # (4, 4)
-        # Gradient của (8), lấy kỳ vọng trên mọi cặp và mọi kết quả
-        theta = theta - lr / beta * gap.mean(axis=1)
+        # Đạo hàm của (8): theo u là gap, rồi nhân beta để ra theo theta
+        grad = beta * gap.mean(axis=1)  # shape: (4,)
+        theta = theta - lr / beta**2 * grad  # bước ngắn lại khi beta lớn
     return softmax(theta)
 
 
@@ -543,51 +619,29 @@ beta = 1.0                0.60           0.33           0.04           0.04    0
 beta = 0.3                0.95           0.05           0.00           0.00    1.38 khớp (7)
 ```
 
-$\beta$ lớn thì mô hình gần như đứng yên. $\beta$ nhỏ thì nó dồn hết vào câu được điểm cao nhất và mất đa dạng. Mô hình học đúng **điều người chấm thích**, nên nếu người chấm có thói quen chọn câu dài, mô hình sẽ học viết dài.
+$\beta$ lớn (dây căng) thì mô hình gần như đứng yên. $\beta$ nhỏ (dây chùng) thì nó dồn hết vào câu điểm cao nhất và mất đa dạng. Và nhớ rằng mô hình học đúng **điều người chấm thích**. Nếu người chấm có thói quen chọn câu dài, mô hình sẽ học viết dài.
 
 ## Bẫy thường gặp trong production
 
 ### Sai chat template
 
-Mỗi mô hình được fine-tune với một định dạng hội thoại riêng: token mở lượt, tên vai, token kết thúc. Tự ghép chuỗi kiểu `"User: ...\nAssistant:"` vẫn cho ra câu trả lời nên lỗi rất khó thấy, chỉ là chất lượng kém hẳn so với công bố. Dùng `tokenizer.apply_chat_template` của chính mô hình đó, và kiểm tra token bắt đầu chuỗi không bị thêm hai lần.
+Mỗi mô hình được dạy với một khuôn hội thoại riêng: token mở lượt, tên vai, token hết lượt. Tự ghép kiểu `"User: ...\nAssistant:"` vẫn ra câu trả lời nên rất khó phát hiện, chỉ là chất lượng kém hẳn. Hãy dùng `tokenizer.apply_chat_template` của chính mô hình đó, và kiểm tra token mở đầu không bị thêm hai lần.
 
 ### Mô hình không chịu dừng
 
-Sau khi fine-tune, mô hình trả lời đúng rồi viết tiếp luôn câu hỏi của người dùng kế tiếp. Nguyên nhân thường gặp: token kết thúc lượt bị cắt khi rút ngắn mẫu, hoặc bị mask khỏi loss, nên mô hình chưa từng học cách dừng. Một biến thể: dùng token kết thúc làm token đệm, rồi mask mọi token đệm và vô tình mask luôn token kết thúc thật.
+Tinh chỉnh xong, mô hình trả lời đúng, rồi tự viết luôn câu hỏi tiếp theo của khách và tự trả lời. Lý do thường gặp: token "hết lượt" bị cắt khi rút ngắn mẫu, hoặc không được tính vào loss, nên mô hình chưa từng được dạy cách dừng.
 
-### Hai chuỗi trông giống hệt nhau nhưng khác token
+### Hai chuỗi giống hệt nhau mà khác token
 
-Chữ tiếng Việt có hai cách mã hóa trong Unicode: dựng sẵn (NFC) và tổ hợp (NFD), tách dấu thành ký tự riêng. Mắt thường không phân biệt được.
+Chữ tiếng Việt có hai cách lưu trong máy (NFC và NFD) trông y hệt nhau, đã nói ở [bài pandas](/lesson/du-lieu-voi-pandas). LLM gần như chỉ thấy dạng NFC lúc học, nên văn bản NFD vừa tốn token hơn vừa bị hiểu kém hơn. Chuẩn hóa NFC ngay ở cửa vào, cả lúc huấn luyện lẫn lúc phục vụ.
 
-```python title="NFC và NFD"
-import unicodedata
+### Tinh chỉnh để nhồi kiến thức
 
-nfc = unicodedata.normalize("NFC", "tiếng Việt")
-nfd = unicodedata.normalize("NFD", nfc)  # hay gặp ở tên file từ macOS
-print("trông giống nhau:", nfc, "|", nfd)
-print("so sánh bằng ==: ", nfc == nfd)
-print("số ký tự:", len(nfc), "và", len(nfd))
-print("số byte: ", len(nfc.encode()), "và", len(nfd.encode()))
-print("sau khi chuẩn hóa:", nfc == unicodedata.normalize("NFC", nfd))
-```
+Một nhóm tinh chỉnh mô hình trên 500 trang quy định công ty, rồi mong nó trả lời đúng quy định. Kết quả thường là nó nói **đúng giọng** của tài liệu nhưng bịa chi tiết. Tinh chỉnh giỏi dạy *cách cư xử*: định dạng, giọng văn, cách phân loại. Kiến thức hay thay đổi, hoặc cần trích nguồn, thì đưa thẳng tài liệu cho mô hình đọc lúc trả lời bằng [RAG](/lesson/rag-va-ai-agent). Thứ tự nên thử: viết câu lệnh tốt, rồi RAG, rồi mới tinh chỉnh.
 
-```output
-trông giống nhau: tiếng Việt | tiếng Việt
-so sánh bằng ==:  False
-số ký tự: 10 và 14
-số byte:  14 và 18
-sau khi chuẩn hóa: True
-```
+### Đề thi đã lộ
 
-Mô hình gần như chỉ thấy NFC lúc huấn luyện, nên văn bản NFD vừa tốn token hơn vừa bị hiểu kém hơn. Hãy chuẩn hóa NFC ở cửa vào của mọi pipeline, cả lúc huấn luyện lẫn lúc phục vụ.
-
-### Fine-tune để thêm kiến thức
-
-Nhóm phát triển fine-tune mô hình trên 500 trang quy định nội bộ rồi mong nó trả lời đúng quy định. Kết quả thường là mô hình nói **đúng giọng** của tài liệu nhưng bịa chi tiết. Fine-tuning giỏi dạy hành vi: định dạng, giọng văn, cách phân loại. Với kiến thức hay thay đổi hoặc cần trích nguồn, hãy đưa tài liệu vào context bằng [RAG](/lesson/rag-va-ai-agent). Thứ tự nên thử: prompt tốt, rồi RAG, rồi mới tới fine-tuning.
-
-### Điểm benchmark bị rò rỉ
-
-Đề thi công khai nằm đầy trên mạng, nên có thể đã nằm trong dữ liệu pre-training. Mô hình đạt điểm cao trên benchmark mà kém trên dữ liệu của bạn là chuyện bình thường. Hãy tự xây một bộ đánh giá riêng, không đăng công khai, lấy từ tình huống thật của sản phẩm.
+Các bộ đề công khai nằm đầy trên mạng, nên có thể mô hình đã đọc rồi. Điểm cao trên bảng xếp hạng mà kém trên dữ liệu của bạn là chuyện bình thường. Hãy tự làm một bộ đề riêng từ tình huống thật của sản phẩm, và đừng đăng nó lên mạng.
 
 ## Kiểm tra hiểu bài
 
@@ -595,40 +649,40 @@ Nhóm phát triển fine-tune mô hình trên 500 trang quy định nội bộ r
 [
   {
     "id": "so-perplexity",
-    "prompt": "Mô hình A có perplexity 12 với từ vựng 32.000 token. Mô hình B có perplexity 20 với từ vựng 200.000 token. Hai số đo trên cùng văn bản. Kết luận nào đúng?",
+    "prompt": "Mô hình A có perplexity 12 với từ điển 32.000 token. Mô hình B có perplexity 20 với từ điển 200.000 token. Cả hai đo trên cùng một văn bản. Kết luận nào đúng?",
     "options": [
-      { "text": "A tốt hơn vì perplexity thấp hơn", "explanation": "Perplexity tính trên mỗi token. Token của B dài hơn, nên mỗi lần đoán của B khó hơn nhưng B phải đoán ít lần hơn." },
-      { "text": "Chưa so được, cần quy về cùng đơn vị như loss trên mỗi byte", "explanation": "Đúng. Lấy tổng âm log xác suất của cả văn bản rồi chia cho số byte thì hai mô hình có chung mẫu số.", "correct": true },
-      { "text": "B tốt hơn vì 20 nhỏ hơn nhiều so với 200.000", "explanation": "Khoảng cách tới mức đoán đều cũng phụ thuộc tokenizer, nên không phải thước đo chung." }
+      { "text": "A tốt hơn vì perplexity thấp hơn", "explanation": "Perplexity tính trên mỗi token. Token của B dài hơn, nên mỗi lần đoán khó hơn, nhưng B phải đoán ít lần hơn." },
+      { "text": "Chưa so được, phải quy về cùng đơn vị, ví dụ loss trên mỗi byte", "explanation": "Đúng. Lấy tổng âm log xác suất của cả văn bản rồi chia cho số byte thì hai mô hình có chung mẫu số.", "correct": true },
+      { "text": "B tốt hơn vì 20 nhỏ hơn nhiều so với 200.000", "explanation": "Khoảng cách tới mức đoán đều cũng phụ thuộc cách tách token, nên không phải thước đo chung." }
     ]
   },
   {
     "id": "khong-dung",
-    "prompt": "Sau khi fine-tune, trợ lý trả lời đúng nhưng sau đó tự viết thêm một câu hỏi của người dùng rồi tự trả lời. Bạn kiểm tra gì trước?",
+    "prompt": "Sau khi tinh chỉnh, trợ lý trả lời đúng nhưng sau đó tự viết thêm một câu hỏi của khách rồi tự trả lời. Bạn kiểm tra gì trước?",
     "options": [
-      { "text": "Token kết thúc lượt có nằm trong phần được tính loss không", "explanation": "Đúng. Nếu token đó bị cắt hoặc bị mask, mô hình chưa từng được dạy dừng, nên nó viết tiếp hội thoại như khi pre-training.", "correct": true },
+      { "text": "Token \"hết lượt\" có được tính vào loss không", "explanation": "Đúng. Nếu token đó bị cắt hoặc bị bỏ khỏi loss, mô hình chưa từng được dạy dừng, nên nó cứ viết tiếp hội thoại như hồi pre-training.", "correct": true },
       { "text": "Hạng $r$ của LoRA có quá thấp không", "explanation": "Câu trả lời đã đúng nên năng lực đủ. Hạng thấp không riêng gì làm hỏng việc dừng." },
       { "text": "Temperature có quá cao không", "explanation": "Temperature cao làm câu chữ lung tung. Ở đây mô hình viết mạch lạc, chỉ là không biết lúc nào nên dừng." }
     ]
   },
   {
     "id": "lora-khoi-tao",
-    "prompt": "Một đồng nghiệp tự cài LoRA và khởi tạo cả $\\mathbf{A}$ lẫn $\\mathbf{B}$ bằng 0 \"cho an toàn\". Điều gì xảy ra?",
+    "prompt": "Một đồng nghiệp tự viết LoRA và cho cả $\\mathbf{A}$ lẫn $\\mathbf{B}$ bắt đầu bằng 0 \"cho an toàn\". Điều gì xảy ra?",
     "options": [
       { "text": "Học bình thường, vì mô hình gốc không bị đổi lúc đầu", "explanation": "Đúng là lúc đầu không đổi, nhưng về sau cũng không bao giờ đổi." },
-      { "text": "Loss bùng nổ ngay bước đầu", "explanation": "Phần bù bằng 0 nên đầu ra y hệt mô hình gốc, không có gì để bùng nổ." },
-      { "text": "Không học được gì, vì gradient của mỗi ma trận tỉ lệ với ma trận kia", "explanation": "Đúng. Đạo hàm theo $\\mathbf{B}$ có thừa số $\\mathbf{A}$, và ngược lại. Cả hai bằng 0 thì cả hai gradient bằng 0 mãi mãi. Chỉ cần một trong hai bằng 0 là đủ để bắt đầu từ mô hình gốc.", "correct": true },
-      { "text": "Học chậm hơn hai lần", "explanation": "Gradient bằng đúng 0 chứ không phải nhỏ đi, nên chạy bao lâu cũng không khác." }
+      { "text": "Loss bùng nổ ngay bước đầu", "explanation": "Phần thêm bằng 0 nên đầu ra y hệt mô hình gốc, không có gì để bùng nổ." },
+      { "text": "Không học được gì, vì gradient của ma trận này tỉ lệ với ma trận kia", "explanation": "Đúng. Cả hai bằng 0 thì cả hai gradient bằng 0 mãi mãi. Chỉ cần một trong hai bằng 0 là đủ để bắt đầu từ mô hình gốc.", "correct": true },
+      { "text": "Học chậm hơn hai lần", "explanation": "Gradient bằng đúng 0 chứ không phải nhỏ đi, nên chạy bao lâu cũng vậy." }
     ]
   },
   {
     "id": "chon-cach",
-    "prompt": "Cửa hàng muốn chatbot trả lời giá và tồn kho, thay đổi mỗi giờ, theo giọng văn thân thiện của thương hiệu. Cách nào hợp lý nhất?",
+    "prompt": "Cửa hàng muốn chatbot trả lời giá và tồn kho, thay đổi mỗi giờ, bằng giọng thân thiện của thương hiệu. Cách nào hợp lý nhất?",
     "options": [
-      { "text": "Fine-tune lại mỗi ngày với bảng giá mới nhất", "explanation": "Giá đổi mỗi giờ nên mô hình luôn lỗi thời, và fine-tuning không đảm bảo nhớ chính xác từng con số." },
-      { "text": "Pre-train một mô hình riêng cho cửa hàng", "explanation": "Tốn kém gấp nhiều bậc, và kiến thức vẫn đóng băng tại thời điểm huấn luyện." },
+      { "text": "Tinh chỉnh lại mỗi ngày với bảng giá mới nhất", "explanation": "Giá đổi mỗi giờ nên mô hình luôn lỗi thời, và tinh chỉnh không đảm bảo nhớ đúng từng con số." },
+      { "text": "Huấn luyện một mô hình riêng từ đầu cho cửa hàng", "explanation": "Đắt hơn gấp nhiều nghìn lần, và kiến thức vẫn đóng băng ở thời điểm huấn luyện." },
       { "text": "Tăng temperature để câu trả lời linh hoạt hơn", "explanation": "Temperature chỉ đổi độ ngẫu nhiên. Nó không thêm thông tin nào về giá." },
-      { "text": "Đưa giá và tồn kho vào context lúc trả lời, giọng văn chỉnh bằng prompt, chỉ fine-tune nếu prompt không đủ", "explanation": "Đúng. Dữ liệu thay đổi thì tra cứu lúc trả lời. Giọng văn là hành vi, thường prompt đã đủ, và fine-tuning là bước sau nếu cần.", "correct": true }
+      { "text": "Đưa giá và tồn kho vào câu lệnh lúc trả lời, giọng văn cũng chỉnh bằng câu lệnh, chỉ tinh chỉnh nếu vẫn chưa đủ", "explanation": "Đúng. Dữ liệu hay đổi thì tra lúc trả lời. Giọng văn là cách cư xử, thường viết câu lệnh tốt đã đủ.", "correct": true }
     ]
   }
 ]
@@ -636,14 +690,14 @@ Nhóm phát triển fine-tune mô hình trên 500 trang quy định nội bộ r
 
 ### Bài tập
 
-Viết phần dữ liệu và loss của SFT. Cho một hội thoại đã tách thành các lượt, mỗi lượt gồm vai và danh sách token:
+Viết phần dữ liệu và loss của giai đoạn 2. Cho một hội thoại đã tách thành các lượt, mỗi lượt gồm vai và danh sách token:
 
 1. `build(turns)` nối các token thành `ids` và tạo mặt nạ `mask`, bằng 1 ở token của trợ lý (kể cả token kết thúc `END`), ngược lại bằng 0.
 2. `sft_loss(logits, ids, mask)` tính công thức (3), nhớ dịch một vị trí.
 
-- `logits`: $(T \times V)$. `ids`, `mask`: $(T)$. Kết quả: vô hướng.
+- `logits`: $(T \times V)$. `ids`, `mask`: $(T)$. Kết quả: một con số.
 
-Kiểm tra rằng sửa logit tại vị trí dự đoán token của người dùng không làm đổi loss.
+Kiểm tra rằng sửa điểm ở vị trí dự đoán token của khách không làm đổi loss.
 
 ````solution title="Lời giải"
 Logit tại vị trí $t$ dự đoán token $t + 1$, nên ghép `logits[:-1]` với `ids[1:]`. Mặt nạ đi theo **token được dự đoán**, tức cũng lấy `mask[1:]`. Quên dịch mặt nạ là lỗi hay gặp nhất: mô hình sẽ bị chấm điểm ở token đầu của lượt người dùng và bỏ sót token đầu của câu trả lời.
@@ -708,11 +762,9 @@ token kết thúc được tính: True
 Khi gộp nhiều hội thoại, hãy chia tổng loss cho tổng số token được tính của **cả batch**. Lấy trung bình từng hội thoại rồi trung bình tiếp sẽ cho hội thoại ngắn trọng số quá lớn, và cho kết quả khác nhau khi dùng gradient accumulation.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm:
 
-- BPE gộp dần các cặp byte hay gặp. Tiếng Việt cần nhiều byte hơn, và phải chuẩn hóa NFC.
-- Pre-training cho kiến thức, SFT cho cách trả lời, RLHF hoặc DPO cho sở thích của người chấm.
-- LoRA học phần bù hạng thấp với chưa tới 1% số tham số.
-- Fine-tuning dạy hành vi. Kiến thức hay thay đổi nên nằm trong context.
+- Viết code có máy chấm: [gộp cặp BPE](/practice/bpe-gop-cap), [lấy mẫu token](/practice/lay-mau-token), [LoRA](/practice/lora), [tính VRAM cho LLM](/practice/vram-cho-llm).
+- [Bộ đề attention và Transformer](/problems/attention-transformer): vặn temperature, top-p, LoRA tiết kiệm bao nhiêu.
 
-Gạch đầu dòng cuối là điểm xuất phát của bài [RAG, AI agent và đánh giá](/lesson/rag-va-ai-agent).
+Mô hình giờ đã biết trả lời, nhưng chỉ dựa trên những gì từng đọc. Bài [RAG và AI agent](/lesson/rag-va-ai-agent) cho nó tra tài liệu của bạn và dùng công cụ.

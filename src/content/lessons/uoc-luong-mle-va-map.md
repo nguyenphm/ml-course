@@ -1,6 +1,6 @@
 ## Trực giác
 
-Một sàn thương mại điện tử muốn xếp hạng ba sản phẩm theo tỉ lệ khách hài lòng:
+Bạn cần mua quà cho một người quan trọng. Trên sàn có ba món:
 
 | Sản phẩm | Số đánh giá | Hài lòng | Tỉ lệ |
 |---|---|---|---|
@@ -8,64 +8,97 @@ Một sàn thương mại điện tử muốn xếp hạng ba sản phẩm theo 
 | B | 200 | 190 | 95% |
 | C | 50 | 45 | 90% |
 
-Xếp theo tỉ lệ thì A đứng đầu. Nhưng nếu phải chọn quà cho một người quan trọng, bạn chọn A hay B? Hầu hết mọi người chọn B, vì ba đánh giá chưa nói lên điều gì. Có thể đó là ba người bạn của người bán.
+Xếp theo tỉ lệ thì A đứng đầu. Nhưng bạn có dám chọn A không? Hầu hết mọi người chọn B, vì ba đánh giá chưa nói lên điều gì. Có khi đó là ba người bạn của người bán.
 
-Trực giác đó có thể viết thành toán. Mỗi sản phẩm có một "tỉ lệ hài lòng thật" $\theta$ mà ta không nhìn thấy. Ta chỉ thấy dữ liệu sinh ra từ nó, và phải **ước lượng** $\theta$. Có hai cách:
+Bài này biến trực giác đó thành công thức. Mỗi sản phẩm có một "tỉ lệ hài lòng thật" mà ta không nhìn thấy. Ta chỉ thấy vài đánh giá sinh ra từ nó, rồi phải **đoán ngược** lại. Có hai cách đoán:
 
-1. **MLE** (Maximum Likelihood Estimation, ước lượng hợp lý cực đại): chọn $\theta$ khiến dữ liệu đã thấy có khả năng xảy ra cao nhất. Với sản phẩm A, đó là $\theta = 1$.
-2. **MAP** (Maximum A Posteriori, ước lượng hậu nghiệm cực đại): cũng vậy, nhưng cân thêm niềm tin có từ trước. Ta biết sản phẩm trên sàn thường có tỉ lệ hài lòng quanh 80%, nên ba đánh giá không đủ để tin vào con số 100%.
+1. **MLE** (Maximum Likelihood Estimation): chỉ tin vào dữ liệu. Chọn con số nào làm cho những gì đã thấy dễ xảy ra nhất. Với A, đó là 100%.
+2. **MAP** (Maximum A Posteriori): tin dữ liệu, nhưng cân thêm kinh nghiệm có sẵn. Ta biết hàng trên sàn thường được hài lòng cỡ 80%, nên ba đánh giá chưa đủ để tin vào con số 100%.
 
-Hai cách này không chỉ dùng để xếp hạng sản phẩm. Loss MSE, loss cross-entropy và regularization L2 đều là MLE hoặc MAP dưới một cái tên khác. Sau bài này, bạn sẽ biết chúng từ đâu mà ra thay vì phải thuộc lòng.
+Hai cách này không chỉ dùng để xếp hạng hàng hóa. Mọi hàm loss bạn sẽ gặp, từ bình phương sai số tới cross-entropy, đều là MLE đội tên khác. Còn regularization là MAP. Học xong bài này, bạn sẽ biết chúng từ đâu ra, khỏi phải học thuộc.
+
+```video
+{
+  "title": "Phương pháp ước lượng hợp lý cực đại (Maximum Likelihood Estimation)",
+  "source": "Bài Học 10 Phút",
+  "youtubeId": "06zuM-8287I",
+  "searchQuery": "Bài Học 10 Phút Phương pháp ước lượng hợp lý cực đại (Maximum Likelihood Estimation)",
+  "length": "20:13",
+  "lang": "vi",
+  "note": "Hợp lý cực đại giảng bằng tiếng Việt với ví dụ đồng xu và phân phối chuẩn."
+}
+```
 
 ## Nền tảng toán học
 
-### Likelihood: đọc cùng một công thức theo chiều khác
+### Likelihood: đồng xu nào hợp lý nhất?
 
-Có dữ liệu $\mathcal{D} = \{x_1, \dots, x_n\}$, giả sử các mẫu **độc lập và cùng phân phối** (i.i.d.). Xác suất (hoặc mật độ) của cả bộ dữ liệu là tích của từng mẫu:
+Bạn nhặt được một đồng xu, tung 10 lần, ra 7 lần ngửa. Đồng xu này có xác suất ra ngửa $\theta$ bằng bao nhiêu? Thử vài ứng viên, tính xem mỗi ứng viên cho ra đúng dãy vừa thấy với xác suất bao nhiêu:
+
+| Ứng viên $\theta$ | Xác suất ra đúng dãy này | |
+|---|---|---|
+| 0,5 | $0{,}5^7 \cdot 0{,}5^3 \approx 0{,}00098$ | |
+| 0,7 | $0{,}7^7 \cdot 0{,}3^3 \approx 0{,}00222$ | cao nhất |
+| 0,9 | $0{,}9^7 \cdot 0{,}1^3 \approx 0{,}00048$ | |
+
+Đồng xu 0,7 giải thích dữ liệu tốt nhất. Con số ở cột giữa gọi là **likelihood** (độ hợp lý). MLE là đi tìm ứng viên có likelihood cao nhất.
+
+Viết tổng quát. Có dữ liệu $\mathcal{D} = \{x_1, \dots, x_n\}$, các mẫu độc lập và cùng sinh ra từ một nguồn (viết tắt là **i.i.d.**). Vì độc lập nên xác suất nhân với nhau:
 
 $$
 L(\theta) = p(\mathcal{D} \mid \theta) = \prod_{i=1}^{n} p(x_i \mid \theta)
 \tag{1}
 $$
 
-- $\theta$: tham số cần tìm, ở đây là vô hướng. $n$ là số mẫu.
-- Khi cố định $\theta$ và để $x$ thay đổi, $p(x \mid \theta)$ là một phân phối. Khi cố định dữ liệu và để $\theta$ thay đổi, cũng biểu thức đó gọi là **likelihood** (độ hợp lý).
-- Likelihood **không** phải là phân phối xác suất của $\theta$: tích phân của nó theo $\theta$ không cần bằng 1.
+- $\theta$: tham số cần đoán, ở đây là một con số. $n$: số mẫu.
+- $\prod$ là ký hiệu nhân dồn, giống $\sum$ nhưng nhân thay vì cộng.
 
-Tích của nhiều số nhỏ sẽ tràn dưới, như ta thấy ở [bài trước](/lesson/xac-suat-va-bayes). Vì $\ln$ là hàm tăng nên lấy log không đổi vị trí của đỉnh, và tích thành tổng:
+Để ý chiều đọc. Giữ $\theta$ cố định, hỏi "dữ liệu nào hay xảy ra?" thì đó là xác suất. Giữ dữ liệu cố định, hỏi "$\theta$ nào hợp lý?" thì đó là likelihood. Cùng một công thức, hai câu hỏi. Vì vậy cộng likelihood của mọi $\theta$ lại không ra 1, và nó **không** phải xác suất của $\theta$.
+
+### Lấy log cho dễ thở
+
+Nhân hàng nghìn số nhỏ thì máy làm tròn thành 0, như ta thấy ở bài [Bayes](/lesson/xac-suat-va-bayes). Hàm log luôn tăng, nên lấy log không làm đổi chỗ của đỉnh, mà lại biến tích thành tổng:
 
 $$
-\ell(\theta) = \sum_{i=1}^{n} \ln p(x_i \mid \theta),
+\ell(\theta) = \sum_{i=1}^{n} \log p(x_i \mid \theta),
 \qquad
 \hat{\theta}_{\text{MLE}} = \operatorname*{arg\,max}_{\theta}\, \ell(\theta)
 \tag{2}
 $$
 
-Trong ML ta quen **cực tiểu hóa**, nên thường viết thành **negative log-likelihood** (NLL): $-\ell(\theta)$.
+- $\ell(\theta)$: **log-likelihood**. $\operatorname*{arg\,max}$ nghĩa là "giá trị $\theta$ làm cho biểu thức lớn nhất". Dấu mũ trên $\hat{\theta}$ nhắc rằng đây là con số ước lượng.
 
-### MLE cho đồng xu (Bernoulli)
+ML quen đi tìm chỗ **thấp** nhất, nên thêm dấu trừ vào trước: $-\ell(\theta)$, tên là **negative log-likelihood** (NLL). Đây là một hàm loss.
 
-Mỗi mẫu $x_i \in \{0, 1\}$, với $P(x_i = 1) = \theta$. Gọi $k = \sum_i x_i$ là số lần ra 1:
+### Giải bài đồng xu
+
+Gọi $k$ là số lần ngửa trong $n$ lần tung. Mỗi lần ngửa góp $\log\theta$, mỗi lần sấp góp $\log(1 - \theta)$:
 
 $$
-\ell(\theta) = k \ln\theta + (n - k)\ln(1 - \theta)
+\ell(\theta) = k \log\theta + (n - k)\log(1 - \theta)
 \tag{3}
 $$
 
-Cho đạo hàm bằng 0: $\dfrac{k}{\theta} - \dfrac{n - k}{1 - \theta} = 0$, giải ra $\hat{\theta}_{\text{MLE}} = k / n$. Tỉ lệ đếm được chính là MLE. Tính đạo hàm bậc hai sẽ thấy nó luôn âm, nên đây đúng là đỉnh chứ không phải đáy.
-
-Nhìn lại (3): đổi dấu và chia cho $n$, ta được đúng **binary cross-entropy**. Huấn luyện bộ phân loại bằng cross-entropy là làm MLE.
-
-### MLE cho phân phối Gauss
-
-Với $x_i \sim \mathcal{N}(\mu, \sigma^2)$, log-likelihood là
+Tìm đỉnh bằng cách cho đạo hàm bằng 0: $\dfrac{k}{\theta} - \dfrac{n - k}{1 - \theta} = 0$, giải ra
 
 $$
-\ell(\mu, \sigma^2) = -\frac{n}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^{n}(x_i - \mu)^2
+\hat{\theta}_{\text{MLE}} = \frac{k}{n}
+$$
+
+Hóa ra MLE chỉ là tỉ lệ đếm được, 7 trên 10. Đạo hàm bậc hai luôn âm nên đây đúng là đỉnh, không phải đáy.
+
+Đổi dấu (3) rồi chia cho $n$, bạn được đúng **binary cross-entropy**, hàm loss của mọi bộ phân loại hai lớp. Vậy huấn luyện bằng cross-entropy chính là làm MLE.
+
+### Dữ liệu là số đo: phân phối chuẩn
+
+Giờ dữ liệu là chiều cao của $n$ người, giả sử theo phân phối chuẩn $\mathcal{N}(\mu, \sigma^2)$. Lấy log của [công thức hình chuông](/lesson/phan-phoi-xac-suat) rồi cộng lại:
+
+$$
+\ell(\mu, \sigma^2) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^{n}(x_i - \mu)^2
 \tag{4}
 $$
 
-Cho hai đạo hàm riêng bằng 0:
+Cho hai đạo hàm riêng bằng 0, ta được hai công thức quen thuộc:
 
 $$
 \hat{\mu} = \frac{1}{n}\sum_{i=1}^{n} x_i,
@@ -74,13 +107,28 @@ $$
 \tag{5}
 $$
 
-- $\mu, \sigma^2, \hat{\mu}, \hat{\sigma}^2$: vô hướng.
+- $\mu, \sigma^2, \hat{\mu}, \hat{\sigma}^2$: đều là một con số.
 
-$\hat{\sigma}^2$ hơi nhỏ hơn thực tế: kỳ vọng của nó là $\frac{n-1}{n}\sigma^2$, vì $\hat{\mu}$ được chọn để nằm gần dữ liệu nhất. Đó là lý do có phiên bản chia cho $n - 1$. MLE là cách chọn tham số hợp lý, nhưng không hứa rằng kết quả không bị lệch.
+### Vì sao có lúc chia cho $n - 1$?
 
-### Vì sao hồi quy dùng MSE
+Bạn chắc từng thấy công thức phương sai chia cho $n - 1$ thay vì $n$. Lý do: $\hat{\mu}$ được tính từ chính dữ liệu nên luôn nằm "ở giữa" chúng, gần hơn trung bình thật. Khoảng cách tới nó vì thế hơi nhỏ, và phương sai bị ước lượng thiếu.
 
-Giả sử nhãn bằng dự đoán tuyến tính cộng nhiễu Gauss: $y_i = \mathbf{x}_i^\top\mathbf{w} + \varepsilon_i$, với $\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$. Áp dụng (4) với $\mu$ là $\mathbf{x}_i^\top\mathbf{w}$, chỉ số hạng thứ hai phụ thuộc $\mathbf{w}$:
+Thiếu đúng bao nhiêu? Dùng $\mathbb{E}[x_i^2] = \sigma^2 + \mu^2$ và $\mathbb{E}[\hat{\mu}^2] = \sigma^2/n + \mu^2$:
+
+$$
+\begin{aligned}
+\mathbb{E}\Bigl[\sum_{i=1}^{n} (x_i - \hat{\mu})^2\Bigr]
+&= \mathbb{E}\Bigl[\sum_{i=1}^{n} x_i^2 - n\hat{\mu}^2\Bigr] \\[1.4em]
+&= n(\sigma^2 + \mu^2) - n\Bigl(\frac{\sigma^2}{n} + \mu^2\Bigr) \\
+&= (n - 1)\,\sigma^2
+\end{aligned}
+$$
+
+Vậy chia tổng cho $n - 1$ thì đúng về trung bình, còn MLE chia cho $n$ nên trung bình chỉ được $\frac{n-1}{n}\sigma^2$. Với $n = 5$ là thiếu 20%, với $n = 1000$ thì chẳng đáng kể.
+
+### Vì sao hồi quy dùng bình phương sai số
+
+Bạn đoán giá nhà bằng $\mathbf{x}_i^\top\mathbf{w}$, thực tế lệch đi một chút: $y_i = \mathbf{x}_i^\top\mathbf{w} + \varepsilon_i$. Giả sử độ lệch $\varepsilon_i$ theo phân phối chuẩn quanh 0. Thay vào (4), chỉ phần tổng bình phương phụ thuộc vào $\mathbf{w}$, nên MLE trở thành
 
 $$
 \hat{\mathbf{w}}_{\text{MLE}}
@@ -91,40 +139,53 @@ $$
 
 - $\mathbf{X}$: $(n \times d)$, $\mathbf{x}_i$: $(d)$ là hàng $i$ viết dạng cột, $\mathbf{w}$: $(d)$, $\mathbf{y}$: $(n)$.
 
-Vậy chọn MSE là ngầm giả định nhiễu có dạng Gauss. Nếu nhiễu có đuôi dày (phân phối Laplace), cùng cách làm cho ra sai số tuyệt đối MAE. **Mỗi hàm loss là một giả định về nhiễu.**
+Vậy dùng bình phương sai số là đang ngầm nói: "tôi tin sai lệch có hình chuông". Nếu sai lệch hay có những cú rất lớn, hợp hơn là **phân phối Laplace**, nhọn ở giữa và đuôi dày hơn:
 
-### MAP: thêm prior
+$$
+p(\varepsilon) = \frac{1}{2b}\exp\!\left(-\frac{\lvert \varepsilon \rvert}{b}\right)
+$$
 
-Theo định lý Bayes, posterior tỉ lệ với likelihood nhân prior. MAP tìm đỉnh của posterior:
+- $b > 0$: độ rộng, một con số. Trong dấu $\exp$ là trị tuyệt đối thay vì bình phương.
+
+Lấy log rồi làm y như trên, ta được tổng trị tuyệt đối của sai số, tức loss **MAE**. Tóm lại, **mỗi hàm loss là một lời giả định về sai lệch.**
+
+### MAP: thêm kinh nghiệm có sẵn
+
+Theo Bayes, niềm tin sau khi thấy dữ liệu tỉ lệ với likelihood nhân với niềm tin trước (prior). MAP tìm đỉnh của nó:
 
 $$
 \hat{\theta}_{\text{MAP}}
 = \operatorname*{arg\,max}_{\theta}\, p(\theta \mid \mathcal{D})
-= \operatorname*{arg\,max}_{\theta}\, \bigl[\, \ell(\theta) + \ln p(\theta) \,\bigr]
+= \operatorname*{arg\,max}_{\theta}\, \bigl[\, \ell(\theta) + \log p(\theta) \,\bigr]
 \tag{7}
 $$
 
-Evidence $p(\mathcal{D})$ biến mất vì không phụ thuộc $\theta$. So với (2), MAP chỉ thêm đúng một số hạng $\ln p(\theta)$. Nếu prior phẳng, tức không ưu tiên giá trị nào, MAP trùng với MLE.
+So với (2), chỉ thêm đúng một phần: $\log p(\theta)$. Nếu prior phẳng, không thiên vị giá trị nào, thì MAP trùng với MLE.
 
-### Prior như dữ liệu ảo
+### Prior giống như dữ liệu tưởng tượng
 
-Prior tiện nhất cho $\theta \in [0, 1]$ là **phân phối Beta**, có mật độ tỉ lệ với $\theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$. Dạng này giống hệt likelihood của Bernoulli, nên posterior vẫn là Beta (prior như vậy gọi là **liên hợp**, conjugate).
-
-Để dễ đọc, ta mô tả prior bằng hai con số: $m$ là tỉ lệ ta tin trước, và $s$ là độ mạnh của niềm tin. Đặt $\alpha = 1 + sm$ và $\beta = 1 + s(1 - m)$. Khi đó (7) cho
+Cách dễ hiểu nhất: trước khi xem đánh giá thật, hãy tưởng tượng sản phẩm nào cũng đã có sẵn $s$ đánh giá, trong đó tỉ lệ hài lòng là $m$. Rồi trộn với đánh giá thật và tính tỉ lệ chung:
 
 $$
 \hat{\theta}_{\text{MAP}} = \frac{s\,m + k}{s + n}
-= \frac{s}{s + n}\, m + \frac{n}{s + n}\, \hat{\theta}_{\text{MLE}}
 \tag{8}
 $$
 
-- $m \in [0, 1]$, $s \ge 0$, $k$, $n$: vô hướng.
+- $m$: tỉ lệ ta tin trước, từ 0 tới 1. $s$: niềm tin đó nặng bằng bao nhiêu mẫu. $k$, $n$: số hài lòng và tổng số đánh giá thật.
 
-Đọc bằng lời: prior tương đương với $s$ **quan sát ảo** có trung bình $m$, trộn chung với $n$ quan sát thật. Với $n$ nhỏ, prior giữ ước lượng khỏi đi quá xa. Với $n$ lớn, dữ liệu lấn át. Công thức này cũng đúng khi ước lượng trung bình $\mu$ của Gauss đã biết $\sigma$, với prior $\mathcal{N}(m, \sigma^2 / s)$.
+Lấy $m = 0{,}8$ và $s = 10$, tức 10 đánh giá tưởng tượng với 8 hài lòng:
+
+- Sản phẩm A: $(8 + 3)/(10 + 3) \approx 0{,}846$. Bị kéo từ 100% xuống.
+- Sản phẩm B: $(8 + 190)/(10 + 200) \approx 0{,}943$. Gần như không đổi.
+- Sản phẩm C: $(8 + 45)/(10 + 50) \approx 0{,}883$.
+
+Thứ hạng thành B, C, A. Đúng với trực giác lúc đầu. Dữ liệu ít thì prior có tiếng nói, dữ liệu nhiều thì prior tự lùi lại.
+
+Vì sao (8) lại là đỉnh của (7)? Prior ứng với nó là **phân phối Beta**, có mật độ tỉ lệ với $\theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$, với $\alpha = 1 + sm$ và $\beta = 1 + s(1 - m)$. Nhân với likelihood của đồng xu $\theta^k(1-\theta)^{n-k}$ thì số mũ cộng lại, thành ra giống hệt một đồng xu đã tung $s + n$ lần với $sm + k$ lần ngửa. Áp dụng công thức $k/n$ ở trên là xong.
 
 ### Regularization L2 chính là MAP
 
-Quay lại hồi quy và đặt prior $\mathbf{w} \sim \mathcal{N}(\mathbf{0}, \tau^2\mathbf{I})$: ta tin rằng các trọng số nhỏ. Khi đó $\ln p(\mathbf{w}) = -\frac{1}{2\tau^2}\lVert \mathbf{w} \rVert_2^2 + \text{const}$, và (7) thành
+Quay lại hồi quy. Đặt niềm tin trước rằng các trọng số thường nhỏ: $\mathbf{w} \sim \mathcal{N}(\mathbf{0}, \tau^2\mathbf{I})$. Khi đó $\log p(\mathbf{w}) = -\frac{1}{2\tau^2}\lVert \mathbf{w} \rVert_2^2 + \text{const}$, và (7) thành
 
 $$
 \hat{\mathbf{w}}_{\text{MAP}}
@@ -135,9 +196,9 @@ $$
 \tag{9}
 $$
 
-- $\mathbf{I}$: $(d \times d)$; $\tau$, $\sigma$, $\lambda$: vô hướng.
+- $\mathbf{I}$: $(d \times d)$, ma trận đơn vị. $\tau$ (đọc "tau"), $\sigma$, $\lambda$: các con số.
 
-Đây đúng là **ridge regression**. Giá trị $\lambda$ cũng có nghĩa: nhiễu càng lớn hoặc càng tin trọng số nhỏ thì càng phải phạt mạnh. Thay prior Gauss bằng prior Laplace, ta được regularization L1.
+Đây đúng là **ridge regression** mà bạn sẽ gặp ở Module 2. Con số $\lambda$ cũng có nghĩa: dữ liệu càng nhiễu ($\sigma$ lớn), hoặc càng tin trọng số phải nhỏ ($\tau$ nhỏ), thì càng phải phạt mạnh.
 
 ## Trực quan hóa và video
 
@@ -147,18 +208,19 @@ probability-mle-map
 
 **Thử làm gì với visualizer này?**
 
-1. Chọn **3 lần tung đều ngửa**. MLE bằng 1, tức khẳng định đồng xu không bao giờ sấp. Prior mạnh 6 mẫu ảo quanh 0,5 cho MAP bằng $(6 \cdot 0.5 + 3) / (6 + 3) \approx 0.667$. Kéo "Độ mạnh của prior" về 0 rồi lên 60 và kiểm tra lại bằng công thức (8).
+1. Chọn **3 lần tung đều ngửa**. MLE bằng 1, tức khẳng định đồng xu không bao giờ sấp. Prior mạnh 6 mẫu ảo quanh 0,5 cho MAP bằng $(6 \cdot 0{,}5 + 3) / (6 + 3) \approx 0{,}667$. Kéo "Độ mạnh của prior" về 0 rồi lên 60 và kiểm tra lại bằng công thức (8).
 2. Chọn **Prior mạnh nhưng sai**. Prior tin 0,2 trong khi giá trị thật là 0,7. Bấm **+100** nhiều lần và đếm xem cần bao nhiêu mẫu để prior còn dưới 10% tiếng nói. Từ (8), với $s = 40$ thì cần $n > 360$.
 3. Chuyển sang **Đo một đại lượng (Gaussian)** rồi bấm **Không có prior**. MAP và MLE trùng nhau. Bấm **+10** vài lần và xem đường log-likelihood hẹp dần: dữ liệu nhiều thì loại bỏ được nhiều giá trị $\mu$ hơn.
-
-### Video tham khảo
 
 ```video
 {
   "title": "Maximum Likelihood, clearly explained!!!",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "XepXtl9YKwc",
-  "searchQuery": "StatQuest Maximum Likelihood clearly explained"
+  "searchQuery": "StatQuest with Josh Starmer Maximum Likelihood, clearly explained",
+  "length": "6:12",
+  "lang": "en",
+  "note": "Sáu phút xem MLE bằng hình: trượt cái chuông qua lại tới khi khớp dữ liệu nhất."
 }
 ```
 
@@ -167,24 +229,18 @@ probability-mle-map
   "title": "In Statistics, Probability is not Likelihood.",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "pYxNSUDSFH4",
-  "searchQuery": "StatQuest Probability is not Likelihood find out why"
-}
-```
-
-```video
-{
-  "title": "Binomial distributions, probabilities of probabilities, part 1",
-  "source": "3Blue1Brown",
-  "youtubeId": "8idr1WZ1A7Q",
-  "searchQuery": "3Blue1Brown binomial distributions probabilities of probabilities"
+  "searchQuery": "StatQuest with Josh Starmer In Statistics, Probability is not Likelihood.",
+  "length": "5:01",
+  "lang": "en",
+  "note": "Xác suất và likelihood khác nhau chỗ nào. Ngắn và rất đáng xem nếu bạn còn lẫn hai từ này."
 }
 ```
 
 ## Code thực hành
 
-### Tìm đỉnh của log-likelihood
+### Tìm đỉnh bằng cách thử hết
 
-```python title="Công thức (3): quét lưới và so với k / n"
+```python title="Công thức (3): thử từng theta và so với k / n"
 import numpy as np
 
 
@@ -215,11 +271,11 @@ n =  50: còn hợp lý trong [0.80, 0.96]
 n = 500: còn hợp lý trong [0.87, 0.92]
 ```
 
-MLE cho cùng một con số 0,9 trong cả ba trường hợp. Độ rộng của vùng quanh đỉnh mới cho biết nên tin con số đó tới đâu. Khi chỉ báo cáo điểm cao nhất, bạn đã vứt bỏ thông tin này.
+MLE cho cùng con số 0,9 trong cả ba trường hợp. Nhưng nhìn khoảng "còn hợp lý": 10 đánh giá thì đi từ 0,62 tới 0,99, còn 500 đánh giá thì chỉ từ 0,87 tới 0,92. Chỉ báo cáo mỗi con số 0,9 là đã vứt đi thông tin quan trọng này. [Bài sau](/lesson/thong-ke-suy-luan) nói kỹ về nó.
 
-### MLE cho Gauss, đối chiếu với SciPy
+### Phân phối chuẩn, và chuyện chia cho n - 1
 
-```python title="Công thức (5) và độ lệch của phương sai"
+```python title="Công thức (5) và phần bị ước lượng thiếu"
 import numpy as np
 from scipy.stats import norm
 
@@ -250,9 +306,9 @@ chia cho n:     3.21
 chia cho n - 1: 4.01
 ```
 
-Với $n = 5$, MLE ước lượng phương sai thấp hơn khoảng 20%, đúng bằng tỉ lệ $\frac{n-1}{n} = 0.8$. Với $n = 1000$, chênh lệch không còn đáng kể.
+Phương sai thật là 4. Với $n = 5$, chia cho $n$ chỉ được khoảng 3,2, thiếu đúng 20% như đã chứng minh.
 
-### Xếp hạng sản phẩm bằng MAP
+### Xếp hạng quà bằng MAP
 
 ```python title="Công thức (8), kiểm chứng bằng đỉnh của posterior"
 import numpy as np
@@ -260,7 +316,7 @@ from scipy.stats import beta
 
 
 def map_rate(k: int, n: int, m: float, s: float) -> float:
-    """Trộn s quan sát ảo có trung bình m với n quan sát thật."""
+    """Trộn s mẫu ảo có tỉ lệ m với n mẫu thật."""
     return (s * m + k) / (s + n)
 
 
@@ -282,8 +338,6 @@ B: MLE = 0.950, MAP = 0.943
 C: MLE = 0.900, MAP = 0.883
 ```
 
-Thứ hạng theo MAP là B, C, A, khớp với trực giác ban đầu. Sản phẩm B gần như không bị kéo về 0,8 vì có 200 đánh giá thật.
-
 ### Ridge regression là MAP
 
 ```python title="Công thức (9), đối chiếu với scikit-learn"
@@ -294,7 +348,7 @@ from sklearn.linear_model import Ridge
 def map_weights(
     X: np.ndarray, y: np.ndarray, sigma: float, tau: float
 ) -> np.ndarray:
-    """Đỉnh của posterior khi nhiễu N(0, sigma^2), prior N(0, tau^2 I)."""
+    """Đỉnh của posterior: nhiễu N(0, sigma^2), prior N(0, tau^2 I)."""
     lam = sigma**2 / tau**2
     d = X.shape[1]
     # Đạo hàm bằng 0 cho (X^T X + lam I) w = X^T y
@@ -326,11 +380,11 @@ MAP: sai số bình phương trung bình 2.3
 khớp sklearn: True
 ```
 
-Khi số mẫu chỉ nhỉnh hơn số đặc trưng, MLE bám theo nhiễu. Prior hợp lý giúp giảm sai số gần bốn lần. Đây là lời giải thích theo xác suất cho việc regularization chống overfitting.
+Số mẫu chỉ nhỉnh hơn số đặc trưng thì MLE học luôn cả phần nhiễu. Một prior hợp lý giúp giảm sai số gần bốn lần. Đó là lời giải thích bằng xác suất cho câu "regularization chống học vẹt".
 
 ## Bẫy thường gặp trong production
 
-### MLE gán xác suất 0 cho điều chưa từng thấy
+### Coi "chưa từng thấy" là "không thể xảy ra"
 
 ```python title="Một sự kiện mới làm log loss thành vô hạn"
 import numpy as np
@@ -350,19 +404,19 @@ NLL của MLE: inf
 NLL khi làm trơn: 10.94
 ```
 
-"Chưa thấy trong 100 mẫu" khác với "không thể xảy ra". Mọi mô hình đếm (n-gram, Naive Bayes, target encoding) đều cần làm trơn, tức cần prior. Với bộ phân loại, cùng vấn đề này khiến người ta chặn xác suất trong khoảng $[\varepsilon, 1 - \varepsilon]$ trước khi lấy log.
+Trong 100 người dùng đầu tiên chưa ai xài iOS, nên MLE nói xác suất bằng 0. Một người iOS xuất hiện là loss thành vô hạn. Mọi mô hình dựa trên việc đếm đều cần làm trơn, tức là cần prior.
 
-### Độ mạnh regularization đổi nghĩa khi đổi cách viết loss
+### Chép độ mạnh regularization giữa hai thư viện
 
-Công thức (9) dùng **tổng** bình phương sai số, như `Ridge` của scikit-learn. Vòng lặp huấn luyện thường dùng **trung bình**. Chuyển $\lambda = 10$ từ dạng tổng sang dạng trung bình trên 10.000 mẫu mà quên chia cho $n$ thì mức phạt mạnh gấp 10.000 lần. Tương tự, scikit-learn dùng `C` cho hồi quy logistic, và `C` là **nghịch đảo** của độ mạnh. Trước khi chép siêu tham số giữa hai thư viện, hãy viết ra công thức loss của cả hai.
+Công thức (9) dùng **tổng** bình phương sai số, như `Ridge` của scikit-learn. Vòng lặp huấn luyện tự viết thường dùng **trung bình**. Chép $\lambda = 10$ từ dạng tổng sang dạng trung bình trên 10.000 mẫu mà quên chia cho $n$ thì mức phạt mạnh gấp 10.000 lần. Trước khi chép số giữa hai thư viện, hãy viết ra công thức loss của cả hai.
 
-### Một điểm ngoại lai kéo lệch cả ước lượng
+### Một con số nhập nhầm kéo lệch tất cả
 
-MSE giả định nhiễu Gauss, mà theo Gauss thì giá trị cách trung bình 100 độ lệch chuẩn coi như không tồn tại. Khi nó xuất hiện, MLE phải dời hẳn trung bình để "giải thích" nó. Chín đơn hàng 100 nghìn và một đơn nhập nhầm 100 triệu cho trung bình khoảng 10 triệu, còn trung vị vẫn là 100 nghìn. Trung vị chính là MLE dưới nhiễu Laplace. Nếu dữ liệu có đuôi dày, hãy đổi giả định: dùng MAE hoặc Huber loss.
+Chín đơn hàng 100 nghìn và một đơn nhập nhầm 100 triệu cho trung bình khoảng 10 triệu. Trung bình là MLE khi tin sai lệch có hình chuông, mà hình chuông coi giá trị quá xa là gần như không thể, nên nó phải dời hẳn đi để "giải thích" con số đó. Trung vị thì vẫn là 100 nghìn, vì nó là MLE dưới phân phối Laplace. Dữ liệu hay có giá trị rất lớn thì hãy đổi giả định: dùng MAE hoặc Huber loss.
 
-### Coi dữ liệu lặp là bằng chứng mới
+### Đếm một bằng chứng nhiều lần
 
-Công thức (1) nhân likelihood vì giả định các mẫu độc lập. Một khách hàng gửi 50 đánh giá, hoặc 30 khung hình liên tiếp của cùng một video, không phải là 50 hay 30 bằng chứng độc lập. Ước lượng vẫn trông bình thường, nhưng độ chắc chắn bị thổi phồng: posterior hẹp hơn thực tế, prior bị lấn át quá sớm, và khoảng tin cậy trong báo cáo quá hẹp. Hãy gộp theo khách hàng hoặc theo video trước khi đếm $n$.
+Công thức (1) nhân các xác suất vì tin rằng mẫu độc lập. Một khách gửi 50 đánh giá, hoặc 30 khung hình liên tiếp của cùng một video, không phải 50 hay 30 bằng chứng riêng. Kết quả vẫn trông bình thường nhưng độ chắc chắn bị thổi phồng. Hãy gộp theo khách hàng, theo video trước khi đếm $n$.
 
 ## Kiểm tra hiểu bài
 
@@ -370,40 +424,40 @@ Công thức (1) nhân likelihood vì giả định các mẫu độc lập. M�
 [
   {
     "id": "ctr-quang-cao-moi",
-    "prompt": "Hệ thống chọn quảng cáo theo tỉ lệ click $k/n$. Quảng cáo mới được 1 click trong 2 lượt hiển thị nên có tỉ lệ 50% và chiếm hết lưu lượng, trong khi tỉ lệ trung bình là 2%. Cách sửa nào nhắm đúng nguyên nhân?",
+    "prompt": "Hệ thống chọn quảng cáo theo tỉ lệ bấm $k/n$. Quảng cáo mới được 1 lượt bấm trong 2 lượt xem, nên có tỉ lệ 50% và chiếm hết chỗ, trong khi mức chung là 2%. Cách sửa nào nhắm đúng nguyên nhân?",
     "options": [
-      { "text": "Dùng MAP với prior quanh 2%, độ mạnh vài trăm lượt hiển thị", "explanation": "Đúng. Với $m = 0.02$ và $s = 300$, ước lượng là $(6 + 1)/(300 + 2) \\approx 2.3\\%$. Quảng cáo phải tích lũy đủ bằng chứng mới được xếp cao.", "correct": true },
-      { "text": "Dùng log-likelihood thay cho likelihood", "explanation": "Log giúp ổn định số học nhưng không đổi vị trí của đỉnh. MLE vẫn là 50%." },
-      { "text": "Làm tròn tỉ lệ về hai chữ số thập phân", "explanation": "Vấn đề là quá ít dữ liệu, không phải số chữ số. 0,50 vẫn đứng đầu." },
-      { "text": "Loại mọi quảng cáo có dưới 10.000 lượt hiển thị", "explanation": "Quảng cáo mới sẽ không bao giờ được hiển thị đủ để vượt ngưỡng. Prior giải quyết việc này mượt hơn, không cần cắt cứng." }
+      { "text": "Dùng MAP với prior quanh 2%, nặng bằng vài trăm lượt xem", "explanation": "Đúng. Với $m = 0{,}02$ và $s = 300$, ước lượng là $(6 + 1)/(300 + 2) \\approx 2{,}3\\%$. Quảng cáo phải tích lũy đủ bằng chứng mới được xếp cao.", "correct": true },
+      { "text": "Dùng log-likelihood thay cho likelihood", "explanation": "Log giúp máy tính ổn định nhưng không đổi chỗ của đỉnh. MLE vẫn là 50%." },
+      { "text": "Làm tròn tỉ lệ về hai chữ số", "explanation": "Vấn đề là quá ít dữ liệu, không phải số chữ số. 0,50 vẫn đứng đầu." },
+      { "text": "Loại mọi quảng cáo có dưới 10.000 lượt xem", "explanation": "Quảng cáo mới sẽ không bao giờ được xem đủ để vượt ngưỡng." }
     ]
   },
   {
-    "id": "lambda-khi-du-lieu-tang",
-    "prompt": "Bạn dùng `Ridge(alpha=10)`, tức loss dạng **tổng**. Dữ liệu tăng từ 1.000 lên 1.000.000 mẫu, giữ nguyên `alpha`. Ảnh hưởng của regularization thay đổi thế nào?",
+    "id": "doc-likelihood",
+    "prompt": "Tung đồng xu 10 lần được 7 ngửa. Likelihood của $\\theta = 0{,}7$ là 0,00222. Câu nào đúng?",
     "options": [
-      { "text": "Giữ nguyên vì `alpha` không đổi", "explanation": "Số hạng phạt giữ nguyên, nhưng tổng bình phương sai số tăng khoảng 1.000 lần, nên tỉ trọng giữa hai bên thay đổi." },
-      { "text": "Yếu đi khoảng 1.000 lần, và điều này hợp lý theo góc nhìn MAP", "explanation": "Đúng. Prior chỉ nặng bằng một lượng dữ liệu cố định. Dữ liệu thật nhiều hơn thì tiếng nói của prior giảm, như $s/(s+n)$ trong công thức (8).", "correct": true },
-      { "text": "Mạnh lên 1.000 lần, dễ gây underfitting", "explanation": "Ngược chiều. Điều này chỉ xảy ra khi bạn chép `alpha` từ dạng tổng sang dạng trung bình mà quên chia cho $n$." }
+      { "text": "Xác suất để đồng xu này có $\\theta = 0{,}7$ là 0,222%", "explanation": "Likelihood không phải xác suất của $\\theta$. Muốn nói về xác suất của $\\theta$ thì phải có prior và dùng Bayes." },
+      { "text": "Nếu $\\theta = 0{,}7$ thì khả năng ra đúng dãy vừa thấy là 0,222%", "explanation": "Đúng. Con số tuy nhỏ nhưng vẫn lớn hơn của mọi $\\theta$ khác, nên 0,7 là ước lượng MLE.", "correct": true },
+      { "text": "0,222% quá nhỏ nên $\\theta = 0{,}7$ là đoán sai", "explanation": "Dãy cụ thể nào cũng có xác suất nhỏ. Điều đáng quan tâm là *so sánh* giữa các ứng viên." }
     ]
   },
   {
     "id": "loss-va-nhieu",
-    "prompt": "Dự đoán thời gian giao hàng: đa số sai lệch vài phút, nhưng khoảng 2% đơn trễ nhiều giờ vì sự cố ngẫu nhiên. Mô hình dùng MSE luôn dự đoán dài hơn thời gian điển hình. Giải thích nào đúng?",
+    "prompt": "Dự đoán thời gian giao hàng: đa số lệch vài phút, nhưng khoảng 2% đơn trễ nhiều giờ vì sự cố. Mô hình dùng bình phương sai số luôn đoán dài hơn thời gian thường gặp. Vì sao?",
     "options": [
-      { "text": "MSE ứng với giả định nhiễu Gauss, nên vài đơn trễ nặng kéo dự đoán về phía chúng", "explanation": "Đúng. Gauss coi sai lệch lớn là gần như không thể, nên mô hình dời dự đoán để giảm chúng. MAE (nhiễu Laplace) hoặc Huber ít nhạy hơn nhiều.", "correct": true },
-      { "text": "Learning rate quá nhỏ nên mô hình chưa hội tụ", "explanation": "Chưa hội tụ không tạo ra độ lệch có hệ thống về phía dài hơn. Nghiệm tối ưu của MSE là trung bình, vốn đã bị kéo lên." },
-      { "text": "Cần thêm regularization L2 để giảm trọng số", "explanation": "L2 kéo trọng số về 0, không xử lý giả định sai về phân phối của nhiễu trong nhãn." },
-      { "text": "MSE không dùng được cho đại lượng thời gian", "explanation": "MSE dùng được cho mọi đại lượng số. Vấn đề nằm ở hình dạng phân phối của nhiễu." }
+      { "text": "Bình phương sai số ứng với giả định sai lệch hình chuông, nên vài đơn trễ nặng kéo dự đoán về phía chúng", "explanation": "Đúng. Hình chuông coi sai lệch lớn là gần như không thể, nên mô hình phải dời đi để giảm chúng. MAE hoặc Huber ít bị kéo hơn nhiều.", "correct": true },
+      { "text": "Learning rate quá nhỏ nên chưa học xong", "explanation": "Học chưa xong không làm lệch đều về một phía. Nghiệm tốt nhất của bình phương sai số là trung bình, vốn đã bị kéo lên." },
+      { "text": "Cần thêm regularization L2", "explanation": "L2 kéo trọng số về 0, không sửa được giả định sai về hình dạng của sai lệch." },
+      { "text": "Bình phương sai số không dùng được cho thời gian", "explanation": "Nó dùng được cho mọi đại lượng số. Vấn đề là hình dạng của sai lệch." }
     ]
   },
   {
     "id": "map-trung-mle",
-    "prompt": "Trên 5 triệu mẫu, đội của bạn thấy MLE và MAP cho kết quả giống nhau tới 4 chữ số. Có người đề xuất làm prior mạnh hơn để MAP \"có tác dụng\". Nên phản hồi thế nào?",
+    "prompt": "Trên 5 triệu mẫu, MLE và MAP cho kết quả giống nhau tới 4 chữ số. Có người đề nghị làm prior mạnh hơn để MAP \"có tác dụng\". Trả lời sao?",
     "options": [
-      { "text": "Đồng ý, vì MAP phải khác MLE mới có ích", "explanation": "Prior nhằm bù cho dữ liệu ít. Khi dữ liệu đã đủ, ép prior mạnh hơn chỉ đưa thêm sai lệch." },
-      { "text": "Không cần: dữ liệu đã lấn át prior, đúng như công thức (8) dự đoán", "explanation": "Đúng. Với $n$ lớn, tỉ trọng $s/(s+n)$ gần bằng 0. Prior vẫn đáng giữ cho những nhóm con còn ít dữ liệu.", "correct": true },
-      { "text": "Có lỗi trong code, vì hai công thức khác nhau không thể cho cùng kết quả", "explanation": "Hai công thức chỉ khác nhau ở số hạng $\\ln p(\\theta)$, vốn không tăng theo $n$, nên hai kết quả hội tụ về nhau." }
+      { "text": "Đồng ý, vì MAP phải khác MLE mới có ích", "explanation": "Prior để bù cho dữ liệu ít. Dữ liệu đã đủ thì ép prior mạnh hơn chỉ đưa thêm sai lệch." },
+      { "text": "Không cần: dữ liệu đã lấn át prior, đúng như công thức (8) nói", "explanation": "Đúng. Với $n$ lớn, $s$ mẫu ảo chẳng đáng là bao. Prior vẫn nên giữ cho những nhóm nhỏ còn ít dữ liệu.", "correct": true },
+      { "text": "Code có lỗi, vì hai công thức khác nhau không thể cho cùng kết quả", "explanation": "Hai công thức chỉ khác nhau phần $\\log p(\\theta)$, không lớn lên theo $n$, nên hai kết quả tiến lại gần nhau." }
     ]
   }
 ]
@@ -411,26 +465,27 @@ Công thức (1) nhân likelihood vì giả định các mẫu độc lập. M�
 
 ### Bài tập
 
-Số request tới một API trong mỗi phút là $x_i \in \{0, 1, 2, \dots\}$, mô hình hóa bằng **phân phối Poisson** với tốc độ $r > 0$:
+Số yêu cầu gửi tới một dịch vụ mỗi phút là $x_i \in \{0, 1, 2, \dots\}$, theo **phân phối Poisson** với tốc độ $r > 0$:
 
 $$
 P(x \mid r) = \frac{r^{x} e^{-r}}{x!}
 $$
 
-1. Suy ra $\hat{r}_{\text{MLE}}$ từ $n$ phút quan sát.
-2. Với prior Gamma có mật độ tỉ lệ với $r^{a - 1}e^{-br}$ ($a \ge 1$, $b > 0$), suy ra $\hat{r}_{\text{MAP}}$.
-3. Viết code, rồi kiểm chứng cả hai bằng cách quét lưới. Dữ liệu là 0, 0, 1 request trong 3 phút đầu của một dịch vụ mới; các dịch vụ cũ có khoảng 5 request mỗi phút.
+1. Tìm $\hat{r}_{\text{MLE}}$ từ $n$ phút quan sát.
+2. Dùng prior **Gamma**, có mật độ tỉ lệ với $r^{a - 1}e^{-br}$ ($a \ge 1$, $b > 0$), rồi tìm $\hat{r}_{\text{MAP}}$.
+3. Viết code và kiểm tra cả hai bằng cách thử hết trên lưới. Dữ liệu là 0, 0, 1 yêu cầu trong 3 phút đầu của một dịch vụ mới. Các dịch vụ cũ có khoảng 5 yêu cầu mỗi phút.
 
 ````solution title="Lời giải"
-Đặt $k = \sum_i x_i$. Bỏ các số hạng không chứa $r$:
+Lấy log, đặt $k = \sum_i x_i$ và bỏ các phần không chứa $r$:
 
 $$
-\ell(r) = k \ln r - n r,
-\qquad
-\ell(r) + \ln p(r) = (k + a - 1)\ln r - (n + b)\,r
+\begin{aligned}
+\ell(r) &= k \log r - n r \\
+\ell(r) + \log p(r) &= (k + a - 1)\log r - (n + b)\,r
+\end{aligned}
 $$
 
-Cho đạo hàm theo $r$ bằng 0 ở từng biểu thức:
+Cho đạo hàm theo $r$ của từng biểu thức bằng 0:
 
 $$
 \hat{r}_{\text{MLE}} = \frac{k}{n},
@@ -438,9 +493,9 @@ $$
 \hat{r}_{\text{MAP}} = \frac{k + a - 1}{n + b}
 $$
 
-Prior Gamma tương đương với đã quan sát thêm $b$ phút và đếm được $a - 1$ request. Muốn prior có đỉnh ở 5 và nặng bằng 2 phút, chọn $b = 2$, $a = 11$.
+Lại là chuyện dữ liệu tưởng tượng: prior Gamma giống như đã quan sát thêm $b$ phút và đếm được $a - 1$ yêu cầu. Muốn prior có đỉnh ở 5 và nặng bằng 2 phút, chọn $b = 2$, $a = 11$.
 
-```python title="Ước lượng tốc độ request"
+```python title="Ước lượng tốc độ yêu cầu"
 import numpy as np
 from scipy.stats import gamma, poisson
 
@@ -450,7 +505,7 @@ def poisson_mle(x: np.ndarray) -> float:
 
 
 def poisson_map(x: np.ndarray, a: float, b: float) -> float:
-    """b phút ảo, trong đó có a - 1 request ảo."""
+    """b phút ảo, trong đó có a - 1 yêu cầu ảo."""
     return float((x.sum() + a - 1) / (x.size + b))
 
 
@@ -472,13 +527,9 @@ MLE: 0.333 | lưới: 0.333
 MAP: 2.2 | lưới: 2.2
 ```
 
-Nếu dùng MLE để cấp phát máy chủ, bạn chuẩn bị cho một request mỗi ba phút. MAP cho 2,2 request mỗi phút, an toàn hơn trong lúc chờ thêm dữ liệu.
+Tin MLE thì bạn chuẩn bị máy chủ cho một yêu cầu mỗi ba phút. MAP cho 2,2 yêu cầu mỗi phút, an toàn hơn trong lúc chờ thêm dữ liệu.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm: [bộ đề MLE và MAP](/problems/mle-map) có bài đồng xu lệch, tuổi thọ bóng đèn, và bài nổi tiếng "đoán số xe tăng địch từ số sê-ri".
 
-- MLE chọn tham số khiến dữ liệu dễ xảy ra nhất. MAP cộng thêm log của prior.
-- MSE, cross-entropy và L2 lần lượt là nhiễu Gauss, nhãn Bernoulli và prior Gauss.
-- Prior đáng giá bằng một số mẫu cố định, nên nó quan trọng khi dữ liệu ít.
-
-Ở bài này, đỉnh của log-likelihood có công thức sẵn. Đa số mô hình không được như vậy, và ta phải đi tìm nó từng bước. Đó là nội dung của [Tối ưu với Gradient Descent và Adam](/lesson/toi-uu-voi-gradient-descent).
+Bài tiếp theo, [thống kê suy luận](/lesson/thong-ke-suy-luan), hỏi câu còn thiếu: ước lượng này đáng tin tới đâu?

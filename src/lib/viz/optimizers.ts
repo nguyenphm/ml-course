@@ -49,6 +49,24 @@ export const surfaces: Record<SurfaceId, Surface> = {
   },
 }
 
+/** Số bước gần nhất dùng để đo xem optimizer còn di chuyển không. */
+const RECENT = 10
+
+/**
+ * Optimizer có đang kẹt quanh saddle không. Loss bằng loss của saddle chưa nói lên điều đó, vì cả một đường đồng mức
+ * có cùng giá trị ấy. Phải đứng gần saddle, nơi gradient nhỏ, và gần như không dịch chuyển trong các bước vừa rồi.
+ */
+export function saddleState({ saddles, gradient }: Surface, path: readonly Point[]): 'still' | 'slow' | null {
+  const at = path.at(-1)
+  const before = path.at(-1 - RECENT)
+  if (!at || !before) return null
+  const distance = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1])
+  if (!saddles.some((saddle) => distance(at, saddle) < 0.3) || Math.hypot(...gradient(...at)) > 0.3) return null
+  const moved = distance(at, before)
+  if (moved < 1e-12) return 'still'
+  return moved < 0.2 ? 'slow' : null
+}
+
 export const BETA = 0.9
 export const BETA_2 = 0.999
 const EPSILON = 1e-8

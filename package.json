@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
-    "check:lessons": "node scripts/check-lessons.mjs",
+    "check": "node scripts/check-content.mjs",
+    "check:browser": "node scripts/verify/pyodide.mjs",
+    "notebooks": "node scripts/make-notebooks.mjs",
     "verify": "node scripts/verify-all.mjs"
   },
   "overrides": {
@@ -24,9 +26,17 @@
     }
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
     "katex": "^0.19.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",

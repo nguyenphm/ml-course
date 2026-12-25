@@ -1,71 +1,92 @@
 ## Trực giác
 
-Một nhà máy chụp ảnh từng tấm kính trên băng chuyền để tìm vết xước. Bạn trải ảnh thành vector rồi đưa vào MLP của các bài trước. Kết quả trên tập test rất tốt. Tuần sau, ai đó lắp lại camera lệch đi vài milimét, và mô hình gần như đoán bừa.
+Một nhà máy chụp ảnh từng tấm kính trên băng chuyền để tìm vết xước. Bạn trải ảnh thành một hàng số dài rồi đưa vào mạng MLP của các bài trước. Kết quả rất tốt. Tuần sau, có người lau camera và lắp lại lệch đi vài milimét. Mô hình bỗng đoán như bốc thăm.
 
-Có hai chuyện đã xảy ra:
+Chuyện gì đã xảy ra?
 
-1. **MLP không biết pixel nào nằm cạnh pixel nào.** Xáo mọi ảnh theo cùng một hoán vị pixel thì MLP học tốt y như cũ. Với nó, ảnh chỉ là một danh sách số.
-2. **MLP phải học lại cùng một vết xước ở từng vị trí.** Trọng số nhìn góc trên bên trái không liên quan gì tới trọng số nhìn góc dưới bên phải. Vết xước dời đi vài pixel là rơi vào những trọng số chưa từng thấy nó.
+1. **MLP không biết điểm ảnh nào nằm cạnh điểm ảnh nào.** Với nó, ảnh chỉ là một danh sách số. Bạn có xáo tung mọi ảnh theo cùng một kiểu thì nó vẫn học y như cũ.
+2. **MLP phải học lại cùng một vết xước ở từng vị trí.** Trọng số nhìn góc trên bên trái chẳng liên quan gì tới trọng số nhìn góc dưới bên phải. Vết xước dời đi vài điểm ảnh là rơi vào chỗ chưa từng thấy nó.
 
-Con người tìm vết xước theo cách khác: nhìn qua một ô cửa nhỏ và **trượt** ô cửa đó khắp tấm kính. Cùng một con mắt, cùng một tiêu chí, áp dụng ở mọi nơi. **Convolution** (tích chập) làm đúng như vậy. Nó đưa vào mô hình hai giả định về ảnh: đặc trưng hữu ích mang tính **cục bộ**, và một đặc trưng có ích ở chỗ này thì cũng có ích ở chỗ khác. Mạng dùng convolution gọi là **convolutional neural network** (CNN).
+Bạn thì tìm vết xước kiểu khác: cầm một cái **kính lúp** rồi rà khắp tấm kính. Cùng một con mắt, cùng một tiêu chí, áp dụng cho mọi chỗ. **Convolution** (tích chập) làm đúng như vậy: một ô nhỏ trượt khắp tấm ảnh, tới đâu cũng hỏi "chỗ này có giống mẫu tôi đang tìm không?". Mạng xây từ các ô trượt như thế gọi là **convolutional neural network** (CNN).
+
+```video
+{
+  "title": "Máy tính nhìn thế giới như thế nào? - Convolutional Neural Network",
+  "source": "Orzlab",
+  "youtubeId": "S3d_Hp3UiJI",
+  "searchQuery": "Orzlab Máy tính nhìn thế giới như thế nào - Convolutional Neural Network",
+  "length": "7:52",
+  "lang": "vi",
+  "note": "Máy tính nhìn thế giới thế nào, 8 phút tiếng Việt với nhiều hình minh họa."
+}
+```
 
 ## Nền tảng toán học
 
-### Convolution
+### Một ô nhỏ trượt khắp ảnh
 
-Ảnh là tensor $\mathbf{X}$ có số kênh, chiều cao và chiều rộng. Một **kernel** (hay filter) là một ô trọng số nhỏ. Tại mỗi vị trí, ta nhân từng phần tử của kernel với vùng ảnh nằm dưới nó rồi cộng lại:
+Ảnh đen trắng là một bảng số. Ảnh màu là ba bảng chồng lên nhau (đỏ, xanh lá, xanh dương), mỗi bảng gọi là một **kênh**. Ô nhỏ trượt trên ảnh gọi là **kernel** hay filter, bản thân nó cũng là một bảng trọng số, thường $3 \times 3$. Ở mỗi vị trí: nhân từng ô của kernel với điểm ảnh nằm dưới nó, rồi cộng hết lại.
+
+Làm tay một lần cho quen. Kernel dò cạnh dọc đặt lên một mảnh ảnh, bên trái tối (0), bên phải sáng (1):
+
+| Mảnh ảnh | Kernel | Nhân từng ô |
+|---|---|---|
+| 0, 0, 1 | $-1$, 0, 1 | 0, 0, 1 |
+| 0, 0, 1 | $-2$, 0, 2 | 0, 0, 2 |
+| 0, 0, 1 | $-1$, 0, 1 | 0, 0, 1 |
+
+Cộng lại được 4: "có cạnh dọc ở đây!". Đặt lên vùng trơn, toàn số bằng nhau, thì cộng lại được 0: "chẳng có gì".
+
+Viết thành công thức cho nhiều kênh vào và nhiều kernel:
 
 $$
-Y_{c,i,j} = b_c + \sum_{c'=1}^{C_{\text{in}}} \sum_{u=0}^{k-1} \sum_{v=0}^{k-1}
+Y_{c,i,j} = b_c + \sum_{c'=0}^{C_{\mathrm{in}}-1} \sum_{u=0}^{k-1} \sum_{v=0}^{k-1}
 W_{c,c',u,v}\; X_{c',\, i+u,\, j+v}
 \tag{1}
 $$
 
-- $\mathbf{X}$: $(C_{\text{in}} \times H \times W)$. Ảnh màu có $C_{\text{in}} = 3$.
-- $\mathbf{W}$: $(C_{\text{out}} \times C_{\text{in}} \times k \times k)$, gồm $C_{\text{out}}$ kernel. $\mathbf{b}$: $(C_{\text{out}})$.
-- $\mathbf{Y}$: $(C_{\text{out}} \times H' \times W')$. Mỗi kernel cho ra một **feature map**.
+- $\mathbf{X}$: $(C_{\mathrm{in}} \times H \times W)$, ảnh có $C_{\mathrm{in}}$ kênh, cao $H$, rộng $W$.
+- $\mathbf{W}$: $(C_{\mathrm{out}} \times C_{\mathrm{in}} \times k \times k)$, gồm $C_{\mathrm{out}}$ kernel. $\mathbf{b}$: $(C_{\mathrm{out}})$.
+- $\mathbf{Y}$: $(C_{\mathrm{out}} \times H' \times W')$. Mỗi kernel cho ra một tấm bản đồ "mẫu của tôi nằm ở đâu", gọi là **feature map**.
+- Mọi chỉ số đếm từ 0 như trong Python. Công thức này viết cho trường hợp trượt từng điểm ảnh một.
 
-Với cả batch, mọi tensor có thêm một trục $B$ ở đầu. PyTorch xếp theo thứ tự $(B, C, H, W)$.
+Mỗi ô của $\mathbf{Y}$ là một [tích vô hướng](/lesson/vector-va-ma-tran), nên nó lớn khi mảnh ảnh **giống** kernel. Điều hay là bạn không phải tự nghĩ ra kernel: mạng học chúng từ dữ liệu. PyTorch xếp cả mẻ ảnh theo thứ tự $(B, C, H, W)$.
 
-Mỗi ô của $\mathbf{Y}$ là một [tích vô hướng](/lesson/vector-va-ma-tran) giữa kernel và một mảnh ảnh, nên nó lớn khi mảnh ảnh **giống** kernel. Kernel vì vậy là một máy dò mẫu, và mẫu cần dò được học từ dữ liệu. Về mặt toán học, (1) là **cross-correlation**. Tích chập đúng nghĩa phải lật kernel trước, nhưng vì kernel được học nên lật hay không cũng như nhau, và cộng đồng deep learning gọi chung là convolution.
+### Đầu ra to bao nhiêu?
 
-### Padding, stride và kích thước đầu ra
-
-Kernel $k \times k$ không đặt được tâm vào sát mép nên đầu ra nhỏ hơn đầu vào. **Padding** thêm $p$ hàng và cột số 0 quanh ảnh. **Stride** $s$ là số pixel mỗi lần trượt:
+Ô $3 \times 3$ không thò ra ngoài mép được, nên đầu ra nhỏ hơn ảnh gốc. **Padding** viền thêm $p$ hàng số 0 quanh ảnh. **Stride** $s$ là mỗi lần trượt đi mấy điểm ảnh:
 
 $$
 H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1
 \tag{2}
 $$
 
-- Mọi ký hiệu: số nguyên. Công thức cho $W'$ giống hệt.
+- Mọi ký hiệu đều là số nguyên. $\lfloor \cdot \rfloor$ là làm tròn xuống. Chiều rộng tính y hệt.
 
-Hai cấu hình hay dùng: $k = 3, p = 1, s = 1$ giữ nguyên kích thước; $k = 3, p = 1, s = 2$ giảm một nửa.
+Hai kiểu hay dùng nhất: $k = 3, p = 1, s = 1$ giữ nguyên kích thước, và $k = 3, p = 1, s = 2$ giảm còn một nửa.
 
-### Ít tham số hơn bao nhiêu
+### Ít tham số hơn bao nhiêu?
 
-Một lớp convolution có số tham số không phụ thuộc kích thước ảnh:
+Số tham số của một lớp convolution không phụ thuộc ảnh to hay nhỏ:
 
 $$
-\text{params} = C_{\text{out}}\,(C_{\text{in}}\, k^2 + 1)
+\text{params} = C_{\mathrm{out}}\,(C_{\mathrm{in}}\, k^2 + 1)
 \tag{3}
 $$
 
-Với ảnh màu $224 \times 224$, một lớp tuyến tính ra 1.000 neuron cần khoảng 150 triệu trọng số. Một lớp convolution $3 \times 3$ ra 64 kênh cần $64 \cdot (3 \cdot 9 + 1) = 1792$. Chênh lệch đến từ hai ý ở phần Trực giác: mỗi neuron chỉ nối với một vùng nhỏ, và mọi vị trí **dùng chung trọng số**.
+Ảnh màu $224 \times 224$ nối vào 1.000 neuron kiểu MLP cần khoảng 150 triệu trọng số. Một lớp convolution $3 \times 3$ cho ra 64 kênh chỉ cần $64 \cdot (3 \cdot 9 + 1) = 1792$. Tiết kiệm được là nhờ mọi vị trí **dùng chung trọng số**: một cái kính lúp đem đi khắp nơi, thay vì mỗi chỗ mua một cái.
 
-Dùng chung trọng số còn cho một tính chất quan trọng, **translation equivariance**: dời ảnh đầu vào vài pixel thì feature map dời theo đúng chừng đó pixel, trừ phần sát mép và với stride bằng 1. Máy dò vết xước hoạt động ở mọi vị trí dù chỉ học ở một vị trí.
+Dùng chung còn cho thêm một món quà: dời ảnh đi vài điểm ảnh thì feature map dời theo đúng chừng đó (trừ phần sát mép). Tên của tính chất này là **translation equivariance**. Máy dò vết xước học ở một chỗ mà làm việc được ở mọi chỗ.
 
-Nhưng ít tham số không có nghĩa là ít tính toán. Mỗi kernel phải trượt qua mọi vị trí, nên số phép nhân là $C_{\text{out}}\, C_{\text{in}}\, k^2 \cdot H'W'$.
+### Pooling: có hay không, chứ không cần đúng chỗ nào
 
-### Pooling
+**Max pooling** $2 \times 2$ chia feature map thành các ô vuông 4 điểm, mỗi ô chỉ giữ số lớn nhất. Nó đổi câu hỏi "mẫu nằm ở đúng điểm ảnh nào?" thành "quanh đây có mẫu không?". Lớp này không có tham số.
 
-**Max pooling** $2 \times 2$ chia feature map thành các ô vuông 4 pixel và giữ giá trị lớn nhất của mỗi ô. Lớp này không có tham số. Nó trả lời câu hỏi "mẫu này có xuất hiện quanh đây không?" thay vì "ở chính xác pixel nào?", nên đầu ra ít thay đổi khi mẫu dời đi một chút.
+**Global pooling** gom cả tấm feature map thành một con số cho mỗi kênh, đưa $(C \times H \times W)$ về $(C)$. Nhờ vậy mạng nhận được ảnh có kích thước bất kỳ.
 
-**Global average pooling** lấy trung bình cả feature map, đưa $(C \times H \times W)$ về $(C)$. Đặt nó trước lớp cuối thì mạng nhận được ảnh có kích thước bất kỳ.
+### Mỗi ô nhìn được bao xa?
 
-### Receptive field
-
-**Receptive field** của một ô là vùng ảnh gốc có thể ảnh hưởng tới nó. Một lớp $3 \times 3$ chỉ nhìn thấy 3 pixel theo mỗi chiều, nhưng xếp chồng lên nhau thì vùng nhìn rộng dần:
+**Receptive field** của một ô là vùng ảnh gốc ảnh hưởng tới nó. Một lớp $3 \times 3$ chỉ nhìn được 3 điểm ảnh mỗi chiều. Nhưng xếp chồng lên nhau thì tầm nhìn rộng dần, như đứng trên vai nhau:
 
 $$
 r_l = r_{l-1} + (k_l - 1)\, j_{l-1},
@@ -76,45 +97,107 @@ r_0 = j_0 = 1
 \tag{4}
 $$
 
-- $r_l$: receptive field sau lớp $l$, tính bằng pixel ảnh gốc. $j_l$: khoảng cách trên ảnh gốc giữa hai ô kề nhau của lớp $l$. $k_l$, $s_l$: kernel và stride.
+- $r_l$: tầm nhìn sau lớp $l$, tính bằng điểm ảnh gốc. $j_l$: hai ô kề nhau của lớp $l$ cách nhau mấy điểm ảnh gốc.
+- $k_l$, $s_l$: kernel và stride của lớp $l$. Tất cả là số nguyên.
 
-Ba lớp $3 \times 3$ có receptive field $1 + 2 + 2 + 2 = 7$, ngang một lớp $7 \times 7$. Chúng dùng $3 \cdot 9 = 27$ trọng số cho mỗi cặp kênh thay vì 49, và có thêm hai lần phi tuyến. Đó là lý do kernel $3 \times 3$ rất phổ biến. Giảm kích thước bằng stride hay pooling làm $j$ tăng gấp đôi, nên các lớp sau nhìn rộng ra nhanh hơn nhiều.
+Ba lớp $3 \times 3$ nhìn được $1 + 2 + 2 + 2 = 7$ điểm ảnh, bằng một lớp $7 \times 7$ mà ít trọng số hơn (27 so với 49), lại có thêm hàm cong ở giữa. Các lớp đầu thường học cạnh và màu, lớp giữa học hoa văn, lớp cuối nhận ra cả vật thể.
 
-Các lớp đầu thường học cạnh và màu, lớp giữa học hoa văn và bộ phận, lớp cuối học cả vật thể.
+### Residual connection: đường cao tốc cho gradient
 
-### Residual connection
-
-Theo lý thuyết, mạng 50 lớp không thể tệ hơn mạng 20 lớp: 30 lớp thừa chỉ cần học hàm đồng nhất. Trên thực tế, mạng sâu thường có **train loss** cao hơn, tức là khó tối ưu chứ không phải overfitting. **ResNet** đổi cách đặt câu hỏi. Thay vì học cả đầu ra, mỗi khối chỉ học phần **cần sửa** so với đầu vào:
+Theo lẽ thường, mạng 50 lớp không thể tệ hơn mạng 20 lớp: 30 lớp thừa chỉ cần cho tín hiệu đi thẳng qua. Thực tế thì mạng sâu thường học **kém hơn ngay trên tập train**. "Không làm gì cả" hóa ra là việc khó học. **ResNet** đổi cách đặt câu hỏi: mỗi khối chỉ học phần **cần sửa thêm** so với đầu vào:
 
 $$
-\mathbf{h}_{l+1} = \mathbf{h}_l + F(\mathbf{h}_l; \boldsymbol{\theta}_l),
+\mathbf{h}_{l+1} = \mathbf{h}_l + F(\mathbf{h}_l),
 \qquad
 \frac{\partial \mathcal{L}}{\partial \mathbf{h}_l}
 = \left(\mathbf{I} + \mathbf{J}_{F}\right)^\top \frac{\partial \mathcal{L}}{\partial \mathbf{h}_{l+1}}
 \tag{5}
 $$
 
-- $\mathbf{h}_l, \mathbf{h}_{l+1}$ và hai gradient: $(m)$, là feature map trải thành vector. $\mathbf{I}, \mathbf{J}_F$: $(m \times m)$, với $\mathbf{J}_F$ là Jacobian của $F$.
+- $\mathbf{h}_l, \mathbf{h}_{l+1}$ và hai gradient: $(m)$, là feature map trải thành vector.
+- $\mathbf{I}, \mathbf{J}_F$: $(m \times m)$, với $\mathbf{J}_F$ là ma trận Jacobian của $F$.
 
-Muốn thành hàm đồng nhất, khối chỉ cần đưa $F$ về 0, việc rất dễ học. Còn trong lượt ngược, số hạng $\mathbf{I}$ là một **đường cao tốc**: gradient đi thẳng về lớp đầu mà không bị nhân nhỏ, kể cả khi $\mathbf{J}_F$ gần 0. Transformer ở Module 4 dùng lại đúng ý tưởng này. Khi khối đổi số kênh hoặc kích thước, nhánh tắt dùng một convolution $1 \times 1$ để hai vế cùng shape.
+Giống như sửa bài văn: thay vì viết lại từ đầu, bạn chỉ ghi chú những chỗ cần sửa. Không cần sửa gì thì $F = 0$, quá dễ. Ở lượt ngược, chữ $\mathbf{I}$ là một **đường cao tốc**: gradient đi thẳng về lớp đầu mà không bị nhân nhỏ dần.
 
-### Transfer learning
+Bản ResNet đầu tiên (gọi là v1) đặt thêm một ReLU *sau* phép cộng, nên đường cao tốc vẫn có một trạm chắn. Bản v2 dời ReLU vào bên trong $F$, và khi đó công thức (5) đúng trọn vẹn. Code trong bài dùng bản v2. Transformer ở Module 4 cũng dùng lại đúng ý tưởng này.
 
-Cạnh, góc và hoa văn có ích cho gần như mọi bài toán ảnh. **Transfer learning** lấy mạng đã huấn luyện trên một tập lớn như ImageNet rồi dùng lại cho bài toán nhỏ của bạn:
+### Transfer learning: đi học nhờ người khác
 
-| Cách làm | Cập nhật những gì | Khi nào dùng |
+Cạnh, góc và hoa văn có ích cho gần như mọi bài toán ảnh. **Transfer learning** lấy mạng đã học trên một kho ảnh khổng lồ như ImageNet, rồi dùng lại cho bài toán nhỏ của bạn:
+
+| Cách làm | Chỉnh những gì | Khi nào dùng |
 |---|---|---|
-| Feature extraction | Chỉ lớp cuối mới | Rất ít nhãn, ảnh giống tập gốc |
-| Fine-tuning | Toàn mạng, learning rate nhỏ | Vài trăm nhãn trở lên |
-| Huấn luyện từ đầu | Toàn mạng, từ ngẫu nhiên | Rất nhiều nhãn, hoặc ảnh khác hẳn tập gốc |
+| Đóng băng phần thân | chỉ lớp cuối mới | rất ít nhãn, ảnh giống kho gốc |
+| Fine-tuning | cả mạng, learning rate nhỏ | vài trăm nhãn trở lên |
+| Học từ đầu | cả mạng, từ số ngẫu nhiên | rất nhiều nhãn, hoặc ảnh khác hẳn kho gốc |
 
-Các mốc này chỉ là điểm bắt đầu. Hãy thử cả hai cách đầu trên tập validation.
+Đây chỉ là điểm xuất phát. Hãy thử hai cách đầu trên tập validation rồi mới chọn.
+
+```video
+{
+  "title": "24. Học chuyển giao (Transfer Learning) - [Convolutional Neural Networks]",
+  "source": "namkuner",
+  "youtubeId": "SjBPrsRL9E4",
+  "searchQuery": "namkuner 24. Học chuyển giao (Transfer Learning) - [Convolutional Neural Networks]",
+  "length": "8:48",
+  "lang": "vi",
+  "note": "Học chuyển giao, 9 phút tiếng Việt."
+}
+```
+
+### Không chỉ hỏi "ảnh gì?"
+
+Tới đây mạng trả lời đúng một câu: ảnh này là gì. Ngoài đời người ta hay hỏi tiếp hai câu nữa, và cả hai đều dùng lại phần thân CNN vừa học, chỉ thay phần đầu ra:
+
+| Câu hỏi | Tên bài toán | Đầu ra | Ví dụ |
+|---|---|---|---|
+| Ảnh này là gì? | phân loại (classification) | một nhãn cho cả ảnh | ảnh chụp món phở |
+| Có những gì, ở đâu? | phát hiện vật thể (object detection) | nhiều khung chữ nhật, mỗi khung một nhãn và một điểm | đếm xe ở ngã tư |
+| Điểm ảnh nào thuộc vật nào? | phân vùng (segmentation) | một nhãn cho **từng điểm ảnh** | tô vùng khối u trên phim chụp |
+
+Với phát hiện vật thể, "đúng" không còn là đúng hay sai nữa, vì khung vẽ lệch vài điểm ảnh vẫn dùng được. Người ta đo hai khung chồng lên nhau bao nhiêu, gọi là **IoU** (intersection over union, phần giao chia phần hợp):
+
+$$
+\operatorname{IoU}(A, B) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}
+= \frac{\lvert A \cap B \rvert}{\lvert A \rvert + \lvert B \rvert - \lvert A \cap B \rvert}
+\tag{6}
+$$
+
+- $A, B$: hai khung. $\lvert \cdot \rvert$: diện tích. IoU là một con số từ 0 (không chạm nhau) tới 1 (trùng khít).
+
+Hai khung $2 \times 2$ lệch nhau 1 điểm ảnh theo cả hai chiều chỉ giao nhau 1 ô, nên $\operatorname{IoU} = 1 / (4 + 4 - 1) \approx 0{,}14$. Quy ước hay gặp là coi một khung là đúng khi IoU với khung thật từ 0,5 trở lên.
+
+Mạng thường vẽ cả chục khung quanh cùng một con mèo. Bước dọn dẹp tên là **NMS** (non-maximum suppression): giữ khung có điểm cao nhất, bỏ các khung chồng lên nó quá nhiều, rồi lặp lại với phần còn lại. Bạn tự viết được cả hai trong [bài tập IoU và NMS](/practice/iou-nms).
+
+```video
+{
+  "title": "Object Detection - sự tiến hoá về thuật toán trong thế giới AI - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "T5b0dGYZtE4",
+  "searchQuery": "Mì AI Object Detection - sự tiến hoá về thuật toán trong thế giới AI - Mì AI",
+  "length": "7:42",
+  "lang": "vi",
+  "note": "Các thế hệ thuật toán phát hiện vật thể, từ cửa sổ trượt tới YOLO."
+}
+```
+
+```video
+{
+  "title": "Image classification vs Object detection vs Image Segmentation | Deep Learning Tutorial 28",
+  "source": "codebasics",
+  "youtubeId": "taC5pMCm70U",
+  "searchQuery": "codebasics Image classification vs Object detection vs Image Segmentation Deep Learning Tutorial 28",
+  "length": "2:32",
+  "lang": "en",
+  "note": "Phân loại, phát hiện và phân vùng khác nhau thế nào, chưa tới 3 phút."
+}
+```
 
 ## Trực quan hóa và video
 
 ![Bốn ô. Ô đầu là ảnh chữ số 8x8. Hai ô tiếp theo là feature map của kernel dò cạnh dọc và cạnh ngang, sáng ở nơi có cạnh theo đúng hướng đó. Ô cuối là lưới pixel cho thấy receptive field của một ô tăng từ 3x3, 5x5 lên 7x7 qua ba lớp.](/images/convolution-va-receptive-field.svg)
 
-Hai feature map ở giữa đến từ **cùng một ảnh**, chỉ khác kernel. Màu cam là phản hồi dương, màu xanh là âm: kernel phân biệt được cạnh sáng sang tối với cạnh tối sang sáng.
+Hai feature map ở giữa đến từ **cùng một ảnh**, chỉ khác kernel. Màu cam là số dương, màu xanh là số âm: kernel phân biệt được cạnh "tối sang sáng" với cạnh "sáng sang tối".
 
 **Tự thử:**
 
@@ -122,32 +205,63 @@ Hai feature map ở giữa đến từ **cùng một ảnh**, chỉ khác kernel
 2. Kernel $3 \times 3$ toàn số $\frac{1}{9}$ làm gì với ảnh? Kernel có 1 ở giữa và 0 ở chỗ khác thì sao?
 3. Trong hình, vì sao cả hai feature map gần như bằng 0 ở nền trống?
 
-### Video tham khảo
+```video
+{
+  "title": "CNN là gì? Trực giác & Toán học từ A đến Z",
+  "source": "Gà AI",
+  "youtubeId": "Jc-iegipfjE",
+  "searchQuery": "Gà AI CNN là gì Trực giác & Toán học từ A đến Z",
+  "length": "38:11",
+  "lang": "vi",
+  "note": "CNN từ trực giác tới toán, 38 phút. Bản đầy đủ nhất bằng tiếng Việt trong danh sách này."
+}
+```
+
+```video
+{
+  "title": "CNN là gì? | Hiểu Nhanh Mạng Nơ-ron Tích Chập [PODCAST]",
+  "source": "Gà AI",
+  "youtubeId": "YlgdXkzjo3Q",
+  "searchQuery": "Gà AI CNN là gì Hiểu Nhanh Mạng Nơ-ron Tích Chập [PODCAST]",
+  "length": "10:17",
+  "lang": "vi",
+  "note": "Bản podcast 10 phút, nghe lại để nhớ ý chính."
+}
+```
 
 ```video
 {
   "title": "But what is a convolution?",
   "source": "3Blue1Brown",
   "youtubeId": "KuXjwB4LzSA",
-  "searchQuery": "3Blue1Brown but what is a convolution"
+  "searchQuery": "3Blue1Brown But what is a convolution",
+  "length": "23:01",
+  "lang": "en",
+  "note": "Tích chập là gì, 3Blue1Brown giải thích từ xúc xắc tới làm mờ ảnh."
 }
 ```
 
 ```video
 {
-  "title": "Neural Networks Part 8: Image Classification with Convolutional Neural Networks",
+  "title": "Neural Networks Part 8: Image Classification with Convolutional Neural Networks (CNNs)",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "HGwBXDKFk9I",
-  "searchQuery": "StatQuest image classification with convolutional neural networks CNNs"
+  "searchQuery": "StatQuest with Josh Starmer Neural Networks Part 8: Image Classification with Convolutional Neural Networks (CNNs)",
+  "length": "15:24",
+  "lang": "en",
+  "note": "CNN tính tay từng con số trên một ảnh tí hon."
 }
 ```
 
 ```video
 {
-  "title": "CS231n Lecture 5: Convolutional Neural Networks",
-  "source": "Stanford University",
+  "title": "Lecture 5 | Convolutional Neural Networks",
+  "source": "Stanford University School of Engineering",
   "youtubeId": "bNb2fEVKeEo",
-  "searchQuery": "Stanford CS231n convolutional neural networks lecture"
+  "searchQuery": "Stanford University School of Engineering Lecture 5 Convolutional Neural Networks",
+  "length": "1:08:56",
+  "lang": "en",
+  "note": "Bài giảng CNN của Stanford."
 }
 ```
 
@@ -201,7 +315,7 @@ hàng 4, cạnh dọc: [0.4, 1.1, 3.6, 2.9, -3.1, -4.0, -0.9, 0.0]
 dời ảnh thì feature map dời theo: True
 ```
 
-Kernel Sobel trả về số dương ở mép trái nét chữ (tối sang sáng), số âm ở mép phải. Hai vòng lặp này chỉ để đọc cho dễ. Thư viện gộp chúng thành phép nhân ma trận nên nhanh hơn rất nhiều.
+Kernel **Sobel** này chính là kernel dò cạnh dọc ở trên. Nó trả về số dương ở mép trái nét chữ (tối sang sáng), số âm ở mép phải. Hai vòng lặp chỉ để đọc cho dễ, thư viện thật gộp chúng thành phép nhân ma trận nên nhanh hơn rất nhiều.
 
 ### Receptive field: công thức và kiểm chứng
 
@@ -244,9 +358,9 @@ for name, layers in (("3 lớp 3x3", [(3, 1)] * 3),
 4 lớp, stride 2 xen kẽ  công thức 13, đo được 13
 ```
 
-### MLP và CNN khi ảnh bị dời
+### MLP và CNN khi camera bị lệch
 
-Ta lặp lại câu chuyện camera lệch. Cả hai mô hình học trên ảnh chữ số đặt giữa khung, rồi được kiểm tra trên cùng tập test bị dời 1 hoặc 2 pixel.
+Ta diễn lại câu chuyện đầu bài. Cả hai mô hình học trên ảnh chữ số nằm giữa khung, rồi bị kiểm tra trên những ảnh dời đi 1 hoặc 2 điểm ảnh:
 
 ```python no-run title="Cùng dữ liệu, hai giả định khác nhau"
 import torch
@@ -301,11 +415,11 @@ MLP (19850 tham số) | dời 0: 0.960 | dời 1: 0.456 | dời 2: 0.131
 CNN (19466 tham số) | dời 0: 0.987 | dời 1: 0.884 | dời 2: 0.987
 ```
 
-CNN không hề thấy ảnh bị dời lúc học. Nó chịu được nhờ cấu trúc: convolution dò mẫu ở mọi vị trí, và max pooling toàn cục chỉ hỏi mẫu có xuất hiện hay không.
+MLP sụp đổ. CNN thì gần như không sao, dù nó cũng chưa từng thấy ảnh bị dời: convolution dò mẫu ở mọi vị trí, còn pooling chỉ hỏi mẫu có xuất hiện hay không.
 
-Vì sao dời 1 pixel lại hại hơn dời 2? Max pool có stride 2. Dời 2 pixel thì các ô vuông chứa đúng những giá trị cũ, chỉ đổi chỗ, nên kết quả giữ nguyên. Dời 1 pixel thì các ô bị chia lại. Tính equivariance vì thế chỉ chính xác với bội số của tổng stride. Muốn chắc chắn hơn, hãy thêm ảnh dời ngẫu nhiên vào tập train.
+Nhưng sao dời 1 lại hại hơn dời 2? Vì max pooling chia ảnh thành từng ô 2 điểm. Dời đúng 2 điểm thì các ô gần như chứa nguyên những số cũ, chỉ đổi chỗ, nên kết quả gần như giữ nguyên (lệch chút ít vì phần sát mép). Dời 1 điểm thì các ô bị chia lại. Mình chạy thử nhiều seed: dời 2 chỉ mất chưa tới 3 điểm phần trăm, còn dời 1 mất từ 7 tới 26 điểm. Muốn chắc hơn, hãy thêm ảnh dời ngẫu nhiên vào tập train.
 
-### Residual connection trong mạng sâu
+### Residual connection trong mạng 40 lớp
 
 ```python no-run title="Mạng 40 lớp, có và không có nhánh tắt"
 import torch
@@ -320,14 +434,14 @@ class Block(nn.Module):
         super().__init__()
         self.residual = residual
         self.body = nn.Sequential(
-            nn.Conv2d(channels, channels, 3, padding=1, bias=False),
             nn.BatchNorm2d(channels), nn.ReLU(),
             nn.Conv2d(channels, channels, 3, padding=1, bias=False),
-            nn.BatchNorm2d(channels))
+            nn.BatchNorm2d(channels), nn.ReLU(),
+            nn.Conv2d(channels, channels, 3, padding=1, bias=False))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         out = self.body(x)
-        return torch.relu(out + x if self.residual else out)  # (5)
+        return x + out if self.residual else out  # công thức (5)
 
 
 X, y = load_digits(return_X_y=True)
@@ -336,8 +450,9 @@ y = torch.tensor(y)
 for residual in (False, True):
     torch.manual_seed(0)
     model = nn.Sequential(
-        nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(),
+        nn.Conv2d(1, 16, 3, padding=1),
         *(Block(16, residual) for _ in range(20)),  # 40 lớp
+        nn.BatchNorm2d(16), nn.ReLU(),
         nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(16, 10))
     optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9)
     losses = []
@@ -354,17 +469,19 @@ for residual in (False, True):
 ```
 
 ```output
-residual=False: loss bước đầu 2.35, cuối 0.949
-residual=True : loss bước đầu 3.08, cuối 0.026
+residual=False: loss bước đầu 2.34, cuối 1.330
+residual=True : loss bước đầu 2.34, cuối 0.017
 ```
 
-Hai mạng có cùng số tham số và cùng dữ liệu. Mạng có nhánh tắt bắt đầu với loss cao hơn, vì 20 khối cộng dồn làm logit ban đầu lớn, nhưng học nhanh hơn hẳn. Đây là **train loss**, nên chênh lệch là chuyện tối ưu, không phải tổng quát hóa.
+Hai mạng có cùng số tham số, cùng dữ liệu, chỉ khác một phép cộng. Và đây là loss trên tập **train**: mạng không có đường tắt kém hơn vì khó huấn luyện, không phải vì học vẹt.
+
+Số của bạn sẽ khác đôi chút, vì mạng sâu khuếch đại cả sai số làm tròn. Khoảng cách giữa hai dòng thì không đổi: mình chạy lại với 8 seed khác, không có đường tắt thì loss cuối dao động từ 0,6 tới 1,7, còn có đường tắt thì lần nào cũng dưới 0,05.
 
 ### Transfer learning với 50 ảnh có nhãn
 
-Ta mô phỏng quy trình ở cỡ nhỏ, không cần tải trọng số ImageNet, với hai tình huống. Cả hai chỉ có 50 ảnh có nhãn cho bài toán đích:
+Ta mô phỏng ở cỡ nhỏ, không cần tải gì, với hai tình huống. Cả hai chỉ có 50 ảnh có nhãn cho việc mới:
 
-- **Nguồn hẹp:** học trước trên chữ số 0 tới 4, rồi chuyển sang nhận dạng 5 tới 9.
+- **Nguồn hẹp:** học trước trên chữ số 0 tới 4, rồi chuyển sang nhận 5 tới 9.
 - **Nguồn rộng:** học trước trên cả mười chữ số, rồi chuyển sang ảnh từ một camera mới, nhạt và nhiễu hơn.
 
 ```python no-run title="Từ đầu, đóng băng và fine-tuning"
@@ -449,22 +566,22 @@ hẹp, lớp khác      0.956    0.882       0.951
 rộng, camera mới   0.804    0.901       0.870
 ```
 
-Học trước **không phải lúc nào cũng có lợi**. Khi nguồn chỉ có năm lớp, các đặc trưng học được quá chuyên biệt: đóng băng chúng thua cả học từ đầu, còn fine-tuning chỉ gỡ hòa. Khi nguồn bao quát hơn bài toán đích, học trước thắng rõ, và đóng băng còn tốt hơn fine-tuning vì 50 ảnh quá ít để chỉnh cả mạng. ImageNet có ích chính vì nó rất rộng. Hãy luôn giữ một baseline học từ đầu để biết mình đang ở tình huống nào.
+Học trước **không phải lúc nào cũng có lợi**. Khi nguồn chỉ có năm lớp, những gì học được quá chuyên biệt, đóng băng chúng thua cả học từ đầu. Khi nguồn bao quát hơn việc mới thì học trước thắng rõ. ImageNet có ích chính vì nó rất rộng. Hãy luôn giữ một mô hình học từ đầu để so.
 
-Với mạng thật, phần thân đến từ thư viện như `torchvision` hay `timm`. Các bước còn lại giống hệt: thay lớp cuối, chọn đóng băng hay không, dùng learning rate nhỏ hơn cho phần đã học.
+Với mạng thật, phần thân đến từ thư viện như `torchvision` hay `timm`, các bước còn lại giống hệt.
 
 ## Bẫy thường gặp trong production
 
-### Tiền xử lý lúc phục vụ khác lúc huấn luyện
+### Xử lý ảnh lúc dùng khác lúc học
 
-Đây là nguyên nhân hàng đầu khiến mô hình ảnh tốt trên notebook nhưng tệ trên server. Không có lỗi nào được báo:
+Đây là lý do hàng đầu khiến mô hình ảnh ngon trên notebook mà tệ trên server, và không có lỗi nào được báo:
 
-- **Thứ tự kênh.** OpenCV đọc ảnh theo BGR, Pillow đọc theo RGB.
-- **Thang giá trị.** Mạng học với pixel từ 0 tới 1 nhưng server gửi 0 tới 255.
-- **Thống kê chuẩn hóa.** Mạng học trước trên ImageNet cần đúng `mean` và `std` đi kèm trọng số.
-- **Cách resize.** Hai thư viện dùng hai kiểu nội suy khác nhau, và ảnh bị méo tỉ lệ nếu không cắt.
+- **Thứ tự kênh.** OpenCV đọc ảnh theo xanh dương, xanh lá, đỏ. Pillow đọc theo đỏ, xanh lá, xanh dương.
+- **Thang giá trị.** Mạng học với số từ 0 tới 1 nhưng server gửi 0 tới 255.
+- **Trung bình và độ lệch chuẩn.** Mạng học trước cần đúng bộ số đi kèm trọng số của nó.
+- **Cách thu nhỏ ảnh.** Hai thư viện dùng hai cách khác nhau.
 
-Hãy đóng gói tiền xử lý cùng mô hình, và viết một test: cùng một file ảnh đi qua hai đường phải cho tensor giống nhau.
+Hãy đóng gói phần xử lý ảnh cùng mô hình, và viết một test: cùng một file ảnh đi qua hai đường phải cho tensor giống nhau.
 
 ### Nhầm trục khi chuyển ảnh sang tensor
 
@@ -486,13 +603,13 @@ reshape,   trung bình từng kênh: [66.7 66.7 66.7]
 transpose, trung bình từng kênh: [200.   0.   0.]
 ```
 
-`reshape` chỉ đọc lại dải bộ nhớ theo shape mới, như đã thấy ở [bài NumPy](/lesson/numpy-va-vectorization). Mọi kênh bị trộn vào nhau, mạng vẫn chạy và vẫn học được phần nào. Hãy dùng `transpose` hoặc `permute`, và **vẽ ảnh ra** ngay trước khi đưa vào mô hình.
+`reshape` chỉ đọc lại dải bộ nhớ theo shape mới, như đã thấy ở [bài NumPy](/lesson/numpy-va-vectorization). Các kênh bị trộn vào nhau, mà mạng vẫn chạy và vẫn học được chút ít. Hãy dùng `transpose` hoặc `permute`, và **vẽ ảnh ra xem** ngay trước khi đưa vào mô hình.
 
-### Augmentation làm đổi nhãn
+### Augmentation làm sai nhãn
 
-**Data augmentation** tạo thêm mẫu bằng cách lật, xoay, cắt, đổi màu. Nó chỉ đúng khi phép biến đổi **không đổi nhãn**. Xoay 180 độ biến số 6 thành số 9. Lật ngang làm hỏng biển báo rẽ trái, chữ viết, và ảnh X-quang khi bên trái hay phải có ý nghĩa. Đổi màu mạnh phá bài toán phân loại độ chín của trái cây. Với mỗi phép biến đổi, hãy tự hỏi một người có còn gán đúng nhãn cũ không. Và chỉ áp dụng cho tập train.
+**Data augmentation** tạo thêm mẫu bằng cách lật, xoay, cắt, đổi màu. Nó chỉ đúng khi nhãn không đổi theo. Xoay ngược số 6 thì thành số 9. Lật ngang thì biển rẽ trái thành biển rẽ phải. Đổi màu mạnh thì hết biết trái cây chín hay chưa. Với mỗi kiểu, hãy tự hỏi: người nhìn vào có còn gán nhãn cũ không? Và chỉ làm với tập train.
 
-### Batch norm vẫn thay đổi dù đã đóng băng
+### Batch norm vẫn trôi dù đã đóng băng
 
 ```python no-run title="requires_grad=False chưa đủ"
 import torch
@@ -517,7 +634,7 @@ train: trung bình trượt thay đổi: True
 eval : trung bình trượt thay đổi: False
 ```
 
-Trung bình trượt là buffer, không phải tham số, nên nó được cập nhật ở mỗi lượt xuôi khi mô hình ở chế độ `train()`. Phần thân "đóng băng" vì vậy vẫn trôi dần. Khi fine-tuning với batch nhỏ, hãy gọi `body.eval()` **sau** `model.train()` ở đầu mỗi epoch.
+Trung bình trong "sổ ghi" của [batch norm](/lesson/huan-luyen-mang-sau) không phải là tham số, nên nó vẫn được cập nhật mỗi khi mô hình ở chế độ `train()`. Phần thân tưởng đã đóng băng vẫn thay đổi dần. Hãy gọi `body.eval()` **sau** `model.train()` ở đầu mỗi epoch.
 
 ## Kiểm tra hiểu bài
 
@@ -525,39 +642,39 @@ Trung bình trượt là buffer, không phải tham số, nên nó được cậ
 [
   {
     "id": "shape-lop-tuyen-tinh",
-    "prompt": "Ảnh $3 \\times 64 \\times 64$ đi qua conv($k=3, p=1, s=1$, 32 kênh), max pool 2, conv($k=3, p=1, s=2$, 64 kênh), rồi `Flatten`. Lớp `nn.Linear` kế tiếp cần bao nhiêu đầu vào?",
+    "prompt": "Ảnh $3 \\times 64 \\times 64$ đi qua conv ($k=3, p=1, s=1$, 32 kênh), max pool 2, conv ($k=3, p=1, s=2$, 64 kênh), rồi `Flatten`. Lớp `nn.Linear` kế tiếp cần bao nhiêu đầu vào?",
     "options": [
-      { "text": "$64 \\cdot 32 \\cdot 32 = 65536$", "explanation": "Mới tính một lần giảm kích thước. Còn lớp convolution thứ hai có stride 2." },
+      { "text": "$64 \\cdot 32 \\cdot 32 = 65536$", "explanation": "Mới tính một lần giảm kích thước. Lớp convolution thứ hai có stride 2 nữa." },
       { "text": "$64 \\cdot 16 \\cdot 16 = 16384$", "explanation": "Đúng. Convolution đầu giữ 64, pooling còn 32, convolution stride 2 cho $\\lfloor (32 + 2 - 3)/2 \\rfloor + 1 = 16$. Nhân với 64 kênh.", "correct": true },
-      { "text": "$64 \\cdot 15 \\cdot 15 = 14400$", "explanation": "Đây là kết quả khi quên padding ở lớp stride 2. Có $p = 1$ thì ra 16." },
-      { "text": "64, vì có 64 kênh", "explanation": "Điều này chỉ đúng nếu có global average pooling trước `Flatten`." }
+      { "text": "$64 \\cdot 15 \\cdot 15 = 14400$", "explanation": "Đây là kết quả khi quên padding ở lớp stride 2." },
+      { "text": "64, vì có 64 kênh", "explanation": "Chỉ đúng nếu có global pooling trước `Flatten`." }
     ]
   },
   {
     "id": "sau-hon-train-te-hon",
-    "prompt": "CNN 18 lớp đạt train accuracy 94%. Thêm cho đủ 50 lớp cùng kiểu, có batch norm, không có nhánh tắt: train accuracy còn 88%, validation cũng giảm. Kết luận nào đúng?",
+    "prompt": "CNN 18 lớp đúng 94% trên tập train. Thêm cho đủ 50 lớp cùng kiểu, có batch norm, không có đường tắt: tập train còn 88%, validation cũng giảm. Kết luận nào đúng?",
     "options": [
-      { "text": "Mạng 50 lớp overfitting, cần thêm dropout", "explanation": "Overfitting làm train accuracy **tăng**. Ở đây chính train accuracy giảm." },
-      { "text": "Mạng 50 lớp biểu diễn được ít hàm hơn", "explanation": "Ngược lại, nó chứa mọi hàm của mạng 18 lớp nếu các lớp thừa là hàm đồng nhất." },
-      { "text": "Mạng sâu khó tối ưu hơn. Thêm residual connection", "explanation": "Đúng. Train kém đi khi thêm lớp là vấn đề tối ưu mà ResNet nhắm tới. Nhánh tắt làm hàm đồng nhất trở nên dễ học và cho gradient đường đi thẳng.", "correct": true }
+      { "text": "Mạng 50 lớp học vẹt, cần thêm dropout", "explanation": "Học vẹt làm điểm train **tăng**. Ở đây chính điểm train giảm." },
+      { "text": "Mạng 50 lớp diễn tả được ít thứ hơn", "explanation": "Ngược lại, nó làm được mọi thứ mạng 18 lớp làm, nếu các lớp thừa chịu cho tín hiệu đi thẳng qua." },
+      { "text": "Mạng sâu khó huấn luyện hơn. Hãy thêm residual connection", "explanation": "Đúng. Thêm lớp mà train kém đi chính là chuyện ResNet chữa.", "correct": true }
     ]
   },
   {
     "id": "anh-lon-vat-lon",
-    "prompt": "Mạng gồm 5 lớp convolution $3 \\times 3$ stride 1, rồi global average pooling, phân loại ảnh $512 \\times 512$ theo hình dáng của vật chiếm nửa ảnh. Kết quả kém, trong khi hoa văn bề mặt thì phân biệt tốt. Vì sao?",
+    "prompt": "Mạng gồm 5 lớp convolution $3 \\times 3$ stride 1, rồi global pooling, dùng để phân loại ảnh $512 \\times 512$ theo hình dáng của vật chiếm nửa ảnh. Kết quả kém, trong khi hoa văn bề mặt thì phân biệt tốt. Vì sao?",
     "options": [
-      { "text": "Receptive field chỉ là 11 pixel, nên không ô nào thấy được hình dáng tổng thể", "explanation": "Đúng. $1 + 5 \\cdot 2 = 11$. Hoa văn nằm gọn trong 11 pixel, còn hình dáng thì không. Thêm stride hoặc pooling để receptive field tăng nhanh, hoặc thu nhỏ ảnh.", "correct": true },
-      { "text": "Quá ít tham số nên phải tăng số kênh", "explanation": "Thêm kênh giúp dò nhiều loại mẫu hơn, nhưng mỗi mẫu vẫn chỉ rộng 11 pixel." },
-      { "text": "Global average pooling chỉ chạy với ảnh vuông nhỏ", "explanation": "Lớp này nhận mọi kích thước. Nó lấy trung bình các dấu hiệu cục bộ, nên không tự tạo ra thông tin về hình dáng." }
+      { "text": "Mỗi ô chỉ nhìn được 11 điểm ảnh, nên không ô nào thấy được hình dáng tổng thể", "explanation": "Đúng. $1 + 5 \\cdot 2 = 11$. Hoa văn nằm gọn trong 11 điểm, còn hình dáng thì không. Thêm stride hoặc pooling để tầm nhìn rộng nhanh hơn.", "correct": true },
+      { "text": "Quá ít tham số nên phải tăng số kênh", "explanation": "Thêm kênh giúp dò nhiều loại mẫu hơn, nhưng mỗi mẫu vẫn chỉ rộng 11 điểm." },
+      { "text": "Global pooling chỉ chạy với ảnh vuông nhỏ", "explanation": "Lớp này nhận mọi kích thước." }
     ]
   },
   {
     "id": "server-kem-hon",
-    "prompt": "Mô hình fine-tune đạt 95% trên tập test. Trên server, cùng những ảnh đó chỉ còn 71%, không có lỗi nào trong log. Kiểm tra gì trước?",
+    "prompt": "Mô hình đúng 95% trên tập test. Trên server, cùng những ảnh đó chỉ còn 71%, log không có lỗi nào. Kiểm tra gì trước?",
     "options": [
-      { "text": "Thu thập thêm dữ liệu và huấn luyện lại vì có drift", "explanation": "Đây vẫn là **cùng** những ảnh đó nên dữ liệu không đổi. Khác biệt nằm ở đường đi của ảnh tới mô hình." },
-      { "text": "So tensor đầu vào của cùng một ảnh ở hai môi trường, và chế độ `eval()`", "explanation": "Đúng. Thứ tự kênh, thang giá trị, chuẩn hóa hay resize khác nhau đều làm giảm accuracy mà không báo lỗi. So tensor từng bước sẽ chỉ ra chỗ lệch đầu tiên.", "correct": true },
-      { "text": "Đổi sang mạng lớn hơn", "explanation": "Mạng hiện tại đã đạt 95% với đúng những ảnh này. Khả năng của mạng không phải vấn đề." }
+      { "text": "Gom thêm dữ liệu và huấn luyện lại", "explanation": "Đây vẫn là **cùng** những ảnh đó. Khác biệt nằm ở đường đi của ảnh tới mô hình." },
+      { "text": "So tensor đầu vào của cùng một ảnh ở hai nơi, và xem đã gọi `eval()` chưa", "explanation": "Đúng. Thứ tự kênh, thang giá trị hay cách thu nhỏ khác nhau đều làm điểm tụt mà không báo lỗi.", "correct": true },
+      { "text": "Đổi sang mạng lớn hơn", "explanation": "Mạng hiện tại đã đúng 95% với chính những ảnh này." }
     ]
   }
 ]
@@ -570,16 +687,23 @@ Các mạng cho điện thoại thay convolution thường bằng **depthwise se
 1. **Depthwise:** mỗi kênh vào có một kernel $k \times k$ riêng và chỉ nhìn kênh đó.
 2. **Pointwise:** một convolution $1 \times 1$ trộn các kênh lại.
 
-- $\mathbf{X}$: $(C_{\text{in}} \times H \times W)$. $\mathbf{D}$: $(C_{\text{in}} \times k \times k)$. $\mathbf{Q}$: $(C_{\text{out}} \times C_{\text{in}})$. Bỏ qua bias.
+- $\mathbf{X}$: $(C_{\mathrm{in}} \times H \times W)$. $\mathbf{D}$: $(C_{\mathrm{in}} \times k \times k)$. $\mathbf{Q}$: $(C_{\mathrm{out}} \times C_{\mathrm{in}})$. Bỏ qua bias.
 
-Viết `separable(X, D, Q)` bằng NumPy với padding giữ nguyên kích thước. Chứng minh rằng nó là trường hợp đặc biệt của (1) bằng cách tìm $\mathbf{W}$ tương đương, kiểm chứng bằng số, rồi tính tỉ lệ tham số khi $C_{\text{in}} = 128$, $C_{\text{out}} = 256$, $k = 3$.
+Viết `separable(X, D, Q)` bằng NumPy với padding giữ nguyên kích thước. Chứng minh rằng nó là trường hợp đặc biệt của (1) bằng cách tìm $\mathbf{W}$ tương đương, kiểm chứng bằng số, rồi tính tỉ lệ tham số khi $C_{\mathrm{in}} = 128$, $C_{\mathrm{out}} = 256$, $k = 3$.
+
+Hai hàm NumPy giúp viết gọn:
+
+- `sliding_window_view(X, (k, k), axis=(1, 2))` trả về mọi ô cửa sổ $k \times k$ cùng lúc, khỏi viết vòng lặp.
+- `np.einsum("ij,jk->ik", A, B)` là phép nhân ma trận viết bằng chữ: đặt tên cho từng trục, trục nào **không** có mặt sau mũi tên thì được cộng dồn.
 
 ````solution title="Lời giải"
 Viết cả hai bước thành một công thức:
 
 $$
-Y_{c,i,j} = \sum_{c'} Q_{c,c'} \sum_{u,v} D_{c',u,v}\, X_{c',\,i+u,\,j+v}
-= \sum_{c'}\sum_{u,v} \underbrace{Q_{c,c'}\, D_{c',u,v}}_{W_{c,c',u,v}}\, X_{c',\,i+u,\,j+v}
+\begin{aligned}
+Y_{c,i,j} &= \sum_{c'} Q_{c,c'} \sum_{u,v} D_{c',u,v}\, X_{c',\,i+u,\,j+v} \\[1.4em]
+&= \sum_{c'}\sum_{u,v} \underbrace{Q_{c,c'}\, D_{c',u,v}}_{W_{c,c',u,v}}\, X_{c',\,i+u,\,j+v}
+\end{aligned}
 $$
 
 - $\mathbf{Y}$: $(C_{\text{out}} \times H \times W)$. $\mathbf{W}$: $(C_{\text{out}} \times C_{\text{in}} \times k \times k)$.
@@ -629,10 +753,9 @@ tham số: 294912 -> 33920, còn 11.5%
 Số phép nhân giảm theo cùng tỉ lệ, vì cả hai đều trượt qua cùng số vị trí. Cái giá là khả năng biểu diễn thấp hơn, thường được bù bằng nhiều lớp hoặc nhiều kênh hơn. Trong PyTorch, bước depthwise là `nn.Conv2d(c, c, k, padding=k // 2, groups=c)`.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm:
 
-- Convolution là tích vô hướng trượt khắp ảnh: kết nối cục bộ, dùng chung trọng số.
-- Tính trước shape bằng (2) và receptive field bằng (4), đừng thử sai.
-- Residual connection cho gradient đường đi thẳng. Dữ liệu ít thì bắt đầu từ mạng đã học trước.
+- Viết code có máy chấm: [tính kích thước mạng](/practice/tinh-kich-thuoc-mang), [convolution 2D](/practice/conv2d), [max pooling](/practice/max-pool), [IoU và NMS](/practice/iou-nms) cho bài toán tìm vật trong ảnh.
+- [Bộ đề mạng nơ-ron](/problems/mang-neural): tính shape, số tham số và receptive field.
 
-Ảnh có kích thước cố định và cấu trúc hai chiều. Văn bản, âm thanh và chuỗi giao dịch lại có độ dài tùy ý, và thứ tự quyết định ý nghĩa. Đó là chủ đề của bài [Mô hình chuỗi: RNN, LSTM và embedding](/lesson/mo-hinh-chuoi-rnn-lstm).
+Ảnh có kích thước cố định. Câu chữ, âm thanh và chuỗi giao dịch thì dài ngắn tùy ý, và đổi thứ tự là đổi nghĩa. Đó là chuyện của bài [mô hình chuỗi](/lesson/mo-hinh-chuoi-rnn-lstm).

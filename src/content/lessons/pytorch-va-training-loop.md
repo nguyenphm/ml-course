@@ -1,32 +1,46 @@
 ## Trực giác
 
-MLP tự viết ở [bài trước](/lesson/mang-neural-va-backpropagation) chạy đúng. Tuần này bạn nhận ba yêu cầu mới:
+Mạng nơ-ron tự viết bằng NumPy ở [bài trước](/lesson/mang-neural-va-backpropagation) chạy đúng. Thứ hai đầu tuần, sếp gửi thêm ba yêu cầu:
 
-- Thêm hai lớp ẩn và dropout. Bạn phải suy ra và kiểm tra lại toàn bộ lượt ngược.
-- Chạy trên GPU. NumPy không chạy trên GPU.
-- Máy có thể bị thu hồi lúc nửa đêm. Lần chạy 10 giờ phải tiếp tục được từ chỗ dừng, chứ không làm lại từ đầu.
+- **Thêm hai lớp ẩn.** Bạn lại phải tự suy ra và kiểm tra toàn bộ lượt ngược.
+- **Chạy trên GPU cho nhanh.** NumPy không chạy trên GPU.
+- **Chạy 10 tiếng, mà máy có thể bị thu hồi lúc nửa đêm.** Phải chạy tiếp được từ chỗ dừng, không làm lại từ đầu.
 
-**PyTorch** lo hai việc đầu: tensor chạy được trên GPU, và **autograd** tự làm lượt ngược cho mọi lượt xuôi bạn viết. Việc thứ ba, và mọi quyết định trong quá trình học, nằm ở **training loop** (vòng lặp huấn luyện) do chính bạn viết.
+**PyTorch** lo hai việc đầu. Bạn chỉ viết lượt xuôi, còn lượt ngược thì phần **autograd** của nó tự làm, và cùng một đoạn code chạy được trên cả CPU lẫn GPU. Việc thứ ba, cùng mọi quyết định khác trong lúc học, nằm ở **training loop** (vòng lặp huấn luyện) do bạn viết.
 
-Vòng lặp đó chỉ dài khoảng hai mươi dòng, nhưng phần lớn lỗi deep learning khó tìm lại nằm ở đây. Lý do là chúng không báo lỗi. Quên xóa gradient, quên đổi chế độ khi đánh giá, tính trung bình sai: chương trình vẫn chạy và loss vẫn giảm, chỉ là kết quả kém hơn mức có thể. Bài này viết vòng lặp một lần cho đúng, và chỉ ra từng dòng bảo vệ bạn khỏi lỗi gì.
+Vòng lặp đó chỉ dài khoảng hai mươi dòng, giống như công thức nấu ăn: lấy một mẻ dữ liệu, đoán thử, đo sai số, tính gradient, chỉnh trọng số, làm lại. Nghe dễ, nhưng phần lớn lỗi khó tìm của deep learning lại nằm đúng ở đây, vì chúng **không báo lỗi**. Quên một dòng thì chương trình vẫn chạy, loss vẫn giảm, chỉ là kết quả tệ hơn mức đáng có. Bài này viết vòng lặp một lần cho đúng, và chỉ ra mỗi dòng bảo vệ bạn khỏi chuyện gì.
+
+```video
+{
+  "title": "Cùng học và hiểu nhanh PyTorch trong một giờ",
+  "source": "Cùng học IT",
+  "youtubeId": "eqjHlZEGis8",
+  "searchQuery": "Cùng học IT Cùng học và hiểu nhanh PyTorch trong một giờ",
+  "length": "1:13:56",
+  "lang": "vi",
+  "note": "PyTorch trong hơn một giờ bằng tiếng Việt, vừa giảng vừa gõ code."
+}
+```
+
+PyTorch quá nặng để chạy ngay trên trang này. Khối code nào không có nút chạy, hãy bấm **Mở trong Google Colab** ở đầu bài: Colab cài sẵn PyTorch và cho dùng GPU miễn phí.
 
 ## Nền tảng toán học
 
-### Tensor: mảng kèm dtype, device và gradient
+### Tensor: mảng NumPy có thêm ba thứ
 
-**Tensor** của PyTorch là mảng nhiều chiều với cùng quy tắc shape, broadcasting và slicing như [NumPy](/lesson/numpy-va-vectorization). Có thêm ba thuộc tính cần để ý:
+**Tensor** của PyTorch là mảng nhiều chiều, với đúng các quy tắc shape và broadcasting bạn đã học ở [bài NumPy](/lesson/numpy-va-vectorization). Có thêm ba thuộc tính cần để ý:
 
-| Thuộc tính | Ý nghĩa | Lỗi thường gặp |
+| Thuộc tính | Nghĩa là | Lỗi hay gặp |
 |---|---|---|
-| `dtype` | Kiểu số. Mặc định `float32`, còn NumPy mặc định `float64` | Trộn `float64` từ NumPy với trọng số `float32` |
-| `device` | Nơi chứa dữ liệu: `cpu`, `cuda`, `mps` | Mô hình ở GPU, batch còn ở CPU |
-| `requires_grad` | Có ghi lại phép tính để lấy gradient hay không | Bật cho dữ liệu, hoặc quên tắt khi đánh giá |
+| `dtype` | kiểu số, mặc định `float32` | NumPy mặc định `float64`, trộn vào là báo lỗi |
+| `device` | đang nằm ở đâu: `cpu` hay `cuda` (GPU) | mô hình ở GPU mà dữ liệu còn ở CPU |
+| `requires_grad` | có ghi lại phép tính để lấy gradient không | quên tắt khi chỉ đánh giá |
 
-Nhãn cho `cross_entropy` là chỉ số lớp nên phải có kiểu `int64`, shape $(B)$, không phải one-hot.
+Nhãn cho `cross_entropy` là số thứ tự của lớp, kiểu `int64`, shape $(B)$ với $B$ là số mẫu, không phải one-hot.
 
-### Autograd tính gì
+### Autograd làm gì?
 
-Mỗi phép tính trên tensor có `requires_grad=True` thêm một nút vào computational graph. Khi gọi `loss.backward()`, autograd đi ngược đồ thị. Với phép tính $\mathbf{y} = f(\mathbf{x})$, nó không tạo ra Jacobian mà chỉ tính tích của Jacobian với gradient đang chảy về:
+Khi bạn tính toán trên tensor có `requires_grad=True`, PyTorch lặng lẽ vẽ lại đồ thị tính toán. Gọi `loss.backward()` thì nó đi ngược đồ thị đó. Với mỗi phép tính $\mathbf{y} = f(\mathbf{x})$, nó nhận gradient ở đầu ra và tính gradient ở đầu vào:
 
 $$
 \frac{\partial \mathcal{L}}{\partial \mathbf{x}} = \mathbf{J}^\top \frac{\partial \mathcal{L}}{\partial \mathbf{y}},
@@ -35,32 +49,39 @@ $$
 \tag{1}
 $$
 
-- $\mathbf{x}$: $(d)$, $\mathbf{y}$: $(m)$, $\mathbf{J}$: $(m \times d)$. Gradient theo $\mathbf{x}$: $(d \times m)(m) = (d)$.
+- $\mathbf{x}$: $(d)$, $\mathbf{y}$: $(m)$. $\mathbf{J}$: $(m \times d)$, ma trận Jacobian của [bài chain rule](/lesson/dao-ham-gradient-chain-rule).
+- Kết quả: $(d \times m)(m) = (d)$, đúng bằng shape của $\mathbf{x}$.
 
-Đây là **vector-Jacobian product**. Với ReLU trên một triệu phần tử, $\mathbf{J}$ là ma trận chéo có $10^{12}$ ô, còn tích (1) chỉ là một phép nhân từng phần tử. Lượt ngược phải bắt đầu từ một số duy nhất, nên `backward()` chỉ gọi thẳng được trên loss vô hướng.
+PyTorch không bao giờ viết $\mathbf{J}$ ra. Với ReLU trên một triệu số, $\mathbf{J}$ có $10^{12}$ ô, còn kết quả (1) chỉ là một phép nhân từng ô.
 
-Ba quy ước cần nhớ:
+Ba điều phải nhớ nằm lòng:
 
-- Gradient được lưu ở `.grad` của các **tensor lá** (leaf), tức các tham số do bạn tạo ra.
-- `backward()` **cộng thêm** vào `.grad`, không ghi đè.
-- Sau `backward()`, đồ thị bị giải phóng. Lượt xuôi sau tạo đồ thị mới.
+- Gradient được để ở `.grad` của các tham số.
+- `backward()` **cộng thêm** vào `.grad`, không ghi đè. Vì vậy mỗi bước phải xóa gradient cũ.
+- Gọi `backward()` xong là đồ thị bị bỏ. Lượt xuôi sau vẽ đồ thị mới.
 
-### Batch, bước và epoch
+### Batch, bước, epoch
 
-Mỗi bước huấn luyện dùng một **mini-batch** gồm $B$ mẫu. Một **epoch** là một lần đi hết tập train, tức $\lceil n / B \rceil$ bước. Với $n = 1347$ và $B = 64$, một epoch có 22 bước, và batch cuối chỉ có 3 mẫu.
+Mỗi bước dùng một mẻ nhỏ gồm $B$ mẫu, gọi là **mini-batch**. Đi hết tập train một lần là một **epoch**. Có 1.347 mẫu và $B = 64$ thì một epoch có 22 bước, và mẻ cuối chỉ còn 3 mẫu.
 
-Batch cuối lẻ khiến cách tính trung bình trở nên quan trọng. Gọi $\ell_k$ là loss trung bình của batch $k$ và $B_k$ là số mẫu của nó. Loss trên cả tập là trung bình **có trọng số**:
+Mẻ cuối lẻ loi đó làm nhiều người tính sai. Loss của cả tập là trung bình **có tính tới số mẫu** của từng mẻ:
 
 $$
 \mathcal{L} = \frac{\sum_{k=1}^{M} B_k\, \ell_k}{\sum_{k=1}^{M} B_k}
 \tag{2}
 $$
 
-- $\ell_k$, $B_k$: vô hướng. $M$ là số batch. Trung bình thường $\frac{1}{M}\sum_k \ell_k$ chỉ bằng (2) khi mọi batch cùng kích thước.
+- $\ell_k$: loss trung bình của mẻ thứ $k$. $B_k$: số mẫu của mẻ đó. $M$: số mẻ. Mỗi cái là một con số.
 
-### Gradient accumulation
+### Dropout: cho neuron nghỉ ngẫu nhiên
 
-GPU chỉ chứa được 16 mẫu, nhưng bạn muốn cập nhật như với batch 64. Từ (2), gradient của batch lớn là trung bình có trọng số của gradient từng phần:
+Mô hình trong bài này dùng thêm một lớp tên **dropout**. Ý tưởng: mỗi lần huấn luyện, tắt ngẫu nhiên một phần neuron, ví dụ 20%. Giống như tập đá bóng mà hôm nào cũng vắng vài người, nên không ai được phép ỷ lại vào một ngôi sao. Mạng học được những đặc trưng chắc chắn hơn và bớt học vẹt.
+
+Điều quan trọng: chỉ tắt lúc **tập**. Lúc thi đấu, tức là khi đánh giá và khi dùng thật, mọi neuron đều phải có mặt. Vì vậy mô hình PyTorch có hai chế độ: `model.train()` và `model.eval()`. Bài sau sẽ viết công thức của dropout và của **batch normalization**, một lớp khác cũng đổi hành vi giữa hai chế độ.
+
+### Gradient accumulation: mẻ to trên GPU nhỏ
+
+GPU chỉ chứa được 16 mẫu, nhưng bạn muốn học như với mẻ 64. Từ (2), gradient của mẻ lớn là trung bình có trọng số của gradient từng phần:
 
 $$
 \nabla \mathcal{L}(\boldsymbol{\theta}) = \sum_{k=1}^{M} \frac{B_k}{B}\, \nabla \ell_k(\boldsymbol{\theta}),
@@ -68,34 +89,47 @@ $$
 \tag{3}
 $$
 
-- $\boldsymbol{\theta}$ và mọi gradient: $(p)$, với $p$ là số tham số.
+- $\boldsymbol{\theta}$ (đọc "tê-ta") và mọi gradient: $(p)$, với $p$ là số tham số.
 
-Vì `backward()` cộng dồn, ta chỉ cần nhân mỗi loss với $B_k / B$, gọi `backward()` lần lượt, rồi cập nhật một lần. Đổi lại, một bước lâu hơn. Đẳng thức (3) không còn đúng khi mạng có batch normalization, vì lớp đó dùng thống kê của từng phần nhỏ. Bài sau nói kỹ hơn.
+Vì `backward()` cộng dồn sẵn, ta chỉ cần nhân mỗi loss với $B_k / B$, gọi `backward()` lần lượt, rồi cập nhật một lần.
 
-### Bộ nhớ khi huấn luyện
+### Cần bao nhiêu bộ nhớ?
 
-Với $p$ tham số `float32` (4 byte), Adam cần giữ tham số, gradient và hai trung bình trượt $\mathbf{m}$, $\mathbf{v}$ của [bài tối ưu](/lesson/toi-uu-voi-gradient-descent). Tổng là $4 \cdot 4p = 16p$ byte, chưa kể giá trị trung gian. Mô hình 1 tỉ tham số cần 4 GB để dự đoán nhưng ít nhất 16 GB để huấn luyện.
+Mỗi tham số `float32` tốn 4 byte. Khi huấn luyện bằng Adam, máy phải giữ bốn thứ cho mỗi tham số: chính nó, gradient, và hai trung bình trượt của [bài gradient descent](/lesson/toi-uu-voi-gradient-descent). Vậy mô hình 1 tỉ tham số cần 4 GB để dự đoán nhưng ít nhất 16 GB để huấn luyện, chưa kể các giá trị trung gian.
 
 ## Trực quan hóa và video
 
 ![Vòng lặp huấn luyện gồm năm bước nối thành vòng: lấy batch, lượt xuôi và loss, zero_grad, backward, step. Bên cạnh là nhánh đánh giá sau mỗi epoch: eval và no_grad, tính loss trên tập validation, lưu checkpoint nếu tốt hơn, rồi trở lại chế độ train.](/images/vong-lap-huan-luyen.svg)
 
-Nhánh bên phải chạy một lần sau mỗi epoch và **không bao giờ** gọi `backward()`. Hai nhánh dùng chung một mô hình, nên chúng phải trả mô hình về đúng chế độ cho nhau.
+Nhánh bên phải chạy một lần sau mỗi epoch và **không bao giờ** gọi `backward()`. Hai nhánh dùng chung một mô hình, nên xong việc phải trả mô hình về đúng chế độ cho nhau.
 
 **Tự thử:** trả lời trước, rồi kiểm tra bằng code ở phần sau.
 
-1. Tập train có 1347 mẫu, $B = 64$, huấn luyện 20 epoch. Có bao nhiêu lần cập nhật? Với `drop_last=True` thì sao?
+1. Tập train có 1.347 mẫu, $B = 64$, huấn luyện 20 epoch. Có bao nhiêu lần cập nhật? Nếu bỏ luôn mẻ cuối bị lẻ thì sao?
 2. Trong hình, chuyển `zero_grad()` vào **giữa** `backward()` và `step()`. Tham số thay đổi thế nào?
-3. Mở [Backprop Stepper](/playground?id=backprop-stepper). Nút **Forward step**, **Backward step** và **Cập nhật trọng số** ứng với dòng nào của vòng lặp?
+3. Mở [mô phỏng Backpropagation từng bước](/playground?id=backprop-stepper). Ba nút **Forward step**, **Backward step** và **Cập nhật trọng số** ứng với dòng nào của vòng lặp?
 
-### Video tham khảo
+```video
+{
+  "title": "Phần 1 - Giới thiệu thư viện Pytorch và các cú pháp cơ bản",
+  "source": "ProtonX",
+  "youtubeId": "DnzCQy-JC2s",
+  "searchQuery": "ProtonX Phần 1 - Giới thiệu thư viện Pytorch và các cú pháp cơ bản",
+  "length": "2:08:30",
+  "lang": "vi",
+  "note": "Buổi học dài về tensor và cú pháp cơ bản, hợp để xem từng đoạn khi cần tra."
+}
+```
 
 ```video
 {
   "title": "The Fundamentals of Autograd",
-  "source": "PyTorch",
+  "source": "PyTorch Foundation",
   "youtubeId": "M0fX15_-xrY",
-  "searchQuery": "PyTorch official Introduction to PyTorch autograd training models tutorial"
+  "searchQuery": "PyTorch Foundation The Fundamentals of Autograd",
+  "length": "14:02",
+  "lang": "en",
+  "note": "Autograd do chính nhóm PyTorch giải thích, 14 phút."
 }
 ```
 
@@ -104,15 +138,18 @@ Nhánh bên phải chạy một lần sau mỗi epoch và **không bao giờ** g
   "title": "Building makemore Part 2: MLP",
   "source": "Andrej Karpathy",
   "youtubeId": "TCH_1BHY58I",
-  "searchQuery": "Andrej Karpathy building makemore part 2 MLP"
+  "searchQuery": "Andrej Karpathy Building makemore Part 2: MLP",
+  "length": "1:15:40",
+  "lang": "en",
+  "note": "Karpathy viết một mạng MLP bằng PyTorch, từ tensor thô tới vòng lặp huấn luyện."
 }
 ```
 
 ## Code thực hành
 
-### Bộ khung của PyTorch, viết bằng NumPy
+### Tự dựng một PyTorch thu nhỏ
 
-Trước khi dùng thư viện, hãy dựng một bản thu nhỏ. Mỗi lớp biết tự đi xuôi và đi ngược, `DataLoader` sinh batch, `SGD` cập nhật. Tên gọi giống PyTorch để bạn thấy từng phần làm gì.
+Trước khi dùng thư viện, hãy dựng một bản tí hon bằng NumPy để thấy bên trong không có phép thuật gì. Mỗi lớp biết tự đi xuôi và đi ngược, `DataLoader` chia mẻ, `SGD` cập nhật. Tên gọi giống hệt PyTorch:
 
 ```python title="Linear, ReLU, DataLoader và SGD từ đầu"
 from collections.abc import Iterator
@@ -221,6 +258,8 @@ epoch 10: train loss 0.1025
 epoch 15: train loss 0.0628
 ```
 
+Thêm bao nhiêu lớp cũng được mà không phải suy ra công thức mới. Đó chính là điều PyTorch làm cho bạn.
+
 ### Tensor và autograd
 
 ```python no-run title="Đồ thị, gradient cộng dồn và no_grad"
@@ -256,9 +295,11 @@ requires_grad trong no_grad: False
 from_numpy: [7.0, 1.0, 1.0] torch.float64
 ```
 
-Loss là $\frac{1}{2}\lVert\mathbf{X}\mathbf{w}\rVert^2$ vì có hai mẫu, nên gradient bằng $\mathbf{X}^\top\mathbf{X}\mathbf{w}$. Dòng `from_numpy` cho thấy hai cái bẫy cùng lúc: sửa mảng gốc là sửa tensor, và `dtype` vẫn là `float64`. Hãy dùng `torch.tensor(array, dtype=torch.float32)` khi muốn một bản sao đúng kiểu.
+Loss là $\frac{1}{2}\lVert\mathbf{X}\mathbf{w}\rVert^2$ vì có hai mẫu, nên gradient bằng $\mathbf{X}^\top\mathbf{X}\mathbf{w}$, khớp với cột tính tay. Dòng `from_numpy` cho thấy hai cái bẫy cùng lúc: sửa mảng gốc là sửa luôn tensor, và `dtype` vẫn là `float64`. Muốn một bản sao đúng kiểu thì dùng `torch.tensor(array, dtype=torch.float32)`.
 
-### Training loop hoàn chỉnh
+### Vòng lặp huấn luyện hoàn chỉnh
+
+Đây là khung bạn sẽ dùng lại trong mọi dự án. Đọc `train_epoch` và `evaluate` thật kỹ, phần còn lại chỉ là chuẩn bị dữ liệu:
 
 ```python no-run title="Dataset, nn.Module và vòng lặp có validation"
 import copy
@@ -368,11 +409,13 @@ epoch 30: train 0.086, val 0.118, val acc 0.972
 bản tốt nhất ở epoch 30: test acc 0.972
 ```
 
-Loss trước khi học gần $\ln 10 \approx 2.303$, đúng như bài 2.2 dự đoán. Ở epoch 10, train loss cao hơn validation loss. Đó không phải lỗi: train loss được đo khi dropout đang bật. `copy.deepcopy` là cần thiết: `state_dict()` trả về tham chiếu tới chính các tensor đang được cập nhật, nên nếu chỉ gán, bản "tốt nhất" sẽ luôn là bản mới nhất.
+- Loss trước khi học gần $\log 10 \approx 2{,}303$, đúng như bài hồi quy logistic đã nói về mô hình chưa biết gì.
+- Ở epoch 10, train loss *cao hơn* validation loss. Không phải lỗi: train loss được đo lúc dropout đang bật.
+- `copy.deepcopy` là bắt buộc. `state_dict()` trỏ thẳng vào các tensor đang được cập nhật, nên nếu chỉ gán thì "bản tốt nhất" sẽ luôn là bản mới nhất.
 
-### Kiểm tra trước khi chạy lâu: học thuộc một batch
+### Thử nhanh: bắt mô hình học thuộc một mẻ
 
-Mạng đủ lớn phải đưa được loss của **một** batch về gần 0. Nếu không, có lỗi trong mô hình, loss hoặc nhãn, và chạy thêm 10 giờ cũng vô ích.
+Mạng đủ lớn thì phải đưa được loss của **một** mẻ về gần 0. Không làm được nghĩa là có lỗi trong mô hình, trong loss hoặc trong nhãn, và chạy thêm 10 tiếng cũng vô ích:
 
 ```python no-run title="Bài thử vài giây tìm ra nhiều lỗi"
 import torch
@@ -405,9 +448,9 @@ thừa softmax cuối:   0.9049
 thừa ReLU cuối:      0.2517
 ```
 
-Nhãn ở đây hoàn toàn ngẫu nhiên mà mô hình đúng vẫn học thuộc được. Hai mô hình sai dừng lại ở mức loss cao hơn hẳn.
+Nhãn ở đây hoàn toàn ngẫu nhiên mà mô hình đúng vẫn học thuộc được. Hai mô hình sai kẹt lại ở mức loss cao hơn hẳn. Bài thử này mất vài giây và cứu bạn rất nhiều lần.
 
-### Checkpoint để tiếp tục đúng chỗ dừng
+### Checkpoint: dừng rồi chạy tiếp
 
 ```python no-run title="Dừng giữa chừng rồi chạy tiếp, kết quả trùng khớp"
 import torch
@@ -464,7 +507,7 @@ chạy liền 10 epoch:        0.146147
 5 + 5 epoch, chỉ trọng số: 0.160357
 ```
 
-Chỉ lưu trọng số thì vẫn chạy tiếp được, nhưng Adam mất hết $\mathbf{m}$, $\mathbf{v}$ và thứ tự dữ liệu quay về từ đầu. Checkpoint để tiếp tục huấn luyện cần: mô hình, optimizer, lịch learning rate, bộ sinh số ngẫu nhiên và số epoch. Để dự đoán thì chỉ cần mô hình. `weights_only=True` chặn việc chạy mã lạ giấu trong file checkpoint, nên đừng tắt nó với file tải từ internet.
+Chỉ lưu trọng số thì vẫn chạy tiếp được, nhưng Adam mất trí nhớ và thứ tự dữ liệu quay về từ đầu. Để chạy tiếp cần lưu: mô hình, optimizer, lịch learning rate, bộ sinh số ngẫu nhiên và số epoch. Để dự đoán thì chỉ cần mô hình. Giữ nguyên `weights_only=True`: nó chặn mã lạ giấu trong file checkpoint tải từ internet.
 
 ## Bẫy thường gặp trong production
 
@@ -493,13 +536,11 @@ train(): [0.534, 0.591, 0.55, 0.577, 0.568]
 eval():  {0.555}
 ```
 
-`eval()` và `no_grad()` là hai việc khác nhau. `eval()` đổi hành vi của dropout và batch normalization. `no_grad()` chỉ ngừng ghi đồ thị. Khi đánh giá cần cả hai, và phải gọi lại `train()` trước epoch sau. Trên server, dấu hiệu quen thuộc là cùng một yêu cầu cho kết quả khác nhau.
+`eval()` và `no_grad()` là hai việc khác nhau. `eval()` tắt dropout. `no_grad()` chỉ thôi ghi đồ thị cho nhẹ máy. Khi đánh giá cần cả hai, và phải gọi lại `train()` trước epoch sau. Trên server, dấu hiệu quen thuộc là cùng một yêu cầu mà mỗi lần ra một kết quả.
 
 ### Giữ cả đồ thị chỉ vì muốn ghi log
 
-Viết `total += loss` thay cho `total += loss.item()` thì `total` là một tensor nối với đồ thị của **mọi** batch đã qua. Bộ nhớ tăng đều sau mỗi bước rồi hết giữa epoch, dù batch size không đổi. Lưu `outputs.append(logits)` để tính metric cũng gây chuyện tương tự. Dùng `.item()` cho số và `.detach().cpu()` cho tensor.
-
-Trên GPU, `.item()` buộc CPU chờ GPU tính xong. Gọi nó ở mỗi bước làm chậm mô hình nhỏ, nên có thể cộng `loss.detach()` rồi chỉ lấy số vài chục bước một lần.
+Viết `total += loss` thay cho `total += loss.item()` thì `total` là một tensor nối với đồ thị của **mọi** mẻ đã qua. Bộ nhớ tăng dần rồi hết giữa epoch, dù batch size không đổi. Dùng `.item()` để lấy con số, `.detach().cpu()` để lấy tensor.
 
 ### Lấy trung bình của các trung bình
 
@@ -521,7 +562,7 @@ trung bình các batch: 0.9277
 accuracy thật:        0.9734
 ```
 
-Batch 16 mẫu được tính nặng ngang batch 64 mẫu. Ví dụ này cố ý dồn mẫu sai về cuối nên lệch hơn bốn điểm phần trăm. Với dữ liệu xáo đều, độ lệch thường nhỏ hơn nhiều, nhưng vẫn có thể đủ để chọn nhầm mô hình. Hãy cộng tổng rồi chia một lần như (2). Với precision, F1 hay AUC, đừng lấy trung bình theo batch: gom mọi dự đoán lại rồi tính.
+Mẻ 16 mẫu được tính nặng ngang mẻ 64 mẫu. Ví dụ này cố ý dồn mẫu sai về cuối nên lệch hơn bốn điểm phần trăm. Với dữ liệu xáo đều thì lệch ít hơn, nhưng vẫn đủ để chọn nhầm mô hình. Hãy cộng hết rồi chia một lần như (2). Với precision, F1 hay AUC thì phải gom mọi dự đoán lại rồi mới tính.
 
 ### Optimizer giữ tham số cũ
 
@@ -549,7 +590,7 @@ for (name, p), old in zip(model.named_parameters(), before):
 2.bias   được cập nhật: False
 ```
 
-Optimizer nhận danh sách tensor lúc được tạo, và không biết bạn đã thay lớp. Lớp mới có gradient nhưng không ai cập nhật nó. Thứ tự an toàn là: dựng mô hình, thay lớp, chuyển sang `device`, rồi mới tạo optimizer.
+Optimizer nhận danh sách tham số lúc được tạo, và không biết bạn đã thay lớp. Lớp mới có gradient mà không ai cập nhật. Thứ tự an toàn: dựng mô hình, thay lớp, chuyển sang `device`, rồi mới tạo optimizer.
 
 ## Kiểm tra hiểu bài
 
@@ -560,8 +601,8 @@ Optimizer nhận danh sách tensor lúc được tạo, và không biết bạn 
     "prompt": "Đồng nghiệp viết theo thứ tự: `loss.backward()`, `optimizer.zero_grad()`, `optimizer.step()`. Optimizer là SGD thường. Điều gì xảy ra?",
     "options": [
       { "text": "Mô hình học bình thường, vì ba dòng đều có mặt", "explanation": "Thứ tự quyết định `step()` nhìn thấy gradient nào. Ở đây gradient đã bị xóa trước khi dùng." },
-      { "text": "Loss đứng yên quanh giá trị ban đầu, vì `step()` không còn gradient để dùng", "explanation": "Đúng. `zero_grad()` đặt `.grad` về `None`, nên `step()` bỏ qua mọi tham số. Loss chỉ dao động do các batch khác nhau.", "correct": true },
-      { "text": "Gradient cộng dồn qua các bước rồi phân kỳ", "explanation": "Đó là khi **quên** `zero_grad()`. Ở đây nó vẫn được gọi, chỉ sai chỗ." },
+      { "text": "Loss đứng yên quanh giá trị ban đầu, vì `step()` không còn gradient để dùng", "explanation": "Đúng. `zero_grad()` đặt `.grad` về `None`, nên `step()` bỏ qua mọi tham số. Loss chỉ dao động vì các mẻ khác nhau.", "correct": true },
+      { "text": "Gradient cộng dồn qua các bước rồi loss bay đi", "explanation": "Đó là khi **quên** `zero_grad()`. Ở đây nó vẫn được gọi, chỉ sai chỗ." },
       { "text": "PyTorch báo lỗi vì gradient là `None`", "explanation": "Optimizer lặng lẽ bỏ qua tham số không có gradient. Đó là lý do lỗi này khó thấy." }
     ]
   },
@@ -569,27 +610,27 @@ Optimizer nhận danh sách tensor lúc được tạo, và không biết bạn 
     "id": "val-tot-hon-train",
     "prompt": "Mạng có dropout 0,5. Suốt 20 epoch đầu, validation loss **thấp hơn** train loss. Hai tập được chia ngẫu nhiên. Giải thích nào hợp lý nhất?",
     "options": [
-      { "text": "Chắc chắn có data leakage từ validation sang train", "explanation": "Leakage là điều nên nghĩ tới khi validation tốt bất ngờ, nhưng nó không làm validation tốt hơn chính tập train." },
-      { "text": "Mô hình đang overfitting", "explanation": "Overfitting cho hình ảnh ngược lại: train loss thấp hơn validation loss và khoảng cách tăng dần." },
-      { "text": "Train loss được đo khi dropout đang bật và trọng số còn đang thay đổi trong epoch, còn validation thì không", "explanation": "Đúng. Mô hình lúc huấn luyện bị tắt nửa số neuron, và train loss là trung bình của cả epoch trong khi mô hình cuối epoch đã tốt hơn. Muốn so công bằng, chạy `evaluate` trên cả tập train.", "correct": true }
+      { "text": "Chắc chắn validation bị lộ sang train", "explanation": "Lộ đề làm validation tốt bất ngờ, nhưng không làm nó tốt hơn chính tập train." },
+      { "text": "Mô hình đang học vẹt", "explanation": "Học vẹt cho hình ảnh ngược lại: train loss thấp hơn validation loss và khoảng cách rộng dần." },
+      { "text": "Train loss được đo khi dropout đang tắt bớt neuron và trọng số còn đang thay đổi, còn validation thì không", "explanation": "Đúng. Muốn so công bằng, chạy `evaluate` trên cả tập train.", "correct": true }
     ]
   },
   {
     "id": "resume-loss-nhay",
     "prompt": "Bạn nạp checkpoint để chạy tiếp. Loss đang ở 0,21 nhảy lên 0,38 trong vài chục bước rồi mới giảm lại. Checkpoint chỉ có `model.state_dict()`, optimizer là Adam. Nguyên nhân khả dĩ nhất?",
     "options": [
-      { "text": "File checkpoint bị hỏng", "explanation": "File hỏng thường gây lỗi khi nạp, hoặc cho loss gần mức của mô hình chưa học, ví dụ $\\ln K$." },
-      { "text": "Trạng thái của Adam và bước của lịch learning rate bắt đầu lại từ đầu", "explanation": "Đúng. $\\mathbf{m}$ và $\\mathbf{v}$ trống khiến các bước đầu dài gần bằng learning rate ở mọi tham số. Lịch learning rate quay về mức cao cũng có tác dụng tương tự. Hãy lưu cả hai.", "correct": true },
+      { "text": "File checkpoint bị hỏng", "explanation": "File hỏng thường gây lỗi khi nạp, hoặc cho loss gần mức của mô hình chưa học." },
+      { "text": "Trạng thái của Adam và lịch learning rate bắt đầu lại từ đầu", "explanation": "Đúng. Adam mất trí nhớ nên các bước đầu dài gần bằng learning rate ở mọi tham số. Hãy lưu cả hai.", "correct": true },
       { "text": "Quên gọi `model.eval()` sau khi nạp", "explanation": "Đang huấn luyện thì mô hình phải ở chế độ `train()`. Nó cũng không giải thích vì sao loss giảm lại sau vài chục bước." }
     ]
   },
   {
     "id": "accumulation-chia",
-    "prompt": "Bạn cộng dồn gradient qua 8 micro-batch bằng nhau, mỗi lần gọi `loss.backward()` với loss trung bình của micro-batch, rồi `step()` một lần. Optimizer là SGD. So với batch lớn gấp 8, bạn đang làm gì?",
+    "prompt": "Bạn cộng dồn gradient qua 8 mẻ nhỏ bằng nhau, mỗi lần gọi `loss.backward()` với loss trung bình của mẻ nhỏ, rồi `step()` một lần. Optimizer là SGD. So với mẻ lớn gấp 8, bạn đang làm gì?",
     "options": [
-      { "text": "Giống hệt, vì `backward()` cộng dồn gradient", "explanation": "Cộng dồn cho **tổng** của 8 gradient trung bình, trong khi batch lớn dùng trung bình của chúng." },
+      { "text": "Giống hệt, vì `backward()` cộng dồn gradient", "explanation": "Cộng dồn cho ra **tổng** của 8 gradient trung bình, trong khi mẻ lớn dùng trung bình của chúng." },
       { "text": "Dùng learning rate nhỏ hơn 8 lần", "explanation": "Ngược chiều. Tổng lớn hơn trung bình, nên bước dài hơn." },
-      { "text": "Dùng learning rate lớn hơn 8 lần", "explanation": "Đúng. Theo (3), mỗi loss phải nhân với $B_k / B = 1/8$. Thiếu hệ số này thì gradient lớn gấp 8 lần, và mô hình có thể phân kỳ.", "correct": true }
+      { "text": "Dùng learning rate lớn hơn 8 lần", "explanation": "Đúng. Theo (3), mỗi loss phải nhân với $B_k / B = 1/8$. Thiếu hệ số này thì gradient lớn gấp 8 lần.", "correct": true }
     ]
   }
 ]
@@ -597,10 +638,10 @@ Optimizer nhận danh sách tensor lúc được tạo, và không biết bạn 
 
 ### Bài tập
 
-Viết `accumulated_step(model, optimizer, x, y, micro)`: chia batch `(x, y)` thành các phần tối đa `micro` mẫu, cộng dồn gradient, rồi cập nhật một lần. Kết quả phải trùng với cập nhật bằng cả batch, kể cả khi phần cuối nhỏ hơn. Kiểm tra với batch 50 và `micro=16`, và cho thấy cách chia đều cho số phần thì sai.
+Viết `accumulated_step(model, optimizer, x, y, micro)`: chia mẻ `(x, y)` thành các phần tối đa `micro` mẫu, cộng dồn gradient, rồi cập nhật một lần. Kết quả phải trùng với cập nhật bằng cả mẻ, kể cả khi phần cuối nhỏ hơn. Kiểm tra với mẻ 50 mẫu và `micro=16`, và cho thấy cách chia đều cho số phần thì sai.
 
 ````solution title="Lời giải"
-Với batch 50 và `micro=16`, các phần có 16, 16, 16 và 2 mẫu. Trọng số đúng theo (3) là $B_k / B$, tức $0.32$ cho ba phần đầu và $0.04$ cho phần cuối. Chia đều cho 4 thì hai mẫu cuối được tính nặng gấp hơn sáu lần.
+Với batch 50 và `micro=16`, các phần có 16, 16, 16 và 2 mẫu. Trọng số đúng theo (3) là $B_k / B$, tức 0,32 cho ba phần đầu và 0,04 cho phần cuối. Chia đều cho 4 thì hai mẫu cuối được tính nặng gấp hơn sáu lần.
 
 ```python no-run title="Gradient accumulation khớp với batch lớn"
 import copy
@@ -651,10 +692,6 @@ chia đều khớp:          False
 Trong vòng lặp thật, bạn thường lấy micro-batch thẳng từ `DataLoader` và gọi `step()` sau mỗi $M$ batch. Nhớ xử lý phần dư ở cuối epoch, và để lịch learning rate đếm theo số lần `step()`, không theo số micro-batch.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm có máy chấm (chỉ cần NumPy): [Adam một bước](/practice/adam-mot-buoc), [chia lô](/practice/chia-lo), [dropout](/practice/dropout), [autograd tí hon](/practice/autograd-ti-hon).
 
-- Thứ tự một bước: lượt xuôi, `zero_grad()`, `backward()`, `step()`. Ghi log bằng `.item()`.
-- Đánh giá cần cả `eval()` và `no_grad()`, và trung bình phải tính theo số mẫu.
-- Học thuộc một batch trước khi chạy lâu. Lưu đủ trạng thái để chạy tiếp.
-
-Vòng lặp đã đúng, nhưng loss vẫn có thể đứng yên hoặc thành `nan` khi mạng sâu hơn. Bài [Huấn luyện mạng sâu ổn định](/lesson/huan-luyen-mang-sau) giải thích vì sao và cách sửa.
+Vòng lặp đã đúng, nhưng khi mạng sâu hơn, loss vẫn có thể đứng yên hoặc thành `nan`. Bài [huấn luyện mạng sâu ổn định](/lesson/huan-luyen-mang-sau) giải thích vì sao, và cách chữa.

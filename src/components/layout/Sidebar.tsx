@@ -1,17 +1,25 @@
-import { ChevronRight, House, SlidersHorizontal } from 'lucide-react'
+import { ChevronRight, House } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { NavLink, useParams } from 'react-router-dom'
-import { findLesson, lessonEntries, moduleColor, modules, splitTitle } from '../../lib/curriculum'
+import { Link, NavLink, useLocation, useParams } from 'react-router-dom'
+import { findLesson, lessonEntries, lessonGroups, moduleColor, modules, splitTitle } from '../../lib/curriculum'
 import { countCompleted, nextLesson, useProgress } from '../../lib/progress'
 import { LessonDot } from '../LessonDot'
+import { isWithin, pages } from './navigation'
 import { StepBar } from './StepBar'
 
-const topLink = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-10 items-center gap-2.5 rounded-md px-3 text-sm ${isActive ? 'bg-raised font-medium' : 'text-muted hover:text-text'}`
+const pageLink = (active: boolean) =>
+  `flex min-h-10 items-center gap-2.5 rounded-md px-3 text-sm ${active ? 'bg-raised font-medium' : 'text-muted hover:text-text'}`
 
-/** `shown`: false khi nằm trong drawer đang đóng. */
-export function Sidebar({ shown = true }: { shown?: boolean }) {
+interface SidebarProps {
+  /** false khi nằm trong drawer đang đóng. */
+  shown?: boolean
+  /** Kèm link tới các trang luyện tập, notebook…, vì màn hình hẹp không có thanh menu. */
+  withPages?: boolean
+}
+
+export function Sidebar({ shown = true, withPages = false }: SidebarProps) {
   const progress = useProgress()
+  const { pathname } = useLocation()
   const { slug } = useParams()
   const currentModule = findLesson(slug)?.module.id
   const [open, setOpen] = useState<ReadonlySet<number>>(
@@ -44,14 +52,26 @@ export function Sidebar({ shown = true }: { shown?: boolean }) {
 
   return (
     <nav ref={nav} aria-label="Lộ trình khóa học" className="flex flex-col gap-6 px-3 py-5">
-      <div className="space-y-0.5">
-        <NavLink to="/" end className={topLink}>
-          <House size={16} aria-hidden /> Tổng quan
-        </NavLink>
-        <NavLink to="/playground" className={topLink}>
-          <SlidersHorizontal size={16} aria-hidden /> Mô phỏng tương tác
-        </NavLink>
-      </div>
+      {withPages && (
+        <ul className="grid grid-cols-2 gap-0.5 lg:hidden">
+          <li>
+            <Link to="/" aria-current={pathname === '/' ? 'page' : undefined} className={pageLink(pathname === '/')}>
+              <House size={16} aria-hidden /> Tổng quan
+            </Link>
+          </li>
+          {pages.map((page) => (
+            <li key={page.to}>
+              <Link
+                to={page.to}
+                aria-current={isWithin(pathname, page) ? 'page' : undefined}
+                className={pageLink(isWithin(pathname, page))}
+              >
+                <page.icon size={16} className="shrink-0" aria-hidden /> {page.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="px-3">
         <p className="mb-2 flex justify-between text-sm tabular-nums">
@@ -86,23 +106,30 @@ export function Sidebar({ shown = true }: { shown?: boolean }) {
                   {percent}%<span className="sr-only"> hoàn thành</span>
                 </span>
               </button>
-              <ul id={`${id}-${module.id}`} hidden={!expanded} className="pt-0.5 pb-3">
-                {module.lessons.map((lesson) => (
-                  <li key={lesson.slug}>
-                    <NavLink
-                      to={`/lesson/${lesson.slug}`}
-                      className={({ isActive }) =>
-                        `flex min-h-10 items-start gap-2.5 rounded-md py-2 pr-3 pl-8 text-sm leading-6 ${isActive ? 'bg-raised font-medium' : 'text-muted hover:text-text'}`
-                      }
-                    >
-                      <span className="flex h-6 items-center">
-                        <LessonDot color={moduleColor(module.id)} done={progress.completed[lesson.slug] !== undefined} />
-                      </span>
-                      <span className="min-w-0">{splitTitle(lesson.title).main}</span>
-                    </NavLink>
-                  </li>
+              <div id={`${id}-${module.id}`} hidden={!expanded} className="pt-0.5 pb-3">
+                {lessonGroups(module).map((group) => (
+                  <div key={group.title ?? 'all'} className="not-first:mt-3">
+                    {group.title && <p className="py-1 pr-3 pl-8 text-xs font-medium text-muted">{group.title}</p>}
+                    <ul>
+                      {group.lessons.map((lesson) => (
+                        <li key={lesson.slug}>
+                          <NavLink
+                            to={`/lesson/${lesson.slug}`}
+                            className={({ isActive }) =>
+                              `flex min-h-10 items-start gap-2.5 rounded-md py-2 pr-3 pl-8 text-sm leading-6 ${isActive ? 'bg-raised font-medium' : 'text-muted hover:text-text'}`
+                            }
+                          >
+                            <span className="flex h-6 items-center">
+                              <LessonDot color={moduleColor(module.id)} done={progress.completed[lesson.slug] !== undefined} />
+                            </span>
+                            <span className="min-w-0">{splitTitle(lesson.title).main}</span>
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </li>
           )
         })}

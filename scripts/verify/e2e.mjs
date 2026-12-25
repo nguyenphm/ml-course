@@ -1,42 +1,95 @@
 /*
   Lớp 5: mở bản đã build bằng Chromium và dùng thử như người học.
-  Mỗi lần gọi testBuild kiểm tra một bản build: mọi route ở hai cỡ màn hình, 7 visualizer và các chức năng chung.
+  Mỗi lần gọi testBuild kiểm tra một bản build: mở mọi trang. Với `full` thì mở ở cả hai cỡ màn hình, và dùng thử
+  7 mô phỏng, các chức năng chung cùng phần chạy Python thật. `only` giới hạn lại ở những trang và chức năng có
+  tên chứa chuỗi đó, để chạy lại đúng chỗ vừa sửa.
 */
 import { readFileSync } from 'node:fs'
-import { chromium } from 'playwright'
-import { preview } from 'vite'
+import { availableParallelism } from 'node:os'
+import { parseExercise, referenceCode } from '../../src/lib/content/exercise.ts'
+import { parseProblemSet } from '../../src/lib/content/problemSet.ts'
+import { questionsOf } from '../../src/lib/content/quiz.ts'
+import { slugify } from '../../src/lib/text.ts'
+import { buildIndex, readContent } from '../content-index.ts'
+import { newPage, open, PYODIDE_HOST, setCode, settle, VIEWPORTS, withSite } from './browser.mjs'
 
-const VIEWPORTS = {
-  desktop: { viewport: { width: 1440, height: 900 }, theme: 'dark' },
-  mobile: { viewport: { width: 390, height: 844 }, theme: 'light', isMobile: true, hasTouch: true },
+// Phần lớn thời gian là chờ trang tải chứ không phải tính toán, nên mở nhiều tab hơn số nhân CPU.
+const WORKERS = availableParallelism() * 2
+const json = (name) => JSON.parse(readFileSync(new URL(`../../src/data/${name}`, import.meta.url), 'utf8'))
+const lessons = json('curriculum.json').modules.flatMap((module) => module.lessons)
+const glossary = json('glossary.json')
+const playlists = json('playlists.json')
+const index = buildIndex()
+const contentOf = (folder, id) => readContent(folder).find((file) => file.id === id).text
+const visualizerIds = [...readFileSync(new URL('../../src/components/visualizers/registry.ts', import.meta.url), 'utf8').matchAll(/^ {4}id: '([\w-]+)'/gm)].map((match) => match[1])
+
+// ---------------------------------------------------------------------------------------------
+// Mở mọi trang.
+
+const ROUTES = [
+  ...['/', '/practice', '/practice?loai=toan', '/practice?loai=on-lai', '/notebook', '/videos', '/videos?loai=khoa-hoc', '/playground', '/glossary', '/resources'].map((path) => ({ path })),
+  ...visualizerIds.map((id) => ({ path: `/playground?id=${id}` })),
+  ...lessons.map((lesson) => ({ path: `/lesson/${lesson.slug}`, check: (page, stats) => checkLesson(page, lesson, stats) })),
+  ...index.exercises.map(({ id }) => ({ path: `/practice/${id}`, check: checkExercise })),
+  ...index.problemSets.map(({ id, count }) => ({ path: `/problems/${id}`, check: (page) => expectCount(page.locator('main form, main button[aria-pressed]'), count) })),
+  ...index.formulaTopics.map(({ id, names }) => ({ path: `/formulas?chuong=${id}`, check: (page) => expectCount(page.locator('main article'), names.length) })),
+  // Mở bài thành notebook: một bài nhập môn, một bài có PyTorch, một dự án.
+  ...['python-list-dict-chuoi', 'pytorch-va-training-loop', 'du-an-tong-ket'].map((slug) => ({ path: `/notebook?bai=${slug}`, check: checkNotebook })),
+]
+/** Trang mà link trong khóa học được phép trỏ tới, không kể phần sau dấu hỏi (check-content đã kiểm tra phần đó). */
+const known = new Set([
+  ...['/', '/practice', '/notebook', '/formulas', '/videos', '/playground', '/glossary', '/resources'],
+  ...lessons.map(({ slug }) => `/lesson/${slug}`),
+  ...index.exercises.map(({ id }) => `/practice/${id}`),
+  ...index.problemSets.map(({ id }) => `/problems/${id}`),
+])
+
+async function expectCount(locator, wanted) {
+  const count = await locator.count()
+  return count >= wanted ? [] : [`chỉ hiện ${count}/${wanted} mục`]
 }
-const WORKERS = 4
-const PYODIDE_HOST = 'cdn.jsdelivr.net'
-const curriculum = JSON.parse(readFileSync(new URL('../../src/data/curriculum.json', import.meta.url), 'utf8'))
-export const lessons = curriculum.modules.flatMap((module) => module.lessons)
 
-/** Ghi lại mọi lỗi mà trang gây ra, kể cả file tĩnh không tải được. */
-function watch(page, errors) {
-  page.on('console', (message) => message.type() === 'error' && errors.push(`console.error: ${message.text()}`))
-  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
-  page.on('response', (response) => response.status() >= 400 && errors.push(`HTTP ${response.status()}: ${response.url()}`))
-  page.on('requestfailed', (request) => {
-    // Rời trang khi một file đang tải thì trình duyệt tự hủy, đó không phải lỗi.
-    if (request.failure()?.errorText !== 'net::ERR_ABORTED') errors.push(`tải hỏng: ${request.url()}`)
-  })
+async function checkLesson(page, lesson, stats) {
+  const problems = []
+  const main = page.locator('main')
+  const sections = await main.locator('.prose > h2').count()
+  if (lesson.kind === undefined ? sections !== 6 : sections < 3) problems.push(`hiện ${sections} phần`)
+  if ((await main.locator('section[aria-labelledby="tu-moi"] details').count()) === 0) problems.push('thiếu thẻ ôn từ mới')
+
+  const shown = await main.locator('[data-visualizer]').evaluateAll((nodes) => nodes.map((node) => node.dataset.visualizer))
+  if (shown.join() !== (lesson.visualizerId ?? '')) problems.push(`visualizer đang hiện: "${shown}", cần "${lesson.visualizerId ?? ''}"`)
+
+  const images = main.locator('.prose img[src*="/images/"]')
+  for (let i = 0; i < (await images.count()); i++) {
+    await images.nth(i).scrollIntoViewIfNeeded()
+    const loaded = await images.nth(i).evaluate((image) => image.decode().then(() => image.naturalWidth > 0, () => false))
+    if (!loaded) problems.push(`ảnh không hiện: ${await images.nth(i).getAttribute('src')}`)
+    stats['ảnh đã tải'] += 1
+  }
+
+  const quiz = main.getByRole('region', { name: 'Câu hỏi kiểm tra' })
+  const questions = quiz.locator('ol > li')
+  const count = await questions.count()
+  if (count < 3) problems.push(`quiz chỉ có ${count} câu`)
+  for (let i = 0; i < count; i++) {
+    const options = questions.nth(i).getByRole('button')
+    await options.first().click()
+    if ((await questions.nth(i).locator('p.text-muted').count()) !== (await options.count())) problems.push(`câu ${i + 1} không hiện đủ giải thích`)
+    stats['lượt trả lời quiz'] += 1
+  }
+  if (!/Bạn đúng \d+\/\d+ câu/.test(await quiz.innerText())) problems.push('quiz không chấm điểm')
+  return problems
 }
 
-async function newPage(browser, name, errors) {
-  const { theme, ...options } = VIEWPORTS[name]
-  const context = await browser.newContext({ ...options, acceptDownloads: true })
-  // about:blank, trang dùng để buộc tải lại giữa hai route, không có localStorage.
-  await context.addInitScript((value) => {
-    if (location.protocol === 'http:') localStorage.getItem('ml-course:theme') ?? localStorage.setItem('ml-course:theme', value)
-  }, theme)
-  const page = await context.newPage()
-  page.setDefaultTimeout(15_000)
-  watch(page, errors)
-  return page
+async function checkExercise(page) {
+  await page.locator('.cm-content').waitFor()
+  return expectCount(page.getByRole('button', { name: 'Chấm bài' }), 1)
+}
+
+async function checkNotebook(page) {
+  await page.waitForURL(/id=bai-/)
+  await page.locator('[data-cell]').first().waitFor()
+  return expectCount(page.locator('[data-cell]'), 10)
 }
 
 // So với cỡ màn hình đã đặt, không so với window.innerWidth: khi giả lập điện thoại, trang bị tràn làm
@@ -50,61 +103,14 @@ const unreachable = (page) =>
       .filter((node) => {
         const { overflowX, overflowY } = getComputedStyle(node)
         const scrolls = (/auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth) || (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight)
-        return scrolls && node.tabIndex < 0 && !node.querySelector('a, button, input, textarea, [tabindex="0"]')
+        return scrolls && node.tabIndex < 0 && !node.querySelector('a, button, input, textarea, [contenteditable="true"], [tabindex="0"]')
       })
       .map((node) => node.className),
   )
 
-/** Chờ mọi phần tải trễ (nội dung bài, visualizer, font) hiện xong. */
-async function settle(page) {
-  await page.locator('h1').waitFor()
-  await page.waitForFunction(() => !/Đang tải(…| bài học| mô phỏng)/.test(document.querySelector('main')?.innerText ?? ''))
-  // Chờ thêm một khung hình để trang phản ứng với font vừa tải.
-  await page.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done)))))
-}
-
-async function checkLesson(page, lesson, stats) {
-  const problems = []
-  const main = page.locator('main')
-  // Mở hết mục gập lại, để lời giải và kết quả mong đợi cũng được đo độ rộng.
-  await page.evaluate(() => document.querySelectorAll('main details').forEach((details) => (details.open = true)))
-  if ((await main.locator('.prose > h2').count()) !== 6) problems.push('không hiện đủ 6 phần')
-  if ((await main.locator('.katex').count()) === 0) problems.push('không có công thức nào được vẽ')
-  if ((await main.locator('.katex-error, [role=alert]').count()) > 0) problems.push('có khối nội dung báo lỗi')
-
-  const shown = await main.locator('[data-visualizer]').evaluateAll((nodes) => nodes.map((node) => node.dataset.visualizer))
-  if (shown.join() !== (lesson.visualizerId ?? '')) problems.push(`visualizer đang hiện: "${shown}", cần "${lesson.visualizerId ?? ''}"`)
-
-  const images = main.locator('.prose img')
-  for (let i = 0; i < (await images.count()); i++) {
-    await images.nth(i).scrollIntoViewIfNeeded()
-    const loaded = await images.nth(i).evaluate((image) => image.decode().then(() => image.naturalWidth > 0, () => false))
-    if (!loaded) problems.push(`ảnh không hiện: ${await images.nth(i).getAttribute('src')}`)
-    stats.images += 1
-  }
-
-  const questions = main.getByRole('region', { name: 'Câu hỏi kiểm tra' }).locator('ol > li')
-  const count = await questions.count()
-  if (count < 3) problems.push(`quiz chỉ có ${count} câu`)
-  for (let i = 0; i < count; i++) {
-    const options = questions.nth(i).getByRole('button')
-    await options.first().click()
-    if ((await questions.nth(i).locator('p.text-muted').count()) !== (await options.count())) problems.push(`câu ${i + 1} không hiện đủ giải thích`)
-    stats.questions += 1
-  }
-  if (!/Bạn đúng \d+\/\d+ câu/.test(await main.getByRole('region', { name: 'Câu hỏi kiểm tra' }).innerText())) problems.push('quiz không chấm điểm')
-  return problems
-}
-
-/** Mở mọi route ở một cỡ màn hình, chia cho vài tab chạy song song. */
-async function visitRoutes(browser, url, name, visualizerIds, report) {
-  const queue = [
-    { path: '/' },
-    { path: '/playground' },
-    ...visualizerIds.map((id) => ({ path: `/playground?id=${id}` })),
-    ...lessons.map((lesson) => ({ path: `/lesson/${lesson.slug}`, lesson })),
-  ]
-  const known = new Set(['/', '/playground', ...lessons.map(({ slug }) => `/lesson/${slug}`)])
+/** Mở các trang ở một cỡ màn hình, chia cho nhiều tab chạy song song. */
+async function visitRoutes(browser, url, name, routes, fail, stats) {
+  const queue = [...routes]
   await Promise.all(
     Array.from({ length: WORKERS }, async () => {
       const errors = []
@@ -112,27 +118,31 @@ async function visitRoutes(browser, url, name, visualizerIds, report) {
       for (let route = queue.shift(); route; route = queue.shift()) {
         const problems = []
         try {
-          await page.goto('about:blank')
-          await page.goto(`${url}#${route.path}`)
-          await settle(page)
-          if (route.lesson) problems.push(...(await checkLesson(page, route.lesson, report.stats)))
+          await open(page, url, route.path)
+          // Mở hết mục gập lại, để lời giải và kết quả mong đợi cũng được đo độ rộng.
+          await page.evaluate(() => document.querySelectorAll('main details').forEach((details) => (details.open = true)))
+          if (route.check) problems.push(...(await route.check(page, stats)))
+          if ((await page.locator('main :is(.katex-error, [role=alert])').count()) > 0) problems.push('có khối nội dung báo lỗi')
           const extra = await overflow(page)
           if (extra > 2) problems.push(`tràn ngang ${extra}px`)
           const hidden = await unreachable(page)
           if (hidden.length > 0) problems.push(`${hidden.length} khung cuộn không tới được bằng bàn phím, ví dụ class "${hidden[0]}"`)
           const links = await page.locator('a[href^="#/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href').slice(1)))
-          report.stats.links += links.length
+          stats['link kiểm tra trên trang'] += links.length
           for (const link of new Set(links)) if (!known.has(link.split('?')[0])) problems.push(`link hỏng: ${link}`)
         } catch (error) {
           problems.push(error.message)
         }
-        for (const problem of [...problems, ...errors.splice(0)]) report.fail(`${name} ${route.path}: ${problem}`)
-        report.stats.visits += 1
+        for (const problem of [...problems, ...errors.splice(0)]) fail(`${name} ${route.path}: ${problem}`)
+        stats['lượt mở trang'] += 1
       }
       await page.context().close()
     }),
   )
 }
+
+// ---------------------------------------------------------------------------------------------
+// 7 mô phỏng.
 
 /** Mọi thứ người học nhìn thấy trong visualizer: chữ, giá trị ô nhập, SVG và điểm ảnh của canvas. */
 const snapshot = (section) =>
@@ -211,12 +221,10 @@ const SCENARIOS = {
 
 async function exerciseVisualizer(page, url, id, stats) {
   const problems = []
-  await page.goto('about:blank')
-  await page.goto(`${url}#/playground?id=${id}`)
-  await settle(page)
+  await open(page, url, `/playground?id=${id}`)
   const section = page.locator(`[data-visualizer="${id}"]`)
   const expect = async (what, action) => {
-    stats.actions += 1
+    stats['thao tác trên mô phỏng'] += 1
     await changes(section, what, action, problems)
   }
   await SCENARIOS[id]({ page, section, expect })
@@ -239,7 +247,7 @@ async function exerciseVisualizer(page, url, id, stats) {
   for (let i = 0; i < (await buttons.count()); i++) {
     if (!(await buttons.nth(i).isEnabled())) continue
     await buttons.nth(i).click()
-    stats.actions += 1
+    stats['thao tác trên mô phỏng'] += 1
     const bad = /NaN|undefined|Infinity|gặp lỗi/.exec(await section.innerText())
     if (bad) problems.push(`hiện "${bad[0]}" sau khi bấm nút ${i + 1}`)
   }
@@ -248,11 +256,16 @@ async function exerciseVisualizer(page, url, id, stats) {
   return problems
 }
 
-/** Tìm kiếm, theme, drawer, lưu tiến độ, ghi chú, xuất JSON, link tới một mục và trang 404. */
+// ---------------------------------------------------------------------------------------------
+// Các chức năng không cần Python. Mỗi việc chạy trong một trình duyệt trống.
+
+const assert = (condition, message) => {
+  if (!condition) throw new Error(message)
+}
+
 const FEATURES = {
   'tìm kiếm bằng Ctrl+K, gõ không dấu': async (page, url) => {
-    await page.goto(url)
-    await settle(page)
+    await open(page, url, '/')
     await page.keyboard.press('Control+k')
     await page.keyboard.type('dao ham')
     await page.getByRole('listbox').getByRole('option').first().waitFor()
@@ -260,128 +273,251 @@ const FEATURES = {
     await page.waitForURL(/#\/lesson\//)
   },
   'đánh dấu đã học xong và ghi chú còn nguyên sau khi tải lại': async (page, url) => {
-    await page.goto(`${url}#/lesson/${lessons[0].slug}`)
-    await settle(page)
+    await open(page, url, `/lesson/${lessons[0].slug}`)
+    const note = page.getByRole('textbox', { name: 'Ghi chú của bạn' })
     await page.getByRole('button', { name: 'Đánh dấu đã học xong' }).click()
-    await page.locator('textarea').fill('ghi chú thử')
+    await note.fill('ghi chú thử')
     await page.waitForFunction(() => localStorage.getItem('ml-course:progress')?.includes('ghi chú thử'))
     await page.reload()
     await settle(page)
     await page.getByRole('button', { name: /Đã học xong/ }).waitFor()
-    if ((await page.locator('textarea').inputValue()) !== 'ghi chú thử') throw new Error('mất ghi chú')
+    assert((await note.inputValue()) === 'ghi chú thử', 'mất ghi chú')
   },
   'xuất tiến độ ra JSON': async (page, url) => {
-    await page.goto(`${url}#/lesson/${lessons[0].slug}`)
-    await settle(page)
+    await open(page, url, `/lesson/${lessons[0].slug}`)
     await page.getByRole('button', { name: 'Đánh dấu đã học xong' }).click()
     await page.getByRole('button', { name: /Dữ liệu học tập/ }).click()
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] .btn-primary').click()])
     const data = JSON.parse(readFileSync(await download.path(), 'utf8'))
-    if (data.app !== 'ml-course' || !data.completed[lessons[0].slug]) throw new Error('file xuất thiếu dữ liệu')
+    assert(data.app === 'ml-course' && JSON.stringify(data).includes(lessons[0].slug), 'file xuất thiếu dữ liệu')
   },
   'đổi theme và giữ sau khi tải lại': async (page, url) => {
-    await page.goto(url)
-    await settle(page)
+    await open(page, url, '/')
     await page.getByRole('button', { name: 'Chuyển sang giao diện sáng' }).click()
     await page.reload()
-    if ((await page.locator('html').getAttribute('data-theme')) !== 'light') throw new Error('theme không được lưu')
+    assert((await page.locator('html').getAttribute('data-theme')) === 'light', 'theme không được lưu')
   },
   'link tới một mục trong bài': async (page, url) => {
-    await page.goto(`${url}#/lesson/${lessons[0].slug}?muc=kiem-tra-hieu-bai`)
-    await settle(page)
+    await open(page, url, `/lesson/${lessons[0].slug}?muc=kiem-tra-hieu-bai`)
     await page.waitForFunction(() => Math.abs(document.getElementById('kiem-tra-hieu-bai')?.getBoundingClientRect().top ?? 1e9) < 300)
   },
   'địa chỉ không tồn tại hiện trang báo lỗi, không trắng trang': async (page, url) => {
-    await page.goto(`${url}#/lesson/khong-co-bai-nay`)
-    await page.locator('h1').waitFor()
+    for (const path of ['/lesson/khong-co-bai-nay', '/practice/khong-co', '/problems/khong-co', '/khong-co-trang-nay']) {
+      await open(page, url, path)
+      await page.getByRole('main').getByRole('link').first().waitFor()
+    }
+  },
+  'sửa code trong bài, tải lại vẫn còn, rồi khôi phục': async (page, url) => {
+    await open(page, url, '/lesson/python-bien-va-kieu-du-lieu')
+    const block = page.locator('figure', { has: page.getByRole('button', { name: 'Chạy', exact: true }) }).first()
+    await block.getByRole('button', { name: 'Sửa', exact: true }).click()
+    await setCode(block.locator('.cm-content'), 'print("mình đã sửa")')
+    await block.getByText('bạn đã sửa').waitFor()
+    await page.waitForFunction(() => JSON.stringify(localStorage).includes('mình đã sửa'))
+    await page.reload()
+    await settle(page)
+    await block.getByText('mình đã sửa').waitFor()
+    await block.getByRole('button', { name: 'Khôi phục' }).click()
+    await block.getByText('mình đã sửa').waitFor({ state: 'detached' })
+  },
+  'bài toán: báo sai, báo đúng, nhớ bài đã làm': async (page, url) => {
+    const { id } = index.problemSets[0]
+    const { problems } = parseProblemSet(id, contentOf('problem-sets', id))
+    const problem = problems.find(({ answers }) => answers.length > 0 && answers.every(({ kind }) => kind === 'cells'))
+    await open(page, url, `/problems/${id}`)
+    const card = page.locator(`section[aria-labelledby="${problem.id}"]`)
+    const inputs = card.locator('form input[type=text]')
+    const cells = problem.answers.flatMap(({ cells: rows }) => rows.flat())
+    for (let i = 0; i < cells.length; i++) await inputs.nth(i).fill('123456')
+    await card.getByRole('button', { name: 'Kiểm tra' }).click()
+    await card.getByText('Chưa đúng').waitFor()
+    for (let i = 0; i < cells.length; i++) await inputs.nth(i).fill(cells[i])
+    await card.getByRole('button', { name: 'Kiểm tra' }).click()
+    await card.getByText('Chính xác!').waitFor()
+    await page.reload()
+    await settle(page)
+    await card.getByRole('button', { name: 'Bỏ đánh dấu đã làm' }).waitFor()
+  },
+  'câu quiz trả lời sai được giữ lại để ôn, trả lời đúng thì bỏ ra': async (page, url) => {
+    const [{ slug }] = lessons
+    const [[, question]] = questionsOf(contentOf('lessons', slug))
+    const correct = question.options.findIndex((option) => option.correct)
+    const count = page.getByRole('button', { name: /^Câu cần ôn lại/ })
+    await open(page, url, `/lesson/${slug}`)
+    await page.getByRole('region', { name: 'Câu hỏi kiểm tra' }).locator('ol > li').first().getByRole('button').nth(correct === 0 ? 1 : 0).click()
+    await open(page, url, '/')
+    await page.getByRole('link', { name: 'Ôn lại 1 câu từng làm sai' }).click()
+    await count.filter({ hasText: '(1)' }).waitFor()
+    await page.getByRole('main').locator('section li').first().getByRole('button').nth(correct).click()
+    await count.filter({ hasText: '(0)' }).waitFor()
+    await page.getByLabel('Đáp án đúng').waitFor()
+  },
+  'tra thuật ngữ bằng tiếng Việt không dấu': async (page, url) => {
+    await open(page, url, '/glossary')
+    await page.getByRole('searchbox', { name: 'Tìm thuật ngữ' }).fill('hoc vet')
+    await page.locator('dt', { hasText: 'overfitting' }).waitFor()
+    assert((await page.locator('dt').count()) < glossary.length / 4, 'ô tìm không lọc danh sách')
+  },
+  'tìm công thức rồi nhảy tới đúng thẻ': async (page, url) => {
+    const { id, names } = index.formulaTopics.at(-1)
+    await open(page, url, '/formulas')
+    await page.getByRole('searchbox', { name: 'Tìm công thức' }).fill(names[0])
+    await page.getByRole('main').getByRole('link', { name: names[0], exact: true }).click()
+    await page.waitForURL((address) => address.href.includes(`chuong=${id}&muc=${slugify(names[0])}`))
+    await page.locator(`article[id="${slugify(names[0])}"]`).waitFor()
+  },
+  'mở video và khóa học ngay trên trang': async (page, url) => {
+    const player = page.locator('dialog[open] iframe')
+    await open(page, url, '/videos')
+    await page.locator('main li button').first().click()
+    const [slug] = Object.keys(index.videos).filter((name) => name === lessons[0].slug)
+    const first = index.videos[slug].find(({ youtubeId }) => youtubeId)
+    assert((await player.getAttribute('src')).includes(first.youtubeId), 'trình phát mở nhầm video')
+    await page.getByRole('button', { name: 'Đóng', exact: true }).click()
+    await player.waitFor({ state: 'detached' })
+    await page.getByRole('button', { name: /Khóa học trọn bộ/ }).click()
+    await page.locator('main li button').first().click()
+    const source = await player.getAttribute('src')
+    assert(playlists.some(({ id }) => source.includes(`list=${id}`)), `trình phát không mở danh sách phát: ${source}`)
+  },
+  'notebook tự lưu và tải về được dưới dạng .ipynb': async (page, url) => {
+    await open(page, url, '/notebook')
+    await page.getByRole('button', { name: /Notebook trống/ }).click()
+    await setCode(page.locator('[data-cell] .cm-content').first(), 'x = 1')
+    await page.waitForFunction(() => localStorage.getItem('ml-course:notebooks')?.includes('x = 1'))
+    await page.reload()
+    await page.locator('[data-cell]', { hasText: 'x = 1' }).waitFor()
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Tải .ipynb' }).click()])
+    const { nbformat, cells } = JSON.parse(readFileSync(await download.path(), 'utf8'))
+    assert(nbformat === 4 && cells[0].source.join('') === 'x = 1', 'file .ipynb sai nội dung')
   },
 }
 
 async function drawerOnMobile(page, url) {
-  await page.goto(url)
-  await settle(page)
+  await open(page, url, '/')
   await page.getByRole('button', { name: 'Mở lộ trình khóa học' }).click()
   await page.locator('dialog[open] a[href^="#/lesson/"]').first().click()
   await page.waitForURL(/#\/lesson\//)
   await page.waitForFunction(() => !document.querySelector('dialog[open]'))
 }
 
-/** Bấm nút Chạy. `blocked`: chặn CDN để xem phần dự phòng khi offline. */
-async function runPython(browser, url, blocked) {
-  const page = await newPage(browser, 'desktop', [])
-  try {
-    if (blocked) await page.context().route(`https://${PYODIDE_HOST}/**`, (route) => route.abort())
-    await page.goto(`${url}#/lesson/numpy-va-vectorization`)
-    await settle(page)
-    const block = page.locator('figure', { has: page.getByRole('button', { name: 'Chạy', exact: true }) }).first()
-    const expected = await block.locator('details pre').textContent()
-    await block.getByRole('button', { name: 'Chạy', exact: true }).click()
-    const status = page.getByText(/Kết quả chạy trong trình duyệt|Không tải được Python|Python báo lỗi/).first()
-    await status.waitFor({ timeout: 180_000 })
-    const figure = page.locator('figure', { has: status }).first()
-    return {
-      status: await status.innerText(),
-      matches: (await figure.locator('p[aria-live] + * pre').textContent()).trimEnd() === expected.trimEnd(),
-      fallbackOpen: await figure.locator('details').evaluate((details) => details.open),
-    }
-  } finally {
-    await page.context().close()
-  }
+// ---------------------------------------------------------------------------------------------
+// Chạy Python thật trong trình duyệt. Lần chạy đầu phải tải Pyodide nên chờ lâu hơn.
+
+const FIRST_RUN = { timeout: 180_000 }
+const runButton = { name: 'Chạy', exact: true }
+
+/** Chặn CDN: nút Chạy phải nói rõ là không tải được, và mở sẵn kết quả mong đợi. */
+async function runOffline(page, url) {
+  await page.context().route(`https://${PYODIDE_HOST}/**`, (route) => route.abort())
+  await open(page, url, '/lesson/numpy-va-vectorization')
+  const block = page.locator('figure', { has: page.getByRole('button', runButton) }).first()
+  await block.getByRole('button', runButton).click()
+  const figure = page.locator('figure', { has: page.getByText(/Không tải được Python/) }).first()
+  await figure.waitFor()
+  assert(await figure.locator('details').evaluate((details) => details.open), 'không mở kết quả mong đợi')
 }
 
-export async function testBuild({ outDir, base, visualizerIds, full }) {
+/** Chạy khối code đầu tiên trong số các khối đưa vào rồi so với kết quả ghi trong bài. */
+async function runBlock(page, url, slug, blocks) {
+  await open(page, url, `/lesson/${slug}`)
+  // Đánh dấu khối, vì bấm Chạy xong thì nút đổi tên và locator theo tên nút không còn khớp.
+  await blocks.filter({ has: page.getByRole('button', runButton) }).first().evaluate((node) => (node.id = 'khoi-dang-thu'))
+  const block = page.locator('#khoi-dang-thu')
+  await block.getByRole('button', runButton).click()
+  await block.getByText('Kết quả', { exact: true }).waitFor(FIRST_RUN)
+  // Kết quả mong đợi nằm trong <details> đang đóng nên innerText không đọc được.
+  const [actual, expected] = await Promise.all(['p[aria-live] + div pre', 'details pre'].map((selector) => block.locator(selector).first().textContent()))
+  assert(actual.trim() === expected.trim(), `kết quả khác bản trong bài:\n${actual}\nthay vì\n${expected}`)
+}
+
+const PYTHON_FEATURES = {
+  'chạy khối code trong bài, ra đúng kết quả đã ghi': (page, url) => runBlock(page, url, 'python-list-dict-chuoi', page.locator('figure')),
+  'chạy khối tiếp nối: các khối phía trên được chạy lại trước, dữ liệu tải từ trang': (page, url) =>
+    runBlock(page, url, 'du-an-du-lieu-bang', page.locator('figure', { hasText: 'chạy tiếp từ khối phía trên' })),
+  'chạy khối có input(): đọc các dòng gõ sẵn': (page, url) => runBlock(page, url, 'python-bien-va-kieu-du-lieu', page.locator('figure', { hasText: 'input(' })),
+  'chấm bài tập: khung trống thì trượt, lời giải thì đạt, vòng lặp vô tận thì bị dừng': async (page, url) => {
+    const { id } = index.exercises.find(({ track }) => track === 'thuat-toan')
+    await open(page, url, `/practice/${id}`)
+    const editor = page.locator('.cm-content').first()
+    await page.getByRole('button', { name: 'Chấm bài' }).click()
+    await page.getByText(/Đạt \d+\/\d+ test|Chưa chấm được/).waitFor(FIRST_RUN)
+    await setCode(editor, referenceCode(parseExercise(id, contentOf('exercises', id))))
+    await editor.press('Control+Enter')
+    await page.getByText(/Đạt cả \d+ test/).waitFor({ timeout: 30_000 })
+    await setCode(editor, 'while True:\n    pass')
+    await editor.press('Control+Enter')
+    await page.getByText(/Chạy quá 15 giây/).waitFor({ timeout: 60_000 })
+  },
+  'notebook: giữ biến giữa các ô, giải thích lỗi, vẽ hình': async (page, url) => {
+    await open(page, url, '/notebook')
+    await page.getByRole('button', { name: /Làm quen với notebook/ }).click()
+    await page.getByRole('button', { name: 'Chạy tất cả' }).click()
+    // Notebook mẫu có một ô cố tình sai: "Chạy tất cả" dừng ở đó và giải thích lỗi.
+    await page.getByText(/TypeError ở dòng/).waitFor(FIRST_RUN)
+    await page.getByRole('button', { name: /^Chạy ô/ }).last().click()
+    await page.locator('img[alt="Hình do đoạn code vẽ ra"]').waitFor(FIRST_RUN)
+  },
+  'notebook: file đã thêm vẫn còn sau khi dừng một ô': async (page, url) => {
+    await open(page, url, '/notebook')
+    await page.getByRole('button', { name: /Notebook trống/ }).click()
+    await page.getByLabel('File đưa vào notebook').setInputFiles({ name: 'diem thi.csv', mimeType: 'text/csv', buffer: Buffer.from('an,9') })
+    await page.getByText(/Đã có file diem_thi\.csv/).waitFor(FIRST_RUN)
+    const editor = page.locator('.cm-content').first()
+    await setCode(editor, 'while True:\n    pass')
+    await editor.press('Control+Enter')
+    await page.getByText('Đang chạy…').waitFor()
+    await page.getByRole('button', { name: 'Dừng ô 1' }).click()
+    await page.getByText(/Python vừa khởi động lại/).waitFor()
+    await setCode(editor, 'print(open("diem_thi.csv").read())')
+    await editor.press('Control+Enter')
+    await page.locator('[data-cell] pre').getByText('an,9').waitFor(FIRST_RUN)
+  },
+}
+
+/** Hỏi thẳng CDN, vì trang chỉ biết là tải hỏng chứ không biết vì sao. */
+const hasPyodide = () => fetch(`https://${PYODIDE_HOST}/pyodide/`, { method: 'HEAD', signal: AbortSignal.timeout(15_000) }).then(() => true, () => false)
+
+export async function testBuild({ base, outDir, full, only = '' }) {
   const failures = []
-  const report = {
-    fail: (message) => failures.push(`[${base}] ${message}`),
-    stats: { visits: 0, links: 0, images: 0, questions: 0, actions: 0, visualizers: 0, features: 0 },
-  }
-  const server = await preview({ base, logLevel: 'silent', build: { outDir }, preview: { port: 0, host: '127.0.0.1' } })
-  const url = `http://127.0.0.1:${server.httpServer.address().port}${base}`
-  const browser = await chromium.launch()
-  let pyodide
-  try {
-    for (const name of Object.keys(VIEWPORTS)) await visitRoutes(browser, url, name, visualizerIds, report)
+  const fail = (message) => failures.push(`[${base}] ${message}`)
+  const stats = { 'lượt mở trang': 0, 'link kiểm tra trên trang': 0, 'lượt trả lời quiz': 0, 'ảnh đã tải': 0 }
+  const wanted = (name) => name.includes(only)
+  const routes = ROUTES.filter(({ path }) => wanted(path))
+  await withSite({ base, outDir }, async (browser, url) => {
+    for (const name of full ? Object.keys(VIEWPORTS) : ['desktop']) await visitRoutes(browser, url, name, routes, fail, stats)
+    if (!full) return
 
-    if (full) {
-      const attempt = async (viewport, label, action) => {
-        const errors = []
-        const page = await newPage(browser, viewport, errors)
-        try {
-          errors.push(...((await action(page)) ?? []))
-        } catch (error) {
-          errors.push(error.message)
-        }
-        await page.context().close()
-        for (const error of errors) report.fail(`${viewport} ${label}: ${error}`)
+    const tests = { 'mô phỏng': 0, 'thao tác trên mô phỏng': 0, 'chức năng dùng thử': 0, 'chức năng cần Python thật': 0 }
+    /** Chạy một việc trong tab riêng; lỗi của trang và lỗi của việc đó đều bị ghi lại. */
+    const attempt = async (group, viewport, label, action, { ignoreErrors = false } = {}) => {
+      if (!wanted(label)) return
+      tests[group] += 1
+      const errors = []
+      const page = await newPage(browser, viewport, ignoreErrors ? [] : errors)
+      try {
+        errors.push(...((await action(page, url)) ?? []))
+      } catch (error) {
+        errors.push(error.message)
       }
-      for (const viewport of Object.keys(VIEWPORTS)) {
-        await Promise.all(
-          visualizerIds.map(async (id) => {
-            await attempt(viewport, `visualizer ${id}`, (page) => exerciseVisualizer(page, url, id, report.stats))
-            report.stats.visualizers += 1
-          }),
-        )
-      }
-      for (const [label, action] of Object.entries(FEATURES)) {
-        await attempt('desktop', label, (page) => action(page, url))
-        report.stats.features += 1
-      }
-      await attempt('mobile', 'drawer trên mobile', (page) => drawerOnMobile(page, url))
-      report.stats.features += 1
-
-      const offline = await runPython(browser, url, true)
-      if (!/Không tải được/.test(offline.status) || !offline.fallbackOpen) report.fail('nút Chạy khi không có mạng: không mở kết quả mong đợi')
-      report.stats.features += 1
-
-      const online = await runPython(browser, url, false)
-      // Không có mạng tới CDN thì chưa kết luận được gì, nên ghi "chưa kiểm tra" chứ không ghi đạt.
-      if (/Không tải được/.test(online.status)) pyodide = `chưa kiểm tra được: máy chạy hậu kiểm không tới được ${PYODIDE_HOST}`
-      else if (!online.matches) report.fail(`nút Chạy: "${online.status}", output khác kết quả mong đợi`)
-      else pyodide = 'đạt: output trong trình duyệt khớp kết quả mong đợi'
+      await page.context().close()
+      for (const error of errors) fail(`${viewport} ${label}: ${error}`)
     }
-  } finally {
-    await browser.close()
-    await server.close()
-  }
-  return { failures, stats: report.stats, pyodide }
+
+    for (const viewport of Object.keys(VIEWPORTS)) {
+      await Promise.all(visualizerIds.map((id) => attempt('mô phỏng', viewport, `mô phỏng ${id}`, (page) => exerciseVisualizer(page, url, id, tests))))
+    }
+    const feature = (...task) => attempt('chức năng dùng thử', ...task)
+    await Promise.all([
+      ...Object.entries(FEATURES).map(([label, action]) => feature('desktop', label, action)),
+      feature('mobile', 'drawer trên mobile', drawerOnMobile),
+      // Chặn mạng thì trang phải báo lỗi tải file, nên không tính các lỗi đó.
+      feature('desktop', 'nút Chạy khi không có mạng', runOffline, { ignoreErrors: true }),
+    ])
+    if (await hasPyodide()) {
+      await Promise.all(Object.entries(PYTHON_FEATURES).map(([label, action]) => attempt('chức năng cần Python thật', 'desktop', label, action)))
+    } else tests['chức năng cần Python thật'] = `chưa kiểm tra được: máy này không tới được ${PYODIDE_HOST}`
+    Object.assign(stats, tests)
+  })
+  return { failures, stats }
 }

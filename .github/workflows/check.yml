@@ -1,0 +1,29 @@
+name: Check
+
+# Chạy cho mỗi pull request: build, bài học, KaTeX, link nội bộ, và mọi đoạn code Python.
+# Phần mở trình duyệt để bấm thử (lớp 4 và 5) thì chạy ở máy bằng `npm run verify`.
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: npm ci
+      # Đúng phiên bản mà Pyodide dùng, để kết quả in ra khớp với bài học.
+      - run: pip install numpy==2.4.6 pandas==3.0.2 scikit-learn==1.8.0 scipy==1.18.0 matplotlib==3.10.8
+      - run: npm run verify -- --layer 1 --layer 2 --layer 3

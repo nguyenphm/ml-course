@@ -4,7 +4,7 @@ Hướng dẫn cho mọi AI agent làm việc trong repo này. Tech stack, cấu
 
 ## Làm việc theo phase
 
-Mỗi phiên chỉ làm đúng một phase mà người dùng yêu cầu, rồi dừng lại. Không tự bắt đầu phase nào khi chưa được yêu cầu.
+Bốn phase đầu đã xong, Phase 5 nâng cấp khóa học theo nhận xét của người dùng (xem `PROGRESS.md`). Phiên nào chạy lại một phase thì chỉ làm đúng phase mà người dùng yêu cầu, rồi dừng lại. Không tự bắt đầu phase nào khi chưa được yêu cầu.
 
 | Phase | Prompt | Phạm vi |
 |---|---|---|
@@ -13,6 +13,7 @@ Mỗi phiên chỉ làm đúng một phase mà người dùng yêu cầu, rồi 
 | 3 | `docs/prompts/phase-3-module-content.md` | Nội dung một module; chạy lại 6 lần, mỗi lần một module |
 | 4 | `docs/prompts/phase-4-verification.md` | `npm run verify` với 5 lớp hậu kiểm |
 
+- Phase 5 không có prompt riêng. Số bài, tên module và cấu trúc bài trong prompt cũ đã thay đổi; khi khác nhau thì theo `CLAUDE.md`.
 - Prompt trong `docs/prompts/` là bản gốc của người dùng, không sửa. Với Phase 3, thay `[THAY BẰNG: ...]` trong yêu cầu của phiên, giữ nguyên file mẫu.
 - Từ Phase 2 trở đi, đọc `PROGRESS.md` trước khi làm. `PROGRESS.md` do Phase 1 tạo.
 - Chỉ đánh dấu DONE khi mọi tiêu chí của phase đã chạy thật và đạt.
@@ -21,8 +22,10 @@ Mỗi phiên chỉ làm đúng một phase mà người dùng yêu cầu, rồi 
 
 - `npx tsc --noEmit`: 0 lỗi.
 - `npm run build`: thành công.
-- Phase 3: thêm kiểm tra KaTeX và chạy thử các snippet Python.
-- Phase 4: `npm run verify` đạt cả 5 lớp.
+- `npm test`: khi sửa code trong `src/lib/`.
+- Sửa nội dung: `npm run check -- <slug hoặc id>` để kiểm tra KaTeX, link và chạy thật code Python (cách cài Python: `docs/content-format.md`), rồi `npm run notebooks` nếu có sửa bài học.
+- Sửa code chạy Python, thêm khối code hoặc bài tập: thêm `npm run check:browser -- <slug hoặc id>` để thử bằng Pyodide thật.
+- Thay đổi lớn: `npm run verify` đạt cả 5 lớp.
 - Lệnh nào chưa chạy được thì nói rõ, không ghi là đã đạt.
 
 ## Skill UI/UX

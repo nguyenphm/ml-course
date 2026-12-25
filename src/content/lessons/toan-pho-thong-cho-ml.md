@@ -1,0 +1,399 @@
+## Bạn không dốt toán, bạn chỉ quên cách đọc
+
+Đây là công thức tính sai số của một mô hình, chép từ một bài báo:
+
+$$
+\mathcal{L}(w, b) = \frac{1}{n}\sum_{i=1}^{n}\left(y_i - (w x_i + b)\right)^2
+$$
+
+Nhiều người thấy dòng này là đóng trang. Thật ra nó chỉ nói: *với từng căn nhà, lấy giá thật trừ giá đoán, bình phương lên, rồi lấy trung bình*. Bạn hiểu câu tiếng Việt đó ngay. Thứ còn thiếu là biết đọc ký hiệu, giống như chưa biết đọc nốt nhạc dù hát rất hay.
+
+Bài này ôn lại đúng những phần toán phổ thông mà ML dùng, theo thứ tự: đọc ký hiệu, hàm số, lũy thừa và logarit, tổng và tích, bất đẳng thức, cuối cùng ghép hết lại để đọc một công thức thật. Phần nào bạn còn nhớ thì lướt qua. Đọc xong mỗi phần, hãy bấm chạy đoạn code để thấy ký hiệu biến thành con số.
+
+```video
+{
+  "title": "Bản chất của hàm số đường thẳng y=ax+b (Linear function) | Vật Lý Chill",
+  "source": "Vật Lý Chill",
+  "youtubeId": "mn4JSg1NzOs",
+  "searchQuery": "Vật Lý Chill Bản chất của hàm số đường thẳng y=ax+b (Linear function) Vật Lý Chill",
+  "length": "12:21",
+  "lang": "vi",
+  "note": "Đường thẳng y = ax + b giải thích từ bản chất, là công thức bạn sẽ gặp lại nhiều nhất trong khóa."
+}
+```
+
+## Đọc ký hiệu
+
+### Chữ cái và chỉ số
+
+Trong toán, một chữ cái là tên của một con số, giống biến trong Python. Người viết bài báo thường theo thói quen sau:
+
+| Ký hiệu | Đọc là | Thường dùng cho |
+|---|---|---|
+| $x$, $y$ | | đầu vào, đáp án thật |
+| $\hat{y}$ | y mũ | giá trị mô hình đoán |
+| $x_i$ | x i | phần tử thứ $i$, như `x[i]` |
+| $x_{ij}$ | x i j | ô ở hàng $i$, cột $j$ |
+| $w$, $b$ | | hai tham số: trọng số và độ lệch |
+| $n$, $d$ | | số mẫu, số đặc trưng |
+
+Chữ Hy Lạp không có gì cao siêu, người ta dùng chỉ vì hết chữ Latin:
+
+| Ký hiệu | Tên | Thường dùng cho |
+|---|---|---|
+| $\theta$ | theta | tham số của mô hình nói chung |
+| $\alpha$, $\beta$, $\gamma$ | alpha, beta, gamma | các hệ số |
+| $\eta$ | eta | tốc độ học (learning rate) |
+| $\lambda$ | lambda | độ mạnh của một hình phạt |
+| $\mu$, $\sigma$ | mu, sigma | trung bình, độ lệch chuẩn |
+| $\epsilon$ | epsilon | một số rất nhỏ |
+| $\nabla$ | nabla | gradient, học ở bài sau |
+
+### Tập hợp
+
+- $x \in \mathbb{R}$ đọc là "x thuộc tập số thực", nghĩa là $x$ là một con số bất kỳ.
+- $\mathbf{x} \in \mathbb{R}^{3}$ nghĩa là $\mathbf{x}$ gồm **3** con số xếp thành cột. Trong code, đó là mảng có `shape == (3,)`.
+- $y \in \{0, 1\}$ nghĩa là $y$ chỉ có thể là 0 hoặc 1.
+- $[0, 1]$ là đoạn từ 0 tới 1, gồm cả hai đầu. $(0, 1)$ thì không gồm hai đầu.
+
+## Hàm số: cái máy nhận vào và trả ra
+
+Hàm số $f$ là một quy tắc: đưa $x$ vào, nhận lại $f(x)$. Hàm trong Python cũng là ý đó.
+
+### Đường thẳng
+
+$$
+f(x) = a x + b
+$$
+
+- $a$ là **độ dốc**: khi $x$ tăng 1 thì $f$ tăng $a$. Độ dốc âm nghĩa là đi xuống.
+- $b$ là chỗ đường thẳng cắt trục đứng, tức giá trị khi $x = 0$.
+
+Với công thức đoán giá thuê nhà $0{,}13x + 2$: nhà rộng thêm 1 m² thì đắt thêm 0,13 triệu. Chỉ nhìn con số mà nói ra được câu đó là bạn đã biết đọc mô hình.
+
+Có hai điểm thì tìm được đường thẳng: $a$ bằng độ tăng của $y$ chia cho độ tăng của $x$. Đường đi qua $(1, 5)$ và $(3, 11)$ có $a = \frac{11 - 5}{3 - 1} = 3$, rồi $b = 5 - 3 \times 1 = 2$.
+
+### Parabol
+
+$f(x) = x^2$ có hình cái bát, thấp nhất tại $x = 0$. ML mê hình cái bát vì nó có đúng **một đáy**, mà huấn luyện mô hình chính là đi tìm đáy.
+
+Dạng $f(x) = (x - 3)^2 + 4$ là cái bát dời sang phải 3 và nâng lên 4. Đáy ở $x = 3$, giá trị thấp nhất là 4. Đọc được đáy từ công thức là một kỹ năng rất đáng tiền.
+
+### Hàm lồng trong hàm
+
+$f(g(x))$ nghĩa là đưa $x$ qua $g$ trước, lấy kết quả đưa tiếp vào $f$. Với $g(x) = 2x + 1$ và $f(u) = u^2$ thì $f(g(3)) = f(7) = 49$. Mạng nơ-ron chỉ là rất nhiều hàm lồng vào nhau như vậy.
+
+## Lũy thừa, hàm mũ và logarit
+
+### Quy tắc lũy thừa
+
+$$
+\begin{gathered}
+a^m \cdot a^n = a^{m+n} \qquad \frac{a^m}{a^n} = a^{m-n} \qquad (a^m)^n = a^{mn} \\[0.9em]
+a^0 = 1 \qquad a^{-n} = \frac{1}{a^n} \qquad a^{1/2} = \sqrt{a}
+\end{gathered}
+$$
+
+Đừng học thuộc, hãy viết ra: $2^3 \cdot 2^2$ là $(2\cdot 2\cdot 2)(2 \cdot 2)$, đếm được 5 số 2, nên là $2^5$. Muốn quy tắc chia cho kết quả $a^{3-3} = a^0$ khớp với $\frac{a^3}{a^3} = 1$ thì $a^0$ buộc phải bằng 1.
+
+### Số e và hàm mũ
+
+Hàm mũ $e^x$, cũng viết là $\exp(x)$, dùng cơ số $e \approx 2{,}718$. Bạn sẽ gặp nó khắp nơi vì ba tính chất:
+
+- luôn **dương**, dù $x$ âm tới đâu, nên rất hợp để biến một số bất kỳ thành thứ giống xác suất;
+- tăng cực nhanh: $e^{10}$ đã hơn 22.000;
+- đạo hàm của nó bằng chính nó, bài về đạo hàm sẽ cho thấy điều đó tiện thế nào.
+
+```video
+{
+  "title": "Số e là gì? Con số sinh ra từ lòng tham của con người",
+  "source": "Miravect",
+  "youtubeId": "QnuZriJQDt0",
+  "searchQuery": "Miravect Số e là gì Con số sinh ra từ lòng tham của con người",
+  "length": "8:04",
+  "lang": "vi",
+  "note": "Số e từ đâu ra: câu chuyện gửi tiền lấy lãi ghép ngày càng nhanh."
+}
+```
+
+### Logarit: hỏi ngược lại số mũ
+
+$\log_2 8$ hỏi: "2 mũ mấy thì bằng 8?". Đáp án là 3. Vậy thôi.
+
+$$
+\log_a x = y \iff a^y = x
+$$
+
+Trong ML, $\log x$ không ghi cơ số thường là logarit tự nhiên, cơ số $e$, có nơi viết $\ln x$. Trong NumPy là `np.log`. Khóa học này cũng dùng $\log$ theo nghĩa đó.
+
+Ba quy tắc cần nhớ:
+
+$$
+\log(ab) = \log a + \log b \qquad \log\frac{a}{b} = \log a - \log b \qquad \log a^k = k \log a
+$$
+
+Lý do quy tắc đầu đúng: nhân hai lũy thừa thì cộng số mũ, mà logarit chính là số mũ.
+
+**Logarit biến phép nhân thành phép cộng.** Đây là lý do nó có mặt trong gần như mọi công thức loss. Xác suất của 1000 sự kiện độc lập là tích của 1000 số nhỏ hơn 1, nhỏ tới mức máy tính làm tròn thành 0. Lấy log thì nó thành tổng của 1000 số âm, máy cộng ngon lành:
+
+```python title="Vì sao người ta luôn lấy log"
+import math
+
+p = 0.01                       # mỗi sự kiện có xác suất 1%
+tich = 1.0
+tong_log = 0.0
+for _ in range(1000):
+    tich *= p
+    tong_log += math.log(p)
+print("Nhân trực tiếp:", tich)          # máy hết chỗ ghi, thành 0
+print("Cộng log:", round(tong_log, 2))  # vẫn so sánh được
+```
+
+```output
+Nhân trực tiếp: 0.0
+Cộng log: -4605.17
+```
+
+Đồ thị của $\log x$: bằng 0 tại $x = 1$, âm khi $x < 1$, lao xuống âm vô cùng khi $x$ tiến về 0, và tăng rất chậm khi $x$ lớn. Vì tăng chậm nên log còn dùng để **nén** những dữ liệu chênh nhau quá nhiều, như thu nhập hay lượt xem.
+
+```video
+{
+  "title": "Logarit là gì? Từ tờ giấy đến Mặt Trăng",
+  "source": "Tiệm Cận",
+  "youtubeId": "c9yMCnX5atA",
+  "searchQuery": "Tiệm Cận Logarit là gì Từ tờ giấy đến Mặt Trăng",
+  "length": "13:36",
+  "lang": "vi",
+  "note": "Gấp đôi tờ giấy bao nhiêu lần thì tới Mặt Trăng, và logarit trả lời câu đó ra sao."
+}
+```
+
+## Tổng và tích: vòng lặp viết bằng ký hiệu
+
+$$
+\sum_{i=1}^{4} i^2 = 1^2 + 2^2 + 3^2 + 4^2 = 30
+$$
+
+Chữ $\sum$ (sigma hoa) nghĩa là cộng lại. Bên dưới ghi biến chạy bắt đầu từ đâu, bên trên ghi dừng ở đâu, bên phải là thứ cần cộng. Dịch thẳng sang Python là một vòng lặp:
+
+```python title="Ký hiệu tổng và tích là vòng lặp"
+import math
+
+print(sum(i**2 for i in range(1, 5)))        # tổng từ i=1 tới 4
+print(math.prod(i for i in range(1, 6)))     # tích 1.2.3.4.5
+
+x = [2, 4, 9]
+print(sum(x) / len(x))                       # trung bình cộng
+
+# Tổng hai lớp: cộng mọi ô của một bảng
+bang = [[1, 2, 3], [4, 5, 6]]
+print(sum(bang[i][j] for i in range(2) for j in range(3)))
+```
+
+```output
+30
+120
+5.0
+21
+```
+
+Lưu ý: toán đếm từ 1 tới $n$ **gồm cả** $n$, Python đếm từ 0 tới $n-1$. Lệch chỗ này là nguồn lỗi muôn thuở khi chép công thức vào code.
+
+Ba phép biến đổi dùng liên tục:
+
+$$
+\sum_i c\,x_i = c\sum_i x_i \qquad \sum_i (x_i + y_i) = \sum_i x_i + \sum_i y_i \qquad \sum_{i=1}^{n} c = nc
+$$
+
+Nhưng $\sum x_i y_i$ **không** bằng $\sum x_i \cdot \sum y_i$, và $\sum x_i^2$ không bằng $\left(\sum x_i\right)^2$. Thử với hai số 1 và 2: $1 + 4 = 5$, còn $(1 + 2)^2 = 9$.
+
+Chữ $\prod$ (pi hoa) là nhân lại. Kết hợp với logarit ta có công thức sẽ dùng cả khóa học:
+
+$$
+\log \prod_{i=1}^{n} p_i = \sum_{i=1}^{n} \log p_i
+$$
+
+```video
+{
+  "title": "140. Ký hiệu Sigma cho tổng",
+  "source": "Khan Academy Vietnam",
+  "youtubeId": "2jz5_vqW9MU",
+  "searchQuery": "Khan Academy Vietnam 140. Ký hiệu Sigma cho tổng",
+  "length": "4:27",
+  "lang": "vi",
+  "note": "Ký hiệu sigma cho người mới, bốn phút."
+}
+```
+
+## Bất đẳng thức, trị tuyệt đối, max và argmax
+
+- Nhân hai vế của bất đẳng thức với số **âm** thì dấu đổi chiều: $2 < 3$ nhưng $-2 > -3$. Vì vậy "làm cho $f$ lớn nhất" và "làm cho $-f$ nhỏ nhất" là một việc. Thư viện ML chỉ biết tìm nhỏ nhất, nên mới có những loss mang dấu trừ.
+- $\lvert x \rvert$ là khoảng cách từ $x$ tới 0. $\lvert a - b \rvert$ là khoảng cách giữa $a$ và $b$.
+- $\max(0, x)$ giữ số dương và biến số âm thành 0. Hàm này tên là ReLU, dùng trong hầu hết mạng nơ-ron.
+- $\max_x f(x)$ là **giá trị** lớn nhất. $\operatorname*{arg\,max}_x f(x)$ là **vị trí** $x$ đạt giá trị đó. Hỏi "ai cao nhất lớp" là argmax, hỏi "người cao nhất cao bao nhiêu" là max.
+
+```python title="max khác argmax"
+diem = {"mèo": 0.2, "chó": 0.7, "chim": 0.1}
+print("max:", max(diem.values()))
+print("argmax:", max(diem, key=diem.get))
+```
+
+```output
+max: 0.7
+argmax: chó
+```
+
+## Ghép lại: đọc trọn hai công thức
+
+### Sai số bình phương trung bình
+
+$$
+\mathcal{L}(w, b) = \frac{1}{n}\sum_{i=1}^{n}\left(y_i - (w x_i + b)\right)^2
+$$
+
+Đọc từ trong ra ngoài:
+
+1. $w x_i + b$: giá đoán cho căn nhà thứ $i$.
+2. $y_i - (\dots)$: giá thật trừ giá đoán, tức độ lệch.
+3. $(\dots)^2$: bình phương để lệch âm hay dương đều tính là sai, và lệch lớn bị phạt nặng.
+4. $\frac{1}{n}\sum$: cộng hết rồi chia cho số căn, tức lấy trung bình.
+5. $\mathcal{L}(w, b)$: kết quả phụ thuộc vào $w$ và $b$. Dữ liệu thì cố định, tham số mới là thứ ta vặn.
+
+### Softmax: biến điểm số thành phần trăm
+
+$$
+p_i = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}
+$$
+
+Mô hình chấm điểm $z_i$ cho $K$ khả năng, điểm có thể âm. Lấy $e$ mũ cho dương hết, rồi chia cho tổng để cộng lại bằng 1. ChatGPT chọn chữ tiếp theo bằng đúng công thức này.
+
+```python title="Dịch hai công thức sang code"
+import math
+
+x = [30, 45, 60, 75, 90]
+y = [6.0, 8.1, 9.8, 12.4, 13.7]
+
+
+def loss(w, b):
+    return sum((yi - (w * xi + b)) ** 2 for xi, yi in zip(x, y)) / len(x)
+
+
+def softmax(z):
+    mu = [math.exp(v) for v in z]
+    tong = sum(mu)
+    return [round(m / tong, 3) for m in mu]
+
+
+print("loss(0.10, 2) =", round(loss(0.10, 2), 3))
+print("loss(0.13, 2) =", round(loss(0.13, 2), 3))
+print("softmax:", softmax([2.0, 1.0, -1.0]))
+```
+
+```output
+loss(0.10, 2) = 4.5
+loss(0.13, 2) = 0.099
+softmax: [0.705, 0.259, 0.035]
+```
+
+Kinh nghiệm đọc công thức lạ: **chép ra giấy, thay bằng 2 hoặc 3 con số nhỏ, tính tay một lần**. Làm vậy với mỗi công thức mới trong khóa học này thì không công thức nào còn đáng sợ.
+
+## Xem thêm bằng video
+
+```video
+{
+  "title": "Logarithm Fundamentals | Ep. 6 Lockdown live math",
+  "source": "3Blue1Brown",
+  "youtubeId": "cEvgcoyZvB4",
+  "searchQuery": "3Blue1Brown Logarithm Fundamentals Ep. 6 Lockdown live math",
+  "length": "1:34:22",
+  "lang": "en",
+  "note": "Hơn một giờ rưỡi chỉ nói về logarit, rất hay nếu bạn muốn thật sự nắm chắc."
+}
+```
+
+```video
+{
+  "title": "Danh sách 145 ký hiệu toán học",
+  "source": "Toán Thú Vị",
+  "youtubeId": "5w2SAjSTfq4",
+  "searchQuery": "Toán Thú Vị Danh sách 145 ký hiệu toán học",
+  "length": "8:39",
+  "lang": "en",
+  "note": "Điểm qua các ký hiệu toán học, để dành tra cứu khi gặp ký hiệu lạ."
+}
+```
+
+## Kiểm tra hiểu bài
+
+```quiz id="toan-pho-thong"
+[
+  {
+    "id": "log-tich",
+    "prompt": "Biết $\\log a = 2$ và $\\log b = 5$. Giá trị của $\\log(a^3 b)$ là bao nhiêu?",
+    "options": [
+      { "text": "30", "explanation": "Bạn đã nhân 2, 3 và 5. Logarit của một tích là tổng, không phải tích." },
+      { "text": "11", "explanation": "Đúng. $\\log a^3 + \\log b = 3 \\times 2 + 5 = 11$.", "correct": true },
+      { "text": "13", "explanation": "Hình như số mũ 3 bị cộng vào hai số kia. Số mũ được đưa ra ngoài thành hệ số nhân của $\\log a$." },
+      { "text": "8", "explanation": "Bạn đã lấy $2 + 1 + 5$ hoặc bỏ quên số mũ 3." }
+    ]
+  },
+  {
+    "id": "tong-hang",
+    "prompt": "Tổng $\\sum_{i=1}^{10} (2x_i + 3)$, biết $\\sum_{i=1}^{10} x_i = 20$. Kết quả là?",
+    "options": [
+      { "text": "43", "explanation": "Số 3 được cộng 10 lần, không phải một lần." },
+      { "text": "70", "explanation": "Đúng. $2 \\times 20 + 10 \\times 3 = 70$.", "correct": true },
+      { "text": "40", "explanation": "Bạn đã quên phần $\\sum 3$." },
+      { "text": "230", "explanation": "Hãy tách làm hai tổng: hệ số 2 đưa ra ngoài, còn hằng số 3 thì nhân với số lần cộng." }
+    ]
+  },
+  {
+    "id": "argmax",
+    "prompt": "Mô hình cho điểm ba lớp là [1,2; 3,5; 0,4], đánh số từ 0. Phát biểu nào đúng?",
+    "options": [
+      { "text": "max bằng 1 và argmax bằng 3,5", "explanation": "Bạn đổi chỗ hai khái niệm. max là giá trị, argmax là vị trí." },
+      { "text": "max bằng 3,5 và argmax bằng 1", "explanation": "Đúng. Giá trị lớn nhất là 3,5, nằm ở vị trí số 1.", "correct": true },
+      { "text": "Cả hai đều bằng 3,5", "explanation": "argmax trả lời câu hỏi \"ở đâu\", không phải \"bao nhiêu\"." },
+      { "text": "argmax bằng 2 vì đó là phần tử thứ hai", "explanation": "Đếm từ 0 thì phần tử thứ hai có vị trí 1." }
+    ]
+  },
+  {
+    "id": "dau-am",
+    "prompt": "Muốn tìm $\\theta$ làm cho $g(\\theta)$ lớn nhất nhưng thư viện chỉ biết tìm nhỏ nhất. Bạn đưa cho nó hàm nào?",
+    "options": [
+      { "text": "$1 / g(\\theta)$", "explanation": "Chỉ đúng khi $g$ luôn dương, và dễ hỏng khi $g$ gần 0." },
+      { "text": "$g(\\theta)^2$", "explanation": "Bình phương làm mất dấu, chỗ nhỏ nhất của nó không liên quan tới chỗ lớn nhất của $g$." },
+      { "text": "$-g(\\theta)$", "explanation": "Đúng. Đổi dấu thì đỉnh núi thành đáy thung lũng, và vị trí $\\theta$ không đổi.", "correct": true },
+      { "text": "$g(-\\theta)$", "explanation": "Cách này lật trái phải đồ thị, không biến đỉnh thành đáy." }
+    ]
+  }
+]
+```
+
+**Bài tập nhỏ.** Làm bằng tay, rồi kiểm tra bằng code:
+
+1. Rút gọn $\frac{e^{5} \cdot e^{-2}}{e^{2}}$ rồi lấy $\log$.
+2. Tính $\sum_{i=1}^{3} \sum_{j=1}^{2} (i + j)$.
+3. Tìm $x$ làm cho $f(x) = 5 - (x + 2)^2$ lớn nhất, và giá trị lớn nhất đó.
+
+````solution
+1. Số mũ là $5 - 2 - 2 = 1$, được $e^1$. Vậy $\log e = 1$.
+2. Với $i = 1$: $2 + 3 = 5$. Với $i = 2$: $3 + 4 = 7$. Với $i = 3$: $4 + 5 = 9$. Tổng là 21.
+3. $(x + 2)^2$ luôn từ 0 trở lên, nên $f$ lớn nhất khi nó bằng 0, tức $x = -2$. Khi đó $f = 5$.
+
+```python title="Kiểm tra"
+import math
+
+print(math.log(math.exp(5) * math.exp(-2) / math.exp(2)))
+print(sum(i + j for i in range(1, 4) for j in range(1, 3)))
+print(max((5 - (x + 2) ** 2, x) for x in range(-10, 11)))
+```
+
+```output
+1.0
+21
+(5, -2)
+```
+````
+
+Muốn luyện thêm thì sang [bộ đề đại số và hàm số](/problems/dai-so-va-ham-so), mỗi bài đều có lời giải từng bước. Tiếp theo trong lộ trình: [vector và ma trận](/lesson/vector-va-ma-tran).

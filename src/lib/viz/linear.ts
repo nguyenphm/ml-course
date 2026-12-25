@@ -15,6 +15,19 @@ export const IDENTITY: Matrix2 = { a: 1, b: 0, c: 0, d: 1 }
 
 export const determinant = ({ a, b, c, d }: Matrix2): number => a * d - b * c
 
+/** Singular value lớn nhất: độ kéo giãn mạnh nhất mà A gây ra cho một vector đơn vị. */
+export const largestSingularValue = ({ a, b, c, d }: Matrix2): number => (Math.hypot(a + d, b - c) + Math.hypot(a - d, b + c)) / 2
+
+/**
+ * Số chiều của ảnh. Không so định thức với một ngưỡng cố định: 0.05·I có định thức 0.0025 mà vẫn nghịch đảo được.
+ * Thứ cần so là singular value nhỏ nhất (|det| / σ₁) với singular value lớn nhất.
+ */
+export function rank(matrix: Matrix2): 0 | 1 | 2 {
+  const largest = largestSingularValue(matrix)
+  if (largest < 1e-12) return 0
+  return Math.abs(determinant(matrix)) <= 1e-9 * largest ** 2 ? 1 : 2
+}
+
 export const apply = ({ a, b, c, d }: Matrix2, { x, y }: Vec2): Vec2 => ({ x: a * x + b * y, y: c * x + d * y })
 
 /** I + t(A − I). Phép nội suy này giữ nguyên các eigenvector của A ở mọi t. */
@@ -55,9 +68,12 @@ export function eigen(matrix: Matrix2): Eigen {
   const { a, b, c, d } = matrix
   const mean = (a + d) / 2
   const discriminant = ((a - d) / 2) ** 2 + b * c
-  if (discriminant < -EPSILON) return { kind: 'complex', re: mean, im: Math.sqrt(-discriminant) }
-  if (discriminant <= EPSILON) {
-    if (Math.abs(b) < EPSILON && Math.abs(c) < EPSILON) return { kind: 'scalar', value: mean }
+  // Dung sai theo cỡ của ma trận, để ma trận có phần tử rất nhỏ vẫn được phân loại đúng.
+  const size = Math.max(Math.abs(a), Math.abs(b), Math.abs(c), Math.abs(d))
+  const tolerance = EPSILON * size ** 2
+  if (discriminant < -tolerance) return { kind: 'complex', re: mean, im: Math.sqrt(-discriminant) }
+  if (discriminant <= tolerance) {
+    if (Math.abs(b) <= EPSILON * size && Math.abs(c) <= EPSILON * size) return { kind: 'scalar', value: mean }
     return { kind: 'defective', pair: { value: mean, vector: eigenvector(matrix, mean) } }
   }
   const root = Math.sqrt(discriminant)

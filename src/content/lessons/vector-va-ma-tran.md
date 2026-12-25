@@ -1,6 +1,8 @@
 ## Trực giác
 
-Một dịch vụ phim biết ba điều về mỗi bộ phim: mức hành động, mức hài và mức lãng mạn, chấm từ 0 tới 5. Với mỗi người xem, nó cũng biết họ thích ba thứ đó tới đâu. Tối nay nên gợi ý phim nào?
+Bạn có hai người bạn: An và Bình. Cuối tuần cả nhóm muốn thuê phim. An mê phim hành động, thỉnh thoảng xem hài, ghét phim tình cảm. Có hai phim đang chiếu. Bạn chọn phim nào cho An?
+
+Bạn trả lời được ngay, nhưng máy thì cần số. Hãy cho điểm từ 0 tới 5:
 
 | | Hành động | Hài | Lãng mạn |
 |---|---|---|---|
@@ -8,23 +10,61 @@ Một dịch vụ phim biết ba điều về mỗi bộ phim: mức hành độ
 | Phim A | 4 | 1 | 0 |
 | Phim B | 0 | 2 | 5 |
 
-Cách chấm điểm tự nhiên là nhân từng cặp rồi cộng lại. Phim A được $5 \cdot 4 + 1 \cdot 1 + 0 \cdot 0 = 21$, phim B được $5 \cdot 0 + 1 \cdot 2 + 0 \cdot 5 = 2$. An nên xem phim A.
+Cách chấm tự nhiên nhất: thể loại nào An thích mà phim cũng có nhiều thì cộng nhiều điểm. Tức là nhân từng cặp rồi cộng lại.
 
-Bạn vừa làm ba việc mà gần như mọi mô hình ML đều làm:
+- Phim A: $5 \cdot 4 + 1 \cdot 1 + 0 \cdot 0 = 21$ điểm.
+- Phim B: $5 \cdot 0 + 1 \cdot 2 + 0 \cdot 5 = 2$ điểm.
 
-1. **Biến đối tượng thành danh sách số.** Danh sách đó là một **vector**. Một câu văn, một tấm ảnh hay một khách hàng đều có thể thành vector.
-2. **Đo hai vector hợp nhau tới đâu** bằng một con số. Phép nhân rồi cộng ở trên là **tích vô hướng** (dot product).
-3. **Làm việc đó cho hàng loạt cặp cùng lúc.** Xếp các vector thành bảng, ta có **ma trận** (matrix), và phép nhân ma trận chính là rất nhiều tích vô hướng tính một lượt.
+An nên xem phim A. Bạn vừa làm ba việc mà gần như mọi mô hình ML, kể cả ChatGPT, đều làm:
 
-Nhưng cách chấm điểm này có một điểm yếu. Giả sử có phim C với các mức $(5, 5, 5)$, tức là cái gì cũng nhiều. Điểm của nó là 30, cao hơn phim A, dù nó không thật sự hợp gu An hơn. Tích vô hướng trộn hai thứ vào nhau: hai vector **cùng hướng** tới đâu, và chúng **dài** tới đâu. Phần toán dưới đây tách hai thứ đó ra.
+1. **Biến một thứ ngoài đời thành danh sách số.** Danh sách đó gọi là **vector**. Một câu văn, một tấm ảnh, một khách hàng đều biến thành vector được.
+2. **Đo xem hai vector hợp nhau tới đâu.** Phép "nhân từng cặp rồi cộng" gọi là **tích vô hướng** (dot product).
+3. **Làm việc đó cho hàng nghìn cặp một lượt.** Xếp các vector thành bảng thì được **ma trận** (matrix). Nhân ma trận chỉ là tính rất nhiều tích vô hướng cùng lúc.
+
+```video
+{
+  "title": "TÍCH VÔ HƯỚNG — phép toán bạn học lớp 10, đang chạy trong AI",
+  "source": "Toán Thầy Việt",
+  "youtubeId": "AkOna5w6yj0",
+  "searchQuery": "Toán Thầy Việt TÍCH VÔ HƯỚNG — phép toán bạn học lớp 10, đang chạy trong AI",
+  "length": "7:17",
+  "lang": "vi",
+  "note": "Phụ đề tiếng Việt. Bảy phút xem tích vô hướng bằng hình, nên xem trước khi đọc tiếp."
+}
+```
+
+Cách chấm này có một lỗ hổng. Phim C có đủ mọi thứ ở mức cao nhất: $(5, 5, 5)$. Điểm của nó là 30, cao hơn cả phim A, dù nó đâu có hợp gu An hơn. Điểm cao chỉ vì *mọi con số đều to*. Tích vô hướng đang trộn hai chuyện vào nhau: hai vector có **cùng hướng** không, và chúng **dài** cỡ nào. Phần dưới đây sẽ tách hai chuyện đó ra.
 
 ## Nền tảng toán học
 
-### Vector và độ dài
+### Vector: một danh sách số, một mũi tên
 
-Một vector $\mathbf{x} \in \mathbb{R}^{d}$ là $d$ số thực xếp theo thứ tự. Có hai cách nhìn, và bạn nên dùng được cả hai: một **điểm** trong không gian $d$ chiều, hoặc một **mũi tên** từ gốc tọa độ tới điểm đó. Theo quy ước của khóa học, vector là cột.
+Vector là $d$ con số xếp theo thứ tự. Viết $\mathbf{x} \in \mathbb{R}^{d}$, đọc là "x là một vector có $d$ số thực". Chữ $\mathbb{R}$ là tập số thực, tức mọi con số bạn biết, còn $d$ gọi là **số chiều**.
 
-**Norm** (chuẩn) đo độ dài của vector. Hai loại hay gặp nhất là
+Có hai cách nhìn cùng một vector, và bạn nên dùng được cả hai:
+
+- **Nhìn như danh sách:** $(5, 1, 0)$ là ba điểm sở thích.
+- **Nhìn như mũi tên:** xuất phát từ gốc tọa độ, đi 5 bước theo trục thứ nhất, 1 bước theo trục thứ hai.
+
+Hai phép tính cơ bản làm trên từng thành phần. Cộng: $(1, 2) + (3, 1) = (4, 3)$, tức là đặt hai mũi tên nối đuôi nhau. Nhân với một số: $2 \cdot (3, 1) = (6, 2)$, tức là kéo mũi tên dài gấp đôi mà không đổi hướng.
+
+Trong khóa học này, vector mặc định được viết thành **cột**.
+
+```video
+{
+  "title": "Vectors | Chapter 1, Essence of linear algebra",
+  "source": "3Blue1Brown",
+  "youtubeId": "fNk_zzaMoSs",
+  "searchQuery": "3Blue1Brown Vectors Chapter 1, Essence of linear algebra",
+  "length": "9:52",
+  "lang": "en",
+  "note": "Ba cách nhìn vector của dân vật lý, dân lập trình và dân toán. Phần cộng vector vẽ rất dễ hiểu."
+}
+```
+
+### Độ dài của vector
+
+Mũi tên $(3, 4)$ dài bao nhiêu? Đi ngang 3, đi lên 4, vậy theo định lý Pythagoras thì độ dài là $\sqrt{3^2 + 4^2} = 5$. Với $d$ chiều cũng y như vậy. Độ dài của vector gọi là **norm** (chuẩn). Có hai loại hay gặp:
 
 $$
 \lVert \mathbf{x} \rVert_2 = \sqrt{\sum_{j=1}^{d} x_j^2},
@@ -33,137 +73,187 @@ $$
 \tag{1}
 $$
 
-- $\mathbf{x}$: $(d)$; $x_j$ là thành phần thứ $j$, một vô hướng. Cả hai norm đều là vô hướng không âm.
-- $\lVert \cdot \rVert_2$ là độ dài theo đường chim bay, tức định lý Pythagoras mở rộng ra $d$ chiều.
-- $\lVert \cdot \rVert_1$ là quãng đường khi chỉ được đi theo các trục, như đi taxi trong thành phố ô bàn cờ.
+- $\mathbf{x}$: $(d)$, còn $x_j$ là con số thứ $j$ trong đó. Kết quả của cả hai norm là một số không âm.
+- $\sum_{j=1}^{d}$ nghĩa là cộng hết từ số thứ 1 tới số thứ $d$, giống một vòng `for`.
+- $\lVert \mathbf{x} \rVert_2$ (norm L2) là độ dài theo đường chim bay.
+- $\lVert \mathbf{x} \rVert_1$ (norm L1) là quãng đường khi chỉ được đi dọc theo các trục, như chạy xe trong khu phố ô bàn cờ.
 
-Với $\mathbf{x} = (3, -4)$, ta có $\lVert \mathbf{x} \rVert_2 = 5$ và $\lVert \mathbf{x} \rVert_1 = 7$. Khoảng cách giữa hai điểm $\mathbf{a}$ và $\mathbf{b}$ là norm của hiệu, $\lVert \mathbf{a} - \mathbf{b} \rVert_2$.
+Với $\mathbf{x} = (3, -4)$: norm L2 bằng $\sqrt{9 + 16} = 5$, norm L1 bằng $3 + 4 = 7$.
 
-### Tích vô hướng: đại số và hình học là một
+Từ độ dài suy ra khoảng cách. Khoảng cách giữa hai điểm $\mathbf{a}$ và $\mathbf{b}$ là độ dài của mũi tên nối chúng: $\lVert \mathbf{a} - \mathbf{b} \rVert_2$.
+
+### Tích vô hướng: hai công thức cho cùng một con số
 
 $$
 \mathbf{a}^\top \mathbf{b} = \sum_{j=1}^{d} a_j b_j = \lVert \mathbf{a} \rVert_2 \, \lVert \mathbf{b} \rVert_2 \cos\theta
 \tag{2}
 $$
 
-- $\mathbf{a}, \mathbf{b}$: $(d)$. Kết quả là một vô hướng.
-- $\mathbf{a}^\top$ là $\mathbf{a}$ viết thành hàng, shape $(1 \times d)$. Khi đó $(1 \times d)(d \times 1) = (1 \times 1)$.
-- $\theta$: góc giữa hai mũi tên.
+- $\mathbf{a}, \mathbf{b}$: $(d)$, phải cùng số chiều. Kết quả là **một con số**, không phải vector.
+- $\mathbf{a}^\top$ đọc là "a chuyển vị": viết cột $\mathbf{a}$ nằm ngang thành hàng, shape $(1 \times d)$.
+- $\theta$ (đọc "tê-ta"): góc giữa hai mũi tên.
 
-Vế giữa cho biết cách tính, vế phải cho biết ý nghĩa. Vì sao chúng bằng nhau? Khai triển bình phương khoảng cách, ta có $\lVert \mathbf{a} - \mathbf{b} \rVert_2^2 = \lVert \mathbf{a} \rVert_2^2 + \lVert \mathbf{b} \rVert_2^2 - 2\,\mathbf{a}^\top\mathbf{b}$. Định lý cosin cho tam giác có hai cạnh $\mathbf{a}$ và $\mathbf{b}$ nói rằng cũng đại lượng đó bằng $\lVert \mathbf{a} \rVert_2^2 + \lVert \mathbf{b} \rVert_2^2 - 2 \lVert \mathbf{a} \rVert_2 \lVert \mathbf{b} \rVert_2 \cos\theta$. So sánh hai vế là xong.
+Vế giữa là **cách tính**: nhân từng cặp rồi cộng. Vế phải là **ý nghĩa**: độ dài nhân độ dài nhân cosine của góc. Nhìn vế phải là thấy ngay lỗ hổng của phim C. Con số to lên khi hai mũi tên cùng hướng, *hoặc* khi chúng dài ra.
 
-Dấu của tích vô hướng cho biết ngay quan hệ về hướng: dương là góc nhọn, âm là góc tù, bằng 0 là **vuông góc** (orthogonal).
+Dấu của kết quả cho biết quan hệ về hướng:
 
-### Cosine similarity: chỉ giữ lại hướng
+| Tích vô hướng | Góc | Đọc là |
+|---|---|---|
+| Dương | Nhọn, dưới 90° | Cùng phía |
+| Bằng 0 | Đúng 90° | **Vuông góc**, không liên quan |
+| Âm | Tù, trên 90° | Ngược phía |
 
-Chia (2) cho hai độ dài, phần độ dài biến mất:
+Vì sao hai vế bằng nhau? Lấy tam giác có hai cạnh $\mathbf{a}$ và $\mathbf{b}$, cạnh thứ ba là $\mathbf{a} - \mathbf{b}$. Bình phương độ dài cạnh thứ ba, tính theo hai cách:
 
 $$
-\cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}^\top \mathbf{b}}{\lVert \mathbf{a} \rVert_2 \, \lVert \mathbf{b} \rVert_2} \in [-1, 1]
+\begin{aligned}
+\lVert \mathbf{a} - \mathbf{b} \rVert_2^2 &= \lVert \mathbf{a} \rVert_2^2 + \lVert \mathbf{b} \rVert_2^2 - 2\,\mathbf{a}^\top\mathbf{b} \\
+\lVert \mathbf{a} - \mathbf{b} \rVert_2^2 &= \lVert \mathbf{a} \rVert_2^2 + \lVert \mathbf{b} \rVert_2^2 - 2 \lVert \mathbf{a} \rVert_2 \lVert \mathbf{b} \rVert_2 \cos\theta
+\end{aligned}
+$$
+
+Dòng đầu là khai triển bình phương từng thành phần. Dòng sau là định lý cosin học hồi lớp 10. Hai dòng bằng nhau nên phần cuối phải bằng nhau.
+
+### Cosine similarity: chỉ quan tâm tới hướng
+
+Muốn bỏ ảnh hưởng của độ dài thì chia cho độ dài:
+
+$$
+\cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}^\top \mathbf{b}}{\lVert \mathbf{a} \rVert_2 \, \lVert \mathbf{b} \rVert_2}
 \tag{3}
 $$
 
-Đây là lời giải cho phim C. Tính ra, cosine của An với phim A là 0,999, còn với phim C chỉ khoảng 0,68.
+Kết quả luôn nằm từ $-1$ (ngược hướng hoàn toàn) tới $1$ (cùng hướng hoàn toàn).
 
-Nếu hai vector đã được chuẩn hóa về độ dài 1 thì $\lVert \mathbf{a} - \mathbf{b} \rVert_2^2 = 2 - 2\cos\theta$. Hệ quả: trên vector đã chuẩn hóa, xếp hạng theo cosine, theo tích vô hướng và theo khoảng cách cho **cùng một thứ tự**. Vì vậy nhiều hệ thống tìm kiếm vector chuẩn hóa embedding trước rồi chỉ tính tích vô hướng cho nhanh.
+Thử với phim C. Tích vô hướng là 30, độ dài của An là $\sqrt{26} \approx 5{,}10$, độ dài của phim C là $\sqrt{75} \approx 8{,}66$. Vậy cosine là $30 / (5{,}10 \cdot 8{,}66) \approx 0{,}68$. Làm tương tự, phim A được 0,999. Phim A lại đứng đầu, đúng như ta mong.
 
-### Phép chiếu
+Các hệ thống tìm kiếm thường làm trước một bước: chia mỗi vector cho độ dài của chính nó để mọi vector đều dài 1. Việc này gọi là **chuẩn hóa độ dài**. Sau đó tích vô hướng chính là cosine, khỏi phải chia nữa. Và vì lúc này $\lVert \mathbf{a} - \mathbf{b} \rVert_2^2 = 2 - 2\cos\theta$, xếp hạng theo cosine, theo tích vô hướng hay theo khoảng cách đều ra **cùng một thứ tự**.
 
-Hình chiếu của $\mathbf{a}$ lên phương của $\mathbf{b}$ là phần của $\mathbf{a}$ nằm dọc theo $\mathbf{b}$:
+### Phép chiếu: cái bóng của vector
+
+Buổi trưa nắng thẳng đứng, bạn cầm nghiêng một cây gậy. Bóng của nó dưới đất là phần gậy "nằm dọc theo mặt đất". Phép chiếu tính cái bóng đó:
 
 $$
 \operatorname{proj}_{\mathbf{b}}(\mathbf{a}) = \frac{\mathbf{a}^\top \mathbf{b}}{\mathbf{b}^\top \mathbf{b}} \, \mathbf{b}
 \tag{4}
 $$
 
-- Phân số là vô hướng, còn $\mathbf{b}$ và kết quả có shape $(d)$.
-- Phần dư $\mathbf{a} - \operatorname{proj}_{\mathbf{b}}(\mathbf{a})$ luôn vuông góc với $\mathbf{b}$.
+- Phân số là một con số, cho biết cái bóng dài bằng mấy lần $\mathbf{b}$.
+- Nhân con số đó với $\mathbf{b}$ thì được một vector nằm dọc theo $\mathbf{b}$, shape $(d)$.
 
-Ý "tách thành phần dọc theo một hướng và phần dư vuông góc" sẽ trở lại trong [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh) và [PCA](/lesson/kmeans-va-pca).
+Thử với $\mathbf{a} = (2, 3)$ và $\mathbf{b} = (4, 1)$. Ta có $\mathbf{a}^\top\mathbf{b} = 8 + 3 = 11$ và $\mathbf{b}^\top\mathbf{b} = 16 + 1 = 17$. Cái bóng là $\frac{11}{17}(4, 1) \approx (2{,}59;\ 0{,}65)$.
 
-### Nhân ma trận: đọc theo shape
+Phần còn lại, $\mathbf{a}$ trừ cái bóng, luôn vuông góc với $\mathbf{b}$. Tách một vector thành "phần dọc theo" và "phần vuông góc" là một mẹo dùng đi dùng lại. Bạn sẽ gặp nó ở bài [trực giao và hình chiếu](/lesson/truc-giao-va-hinh-chieu), rồi trong [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
 
-Cho $\mathbf{A}$: $(m \times k)$ và $\mathbf{B}$: $(k \times n)$. Tích $\mathbf{C} = \mathbf{A}\mathbf{B}$ có shape $(m \times n)$ với
+### Ma trận: nhiều vector xếp thành bảng
+
+**Ma trận** $\mathbf{A} \in \mathbb{R}^{m \times k}$ là bảng số có $m$ hàng và $k$ cột. Cặp $(m \times k)$ gọi là **shape**, và luôn đọc hàng trước, cột sau. Con số ở hàng $i$, cột $j$ viết là $A_{ij}$.
+
+Trong ML, bảng dữ liệu là ma trận $\mathbf{X}$: $(n \times d)$, có $n$ mẫu, mỗi mẫu là một hàng gồm $d$ đặc trưng.
+
+**Nhân ma trận với vector** là lấy từng hàng tích vô hướng với vector đó. Chấm điểm cả ba phim cho An chỉ là một phép nhân:
 
 $$
-C_{ij} = \sum_{p=1}^{k} A_{ip} B_{pj} = \mathbf{a}_i^\top \mathbf{b}_j
+\begin{bmatrix} 4 & 1 & 0 \\ 0 & 2 & 5 \\ 5 & 5 & 5 \end{bmatrix}
+\begin{bmatrix} 5 \\ 1 \\ 0 \end{bmatrix}
+=
+\begin{bmatrix} 21 \\ 2 \\ 30 \end{bmatrix}
+$$
+
+Shape: $(3 \times 3)$ nhân $(3)$ ra $(3)$, mỗi phim một điểm.
+
+**Nhân ma trận với ma trận** là làm như thế cho nhiều người xem cùng lúc. Cho $\mathbf{A}$: $(m \times k)$ và $\mathbf{B}$: $(k \times n)$, tích $\mathbf{C} = \mathbf{A}\mathbf{B}$ có shape $(m \times n)$, và
+
+$$
+C_{ij} = \sum_{p=1}^{k} A_{ip} B_{pj}
 \tag{5}
 $$
 
-- $\mathbf{a}_i$: $(k)$, hàng $i$ của $\mathbf{A}$ viết dạng cột. $\mathbf{b}_j$: $(k)$, cột $j$ của $\mathbf{B}$.
-- Hai chiều ở giữa phải bằng nhau và biến mất: $(m \times k)(k \times n) = (m \times n)$.
+Đọc thành lời: ô ở hàng $i$ cột $j$ là tích vô hướng của **hàng $i$ của $\mathbf{A}$** với **cột $j$ của $\mathbf{B}$**.
 
-Cùng một phép nhân có ba cách đọc, mỗi cách hữu ích ở một chỗ:
+Mẹo nhớ shape: viết hai shape cạnh nhau, $(m \times \underline{k})(\underline{k} \times n)$. Hai số ở giữa phải bằng nhau, rồi chúng biến mất, còn lại $(m \times n)$. Đa số lỗi trong code deep learning bắt nguồn từ chỗ này, nên hãy tập viết shape ra giấy.
+
+```video
+{
+  "title": "Matrix multiplication as composition | Chapter 4, Essence of linear algebra",
+  "source": "3Blue1Brown",
+  "youtubeId": "XkY2DOUCWMU",
+  "searchQuery": "3Blue1Brown Matrix multiplication as composition Chapter 4, Essence of linear algebra",
+  "length": "10:04",
+  "lang": "en",
+  "note": "Vì sao nhân ma trận lại có quy tắc \"hàng nhân cột\" kỳ lạ như vậy. Có phụ đề."
+}
+```
+
+### Ba cách đọc cùng một phép nhân
+
+Càng học sâu, bạn càng cần nhìn phép nhân ma trận theo nhiều kiểu. Chưa cần nhớ hết ngay, khi nào gặp lại thì quay về bảng này:
 
 | Cách đọc | Nội dung | Dùng khi |
 |---|---|---|
-| Từng ô | $C_{ij}$ là tích vô hướng của hàng $i$ và cột $j$ | Tính điểm cho mọi cặp, như attention |
-| Từng cột | Cột $j$ của $\mathbf{C}$ là tổ hợp các cột của $\mathbf{A}$ với hệ số lấy từ cột $j$ của $\mathbf{B}$ | Hiểu mô hình tuyến tính |
-| Tổng các tích ngoài | $\mathbf{C}$ là tổng của $k$ ma trận, mỗi ma trận là cột $p$ của $\mathbf{A}$ nhân hàng $p$ của $\mathbf{B}$ | Xấp xỉ hạng thấp, LoRA |
+| Từng ô | Mỗi ô là tích vô hướng của một hàng và một cột | Tính điểm cho mọi cặp, như trong attention |
+| Từng cột | Mỗi cột của $\mathbf{C}$ là các cột của $\mathbf{A}$ pha trộn theo tỉ lệ ghi trong cột tương ứng của $\mathbf{B}$ | Hiểu mô hình tuyến tính |
+| Tổng nhiều bảng | $\mathbf{C}$ là tổng của $k$ bảng, bảng thứ $p$ tạo từ cột $p$ của $\mathbf{A}$ và hàng $p$ của $\mathbf{B}$ | Nén ma trận, [SVD](/lesson/ma-tran-doi-xung-va-svd) |
 
-Ba tính chất cần nhớ:
+Bảng tạo từ một cột $\mathbf{u}$ và một hàng $\mathbf{v}^\top$ gọi là **tích ngoài** (outer product): ô $(i, j)$ bằng $u_i v_j$, y như bảng cửu chương.
+
+### Những gì được và không được làm
 
 $$
-\mathbf{A}\mathbf{B} \neq \mathbf{B}\mathbf{A},
-\qquad
-(\mathbf{A}\mathbf{B})\mathbf{C} = \mathbf{A}(\mathbf{B}\mathbf{C}),
-\qquad
-(\mathbf{A}\mathbf{B})^\top = \mathbf{B}^\top \mathbf{A}^\top
+\begin{aligned}
+\mathbf{A}\mathbf{B} &\neq \mathbf{B}\mathbf{A} \\
+(\mathbf{A}\mathbf{B})\mathbf{C} &= \mathbf{A}(\mathbf{B}\mathbf{C}) \\
+(\mathbf{A}\mathbf{B})^\top &= \mathbf{B}^\top \mathbf{A}^\top
+\end{aligned}
 \tag{6}
 $$
 
-Tính chất đầu nghĩa là nói chung không đổi chỗ được. Tính chất cuối đảo thứ tự vì shape bắt buộc: $\mathbf{A}\mathbf{B}$ là $(m \times n)$ nên chuyển vị là $(n \times m)$, và chỉ có $(n \times k)(k \times m)$ mới cho ra shape đó.
+- **Không được đổi chỗ.** Với số thường thì $3 \cdot 5 = 5 \cdot 3$, với ma trận thì nói chung khác nhau. Giống như đi tất rồi đi giày khác hẳn đi giày rồi đi tất.
+- **Được đặt ngoặc chỗ nào cũng được.** Kết quả như nhau, nhưng *công sức* thì không. Nhân $(m \times k)$ với $(k \times n)$ tốn $m \cdot k \cdot n$ phép nhân số. Với $\mathbf{A}, \mathbf{B}$ cỡ $(1000 \times 1000)$ và một vector $\mathbf{x}$, tính $(\mathbf{A}\mathbf{B})\mathbf{x}$ tốn khoảng một tỉ phép nhân, còn $\mathbf{A}(\mathbf{B}\mathbf{x})$ chỉ tốn hai triệu.
+- **Chuyển vị thì đảo thứ tự.** Muốn cởi ra thì phải cởi giày trước rồi mới tới tất.
 
-### Chi phí phụ thuộc thứ tự nhân
+Hai ma trận đặc biệt nên biết mặt: **ma trận đơn vị** $\mathbf{I}$ có đường chéo toàn 1, chỗ khác toàn 0, nhân vào không đổi gì, giống số 1. **Ma trận chéo** chỉ có số trên đường chéo, nhân vào thì kéo dài hay co ngắn từng chiều.
 
-Theo (5), nhân $(m \times k)$ với $(k \times n)$ tốn $m \cdot k \cdot n$ phép nhân số. Tính kết hợp bảo đảm kết quả giống nhau dù đặt ngoặc ở đâu, nhưng chi phí thì không giống. Với $\mathbf{A}, \mathbf{B}$: $(1000 \times 1000)$ và $\mathbf{x}$: $(1000)$, tính $(\mathbf{A}\mathbf{B})\mathbf{x}$ tốn khoảng một tỉ phép nhân, còn $\mathbf{A}(\mathbf{B}\mathbf{x})$ chỉ tốn hai triệu.
-
-### Hai ma trận tạo từ dữ liệu
+### Hai bảng "ai giống ai" từ dữ liệu
 
 Với $\mathbf{X}$: $(n \times d)$, mỗi hàng là một mẫu:
 
-- $\mathbf{X}\mathbf{X}^\top$: $(n \times n)$, ô $(i, j)$ là độ hợp nhau của **mẫu** $i$ và **mẫu** $j$.
-- $\mathbf{X}^\top\mathbf{X}$: $(d \times d)$, ô $(i, j)$ cho biết **đặc trưng** $i$ và **đặc trưng** $j$ biến thiên cùng nhau ra sao.
+- $\mathbf{X}\mathbf{X}^\top$ có shape $(n \times n)$: ô $(i, j)$ cho biết **mẫu** $i$ và **mẫu** $j$ hợp nhau cỡ nào.
+- $\mathbf{X}^\top\mathbf{X}$ có shape $(d \times d)$: ô $(i, j)$ cho biết **đặc trưng** $i$ và **đặc trưng** $j$ có hay cùng lớn cùng nhỏ không.
 
-Nhìn shape là biết mình đang so sánh cái gì với cái gì.
+Quên cái nào là cái nào cũng không sao. Nhìn shape là biết mình đang so cái gì với cái gì.
 
 ## Trực quan hóa và video
 
 ![Bên trái: vector a và hình chiếu của nó lên b, phần dư vuông góc với b. Bên phải: ba vector so với cùng một vector q, góc nhọn cho tích dương, góc vuông cho 0, góc tù cho tích âm.](/images/tich-vo-huong.svg)
 
-Hình trái là công thức (4): mũi tên $\mathbf{a}$ tách thành phần nằm trên $\mathbf{b}$ và phần dư vuông góc. Hình phải cho thấy vì sao dấu của tích vô hướng chỉ phụ thuộc vào góc.
+Hình trái là cái bóng trong công thức (4): mũi tên $\mathbf{a}$ tách thành phần nằm trên $\mathbf{b}$ và phần vuông góc. Hình phải cho thấy dấu của tích vô hướng chỉ phụ thuộc vào góc.
 
 **Tự thử:** đoán trước rồi mới tính.
 
-1. Trong hình trái, nếu kéo dài $\mathbf{b}$ gấp đôi thì hình chiếu có đổi không? Kiểm tra bằng công thức (4).
-2. Trong hình phải, nhân $\mathbf{q}$ với 3. Tích vô hướng nào đổi, cosine nào đổi?
-3. Mở [Playground](/playground?id=linear-transform) và chọn "Xoay 60°". Góc giữa î và ĵ trước và sau khi xoay có bằng nhau không? Bài sau giải thích phép này.
-
-### Video tham khảo
+1. Ở hình trái, kéo $\mathbf{b}$ dài gấp đôi thì cái bóng có đổi không? Kiểm tra bằng (4).
+2. Ở hình phải, nhân $\mathbf{q}$ với 3. Tích vô hướng nào đổi, cosine nào đổi?
+3. Mở [trang Mô phỏng](/playground?id=linear-transform) và chọn "Xoay 60°". Góc giữa hai mũi tên màu trước và sau khi xoay có bằng nhau không? [Bài về biến đổi tuyến tính](/lesson/bien-doi-tuyen-tinh-va-eigenvector) giải thích phép này.
 
 ```video
 {
-  "title": "Dot products and duality",
-  "source": "3Blue1Brown, Essence of linear algebra",
+  "title": "Dot products and duality | Chapter 9, Essence of linear algebra",
+  "source": "3Blue1Brown",
   "youtubeId": "LyGKycYT2v0",
-  "searchQuery": "3Blue1Brown dot products and duality essence of linear algebra"
-}
-```
-
-```video
-{
-  "title": "Matrix multiplication as composition",
-  "source": "3Blue1Brown, Essence of linear algebra",
-  "youtubeId": "XkY2DOUCWMU",
-  "searchQuery": "3Blue1Brown matrix multiplication as composition essence of linear algebra"
+  "searchQuery": "3Blue1Brown Dot products and duality Chapter 9, Essence of linear algebra",
+  "length": "14:12",
+  "lang": "en",
+  "note": "Bản tiếng Anh của video đầu bài, có thêm phần vì sao phép chiếu và tích vô hướng là một."
 }
 ```
 
 ## Code thực hành
 
-### Tích vô hướng, norm và cosine từ đầu
+Hãy sửa các con số trong từng khối rồi bấm chạy lại. Đó là cách nhanh nhất để công thức ngấm vào đầu.
 
-```python title="Công thức (1), (2), (3) trên bài toán gợi ý phim"
+### Chấm điểm phim
+
+```python title="Tích vô hướng, độ dài và cosine từ đầu"
 import math
 
 import numpy as np
@@ -205,11 +295,11 @@ C: dot =   30, cosine = 0.679
 khớp NumPy: True
 ```
 
-Theo tích vô hướng, phim C đứng đầu. Theo cosine, phim A đứng đầu. Không có cách nào "đúng" tuyệt đối: nếu độ dài của vector mang ý nghĩa, chẳng hạn mức phổ biến của phim, bạn có thể muốn giữ nó lại.
+Theo tích vô hướng thì phim C đứng đầu, theo cosine thì phim A đứng đầu. Không có cách nào "đúng" tuyệt đối. Nếu độ dài mang ý nghĩa, ví dụ phim càng nổi tiếng thì vector càng dài, có thể bạn muốn giữ nó lại.
 
-### Phép chiếu và phần dư vuông góc
+### Phép chiếu
 
-```python title="Công thức (4)"
+```python title="Cái bóng của a trên b, công thức (4)"
 import numpy as np
 
 
@@ -283,7 +373,9 @@ matmul_outer (4, 2) True
 (AB)^T = B^T A^T: True
 ```
 
-### Độ giống nhau giữa mọi cặp mẫu
+Trong code thật bạn chỉ viết `A @ B`. Ba hàm trên để thấy bên trong nó làm gì. Các vòng lặp Python này chậm hơn `@` hàng trăm lần, đúng như bài [NumPy](/lesson/numpy-va-vectorization) đã đo.
+
+### Ai giống ai trong cả bảng
 
 ```python title="Ma trận cosine, đối chiếu với scikit-learn"
 import numpy as np
@@ -318,9 +410,9 @@ khớp sklearn: True
 2 - 2cos: True
 ```
 
-Đường chéo bằng 1 vì mỗi vector cùng hướng với chính nó. Đây là phép kiểm tra nhanh mỗi khi bạn tự viết ma trận độ giống nhau.
+Đường chéo bằng 1 vì vector nào cũng cùng hướng với chính nó. Đây là phép kiểm tra nhanh mỗi khi bạn tự viết ma trận độ giống nhau.
 
-### Đếm phép nhân trước khi chạy
+### Đếm công trước khi chạy
 
 ```python title="Đặt ngoặc ở đâu thì rẻ?"
 import numpy as np
@@ -355,7 +447,7 @@ cùng kết quả: True
 
 ### Dùng `*` khi muốn `@`
 
-Trong NumPy và PyTorch, `*` là nhân từng phần tử, `@` mới là nhân ma trận. Khi cả hai ma trận đều vuông, dùng nhầm vẫn cho ra đúng shape và không có lỗi nào.
+Trong NumPy và PyTorch, `*` nhân từng ô với nhau, còn `@` mới là nhân ma trận. Khi cả hai ma trận đều vuông, dùng nhầm vẫn ra đúng shape và không báo lỗi gì.
 
 ```python title="Đúng shape, sai kết quả"
 import numpy as np
@@ -379,19 +471,19 @@ v @ v.T: 14.0
 tích ngoài: (3, 3)
 ```
 
-Nửa sau là một biến thể của cùng loại lỗi: `v.T` với mảng một chiều vẫn có shape `(3,)`. Muốn có ma trận $(3 \times 3)$, dùng `np.outer(v, v)` hoặc `v[:, None] @ v[None, :]`. Khi viết unit test cho code có ma trận, luôn chọn các chiều **khác nhau** (4, 3, 2 thay vì 3, 3, 3) để lỗi kiểu này lộ ra ngay.
+Nửa sau là một biến thể của cùng loại lỗi: với mảng một chiều, `v.T` vẫn có shape `(3,)`. Muốn có bảng $(3 \times 3)$ thì dùng `np.outer(v, v)`. Khi viết test cho code có ma trận, luôn chọn các chiều **khác nhau**, ví dụ 4, 3, 2 thay vì 3, 3, 3, để lỗi kiểu này lộ ra ngay.
 
 ### Đơn vị đo quyết định ai giống ai
 
-Khách hàng được mô tả bằng tuổi và thu nhập tính bằng đồng: $(25, 20\,000\,000)$. Khi tính khoảng cách hay cosine, thu nhập lớn hơn hàng triệu lần nên tuổi gần như không tồn tại. Đổi thu nhập sang triệu đồng thì danh sách "khách hàng giống nhất" đổi theo, dù không ai thay đổi gì. Hãy chuẩn hóa từng đặc trưng trước, như trong bài [NumPy và vectorization](/lesson/numpy-va-vectorization), và lưu lại các hằng số chuẩn hóa để dùng khi phục vụ.
+Mỗi khách hàng có tuổi và thu nhập tính bằng đồng: $(25;\ 20\,000\,000)$. Khi tính khoảng cách hay cosine, thu nhập lớn gấp gần triệu lần nên tuổi coi như không tồn tại. Đổi sang triệu đồng thì danh sách "khách hàng giống nhất" đổi theo, dù chẳng ai thay đổi gì. Hãy đưa các cột về cùng thang đo trước, như bài tập [chuẩn hóa từng cột](/practice/chuan-hoa-cot), và lưu lại các con số dùng để chuẩn hóa cho lúc phục vụ thật.
 
-### Index dùng tích vô hướng, embedding chưa chuẩn hóa
+### Tìm kiếm bằng tích vô hướng mà quên chuẩn hóa
 
-Nhiều cơ sở dữ liệu vector cho chọn metric là cosine, inner product hoặc L2. Nếu chọn inner product mà embedding chưa có độ dài 1, các vector dài sẽ xuất hiện trong kết quả của mọi truy vấn, đúng kiểu phim C. Triệu chứng là vài tài liệu "nổi tiếng" lặp lại khắp nơi. Kiểm tra bằng cách in vài giá trị `np.linalg.norm(embeddings, axis=1)`, rồi chuẩn hóa **cả** tài liệu lẫn truy vấn bằng cùng một đoạn code.
+**Embedding** là vector do mô hình tạo ra để đại diện cho một văn bản hay tấm ảnh. Kho lưu embedding thường cho chọn cách so: cosine, inner product (chính là tích vô hướng) hoặc L2. Nếu chọn inner product mà embedding chưa có độ dài 1, các vector dài sẽ lọt vào kết quả của mọi câu hỏi, đúng kiểu phim C. Dấu hiệu là vài tài liệu xuất hiện đi xuất hiện lại khắp nơi. In thử `np.linalg.norm(embeddings, axis=1)` là biết.
 
-### Tràn số khi embedding được nén về int8
+### Tràn số khi nén embedding
 
-Embedding nén `int8` tiết kiệm bộ nhớ bốn lần so với `float32`, nhưng tích vô hướng tính thẳng trên `int8` sẽ tràn vì mỗi tích có thể lên tới $127^2 = 16\,129$ trong khi `int8` chỉ chứa tới 127.
+Để tiết kiệm bộ nhớ, người ta nén mỗi số từ 4 byte xuống 1 byte (kiểu `int8`), chỉ chứa được từ $-128$ tới $127$. Tích của hai số như vậy có thể lên tới 16.129, vượt xa sức chứa.
 
 ```python title="Tích vô hướng trên int8"
 import numpy as np
@@ -407,47 +499,49 @@ sai: 48
 đúng: 30000
 ```
 
+Kết quả sai mà không có cảnh báo nào. Nhớ đổi sang kiểu rộng hơn trước khi nhân.
+
 ## Kiểm tra hiểu bài
 
 ```quiz id="kiem-tra"
 [
   {
     "id": "tai-lieu-lap-lai",
-    "prompt": "Hệ thống tìm kiếm ngữ nghĩa trả về cùng ba tài liệu dài cho gần như mọi truy vấn. Index đang dùng inner product. Bạn kiểm tra gì trước?",
+    "prompt": "Trang tìm kiếm của bạn luôn trả về cùng ba tài liệu dài cho gần như mọi câu hỏi. Hệ thống đang so embedding bằng inner product. Kiểm tra gì trước?",
     "options": [
-      { "text": "Norm của các embedding trong index", "explanation": "Đúng. Inner product tỉ lệ với độ dài vector. Nếu ba tài liệu đó có norm lớn bất thường, chúng thắng ở mọi truy vấn cùng phía. Chuẩn hóa về độ dài 1 sẽ loại yếu tố này.", "correct": true },
+      { "text": "Độ dài của các embedding trong kho", "explanation": "Đúng. Tích vô hướng lớn theo độ dài vector. Nếu ba tài liệu đó có vector dài bất thường, chúng thắng ở mọi câu hỏi. Chuẩn hóa về độ dài 1 sẽ loại yếu tố này.", "correct": true },
       { "text": "Số chiều của embedding, vì có thể quá nhỏ", "explanation": "Số chiều nhỏ làm kết quả kém chính xác nói chung, nhưng không giải thích vì sao luôn là đúng ba tài liệu đó." },
-      { "text": "Thứ tự nhân trong `Q @ X.T`", "explanation": "Sai thứ tự sẽ báo lỗi shape hoặc cho điểm vô nghĩa ở mọi nơi, không tạo ra một nhóm nhỏ luôn đứng đầu." },
-      { "text": "Đổi inner product sang khoảng cách L1", "explanation": "Đổi metric trước khi biết nguyên nhân chỉ che triệu chứng, và L1 cũng bị độ dài của vector ảnh hưởng." }
+      { "text": "Thứ tự nhân trong `Q @ X.T`", "explanation": "Sai thứ tự sẽ báo lỗi shape hoặc cho điểm vô nghĩa ở khắp nơi, không tạo ra một nhóm nhỏ luôn đứng đầu." },
+      { "text": "Đổi inner product sang khoảng cách L1", "explanation": "Đổi cách so trước khi biết nguyên nhân chỉ che triệu chứng, và L1 cũng bị độ dài của vector ảnh hưởng." }
     ]
   },
   {
     "id": "xtx-hay-xxt",
     "prompt": "`X` có shape `(10000, 50)`: 10.000 khách hàng, 50 đặc trưng. Bạn muốn biết những **đặc trưng** nào gần như trùng lặp nhau. Sau khi chuẩn hóa từng cột, nên tính gì?",
     "options": [
-      { "text": "`X @ X.T`", "explanation": "Kết quả có shape `(10000, 10000)`: so khách hàng với khách hàng, sai đối tượng và tốn 800 MB ở `float64`." },
-      { "text": "`X.T @ X`", "explanation": "Đúng. Shape `(50, 10000) @ (10000, 50)` cho `(50, 50)`, mỗi ô so một cặp đặc trưng. Sau khi chuẩn hóa cột và chia cho n, đây chính là ma trận tương quan.", "correct": true },
-      { "text": "`X * X`", "explanation": "Đây là bình phương từng phần tử, shape vẫn `(10000, 50)`, không so sánh cặp nào cả." }
+      { "text": "`X @ X.T`", "explanation": "Kết quả có shape `(10000, 10000)`: so khách hàng với khách hàng, sai đối tượng và tốn 800 MB bộ nhớ." },
+      { "text": "`X.T @ X`", "explanation": "Đúng. `(50, 10000) @ (10000, 50)` ra `(50, 50)`, mỗi ô so một cặp đặc trưng. Chuẩn hóa cột rồi chia cho n thì đây chính là bảng tương quan.", "correct": true },
+      { "text": "`X * X`", "explanation": "Đây là bình phương từng ô, shape vẫn `(10000, 50)`, không so sánh cặp nào cả." }
     ]
   },
   {
     "id": "thu-tu-lora",
-    "prompt": "Trong LoRA, đầu ra được cộng thêm `B @ A @ x` với `B`: `(4096, 8)`, `A`: `(8, 4096)`, `x`: `(4096,)`. Đồng nghiệp viết `(B @ A) @ x` và thấy chậm hơn hẳn. Vì sao?",
+    "prompt": "LoRA là cách tinh chỉnh mô hình ngôn ngữ lớn cho rẻ: thay vì sửa một ma trận khổng lồ, người ta cộng thêm phần `B @ A @ x` với hai ma trận mỏng, `B`: `(4096, 8)` và `A`: `(8, 4096)`, còn `x`: `(4096,)`. Đồng nghiệp viết `(B @ A) @ x` và thấy chậm hơn hẳn. Vì sao?",
     "options": [
-      { "text": "Vì hai cách cho kết quả khác nhau nên phải tính lại", "explanation": "Phép nhân ma trận có tính kết hợp, nên hai cách bằng nhau, chỉ lệch ở mức sai số làm tròn." },
-      { "text": "Vì `@` trong Python tính từ phải sang trái", "explanation": "Ngược lại, `@` tính từ trái sang phải. Chính vì thế `B @ A @ x` không ngoặc cũng rơi vào cách chậm." },
-      { "text": "Vì `B @ A` tạo ma trận `(4096, 4096)`, tốn khoảng 134 triệu phép nhân thay vì 65 nghìn", "explanation": "Đúng. `B @ A` tốn 4096·8·4096 phép nhân. Viết `B @ (A @ x)` chỉ tốn 8·4096 + 4096·8 = 65.536 phép và không tạo ma trận lớn.", "correct": true },
-      { "text": "Vì `A` và `B` không vuông nên không chạy song song được", "explanation": "Thư viện BLAS song song hóa ma trận chữ nhật bình thường. Vấn đề là số phép tính và cỡ kết quả trung gian." }
+      { "text": "Vì hai cách cho kết quả khác nhau nên phải tính lại", "explanation": "Đặt ngoặc chỗ nào cũng ra cùng kết quả, theo (6), chỉ lệch ở mức sai số làm tròn." },
+      { "text": "Vì `@` trong Python tính từ phải sang trái", "explanation": "Ngược lại, `@` tính từ trái sang phải. Chính vì thế viết `B @ A @ x` không ngoặc cũng rơi vào cách chậm." },
+      { "text": "Vì `B @ A` tạo ma trận `(4096, 4096)`, tốn khoảng 134 triệu phép nhân thay vì 65 nghìn", "explanation": "Đúng. `B @ A` tốn 4096·8·4096 phép nhân. Viết `B @ (A @ x)` chỉ tốn 8·4096 + 4096·8 = 65.536 phép và không tạo ma trận lớn nào.", "correct": true },
+      { "text": "Vì `A` và `B` không vuông nên không chạy song song được", "explanation": "Thư viện tính toán chạy song song với ma trận chữ nhật bình thường. Vấn đề là số phép tính." }
     ]
   },
   {
     "id": "cosine-am",
     "prompt": "Hai embedding có cosine bằng 0. Kết luận nào chắc chắn đúng?",
     "options": [
-      { "text": "Hai văn bản có nghĩa trái ngược nhau", "explanation": "Hướng ngược nhau ứng với cosine gần -1. Ngay cả khi đó, 'trái nghĩa' vẫn tùy vào cách mô hình được huấn luyện." },
-      { "text": "Hình chiếu của vector này lên phương của vector kia là vector 0", "explanation": "Đúng. Cosine bằng 0 nghĩa là tích vô hướng bằng 0, nên theo công thức (4) hình chiếu của vector này lên vector kia là vector 0.", "correct": true },
-      { "text": "Khoảng cách giữa hai vector là lớn nhất có thể", "explanation": "Với vector dài 1, bình phương khoảng cách bằng 2 khi cosine bằng 0, nhưng lên tới 4 khi cosine bằng -1." },
-      { "text": "Ít nhất một vector là vector 0", "explanation": "Vector 0 làm cosine không xác định (chia cho 0), chứ không phải bằng 0. Hai vector khác 0 mà vuông góc là đủ." }
+      { "text": "Hai văn bản có nghĩa trái ngược nhau", "explanation": "Ngược hướng ứng với cosine gần -1. Ngay cả khi đó, \"trái nghĩa\" vẫn tùy vào cách mô hình được huấn luyện." },
+      { "text": "Cái bóng của vector này trên vector kia là vector 0", "explanation": "Đúng. Cosine bằng 0 thì tích vô hướng bằng 0, nên theo (4) hình chiếu là vector 0.", "correct": true },
+      { "text": "Khoảng cách giữa hai vector là lớn nhất có thể", "explanation": "Với hai vector dài 1, bình phương khoảng cách bằng 2 khi cosine bằng 0, nhưng lên tới 4 khi cosine bằng -1." },
+      { "text": "Ít nhất một vector là vector 0", "explanation": "Vector 0 làm cosine không tính được (chia cho 0), chứ không phải bằng 0. Hai vector khác 0 mà vuông góc là đủ." }
     ]
   }
 ]
@@ -455,9 +549,9 @@ sai: 48
 
 ### Bài tập
 
-Trong một bộ embedding, bạn tìm ra hướng $\mathbf{u}$ thể hiện "độ dài của văn bản", thứ bạn không muốn ảnh hưởng tới tìm kiếm. Viết hàm `remove_direction(X, u)` loại bỏ thành phần dọc theo $\mathbf{u}$ khỏi **mọi hàng** của `X` shape $(n \times d)$, trả về ma trận cùng shape.
+Trong một kho embedding, bạn tìm ra một hướng $\mathbf{u}$ thể hiện "văn bản dài hay ngắn". Bạn không muốn chuyện dài ngắn ảnh hưởng tới tìm kiếm. Viết hàm `remove_direction(X, u)` xóa phần dọc theo $\mathbf{u}$ khỏi **mọi hàng** của `X` shape $(n \times d)$, trả về ma trận cùng shape.
 
-Yêu cầu: không dùng vòng lặp, không tạo ma trận $(d \times d)$, và không giả định $\mathbf{u}$ có độ dài 1.
+Yêu cầu: không dùng vòng lặp, không tạo ma trận $(d \times d)$, và đừng cho rằng $\mathbf{u}$ có độ dài 1.
 
 ````solution title="Lời giải"
 Áp dụng công thức (4) cho từng hàng $\mathbf{x}_i$: trừ đi hình chiếu của nó lên $\mathbf{u}$. Gộp mọi hàng lại, với $\hat{\mathbf{u}} = \mathbf{u} / \lVert \mathbf{u} \rVert_2$:
@@ -502,10 +596,10 @@ làm lại không đổi: True
 Cách khác là nhân với $\mathbf{I} - \hat{\mathbf{u}}\hat{\mathbf{u}}^\top$ shape $(d \times d)$. Kết quả giống hệt, nhưng tốn $n \cdot d^2$ phép nhân thay vì khoảng $2nd$. Đây lại là chuyện đặt ngoặc ở đâu.
 ````
 
-### Mang theo sang bài sau
+Muốn luyện thêm thì có:
 
-- Tích vô hướng bằng hai độ dài nhân với cosine của góc. Muốn chỉ so hướng thì chuẩn hóa trước.
-- Khi nhân ma trận, hai chiều ở giữa phải khớp và biến mất.
-- Đặt ngoặc khác nhau cho cùng kết quả với chi phí có thể chênh hàng trăm lần.
+- [Bộ đề vector và ma trận](/problems/vector-ma-tran): tính tay có đáp án, giải từng bước.
+- [Khoảng cách từng cặp](/practice/khoang-cach-tung-cap) và [cosine từng cặp](/practice/cosine-tung-cap): viết code không dùng vòng lặp.
+- [Sổ tay công thức](/formulas) khi cần tra nhanh.
 
-Bài tiếp theo, [Biến đổi tuyến tính, định thức và eigenvector](/lesson/bien-doi-tuyen-tinh-va-eigenvector), nhìn ma trận như một phép di chuyển cả không gian.
+Bài tiếp theo, [hệ phương trình và hạng](/lesson/he-phuong-trinh-va-hang), dùng ma trận để giải thứ bạn đã làm từ cấp hai, rồi hỏi khi nào thì không giải được.

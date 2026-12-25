@@ -1,8 +1,8 @@
 """Vẽ ba hình minh họa của Module 1 vào public/images/.
 
-- tich-vo-huong.svg (bài 1.1): phép chiếu và dấu của tích vô hướng.
-- gradient-va-duong-dong-muc.svg (bài 1.3): tiếp tuyến và gradient trên đường đồng mức.
-- bayes-tan-suat.svg (bài 1.4): đếm giao dịch thay cho nhân xác suất.
+- tich-vo-huong.svg (bài vector-va-ma-tran): phép chiếu và dấu của tích vô hướng.
+- gradient-va-duong-dong-muc.svg (bài dao-ham-gradient-chain-rule): tiếp tuyến và gradient trên đường đồng mức.
+- bayes-tan-suat.svg (bài xac-suat-va-bayes): đếm giao dịch thay cho nhân xác suất.
 
 Chạy từ thư mục gốc: python scripts/figures/module_1.py
 """

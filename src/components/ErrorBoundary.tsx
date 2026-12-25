@@ -2,6 +2,8 @@ import { Component, type ReactNode } from 'react'
 
 interface Props {
   message: string
+  /** Có thì hiện thêm nút thử lại, dựng lại phần này mà không tải lại cả trang. */
+  onRetry?: () => void
   children: ReactNode
 }
 
@@ -18,9 +20,23 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
     return (
       <div role="alert" className="rounded-md border border-bad p-4 font-sans text-sm">
         <p>{this.props.message}</p>
-        <button type="button" className="btn mt-3" onClick={() => location.reload()}>
-          Tải lại trang
-        </button>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {this.props.onRetry && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                this.props.onRetry?.()
+                this.setState({ failed: false })
+              }}
+            >
+              Thử lại
+            </button>
+          )}
+          <button type="button" className="btn" onClick={() => location.reload()}>
+            Tải lại trang
+          </button>
+        </div>
       </div>
     )
   }

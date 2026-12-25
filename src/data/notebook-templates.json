@@ -1,0 +1,55 @@
+[
+  {
+    "id": "trong",
+    "title": "Notebook trống",
+    "description": "Một ô code để bắt đầu viết ngay.",
+    "cells": [{ "type": "code", "source": "" }]
+  },
+  {
+    "id": "lam-quen",
+    "title": "Làm quen với notebook",
+    "description": "Năm phút tập chạy ô, giữ biến giữa các ô và đọc lỗi.",
+    "cells": [
+      { "type": "markdown", "source": "# Làm quen với notebook\n\nNotebook là một trang gồm nhiều **ô**. Ô chữ như ô này để ghi chép, ô code ở dưới để chạy Python. Bấm vào ô code rồi nhấn **Shift + Enter** để chạy và nhảy sang ô kế tiếp." },
+      { "type": "code", "source": "ten = \"bạn\"\nprint(\"Chào\", ten)" },
+      { "type": "markdown", "source": "Biến tạo ở ô trên vẫn dùng được ở ô dưới. Dòng cuối cùng của ô nếu là một giá trị thì tự hiện ra, không cần `print`." },
+      { "type": "code", "source": "diem = [7, 8.5, 6, 9]\nsum(diem) / len(diem)" },
+      { "type": "markdown", "source": "Ô dưới cố tình có lỗi. Chạy thử, đọc phần giải thích, rồi sửa cho đúng." },
+      { "type": "code", "source": "tuoi = \"20\"\ntuoi + 1" },
+      { "type": "markdown", "source": "Vẽ hình cũng được. Lần đầu dùng thư viện nào thì phải chờ tải vài giây." },
+      { "type": "code", "source": "import matplotlib.pyplot as plt\n\nplt.plot([1, 2, 3, 4], [1, 4, 9, 16], marker=\"o\")\nplt.title(\"y = x bình phương\")\nplt.show()" }
+    ]
+  },
+  {
+    "id": "ve-ham",
+    "title": "Vẽ đồ thị hàm số",
+    "description": "Khung sẵn để vẽ một hàm và đạo hàm của nó.",
+    "cells": [
+      { "type": "code", "source": "import numpy as np\nimport matplotlib.pyplot as plt\n\ndef f(x):\n    return x**3 - 3 * x\n\ndef dao_ham(x, h=1e-5):\n    return (f(x + h) - f(x - h)) / (2 * h)\n\nx = np.linspace(-2.5, 2.5, 200)\nplt.plot(x, f(x), label=\"f(x)\")\nplt.plot(x, dao_ham(x), \"--\", label=\"f'(x)\")\nplt.axhline(0, color=\"gray\", linewidth=0.8)\nplt.legend()\nplt.show()" },
+      { "type": "markdown", "source": "Nhìn hình: $f'(x) = 0$ ở đâu thì $f(x)$ đang ở đỉnh hoặc đáy. Đổi công thức trong hàm `f` rồi chạy lại." }
+    ]
+  },
+  {
+    "id": "csv",
+    "title": "Khám phá một file CSV",
+    "description": "Đọc bảng dữ liệu, xem thống kê và vẽ biểu đồ. Thay bằng file của bạn được.",
+    "cells": [
+      { "type": "markdown", "source": "# Khám phá dữ liệu\n\nĐổi tên file ở dòng `read_csv` thành file của bạn, sau khi bấm **Thêm file** ở thanh công cụ." },
+      { "type": "code", "source": "import pandas as pd\n\ndf = pd.read_csv(\"data/nha-tro.csv\")\ndf.head()" },
+      { "type": "code", "source": "df.describe()" },
+      { "type": "code", "source": "df.isna().sum()" },
+      { "type": "code", "source": "import matplotlib.pyplot as plt\n\ndf.hist(figsize=(9, 6), bins=20)\nplt.tight_layout()\nplt.show()" }
+    ]
+  },
+  {
+    "id": "mo-hinh",
+    "title": "Huấn luyện mô hình đầu tiên",
+    "description": "Chia dữ liệu, huấn luyện, chấm điểm bằng scikit-learn.",
+    "cells": [
+      { "type": "code", "source": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_breast_cancer(return_X_y=True, as_frame=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=0, stratify=y\n)\nX_train.shape, X_test.shape" },
+      { "type": "code", "source": "from sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nmodel = make_pipeline(StandardScaler(), LogisticRegression())\nmodel.fit(X_train, y_train)\nmodel.score(X_test, y_test)" },
+      { "type": "code", "source": "from sklearn.metrics import classification_report\n\nprint(classification_report(y_test, model.predict(X_test)))" },
+      { "type": "markdown", "source": "Thử thay `LogisticRegression` bằng `RandomForestClassifier` hoặc `KNeighborsClassifier` rồi so điểm." }
+    ]
+  }
+]

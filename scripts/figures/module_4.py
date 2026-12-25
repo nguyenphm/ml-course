@@ -1,9 +1,9 @@
 """Vẽ bốn hình minh họa của Module 4 vào public/images/.
 
-- causal-mask-va-scaling.svg (bài 4.1): trọng số sau causal mask, softmax bão hòa.
-- khoi-transformer-va-vi-tri.svg (bài 4.2): khối pre-norm, positional encoding sin và cos.
-- ba-giai-doan-va-temperature.svg (bài 4.3): ba giai đoạn huấn luyện, temperature.
-- rag-va-vong-lap-agent.svg (bài 4.4): hai luồng của RAG và vòng lặp agent.
+- causal-mask-va-scaling.svg (bài self-attention): trọng số sau causal mask, softmax bão hòa.
+- khoi-transformer-va-vi-tri.svg (bài kien-truc-transformer): khối pre-norm, positional encoding sin và cos.
+- ba-giai-doan-va-temperature.svg (bài llm-va-fine-tuning): ba giai đoạn huấn luyện, temperature.
+- rag-va-vong-lap-agent.svg (bài rag-va-ai-agent): hai luồng của RAG và vòng lặp agent.
 
 Chạy từ thư mục gốc: python scripts/figures/module_4.py
 """

@@ -1,141 +1,188 @@
 ## Trực giác
 
-Hai sinh viên ôn thi bằng cùng một bộ 200 câu hỏi cũ. An học thuộc lòng đáp án từng câu. Bình làm bài, sai khoảng 10%, nhưng hiểu cách giải. Kiểm tra lại trên đúng 200 câu đó, An được 100 điểm, Bình được 90. Đến kỳ thi thật với câu hỏi mới, An đoán bừa còn Bình vẫn được gần 90.
+Hai bạn ôn thi bằng cùng một bộ 200 câu hỏi cũ. An học thuộc đáp án từng câu. Bình thì ngồi giải, sai khoảng 10%, nhưng hiểu cách làm. Kiểm tra lại bằng đúng 200 câu đó, An được 100 điểm, Bình được 90. Đến ngày thi thật với câu hỏi mới, An khoanh bừa, còn Bình vẫn được gần 90.
 
-Mô hình ML cũng vậy. Một mô hình đủ linh hoạt có thể nhớ từng mẫu huấn luyện, kể cả phần nhiễu, và cho loss gần bằng 0 mà không học được quy luật nào. Hiện tượng này gọi là **overfitting** (quá khớp). Ngược lại, mô hình quá đơn giản không nắm được cả quy luật rõ ràng thì gọi là **underfitting** (chưa khớp).
+Mô hình cũng có thể giống An hoặc giống Bình:
 
-Từ câu chuyện này có hai câu hỏi, và bài học này trả lời cả hai:
+- **Overfitting** (học vẹt, sách hay gọi là quá khớp): nhớ từng mẫu đã học, kể cả phần may rủi trong đó. Gặp dữ liệu mới là hỏng.
+- **Underfitting** (học chưa tới, chưa khớp): mô hình quá đơn giản, ngay cả câu đã ôn cũng làm sai.
 
-1. **Đo thế nào cho đúng?** Không bao giờ chấm điểm bằng câu hỏi đã dùng để học. Nghe hiển nhiên, nhưng trong thực tế thông tin từ tập kiểm tra rò rỉ vào mô hình qua rất nhiều con đường khó thấy.
-2. **Đo cái gì?** Giả sử cứ 100 giao dịch có 1 giao dịch gian lận. Một "mô hình" luôn trả lời "không gian lận" đạt độ chính xác 99% và hoàn toàn vô dụng. Con số 99% đúng, nhưng ta đã hỏi sai câu hỏi.
+Bài này trả lời ba câu hỏi:
 
-Phần giữa bài là công cụ để can thiệp khi mô hình học thuộc: **regularization**.
+1. **Làm sao biết mô hình học thật hay học vẹt?** Phải chấm bằng câu hỏi nó chưa thấy bao giờ. Nghe hiển nhiên, nhưng "lộ đề" xảy ra theo rất nhiều cách khó nhận ra.
+2. **Học vẹt thì chữa thế nào?**
+3. **Chấm bằng con số nào?** Cứ 100 giao dịch thẻ có 1 giao dịch gian lận. Một "mô hình" luôn trả lời "không gian lận" sẽ đúng 99% và vô dụng hoàn toàn.
+
+```video
+{
+  "title": "Overfitting và Underfitting | Regularization và cross-validation | machine learning cơ bản",
+  "source": "Son Nguyen",
+  "youtubeId": "7RyyAv9mSNs",
+  "searchQuery": "Son Nguyen Overfitting và Underfitting Regularization và cross-validation machine learning cơ bản",
+  "length": "11:50",
+  "lang": "vi",
+  "note": "Học vẹt, học chưa tới, regularization và cross-validation, gói gọn trong 12 phút tiếng Việt."
+}
+```
 
 ## Nền tảng toán học
 
-### Sai số trên dữ liệu mới
+### Giấu bớt đề thi
 
-Thứ ta thật sự quan tâm là loss trung bình trên mọi dữ liệu mà mô hình sẽ gặp, gọi là **generalization error** (sai số tổng quát hóa). Ta không tính được nó, chỉ ước lượng được bằng một tập mẫu mà mô hình chưa từng thấy. Loss trên tập train không dùng được cho việc này, vì tham số đã được chọn chính để làm nó nhỏ.
+Trước khi huấn luyện, hãy cất đi một phần dữ liệu để dành chấm điểm. Thường người ta chia làm ba:
 
-Cách làm chuẩn là chia dữ liệu thành ba phần, mỗi phần một nhiệm vụ:
+| Phần | Giống như | Dùng để | Được xem mấy lần |
+|---|---|---|---|
+| **Train** | bài tập có đáp án | học trọng số | thoải mái |
+| **Validation** | đề thi thử | so các mô hình, chọn thiết lập | nhiều lần |
+| **Test** | đề thi thật | báo cáo con số cuối cùng | một lần |
 
-| Tập | Dùng để | Được nhìn bao nhiêu lần |
-|---|---|---|
-| Train | Học tham số (trọng số) | Thoải mái |
-| Validation | Chọn siêu tham số, chọn mô hình, chọn ngưỡng | Nhiều lần, có kiểm soát |
-| Test | Báo cáo con số cuối cùng | Một lần |
+Tỉ lệ hay gặp là 60/20/20 hoặc 80/10/10. Những thứ bạn phải chọn trước khi huấn luyện, như bậc của đa thức, gọi là **siêu tham số** (hyperparameter). Chúng được chọn nhờ validation.
+
+### Chẩn bệnh từ hai con số
+
+| Loss trên train | Loss trên validation | Bệnh | Nên thử trước |
+|---|---|---|---|
+| Cao | Cao, gần bằng train | Học chưa tới | Thêm đặc trưng, mô hình mạnh hơn |
+| Thấp | Cao hơn hẳn | Học vẹt | Thêm dữ liệu, regularization, mô hình đơn giản hơn |
+| Thấp | Thấp | Khỏe | Tìm xem có lộ đề không, rồi hãy ăn mừng |
+
+Đừng bỏ qua bước này. Rất nhiều người đi gán nhãn thêm dữ liệu cho một mô hình học chưa tới, và chẳng được gì.
 
 ### Bias và variance
 
-Giả sử nhãn sinh ra từ $y = f(x) + \varepsilon$, với nhiễu $\varepsilon$ có trung bình 0 và phương sai $\sigma^2$. Gọi $\hat{f}_{\mathcal{D}}$ là mô hình học được từ tập train $\mathcal{D}$. Nếu lấy tập train khác, ta được mô hình khác. Lấy trung bình trên mọi tập train có thể có, sai số tại một điểm $x$ tách thành ba phần:
+Tưởng tượng 500 người, mỗi người tự đi thu thập một bộ dữ liệu nhỏ rồi huấn luyện cùng một loại mô hình. Ta có 500 mô hình hơi khác nhau. Hãy hỏi hai câu:
+
+- Lấy trung bình 500 dự đoán thì có trúng sự thật không? Độ lệch còn lại là **bias** (độ chệch).
+- 500 dự đoán có khác nhau nhiều không? Mức dao động đó là **variance** (phương sai).
+
+Dùng đường thẳng để đoán một quy luật cong thì ai cũng sai giống nhau: bias lớn. Dùng đa thức bậc rất cao thì mỗi người ra một đường ngoằn ngoèo khác nhau: variance lớn.
+
+Viết thành công thức: nhãn là quy luật thật cộng nhiễu, $y = f(x) + \varepsilon$. Nhiễu $\varepsilon$ (đọc "ép-xi-lon") có trung bình 0 và phương sai $\sigma^2$. Gọi $\hat{f}(x)$ là dự đoán của một người, $\bar{f}(x)$ là trung bình dự đoán của mọi người. Sai số tách đúng thành ba phần:
 
 $$
-\mathbb{E}\bigl[(y - \hat{f}_{\mathcal{D}}(x))^2\bigr]
-= \underbrace{\bigl(\mathbb{E}[\hat{f}_{\mathcal{D}}(x)] - f(x)\bigr)^2}_{\text{bias}^2}
-+ \underbrace{\operatorname{Var}\bigl(\hat{f}_{\mathcal{D}}(x)\bigr)}_{\text{variance}}
+\mathbb{E}\bigl[(y - \hat{f}(x))^2\bigr]
+= \bigl(\bar{f}(x) - f(x)\bigr)^2
++ \mathbb{E}\bigl[(\hat{f}(x) - \bar{f}(x))^2\bigr]
 + \sigma^2
 \tag{1}
 $$
 
-- Mọi đại lượng đều là vô hướng, xét tại một điểm $x$ cố định.
-- **Bias** (độ chệch): trung bình các mô hình lệch khỏi sự thật bao nhiêu. Mô hình quá cứng có bias lớn.
-- **Variance** (phương sai): mô hình thay đổi bao nhiêu khi đổi tập train. Mô hình quá linh hoạt có variance lớn.
-- $\sigma^2$: nhiễu của chính dữ liệu, không mô hình nào giảm được.
+- Phần đầu là bias bình phương, phần giữa là variance.
+- $\sigma^2$ là nhiễu của chính dữ liệu, không mô hình nào giảm được.
+- Mọi đại lượng đều là một con số, xét tại một điểm $x$.
 
-Tăng độ phức tạp thường làm bias giảm và variance tăng. Điểm tốt nhất nằm ở giữa. Bảng dưới là cách chẩn đoán từ hai con số mà bạn đo được:
+Vì sao tách được như vậy? Viết $y - \hat{f} = \varepsilon + (f - \bar{f}) + (\bar{f} - \hat{f})$ rồi bình phương. Ba bình phương cho đúng ba phần ở trên. Các tích chéo đều có trung bình 0, vì $\varepsilon$ và $\bar{f} - \hat{f}$ có trung bình 0 và độc lập với nhau, còn $f - \bar{f}$ chỉ là một hằng số.
 
-| Train loss | Validation loss | Chẩn đoán | Thử trước |
-|---|---|---|---|
-| Cao | Cao, gần bằng train | Bias lớn, underfitting | Thêm đặc trưng, mô hình mạnh hơn, giảm regularization |
-| Thấp | Cao hơn hẳn train | Variance lớn, overfitting | Thêm dữ liệu, tăng regularization, mô hình đơn giản hơn |
-| Thấp | Thấp | Ổn | Kiểm tra leakage trước khi ăn mừng |
+Mô hình càng linh hoạt thì bias càng giảm và variance càng tăng. Điểm tốt nhất thường nằm ở giữa.
 
-### Regularization L2 và L1
+### Regularization: đánh thuế trọng số lớn
 
-Ý tưởng: cộng vào loss một khoản phạt cho trọng số lớn, buộc mô hình chỉ dùng trọng số lớn khi dữ liệu thật sự ủng hộ.
+Đường cong ngoằn ngoèo cần những trọng số rất lớn, cái âm cái dương triệt tiêu nhau. Vậy hãy thu "thuế" trên trọng số. Chỉ khi dữ liệu thật sự ủng hộ, mô hình mới chịu trả thuế cho một trọng số lớn:
 
 $$
 \begin{aligned}
-\mathcal{L}_{\text{reg}}(\mathbf{w}) &= \mathcal{L}(\mathbf{w}) + \lambda\, \Omega(\mathbf{w}) \\
-\Omega_{2}(\mathbf{w}) &= \frac{1}{2}\lVert \mathbf{w} \rVert_2^2,
+\mathcal{L}_{\mathrm{reg}}(\mathbf{w}) &= \mathcal{L}(\mathbf{w}) + \lambda\, \Omega(\mathbf{w}) \\
+\Omega_{2}(\mathbf{w}) &= \tfrac{1}{2}\lVert \mathbf{w} \rVert_2^2,
 \qquad
-\Omega_{1}(\mathbf{w}) = \lVert \mathbf{w} \rVert_1 = \sum_{j=1}^{d} \lvert w_j \rvert
+\Omega_{1}(\mathbf{w}) = \sum_{j=1}^{d} \lvert w_j \rvert
 \end{aligned}
 \tag{2}
 $$
 
-- $\mathbf{w}$: $(d)$. $\lambda \ge 0$: độ mạnh, vô hướng. Không phạt bias $b$, vì nó chỉ dịch mức chung chứ không làm mô hình phức tạp hơn.
-- L2 là **ridge**, L1 là **lasso**. [Bài MLE và MAP](/lesson/uoc-luong-mle-va-map) đã cho thấy chúng ứng với prior Gauss và prior Laplace.
+- $\mathbf{w}$: $(d)$. $\Omega$ (đọc "ô-mê-ga"): khoản thuế, một con số.
+- $\lambda \ge 0$ (đọc "lam-đa"): thuế suất. Bằng 0 là không phạt, càng lớn thì trọng số càng nhỏ.
+- $\Omega_2$ là **L2**, còn gọi là **ridge**. $\Omega_1$ là **L1**, còn gọi là **lasso**. [Bài MLE và MAP](/lesson/uoc-luong-mle-va-map) đã giải thích chúng từ đâu ra.
+- Không phạt hệ số tự do $b$, vì nó chỉ nâng hạ cả đường chứ không làm đường cong thêm.
 
-Điểm khác nhau quan trọng nhất: L1 cho ra nhiều trọng số **đúng bằng 0**, L2 thì không. Để thấy vì sao, xét trường hợp đơn giản nhất với một trọng số và loss $\frac{1}{2}(w - a)^2$, trong đó $a$ là nghiệm khi không phạt:
+Hai loại thuế cho kết quả rất khác. Xét một trọng số mà nếu không phạt thì bằng $a$:
 
 $$
-w_{\text{L2}} = \frac{a}{1 + \lambda},
+w_{\mathrm{L2}} = \frac{a}{1 + \lambda},
 \qquad
-w_{\text{L1}} = S(a, \lambda) = \operatorname{sign}(a)\,\max(\lvert a \rvert - \lambda,\ 0)
+w_{\mathrm{L1}} = S(a, \lambda) = \operatorname{sign}(a)\,\max(\lvert a \rvert - \lambda,\ 0)
 \tag{3}
 $$
 
-L2 **nhân** với một thừa số nhỏ hơn 1, nên $w$ nhỏ đi nhưng không bao giờ chạm 0. L1 **trừ** đi một lượng cố định $\lambda$, nên trọng số nào có $\lvert a \rvert \le \lambda$ sẽ bị đưa hẳn về 0. Hàm $S$ gọi là **soft-thresholding**. Vì vậy L1 còn được dùng để chọn đặc trưng.
+Thử với $\lambda = 0{,}5$:
 
-### Cross-validation
+| Trọng số khi không phạt | 3 | 1 | 0,4 |
+|---|---|---|---|
+| Sau L2 | 2 | 0,67 | 0,27 |
+| Sau L1 | 2,5 | 0,5 | **0** |
 
-Với vài trăm mẫu, một tập validation 50 mẫu cho con số rất nhiễu. **K-fold cross-validation** chia dữ liệu thành $K$ phần bằng nhau (fold). Lần lượt mỗi phần làm validation một lần, $K - 1$ phần còn lại để huấn luyện:
+L2 *chia* cho một số nên trọng số nhỏ đi mà không bao giờ hết hẳn. L1 *trừ* một lượng cố định nên trọng số yếu về thẳng 0. Vì vậy L1 còn được dùng để **chọn đặc trưng**: cột nào có trọng số 0 thì bỏ luôn.
+
+### Cross-validation: luân phiên ra đề
+
+Có 300 mẫu mà chỉ giấu 50 mẫu để chấm thì điểm rất may rủi. **K-fold cross-validation** chia dữ liệu thành $K$ phần bằng nhau. Lần lượt mỗi phần làm đề thi một lần, các phần còn lại để học:
 
 $$
-\text{CV} = \frac{1}{K}\sum_{k=1}^{K} m_k
+\mathrm{CV} = \frac{1}{K}\sum_{k=1}^{K} m_k
 \tag{4}
 $$
 
-- $m_k$: điểm số đo trên fold $k$ của mô hình huấn luyện **không có** fold $k$, vô hướng.
+- $m_k$: điểm của lần chấm bằng phần thứ $k$, một con số. Thường chọn $K = 5$ hoặc $10$.
 
-Mọi mẫu đều được dùng để đánh giá đúng một lần. Giá phải trả là huấn luyện $K$ lần, thường $K = 5$ hoặc $10$. Hãy báo cáo cả độ lệch chuẩn của các $m_k$: chênh 0,5% giữa hai mô hình không có nghĩa gì khi các fold dao động 2%. Nếu lớp mất cân bằng, dùng **stratified** K-fold để mỗi fold giữ nguyên tỉ lệ lớp.
+Mọi mẫu đều được làm đề thi đúng một lần. Đổi lại, phải huấn luyện $K$ lần. Hãy ghi cả độ lệch chuẩn của các $m_k$: hai mô hình hơn kém nhau 0,5% chẳng nói lên gì khi các lần chấm dao động 2%. Nếu một lớp rất hiếm, dùng **stratified** K-fold để phần nào cũng giữ đúng tỉ lệ các lớp.
 
-### Confusion matrix, precision và recall
+### Bốn ô của một dự đoán
 
-Với bài toán hai lớp, mỗi dự đoán rơi vào một trong bốn ô. Ví dụ 10.000 giao dịch, trong đó 100 gian lận:
+Với câu hỏi có/không, mỗi dự đoán rơi vào một trong bốn ô. Bảng này tên là **confusion matrix**. Ví dụ 10.000 giao dịch, trong đó 100 là gian lận:
 
-| | Đoán gian lận | Đoán bình thường |
+| | Mô hình báo gian lận | Mô hình cho qua |
 |---|---|---|
-| **Thật sự gian lận** | TP = 80 | FN = 20 |
-| **Thật sự bình thường** | FP = 300 | TN = 9.600 |
+| **Thật sự gian lận** | TP = 80 (bắt đúng) | FN = 20 (bỏ sót) |
+| **Thật sự bình thường** | FP = 300 (báo nhầm) | TN = 9.600 (đúng là bình thường) |
 
-Accuracy là $(80 + 9600)/10000 = 96.8\%$, **thấp hơn** con số 99% của mô hình luôn đoán "bình thường". Hai chỉ số sau mới nói lên giá trị thật:
+**Accuracy** (tỉ lệ đoán đúng) là $(80 + 9600)/10000 = 96{,}8\%$, *thấp hơn* cả mô hình luôn nói "bình thường". Hai con số sau mới cho thấy giá trị thật:
 
 $$
 \begin{aligned}
-\text{precision} &= \frac{TP}{TP + FP} = \frac{80}{380} \approx 0.21 \\
-\text{recall} &= \frac{TP}{TP + FN} = \frac{80}{100} = 0.80
+\text{precision} &= \frac{TP}{TP + FP} = \frac{80}{380} \approx 0{,}21 \\[0.9em]
+\text{recall} &= \frac{TP}{TP + FN} = \frac{80}{100} = 0{,}8
 \end{aligned}
 \tag{5}
 $$
 
-- **Precision:** trong số bị báo động, bao nhiêu phần là thật. Precision thấp thì đội kiểm tra mất công vô ích.
-- **Recall:** trong số gian lận thật, bắt được bao nhiêu phần. Recall thấp thì mất tiền.
+- **Precision:** trong số bị báo động, bao nhiêu phần là thật. Thấp thì đội kiểm tra mệt vô ích.
+- **Recall:** trong số gian lận thật, bắt được bao nhiêu phần. Thấp thì mất tiền.
 
-Hai chỉ số kéo ngược nhau: hạ ngưỡng thì recall tăng, precision thường giảm. **F1** là trung bình điều hòa của chúng, $F_1 = \frac{2PR}{P + R}$, chỉ cao khi cả hai cùng cao. Ở ví dụ này $F_1 \approx 0.33$.
+Hai con số này kéo ngược nhau: báo động dễ dãi hơn thì recall tăng, precision thường giảm. **F1** gộp chúng lại, $F_1 = \frac{2PR}{P + R}$ với $P$ là precision, $R$ là recall. Nó chỉ cao khi cả hai cùng cao. Ở đây $F_1 \approx 0{,}33$.
 
-### ROC-AUC
+```video
+{
+  "title": "Máy Học Ứng Dụng - Bài 7. Đánh Giá Mô Hình Máy Học Phân Loại (Precision - Recall - F1 Score)",
+  "source": "OVNE-Giáo Dục Việt",
+  "youtubeId": "AfBfJ2imgOE",
+  "searchQuery": "OVNE-Giáo Dục Việt Máy Học Ứng Dụng - Bài 7. Đánh Giá Mô Hình Máy Học Phân Loại (Precision - Recall - F1 Score)",
+  "length": "25:39",
+  "lang": "vi",
+  "note": "Precision, recall và F1 với ví dụ tính tay, rất kỹ và dễ theo."
+}
+```
 
-Mô hình trả về điểm số, và mỗi ngưỡng cho một confusion matrix khác nhau. **Đường ROC** vẽ mọi ngưỡng cùng lúc, với trục tung là $\text{TPR} = \text{recall}$ và trục hoành là $\text{FPR} = \frac{FP}{FP + TN}$. Diện tích dưới đường này, **ROC-AUC**, có cách hiểu rất đẹp:
+### ROC-AUC: chấm khả năng xếp hạng
+
+Mô hình trả về điểm số, còn ngưỡng báo động là do ta chọn. Mỗi ngưỡng cho một bảng bốn ô khác nhau. **Đường ROC** vẽ hết mọi ngưỡng: trục dọc là TPR (chính là recall), trục ngang là $\mathrm{FPR} = \frac{FP}{FP + TN}$, tức tỉ lệ người bình thường bị báo nhầm. Diện tích dưới đường này gọi là **AUC**, và nó có một ý nghĩa rất dễ nhớ:
 
 $$
-\text{AUC} = P(s^{+} > s^{-}) + \tfrac{1}{2} P(s^{+} = s^{-})
+\mathrm{AUC} = P(s^{+} > s^{-}) + \tfrac{1}{2} P(s^{+} = s^{-})
 \tag{6}
 $$
 
-- $s^{+}, s^{-}$: điểm của một mẫu dương và một mẫu âm chọn ngẫu nhiên, vô hướng.
+- $s^{+}$: điểm của một mẫu gian lận bất kỳ. $s^{-}$: điểm của một mẫu bình thường bất kỳ. Mỗi cái là một con số.
 
-AUC bằng 0,5 là xếp hạng ngẫu nhiên, bằng 1 là mọi mẫu dương đứng trên mọi mẫu âm. AUC chỉ phụ thuộc **thứ tự**, nên không cho biết xác suất có đáng tin hay không.
+Bốc ngẫu nhiên một mẫu gian lận và một mẫu bình thường, AUC là xác suất mẫu gian lận có điểm cao hơn. Bằng 0,5 là xếp hạng bừa, bằng 1 là xếp hạng hoàn hảo.
 
-Khi lớp dương rất hiếm, AUC dễ gây ảo tưởng, vì FPR chia cho số mẫu âm khổng lồ. Gọi $\pi$ là tỉ lệ mẫu dương, từ (5) ta có
+Nhưng khi lớp cần tìm rất hiếm, AUC dễ làm ta tưởng bở. Gọi $\pi$ (đọc "pi") là tỉ lệ gian lận ngoài đời. Từ (5) suy ra:
 
 $$
-\text{precision} = \frac{\text{TPR}\cdot\pi}{\text{TPR}\cdot\pi + \text{FPR}\cdot(1 - \pi)}
+\text{precision} = \frac{\mathrm{TPR}\cdot\pi}{\mathrm{TPR}\cdot\pi + \mathrm{FPR}\cdot(1 - \pi)}
 \tag{7}
 $$
 
-Cùng TPR 0,8 và FPR 0,05: khi $\pi = 50\%$ precision là 94%, khi $\pi = 1\%$ chỉ còn 14%. Đây chính là định lý Bayes với base rate thấp. Với dữ liệu mất cân bằng, hãy xem thêm **đường precision-recall** và diện tích của nó, gọi là **average precision** (AP).
+Cùng một mô hình có TPR 0,8 và FPR 0,05: khi gian lận chiếm 50%, precision là 94%. Khi gian lận chiếm 1%, precision chỉ còn 14%. Đây chính là câu chuyện xét nghiệm bệnh hiếm ở [bài Bayes](/lesson/xac-suat-va-bayes). Vì vậy, với lớp hiếm hãy nhìn thêm **đường precision-recall** và diện tích của nó, gọi là **average precision** (AP).
 
 ## Trực quan hóa và video
 
@@ -143,26 +190,39 @@ Cùng TPR 0,8 và FPR 0,05: khi $\pi = 50\%$ precision là 94%, khi $\pi = 1\%$ 
 decision-boundary
 ```
 
-Mô phỏng này là [hồi quy logistic](/lesson/hoi-quy-logistic-va-cross-entropy) trên các đặc trưng đa thức của hai tọa độ. Điểm đặc là train, điểm rỗng là validation.
+Mô phỏng này là [hồi quy logistic](/lesson/hoi-quy-logistic-va-cross-entropy) với các đặc trưng đa thức của hai tọa độ. Chấm đặc là train, chấm rỗng là validation.
 
 **Thử làm gì với visualizer này?**
 
-1. Bấm lần lượt **Underfitting**, **Vừa đủ**, **Overfitting** và đọc hai loss. Bạn sẽ thấy train loss giảm đều, từ khoảng 0,67 xuống 0,19 rồi 0,014. Validation loss thì giảm từ 0,71 xuống 0,13 rồi vọt lên 1,9. Nhìn ranh giới ở trường hợp cuối: nó uốn theo từng điểm lẻ.
-2. Bấm **Bậc cao nhưng có L2**. Mô hình vẫn có 45 trọng số như trường hợp overfitting, nhưng $\lambda = 10^{-2}$ kéo validation loss từ 1,9 xuống khoảng 0,27. Chuyển biểu đồ sang **Hệ số λ** và kéo $\lambda$ từ nhỏ tới lớn: đường validation có hình chữ U, đường train chỉ đi lên.
-3. Chọn bộ dữ liệu **Moons**, đặt $\lambda = 10^{-3}$ và tăng bậc từ 1. Loss gần như không đổi từ bậc 1 sang bậc 2, rồi giảm mạnh ở bậc 3. Từ bậc 3 trở đi, tăng thêm bậc gần như không giúp gì. Nếu phải chọn một bậc để triển khai, bạn chọn bậc nào?
+1. Bấm lần lượt **Underfitting**, **Vừa đủ**, **Overfitting** và đọc hai loss. Train loss giảm đều, từ khoảng 0,67 xuống 0,19 rồi 0,014. Validation loss thì giảm từ 0,71 xuống 0,13 rồi vọt lên 1,9. Nhìn ranh giới ở trường hợp cuối: nó uốn éo theo từng chấm lẻ.
+2. Bấm **Bậc cao nhưng có L2**. Mô hình vẫn có 45 tham số (44 trọng số và 1 hệ số tự do) như lúc học vẹt, nhưng $\lambda = 10^{-2}$ kéo validation loss từ 1,9 xuống khoảng 0,27. Chuyển biểu đồ sang **Hệ số λ** rồi kéo $\lambda$ từ nhỏ tới lớn: đường validation có hình chữ U, đường train chỉ đi lên.
+3. Chọn bộ dữ liệu **Moons**, đặt $\lambda = 10^{-3}$ và tăng bậc từ 1. Loss gần như không đổi từ bậc 1 sang bậc 2, giảm mạnh ở bậc 3, rồi gần như đứng yên. Nếu phải chọn một bậc để dùng thật, bạn chọn bậc nào?
 
 ![Hai biểu đồ của cùng một mô hình trên dữ liệu có 50% và 1% mẫu dương. Trái: hai đường ROC gần trùng nhau. Phải: đường precision-recall của dữ liệu 1% nằm thấp hơn hẳn.](/images/roc-va-precision-recall.svg)
 
-Hình trên dùng cùng một phân phối điểm số, chỉ đổi tỉ lệ mẫu dương. ROC gần như không nhận ra khác biệt. Đường precision-recall thì cho thấy ngay rằng bài toán 1% khó dùng hơn nhiều.
+Hai đường trong hình đến từ cùng một mô hình, chỉ đổi tỉ lệ mẫu cần tìm. ROC gần như không nhận ra khác biệt. Đường precision-recall thì cho thấy ngay rằng trường hợp 1% khó dùng hơn nhiều.
 
-### Video tham khảo
+```video
+{
+  "title": "Máy Học Ứng Dụng - Bài 8. Phép Đánh Giá ROC-AUC - Khái Niệm Ngưỡng Xác Suất",
+  "source": "OVNE-Giáo Dục Việt",
+  "youtubeId": "MPIwEPFGaOw",
+  "searchQuery": "OVNE-Giáo Dục Việt Máy Học Ứng Dụng - Bài 8. Phép Đánh Giá ROC-AUC - Khái Niệm Ngưỡng Xác Suất",
+  "length": "24:11",
+  "lang": "vi",
+  "note": "ROC-AUC và ý nghĩa của ngưỡng xác suất, giảng bằng tiếng Việt."
+}
+```
 
 ```video
 {
   "title": "Machine Learning Fundamentals: Bias and Variance",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "EuBBz3bI-aA",
-  "searchQuery": "StatQuest Machine Learning Fundamentals Bias and Variance"
+  "searchQuery": "StatQuest with Josh Starmer Machine Learning Fundamentals: Bias and Variance",
+  "length": "6:36",
+  "lang": "en",
+  "note": "Bias và variance trong 7 phút, nhiều hình minh họa."
 }
 ```
 
@@ -171,21 +231,27 @@ Hình trên dùng cùng một phân phối điểm số, chỉ đổi tỉ lệ 
   "title": "ROC and AUC, Clearly Explained!",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "4jRBRDbJemM",
-  "searchQuery": "StatQuest ROC and AUC Clearly Explained"
+  "searchQuery": "StatQuest with Josh Starmer ROC and AUC, Clearly Explained",
+  "length": "16:17",
+  "lang": "en",
+  "note": "Dựng đường ROC từng điểm một."
 }
 ```
 
 ```video
 {
-  "title": "CS229 Lecture 8: Data Splits, Models & Cross-Validation",
-  "source": "Stanford University, Andrew Ng",
-  "searchQuery": "Stanford CS229 Lecture 8 Data Splits Models Cross-Validation"
+  "title": "Lecture 8 - Data Splits, Models & Cross-Validation | Stanford CS229: Machine Learning",
+  "source": "Stanford Online",
+  "searchQuery": "Stanford Online Lecture 8 - Data Splits Models & Cross-Validation Stanford CS229 Machine Learning",
+  "length": "1:23:26",
+  "lang": "en",
+  "note": "Bài giảng của Andrew Ng, xem khi muốn đi sâu hơn."
 }
 ```
 
 ## Code thực hành
 
-### Đo bias và variance
+### Cho 500 người cùng huấn luyện
 
 ```python title="Công thức (1): huấn luyện 500 lần trên 500 tập train"
 import numpy as np
@@ -228,9 +294,11 @@ bậc  train  bias^2  variance  tổng + nhiễu  đo trên dữ liệu mới
  12  0.061  0.000     0.112        0.202        0.202
 ```
 
-Cột "tổng + nhiễu" và cột đo trực tiếp khớp nhau, đúng như công thức (1). Train loss giảm đều theo bậc, nên nếu chỉ nhìn nó, bạn sẽ chọn bậc 12, dù sai số trên dữ liệu mới của nó gấp đôi bậc 3.
+Cột "tổng + nhiễu" và cột đo thật khớp nhau, đúng như công thức (1). Hãy nhìn cột train: loss giảm đều theo bậc. Nếu chỉ nhìn nó, bạn sẽ chọn bậc 12, trong khi sai số trên dữ liệu mới của bậc 12 gấp đôi bậc 3.
 
-### Lasso từ đầu bằng coordinate descent
+### Lasso từ đầu
+
+Cách làm: giữ nguyên mọi trọng số trừ một cái, chỉnh cái đó cho tốt nhất bằng công thức (3), rồi chuyển sang cái tiếp theo, đi nhiều vòng. Cách này tên là **coordinate descent**.
 
 ```python title="L1 đưa trọng số thừa về đúng 0, L2 thì không"
 import numpy as np
@@ -280,9 +348,9 @@ L1: 3 trọng số đầu [ 2.92 -1.56  0.75], số trọng số bằng 0: 17/20
 L2: 3 trọng số đầu [ 2.45 -1.24  0.71], số trọng số bằng 0: 0/20
 ```
 
-Lasso loại đúng cả 17 đặc trưng thừa. Cái giá là những trọng số có ích cũng bị kéo nhỏ đi so với giá trị thật $(3, -2, 1)$, vì hàm $S$ trừ đều tất cả. Một cách làm phổ biến là dùng lasso để chọn cột, rồi huấn luyện lại trên các cột được chọn.
+Lasso loại đúng cả 17 cột thừa. Cái giá là những trọng số có ích cũng bị kéo nhỏ đi so với giá trị thật $(3, -2, 1)$, vì thuế trừ đều tất cả. Nhiều người dùng lasso để chọn cột, rồi huấn luyện lại không phạt trên các cột được chọn.
 
-### K-fold cross-validation đúng cách
+### K-fold đúng cách
 
 ```python title="Bộ chuẩn hóa nằm bên trong từng fold"
 import numpy as np
@@ -336,7 +404,7 @@ C = 1000    accuracy 0.961 ± 0.010
 sklearn, C = 1: 0.972 ± 0.019
 ```
 
-Kết quả của scikit-learn không trùng từng chữ số vì cách xáo trộn khác nhau, nhưng nằm trong khoảng dao động. Quá nhỏ ($C = 0.001$) thì underfitting, quá lớn ($C = 1000$) thì gần như không còn regularization. Giữa hai giá trị $0.1$ và $1$, chênh lệch nhỏ hơn độ lệch chuẩn, nên đừng quá tin vào thứ hạng.
+`C` là nghịch đảo của mức phạt, như đã nói ở [bài trước](/lesson/hoi-quy-logistic-va-cross-entropy) (scikit-learn từ bản 1.10 thay bằng `alpha = 1 / C`). Quá nhỏ thì học chưa tới, quá lớn thì gần như không phạt gì. Giữa `C` bằng 0,1 và bằng 1, chênh lệch nhỏ hơn độ lệch chuẩn, nên đừng quá tin vào thứ hạng. Kết quả của scikit-learn hơi khác vì nó xáo dữ liệu kiểu khác.
 
 ### Precision, recall và ROC-AUC từ đầu
 
@@ -395,13 +463,13 @@ ROC-AUC = 0.911, khớp sklearn: True
 average precision = 0.220
 ```
 
-ROC-AUC trên 0,9 trông rất tốt, nhưng ở ngưỡng bắt được phần lớn gian lận thì chỉ vài phần trăm báo động là thật. Average precision phản ánh điều đó. Mốc so sánh của AP không phải 0,5 mà là tỉ lệ mẫu dương, ở đây là 0,01.
+ROC-AUC trên 0,9 trông rất đẹp. Nhưng ở ngưỡng bắt được phần lớn gian lận thì chỉ vài phần trăm báo động là thật, và average precision nói ra điều đó. Mốc "đoán bừa" của AP không phải 0,5 mà là tỉ lệ mẫu dương, ở đây là 0,01.
 
 ## Bẫy thường gặp trong production
 
-### Chọn đặc trưng trước khi chia dữ liệu
+### Chọn cột trước khi chia dữ liệu
 
-**Data leakage** (rò rỉ dữ liệu) xảy ra khi thông tin từ phần đánh giá lọt vào quá trình huấn luyện. Khối dưới dùng nhãn **hoàn toàn ngẫu nhiên**, nên không mô hình nào có thể đạt hơn 50% một cách trung thực.
+**Data leakage** (rò rỉ dữ liệu) là "lộ đề": thông tin từ phần dùng để chấm lọt vào lúc huấn luyện. Khối dưới dùng nhãn **hoàn toàn ngẫu nhiên**, nên không mô hình nào có thể đúng hơn 50% một cách trung thực:
 
 ```python title="Đạt điểm cao trên dữ liệu không có quy luật"
 import numpy as np
@@ -430,23 +498,23 @@ chọn cột trước khi chia: 0.84
 chọn cột trong từng fold: 0.42
 ```
 
-Trong 5.000 cột nhiễu, luôn có vài chục cột tình cờ khớp với nhãn trên cả 100 mẫu, kể cả các mẫu sẽ dùng để đánh giá. Con số làm đúng cách không bằng chính xác 0,5 vì chỉ có 100 mẫu, nhưng nó không còn tạo ra ảo tưởng. Quy tắc: **mọi bước có gọi `fit`** (chuẩn hóa, điền giá trị thiếu, chọn cột, target encoding, oversampling) đều phải nằm trong `Pipeline`.
+Trong 5.000 cột nhiễu, luôn có vài chục cột tình cờ khớp với nhãn, kể cả nhãn của những mẫu sẽ dùng để chấm. Làm đúng cách thì ra quanh 0,5 (không đúng bằng 0,5 vì chỉ có 100 mẫu). Quy tắc: **mọi bước có gọi `fit`**, như chuẩn hóa, điền ô trống, chọn cột, đều phải nằm trong `Pipeline`.
 
 ### Chia ngẫu nhiên khi dữ liệu có nhóm hoặc có thời gian
 
-Nếu một bệnh nhân có 20 ảnh và chúng nằm rải ở cả train lẫn test, mô hình chỉ cần nhận ra bệnh nhân. Nếu dự đoán nhu cầu tuần sau mà tập train có cả dữ liệu của tuần sau nữa, mô hình đang nhìn trộm tương lai. Điểm offline rất đẹp, rồi rơi thẳng khi triển khai. Hãy chia sao cho giống lúc dùng thật: `GroupKFold` theo bệnh nhân hoặc khách hàng, `TimeSeriesSplit` hoặc một mốc thời gian cắt cứng cho dữ liệu theo thời gian.
+Một bệnh nhân có 20 ảnh, nằm rải ở cả train lẫn test. Mô hình chỉ cần nhận ra *bệnh nhân* là đoán đúng *bệnh*. Hoặc bạn dự đoán doanh thu tuần sau trong khi tập train có cả dữ liệu của tháng sau: mô hình đang nhìn trộm tương lai. Hãy chia sao cho giống lúc dùng thật: `GroupKFold` theo bệnh nhân hay khách hàng, `TimeSeriesSplit` hoặc một mốc ngày cắt cứng cho dữ liệu theo thời gian.
 
 ### Dùng tập test để chọn mô hình
 
-Thử 200 cấu hình và chọn cái có điểm test cao nhất thì con số đó không còn là ước lượng trung thực. Phần may mắn của cấu hình thắng cuộc đã bị tính vào, giống như chọn seed đẹp nhất ở [bài hệ sinh thái MLE](/lesson/he-sinh-thai-mle). Chọn bằng validation hoặc cross-validation, mở tập test một lần khi đã chốt. Nếu xem test xong lại quay về sửa mô hình, tập đó đã trở thành validation và bạn cần một tập test mới.
+Thử 200 thiết lập rồi lấy điểm test cao nhất thì con số đó đã gồm cả phần may mắn. Hãy chọn bằng validation, và mở tập test một lần khi đã chốt. Xem test xong lại quay về sửa thì tập đó đã trở thành đề thi thử, bạn cần một đề thật khác.
 
-### Đánh giá trên dữ liệu đã cân bằng lại
+### Chấm trên dữ liệu đã cân bằng lại
 
-Để huấn luyện dễ hơn, người ta thường lấy bớt mẫu âm cho tỉ lệ thành 50/50. Nếu tập test cũng bị cân bằng theo, precision báo cáo sẽ cao hơn thực tế rất nhiều: theo (7), 94% trên giấy có thể là 14% khi chạy thật. Chỉ cân bằng lại **tập train**, còn validation và test phải giữ đúng tỉ lệ ngoài đời.
+Để dễ huấn luyện, người ta hay bớt mẫu bình thường cho tỉ lệ thành 50/50. Nếu tập test cũng bị bớt theo, thì precision 94% trên giấy có thể là 14% ngoài đời, đúng như phép tính ở (7). Chỉ cân bằng lại **tập train**.
 
-### Leakage nằm ngay trong một cột
+### Đáp án nằm sẵn trong một cột
 
-Mô hình dự đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_huy`, chỉ được điền sau khi khách đã hủy. Không cách chia dữ liệu nào phát hiện được lỗi này. Với mỗi đặc trưng, hãy hỏi: tại thời điểm cần dự đoán, giá trị này đã có chưa? Kết quả tốt đến khó tin là lý do để điều tra, không phải để triển khai.
+Mô hình đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_huy`, mà cột này chỉ được điền *sau khi* khách đã hủy. Không cách chia dữ liệu nào phát hiện được lỗi này. Với mỗi cột, hãy hỏi: lúc cần dự đoán, giá trị này đã có chưa? Kết quả tốt đến khó tin là lý do để điều tra, không phải để ăn mừng.
 
 ## Kiểm tra hiểu bài
 
@@ -454,40 +522,40 @@ Mô hình dự đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_h
 [
   {
     "id": "them-du-lieu-hay-khong",
-    "prompt": "Train accuracy 72%, validation accuracy 71%, trong khi con người đạt 95%. Sếp đề nghị chi tiền gán nhãn thêm gấp đôi dữ liệu. Bạn khuyên thế nào?",
+    "prompt": "Mô hình đúng 72% trên train và 71% trên validation, trong khi người làm được 95%. Sếp muốn chi tiền gán nhãn gấp đôi dữ liệu. Bạn khuyên thế nào?",
     "options": [
-      { "text": "Đồng ý, nhiều dữ liệu hơn luôn tốt hơn", "explanation": "Thêm dữ liệu chủ yếu giảm variance. Ở đây hai con số gần bằng nhau nên variance đã nhỏ." },
-      { "text": "Chưa nên: mô hình đang underfitting, hãy thử đặc trưng tốt hơn hoặc mô hình mạnh hơn trước", "explanation": "Đúng. Mô hình không khớp nổi cả dữ liệu đã thấy, tức bias lớn. Dữ liệu cùng loại gấp đôi vẫn sẽ cho kết quả quanh 71 tới 72%.", "correct": true },
-      { "text": "Tăng regularization", "explanation": "Regularization giảm variance và tăng bias, nên sẽ làm underfitting nặng thêm." },
-      { "text": "Có leakage, vì hai con số quá gần nhau", "explanation": "Leakage làm điểm cao bất thường. Hai con số thấp và gần nhau là dấu hiệu kinh điển của bias lớn." }
+      { "text": "Đồng ý, dữ liệu càng nhiều càng tốt", "explanation": "Thêm dữ liệu chủ yếu giảm variance. Ở đây hai con số gần bằng nhau, nên variance vốn đã nhỏ." },
+      { "text": "Khoan đã: mô hình học chưa tới, hãy thử đặc trưng tốt hơn hoặc mô hình mạnh hơn trước", "explanation": "Đúng. Ngay cả câu đã ôn nó cũng làm sai, tức là bias lớn. Thêm dữ liệu cùng loại vẫn sẽ cho kết quả quanh 71 tới 72%.", "correct": true },
+      { "text": "Tăng regularization", "explanation": "Regularization làm mô hình cứng hơn, nên bệnh học chưa tới sẽ nặng thêm." },
+      { "text": "Có lộ đề, vì hai con số quá gần nhau", "explanation": "Lộ đề làm điểm *cao* bất thường. Hai con số thấp và gần nhau là dấu hiệu kinh điển của học chưa tới." }
     ]
   },
   {
     "id": "precision-rot-khi-deploy",
-    "prompt": "Mô hình phát hiện gian lận có precision 92% và recall 80% trên tập test, nơi hai lớp được cân bằng 50/50. Chạy thật, recall vẫn khoảng 80% nhưng precision chỉ còn 10%. Nguyên nhân khả dĩ nhất?",
+    "prompt": "Mô hình bắt gian lận có precision 92% và recall 80% trên tập test được cân bằng 50/50. Chạy thật, recall vẫn khoảng 80% nhưng precision chỉ còn 10%. Vì sao?",
     "options": [
-      { "text": "Kẻ gian đã đổi chiến thuật nên mô hình lỗi thời", "explanation": "Khi đó recall sẽ giảm trước tiên, vì mô hình bỏ sót kiểu gian lận mới. Recall ở đây vẫn giữ nguyên." },
-      { "text": "Ngưỡng bị cấu hình sai trên server", "explanation": "Ngưỡng khác đi thì recall cũng thay đổi theo. Recall không đổi cho thấy ngưỡng vẫn như cũ." },
-      { "text": "Gian lận ngoài đời hiếm hơn nhiều so với tập test, nên cùng FPR sinh ra rất nhiều báo động nhầm", "explanation": "Đúng. TPR và FPR không phụ thuộc tỉ lệ lớp nhưng precision thì có. Từ (7), 92% và 80% ứng với FPR khoảng 7%. Với tỉ lệ gian lận 1%, precision chỉ còn khoảng 10%.", "correct": true }
+      { "text": "Kẻ gian đã đổi chiêu nên mô hình lỗi thời", "explanation": "Khi đó recall sẽ tụt trước tiên, vì mô hình bỏ sót kiểu gian lận mới. Ở đây recall giữ nguyên." },
+      { "text": "Ngưỡng bị đặt sai trên server", "explanation": "Ngưỡng khác đi thì recall cũng đổi theo. Recall không đổi cho thấy ngưỡng vẫn như cũ." },
+      { "text": "Gian lận ngoài đời hiếm hơn nhiều so với tập test, nên cùng tỉ lệ báo nhầm mà số báo động nhầm lại rất lớn", "explanation": "Đúng. Từ (7), precision 92% và recall 80% trên dữ liệu 50/50 ứng với FPR khoảng 7%. Với tỉ lệ gian lận 1%, precision chỉ còn khoảng 10%.", "correct": true }
     ]
   },
   {
     "id": "scaler-truoc-khi-chia",
-    "prompt": "Đồng nghiệp chạy `StandardScaler().fit_transform(X)` trên toàn bộ dữ liệu rồi mới `train_test_split`. Bạn góp ý, họ nói: \"có dùng nhãn đâu mà rò rỉ\". Phản hồi nào chính xác nhất?",
+    "prompt": "Đồng nghiệp chạy `StandardScaler().fit_transform(X)` trên toàn bộ dữ liệu rồi mới chia train và test. Bạn góp ý, họ đáp: \"có dùng nhãn đâu mà lộ\". Trả lời thế nào cho chính xác nhất?",
     "options": [
-      { "text": "Vẫn là leakage: trung bình và độ lệch chuẩn đã chứa thông tin của tập test. Ảnh hưởng thường nhỏ với bộ chuẩn hóa, nhưng thói quen này gây hại lớn khi bước đó dùng nhãn hoặc khi dữ liệu thay đổi theo thời gian", "explanation": "Đúng. Nên đánh giá đúng mức độ, và sửa bằng cách đưa vào `Pipeline`. Với dữ liệu có xu hướng, thống kê của tương lai làm kết quả đẹp giả thấy rõ.", "correct": true },
-      { "text": "Họ đúng, không dùng nhãn thì không phải leakage", "explanation": "Thông tin về phân phối đầu vào của tập test cũng là thông tin mà lúc triển khai bạn không có." },
-      { "text": "Kết quả hoàn toàn vô giá trị và chắc chắn cao hơn thực tế rất nhiều", "explanation": "Nói quá. Với dữ liệu i.i.d. đủ lớn, trung bình của toàn bộ và của tập train gần như bằng nhau, nên sai lệch thường rất nhỏ." }
+      { "text": "Vẫn là rò rỉ, vì trung bình và độ lệch chuẩn đã chứa thông tin của tập test. Với bộ chuẩn hóa thì ảnh hưởng thường nhỏ, nhưng thói quen này rất hại khi bước đó dùng nhãn hoặc khi dữ liệu đổi theo thời gian", "explanation": "Đúng. Nói đúng mức độ, và cách sửa rất rẻ: đưa vào `Pipeline`.", "correct": true },
+      { "text": "Họ đúng, không dùng nhãn thì không phải rò rỉ", "explanation": "Phân phối đầu vào của tập test cũng là thông tin mà lúc dùng thật bạn chưa có." },
+      { "text": "Kết quả vô giá trị và chắc chắn cao hơn thực tế rất nhiều", "explanation": "Nói quá. Với dữ liệu đủ nhiều và chia ngẫu nhiên, trung bình của toàn bộ và của tập train gần như bằng nhau." }
     ]
   },
   {
     "id": "chon-chi-so",
-    "prompt": "Bác sĩ chỉ xem được 50 ca mỗi ngày trong 10.000 ca được chấm điểm, trong đó khoảng 40 ca có bệnh. Cần so sánh hai mô hình. Chỉ số nào sát nhất với giá trị thực tế?",
+    "prompt": "Mỗi ngày có 10.000 ca được chấm điểm, khoảng 40 ca có bệnh, nhưng bác sĩ chỉ xem được 50 ca. Cần so hai mô hình. Con số nào sát với thực tế nhất?",
     "options": [
-      { "text": "Accuracy tại ngưỡng 0,5", "explanation": "Luôn đoán \"không bệnh\" đã đạt 99,6%. Chỉ số này gần như không phân biệt được hai mô hình." },
-      { "text": "ROC-AUC", "explanation": "AUC tính cả những thay đổi thứ hạng ở vị trí 3.000 hay 8.000, nơi không bác sĩ nào nhìn tới. Hai mô hình có cùng AUC vẫn có thể khác hẳn ở 50 ca đầu." },
-      { "text": "Recall trong 50 ca có điểm cao nhất", "explanation": "Đúng. Nó đo trực tiếp số ca bệnh được tìm thấy với nguồn lực có thật. Precision trong 50 ca đầu cũng cho cùng thứ hạng.", "correct": true },
-      { "text": "Cross-entropy trên tập train", "explanation": "Chỉ số trên tập train không cho biết khả năng tổng quát, và cross-entropy cũng không gắn với giới hạn 50 ca." }
+      { "text": "Accuracy tại ngưỡng 0,5", "explanation": "Luôn đoán \"không bệnh\" đã đúng 99,6%, nên con số này gần như không phân biệt được hai mô hình." },
+      { "text": "ROC-AUC", "explanation": "AUC tính cả những thay đổi ở hạng 3.000 hay 8.000, nơi không bác sĩ nào nhìn tới." },
+      { "text": "Recall trong 50 ca có điểm cao nhất", "explanation": "Đúng. Nó đếm đúng số ca bệnh tìm được với sức người có thật. Precision trong 50 ca đầu cũng cho cùng thứ hạng.", "correct": true },
+      { "text": "Cross-entropy trên tập train", "explanation": "Con số trên tập train không cho biết mô hình làm tốt với ca mới hay không." }
     ]
   }
 ]
@@ -495,10 +563,10 @@ Mô hình dự đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_h
 
 ### Bài tập
 
-Bỏ sót một giao dịch gian lận thiệt hại $c_{FN}$, chặn nhầm một giao dịch thật tốn $c_{FP}$. Với tập validation có nhãn $\mathbf{y}$: $(n)$ và xác suất dự đoán $\mathbf{p}$: $(n)$, tổng chi phí tại ngưỡng $\tau$ là
+Bỏ sót một giao dịch gian lận thiệt hại $c_{FN}$, chặn nhầm một giao dịch thật tốn $c_{FP}$. Với tập validation có nhãn $\mathbf{y}$: $(n)$ và xác suất dự đoán $\mathbf{p}$: $(n)$, tổng chi phí tại ngưỡng $\tau$ (đọc "tau") là
 
 $$
-\text{cost}(\tau) = c_{FP}\cdot FP(\tau) + c_{FN}\cdot FN(\tau)
+\mathrm{cost}(\tau) = c_{FP}\cdot FP(\tau) + c_{FN}\cdot FN(\tau)
 $$
 
 1. Chứng minh rằng nếu xác suất đáng tin, nên chặn khi $p > \dfrac{c_{FP}}{c_{FP} + c_{FN}}$.
@@ -571,10 +639,9 @@ chi phí test, ngưỡng tìm được: 8495
 Ngưỡng tìm được không trùng hẳn với lý thuyết vì tập validation hữu hạn và đường chi phí khá phẳng quanh đáy. Khi mô hình **không** cho xác suất đáng tin (dữ liệu đã bị cân bằng lại, hoặc mô hình quá tự tin), công thức ở câu 1 sai, còn cách tìm trên validation vẫn dùng được.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm:
 
-- So train với validation để biết sai số đến từ bias hay từ variance, rồi mới chọn cách sửa.
-- Mọi bước có `fit` phải nằm trong pipeline. Cách chia dữ liệu phải giống lúc dùng thật.
-- Lớp hiếm thì xem precision, recall và chi phí, đừng xem accuracy.
+- Viết code có máy chấm: [chia train và test](/practice/chia-tap-train-test), [chia K-fold](/practice/chia-k-fold), [precision và recall](/practice/precision-recall), [ROC-AUC](/practice/roc-auc), [đo độ hiệu chỉnh của xác suất](/practice/do-hieu-chinh).
+- [Bộ đề học có giám sát](/problems/hoc-co-giam-sat): tính tay bốn ô, F1 và ảnh hưởng của lớp hiếm.
 
-Hai mô hình vừa học đều cho ranh giới trơn và cần chuẩn hóa. [Cây quyết định và ensemble](/lesson/cay-quyet-dinh-va-ensemble) đi theo hướng hoàn toàn khác, và giảm variance bằng một mẹo rất đáng nhớ: lấy ý kiến của nhiều mô hình.
+Từ đầu tới giờ, dữ liệu đưa vào mô hình luôn là những cột số gọn gàng. Ngoài đời thì có tên quận, ngày tháng, chữ viết và ô trống. Bài [đặc trưng và dữ liệu bảng](/lesson/dac-trung-va-du-lieu-bang) xử lý chuyện đó.

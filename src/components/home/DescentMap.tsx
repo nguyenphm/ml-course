@@ -13,7 +13,7 @@ interface DescentMapProps {
 }
 
 /**
- * Lối tắt bằng chuột và cảm ứng tới 28 bài học. Danh sách module bên dưới có đủ các link này
+ * Lối tắt bằng chuột và cảm ứng tới mọi bài học. Danh sách module bên dưới có đủ các link này
  * nên bản đồ được ẩn khỏi trình đọc màn hình và thứ tự Tab, để không phải nghe hai lần.
  */
 export function DescentMap({ progress, next }: DescentMapProps) {

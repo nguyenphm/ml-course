@@ -1,7 +1,8 @@
 import type { Code, Heading, Root } from 'mdast'
 import { SKIP, visit } from 'unist-util-visit'
+import { attribute, hasFlag } from '../../lib/content/markdown'
+import { quizId } from '../../lib/content/quiz'
 import { slugify } from '../../lib/text'
-import type { QuizQuestion } from './InteractiveQuiz'
 
 /*
   Bài học là Markdown. Các khối tương tác viết bằng fenced code block với tên riêng
@@ -9,15 +10,22 @@ import type { QuizQuestion } from './InteractiveQuiz'
   để LessonMarkdown vẽ bằng component tương ứng. Mô tả đầy đủ: docs/content-format.md.
 */
 export type LessonBlock =
-  | { kind: 'code'; code: string; language: string; title?: string; expectedOutput?: string; runnable: boolean }
+  | {
+      kind: 'code'
+      code: string
+      language: string
+      title?: string
+      expectedOutput?: string
+      runnable: boolean
+      stdin?: string
+      /** Code của các khối phía trên mà khối này chạy tiếp, theo thứ tự. */
+      prelude?: string[]
+    }
   | { kind: 'math'; expression: string }
   | { kind: 'visualizer'; id: string }
   | { kind: 'video'; json: string }
   | { kind: 'quiz'; id: string; json: string }
   | { kind: 'solution'; title?: string; markdown: string }
-
-const attribute = (meta: string, name: string): string | undefined =>
-  new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(meta)?.[1]
 
 function toBlock(node: Code, expectedOutput: string | undefined): LessonBlock {
   const meta = node.meta ?? ''
@@ -28,7 +36,7 @@ function toBlock(node: Code, expectedOutput: string | undefined): LessonBlock {
     case 'video':
       return { kind: 'video', json: node.value }
     case 'quiz':
-      return { kind: 'quiz', id: attribute(meta, 'id') ?? 'quiz', json: node.value }
+      return { kind: 'quiz', id: quizId(meta), json: node.value }
     case 'solution':
       return { kind: 'solution', title, markdown: node.value }
     default:
@@ -38,7 +46,9 @@ function toBlock(node: Code, expectedOutput: string | undefined): LessonBlock {
         language: node.lang ?? 'text',
         title,
         expectedOutput,
-        runnable: !/(?:^|\s)no-run(?:\s|$)/.test(meta),
+        runnable: !hasFlag(meta, 'no-run'),
+        // Các dòng trả lời cho input() viết liền nhau, ngăn bằng dấu |.
+        stdin: attribute(meta, 'stdin')?.replaceAll('|', '\n'),
       }
   }
 }
@@ -61,6 +71,8 @@ export function remarkLessonBlocks({ idPrefix = '' }: { idPrefix?: string } = {}
       heading.data = { ...heading.data, hProperties: { id: count === 1 ? base : `${base}-${count}` } }
     })
 
+    // Khối Python có từ "tiep" dùng lại biến của các khối phía trên, lùi tới khối gần nhất không có từ đó.
+    let chain: string[] = []
     visit(tree, (node, index, parent) => {
       if (parent === undefined || index === undefined) return
       let block: LessonBlock
@@ -71,6 +83,11 @@ export function remarkLessonBlocks({ idPrefix = '' }: { idPrefix?: string } = {}
         const output = node.lang === 'python' && next?.type === 'code' && next.lang === 'output' ? next : undefined
         if (output) parent.children.splice(index + 1, 1)
         block = toBlock(node, output?.value)
+        if (node.lang === 'python' && block.kind === 'code' && block.runnable) {
+          if (hasFlag(node.meta, 'tiep')) block.prelude = chain
+          else chain = []
+          chain = [...chain, node.value]
+        }
       } else {
         return
       }
@@ -83,45 +100,4 @@ export function remarkLessonBlocks({ idPrefix = '' }: { idPrefix?: string } = {}
       return [SKIP, index + 1]
     })
   }
-}
-
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
-
-/** Ném lỗi có mô tả nếu quiz viết sai, để người soạn thấy ngay trên trang. */
-export function parseQuiz(json: string): QuizQuestion[] {
-  const questions: unknown = JSON.parse(json)
-  if (!Array.isArray(questions) || questions.length === 0) throw new Error('Quiz phải là một mảng câu hỏi.')
-  const ids = new Set<string>()
-  for (const question of questions as unknown[]) {
-    if (!isObject(question) || typeof question.id !== 'string' || typeof question.prompt !== 'string') {
-      throw new Error('Mỗi câu hỏi cần "id" và "prompt".')
-    }
-    const { id, options } = question
-    if (ids.has(id)) throw new Error(`Id câu hỏi "${id}" bị trùng.`)
-    ids.add(id)
-    if (!Array.isArray(options) || options.length < 2) throw new Error(`Câu "${id}" cần ít nhất 2 lựa chọn.`)
-    const complete = options.every(
-      (option: unknown) => isObject(option) && typeof option.text === 'string' && typeof option.explanation === 'string',
-    )
-    if (!complete) throw new Error(`Mỗi lựa chọn của câu "${id}" cần "text" và "explanation".`)
-    if (options.filter((option) => option.correct === true).length !== 1) {
-      throw new Error(`Câu "${id}" cần đúng 1 lựa chọn có "correct": true.`)
-    }
-  }
-  return questions as QuizQuestion[]
-}
-
-export interface VideoData {
-  title: string
-  source?: string
-  youtubeId?: string
-  searchQuery: string
-}
-
-export function parseVideo(json: string): VideoData {
-  const video: unknown = JSON.parse(json)
-  if (!isObject(video) || typeof video.title !== 'string' || typeof video.searchQuery !== 'string') {
-    throw new Error('Video cần "title" và "searchQuery".')
-  }
-  return video as unknown as VideoData
 }

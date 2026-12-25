@@ -45,6 +45,13 @@ export function makeDataset(id: DatasetId, count: number, noise: number, seed: n
   })
 }
 
+/**
+ * Số điểm nằm sát một điểm khác nhãn. Không ranh giới nào tách được chúng, nên tăng bậc đa thức cũng
+ * không kéo loss của các điểm này về 0.
+ */
+export const conflicting = (samples: readonly Sample[], radius = 0.03): number =>
+  samples.filter((p) => samples.some((q) => p.label !== q.label && Math.hypot(p.x - q.x, p.y - q.y) < radius)).length
+
 export const featureCount = (degree: number): number => ((degree + 1) * (degree + 2)) / 2
 
 /** Kéo tọa độ ra [-2, 2] trước khi lấy lũy thừa: trong [-1, 1] các đơn thức bậc cao gần như bằng 0 nên không có tác dụng. */

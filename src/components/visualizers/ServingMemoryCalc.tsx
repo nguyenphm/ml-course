@@ -17,6 +17,7 @@ import {
 } from '../../lib/viz/serving'
 import { ScrollArea } from '../ScrollArea'
 import { Choices, Insight, Slider, Stats } from './kit/controls'
+import { useWidth } from './kit/hooks'
 
 type Model = Pick<ServingConfig, 'billions' | 'layers' | 'heads' | 'kvHeads'>
 const models: { id: string; label: string; model: Model }[] = [
@@ -43,10 +44,22 @@ const TIGHT = 0.9
 
 const gib = (bytes: number) => {
   const value = bytes / GIB
+  // Dưới 0.1 GiB mà làm tròn một chữ số thì thành "0.0 GiB", đọc như không tốn gì.
+  if (value > 0 && value < 0.1) return `${(value * 1024).toPrecision(2)} MiB`
   return `${value >= 100 ? Math.round(value).toLocaleString('en-US') : value.toFixed(1)} GiB`
 }
 
+/** Tỉ lệ phần trăm, không để một phần có thật hiện thành 0%. */
+const share = (part: number, whole: number) => {
+  const value = (100 * part) / whole
+  return value > 0 && value < 1 ? 'dưới 1%' : `${Math.round(value)}%`
+}
+
+/** Hai nhãn mốc GPU cần cách nhau ít nhất chừng này pixel để không đè lên nhau. */
+const LABEL_GAP = 56
+
 export default function ServingMemoryCalc() {
+  const [bar, barWidth] = useWidth<HTMLDivElement>()
   const [config, setConfig] = useState<ServingConfig>({ ...models[0]!.model, precision: 'fp16', contextLength: 8192, batchSize: 4 })
   const update = (next: Partial<ServingConfig>) => setConfig({ ...config, ...next })
   const usage = memory(config)
@@ -81,21 +94,27 @@ export default function ServingMemoryCalc() {
             ))}
           </span>
         </p>
-        <div className="relative rounded bg-bg px-0 pt-8 pb-3">
+        <div ref={bar} className="relative rounded bg-bg px-0 pt-9 pb-3">
           <div className="flex h-14 gap-0.5">
             {parts.map(({ id, label, color }) => (
               <div
                 key={id}
-                title={`${label}: ${gib(usage[id])} (${Math.round((100 * usage[id]) / usage.total)}%)`}
+                title={`${label}: ${gib(usage[id])} (${share(usage[id], usage.total)})`}
                 className="transition-[width] duration-200 ease-out last:rounded-r"
                 style={{ width: `${(100 * usage[id]) / GIB / scale}%`, background: color }}
               />
             ))}
           </div>
-          {thresholds.map((threshold) => (
+          {thresholds.map((threshold, index) => (
             <div key={threshold} className="absolute inset-y-0 border-l-2 border-dashed border-text transition-[left] duration-200 ease-out" style={{ left: `${(100 * threshold) / scale}%` }}>
-              {/* Khi thang bị kéo dài, mốc 80 GiB vẫn cách xa mốc 24 GiB nên hai nhãn không chạm nhau. */}
-              <span className={`absolute top-1 text-xs whitespace-nowrap ${threshold / scale > 0.5 ? 'right-1.5' : 'left-1.5'}`}>{threshold} GiB</span>
+              {/* Khi mô hình rất lớn, thang bị kéo dài và hai mốc dồn sát nhau: hạ nhãn sau xuống dòng dưới. */}
+              <span
+                className={`absolute text-xs whitespace-nowrap ${threshold / scale > 0.5 ? 'right-1.5' : 'left-1.5'} ${
+                  index > 0 && ((threshold - thresholds[index - 1]!) / scale) * barWidth < LABEL_GAP ? 'top-4.5' : 'top-0.5'
+                }`}
+              >
+                {threshold} GiB
+              </span>
             </div>
           ))}
         </div>
@@ -215,20 +234,20 @@ export default function ServingMemoryCalc() {
 
 function describe(config: ServingConfig, usage: MemoryBreakdown): string {
   const largest = Math.max(...gpus.map((gpu) => gpu.gib))
-  const share = Math.round((100 * usage.kvCache) / usage.total)
+  const cacheShare = share(usage.kvCache, usage.total)
   if (usage.total > largest * GIB) {
     const count = Math.ceil(usage.total / (largest * GIB * TIGHT))
     const remedy =
       usage.weights > largest * GIB * TIGHT
         ? 'Riêng trọng số đã gần hết hoặc quá một GPU, nên cần precision thấp hơn'
-        : `Trọng số vẫn vừa, KV-cache mới là phần gây OOM (${share}%), nên giảm batch hoặc context trước`
+        : `Trọng số vẫn vừa, KV-cache mới là phần gây OOM (${cacheShare}), nên giảm batch hoặc context trước`
     return `Không GPU nào trong bảng chứa nổi ${gib(usage.total)}. ${remedy}, hoặc chia mô hình ra ít nhất ${count} GPU 80 GiB.`
   }
   if (usage.kvCache > usage.weights) {
-    return `KV-cache chiếm ${share}% và đã lớn hơn cả trọng số. Quantize trọng số thêm nữa không giúp nhiều; batch và context mới là thứ cần giới hạn.`
+    return `KV-cache chiếm ${cacheShare} và đã lớn hơn cả trọng số. Quantize trọng số thêm nữa không giúp nhiều; batch và context mới là thứ cần giới hạn.`
   }
   if (config.precision === 'fp32') {
     return 'FP32 tốn gấp đôi FP16 mà chất lượng khi inference gần như không khác. Thử chuyển sang FP16 trước khi thuê GPU lớn hơn.'
   }
-  return `Trọng số là phần cố định ${gib(usage.weights)}. KV-cache (${share}%) tăng tuyến tính theo batch × context, nên kéo hai thanh đó để tìm lúc nó vượt trọng số.`
+  return `Trọng số là phần cố định ${gib(usage.weights)}. KV-cache (${cacheShare}) tăng tuyến tính theo batch × context, nên kéo hai thanh đó để tìm lúc nó vượt trọng số.`
 }

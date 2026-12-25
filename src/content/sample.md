@@ -27,7 +27,7 @@ $$
 
 ## Code Python
 
-Khối `python` có nút chạy. Khối `output` đặt ngay sau nó là kết quả mong đợi.
+Khối `python` có nút Chạy và sửa được ngay tại chỗ. Khối `output` đặt ngay sau nó là kết quả mong đợi.
 
 ```python title="Sigmoid ổn định số học"
 import numpy as np
@@ -46,6 +46,31 @@ print(sigmoid(scores).round(4))
 
 ```output
 [0.     0.1192 0.5    0.8808 1.    ]
+```
+
+Thêm `tiep` để dùng lại biến của các khối phía trên. Hình vẽ hiện ngay bên dưới:
+
+```python tiep title="Vẽ hàm sigmoid ở khối trên"
+import matplotlib.pyplot as plt
+
+z = np.linspace(-6, 6, 100)  # shape: (100,)
+plt.plot(z, sigmoid(z))
+plt.xlabel("z")
+plt.show()
+```
+
+Thêm `stdin` để điền sẵn câu trả lời cho `input()`:
+
+```python stdin="An|2003" title="Hỏi người dùng"
+ten = input("Tên bạn: ")
+nam_sinh = int(input("Năm sinh: "))
+print(f"Chào {ten}, năm 2026 bạn {2026 - nam_sinh} tuổi.")
+```
+
+```output
+Tên bạn: An
+Năm sinh: 2003
+Chào An, năm 2026 bạn 23 tuổi.
 ```
 
 Thêm `no-run` cho code cần gói không có trong Pyodide:
@@ -109,7 +134,7 @@ optimizer-arena
     "prompt": "Giá trị của $\\sigma(0)$ là bao nhiêu?",
     "options": [
       { "text": "$0$", "explanation": "$\\sigma(z)$ chỉ tiến về $0$ khi $z \\to -\\infty$." },
-      { "text": "$0.5$", "explanation": "$\\sigma(0) = 1 / (1 + e^{0}) = 1/2$.", "correct": true }
+      { "text": "$0{,}5$", "explanation": "$\\sigma(0) = 1 / (1 + e^{0}) = 1/2$.", "correct": true }
     ]
   }
 ]

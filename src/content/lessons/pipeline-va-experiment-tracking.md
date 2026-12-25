@@ -1,41 +1,60 @@
 ## Trực giác
 
-Thứ Hai, mô hình dự đoán bom hàng bắt đầu cho kết quả lạ. Bạn mở máy chủ và thấy file `model_final_v2_THAT_SU_CUOI.pkl`. Ai huấn luyện nó? Trên dữ liệu ngày nào? Bản tốt của tuần trước nằm ở đâu? Người biết câu trả lời đang nghỉ phép.
+Sáng thứ Hai, mô hình dự đoán bom hàng bắt đầu cho kết quả lạ. Bạn mở máy chủ và thấy file `model_final_v2_THAT_SU_CUOI.pkl`. Ai huấn luyện nó? Trên dữ liệu ngày nào? Bản tốt của tuần trước đâu rồi? Người duy nhất biết câu trả lời đang nghỉ phép.
 
-Bài [Hệ sinh thái MLE](/lesson/he-sinh-thai-mle) đã cho biết kết quả là hàm của năm thứ: code, dữ liệu, môi trường, cấu hình và seed. Ghi tay cả năm thì làm được vài lần. Khi cả đội huấn luyện lại mỗi tuần, cần máy ghi thay người.
+Bài [hệ sinh thái MLE](/lesson/he-sinh-thai-mle) đã nói: muốn làm lại được một kết quả, phải giữ đủ năm thứ là code, dữ liệu, môi trường, cấu hình và seed. Ghi tay cả năm thì làm được vài lần. Cả nhóm huấn luyện lại mỗi tuần thì phải để máy ghi.
 
-Hãy nghĩ tới bếp của một chuỗi nhà hàng. Đầu bếp giỏi nấu ngon ở nhà là chuyện của notebook. Chuỗi nhà hàng cần: công thức viết ra giấy (**pipeline**), nhãn ngày trên từng lô nguyên liệu (**data versioning**), sổ ghi mọi lần nấu thử (**experiment tracking**), và bảng ghi món nào đang được bán (**model registry**). Khi khách kêu ca, quản lý lần ngược được tới đúng lô nguyên liệu, và đổi lại món cũ trong một phút.
+Hãy nghĩ tới quán phở của mẹ và một chuỗi 20 quán phở. Mẹ nấu ngon vì mẹ nhớ hết trong đầu, giống như notebook của bạn. Chuỗi quán thì cần:
 
-| Thành phần | Câu hỏi nó trả lời | Công cụ hay gặp |
+- **Công thức viết ra giấy**, bước nào trước bước nào sau. Đó là **pipeline** (dây chuyền).
+- **Nhãn ngày trên từng lô xương, lô rau.** Đó là **data versioning** (đánh phiên bản dữ liệu).
+- **Sổ ghi mọi lần nấu thử**, cho gì, bao nhiêu, ngon hay dở. Đó là **experiment tracking** (theo dõi thí nghiệm).
+- **Bảng ghi món nào đang bán.** Đó là **model registry** (sổ đăng ký mô hình).
+
+Khách kêu dở, quản lý tra ngược được tới đúng lô xương, và đổi lại công thức cũ trong một phút.
+
+| Việc | Câu hỏi nó trả lời | Công cụ hay gặp |
 |---|---|---|
-| Orchestration | Bước nào chạy trước, hỏng thì làm sao? | Airflow, Dagster, Prefect |
-| Data versioning | Mô hình học từ đúng dữ liệu nào? | DVC, lakeFS, bảng Delta hoặc Iceberg |
-| Experiment tracking | Đã thử gì, kết quả ra sao? | MLflow, Weights & Biases |
-| Model registry | Bản nào đang phục vụ, quay lại bản nào? | MLflow Model Registry |
-| CI/CD | Thay đổi này có an toàn để đưa lên không? | GitHub Actions, GitLab CI |
+| Chạy dây chuyền | Bước nào chạy trước, hỏng thì làm sao? | Airflow, Dagster, Prefect |
+| Đánh phiên bản dữ liệu | Mô hình học từ đúng dữ liệu nào? | DVC, lakeFS |
+| Theo dõi thí nghiệm | Đã thử gì, kết quả ra sao? | MLflow, Weights & Biases |
+| Sổ đăng ký mô hình | Bản nào đang chạy, quay lại bản nào? | MLflow Model Registry |
+| Kiểm tra tự động (CI/CD) | Thay đổi này đưa lên có an toàn không? | GitHub Actions, GitLab CI |
 
-Bạn không cần tất cả ngay từ ngày đầu. Bài này tự viết bản tí hon của từng phần, để bạn thấy bên trong không có phép màu nào, rồi mới dùng công cụ thật.
+Bạn không cần tất cả ngay ngày đầu. Bài này tự viết bản tí hon của từng thứ, để thấy bên trong không có phép màu nào, rồi mới dùng công cụ thật.
+
+```video
+{
+  "title": "MLOps Cho Người Mới Bắt Đầu | Tổng Quan Từ A-Z | Series MLOps #1",
+  "source": "Huy Veo",
+  "youtubeId": "lRa4xcTSAvY",
+  "searchQuery": "Huy Veo MLOps Cho Người Mới Bắt Đầu Tổng Quan Từ A-Z Series MLOps 1",
+  "length": "7:59",
+  "lang": "vi",
+  "note": "MLOps là gì, nhìn toàn cảnh trong 8 phút."
+}
+```
 
 ## Nền tảng toán học
 
-### Pipeline là một đồ thị có hướng
+### Dây chuyền là một sơ đồ mũi tên
 
-Mỗi bước là một đỉnh, mỗi cạnh $u \to v$ nghĩa là $v$ cần đầu ra của $u$. Đồ thị không được có vòng, nên gọi là **DAG** (directed acyclic graph). Không có vòng thì luôn xếp được các bước thành hàng sao cho bước nào cũng đứng sau thứ nó cần (**topological order**).
+Vẽ mỗi bước là một chấm, mũi tên $u \to v$ nghĩa là $v$ cần kết quả của $u$. Sơ đồ không được có vòng tròn (A chờ B, B chờ A thì không ai chạy được), nên gọi là **DAG** (directed acyclic graph, đồ thị có hướng không vòng). Không có vòng thì luôn xếp được thứ tự sao cho bước nào cũng đứng sau thứ nó cần, đúng bài toán [sắp thứ tự môn học](/practice/thu-tu-mon-hoc).
 
-Các bước không phụ thuộc nhau có thể chạy song song. Khi đủ máy, thời điểm sớm nhất mà bước $v$ xong là:
+Các bước không phụ thuộc nhau có thể chạy cùng lúc. Khi đủ máy, bước $v$ xong sớm nhất vào lúc:
 
 $$
 f_v = a_v + \max_{u \in \operatorname{pre}(v)} f_u
 \tag{1}
 $$
 
-- $a_v$: thời gian chạy bước $v$. $\operatorname{pre}(v)$: tập các bước mà $v$ cần; nếu rỗng thì phần $\max$ bằng 0. $f_v$: vô hướng.
+- $a_v$: thời gian chạy bước $v$. $\operatorname{pre}(v)$: các bước mà $v$ phải chờ, không chờ ai thì phần $\max$ bằng 0. $f_v$: một con số.
 
-Tổng thời gian của pipeline là $\max_v f_v$, tức độ dài của **đường găng** (critical path). Tối ưu một bước nằm ngoài đường găng không làm pipeline nhanh hơn một giây nào.
+Đọc: "tôi xong sau người chậm nhất mà tôi phải chờ, cộng thời gian của tôi". Chuỗi bước quyết định tổng thời gian gọi là **đường găng** (critical path). Nấu phở mất 8 tiếng vì nồi nước dùng, thái hành nhanh gấp đôi cũng chẳng ăn sớm hơn phút nào.
 
-### Dấu vân tay và cache
+### Dấu vân tay: khỏi làm lại việc đã làm
 
-Chạy lại từ đầu mỗi khi sửa một tham số thì quá chậm. Ta gán cho mỗi bước một **dấu vân tay** tính từ mọi thứ ảnh hưởng tới kết quả:
+Sửa một tham số mà phải chạy lại từ đầu thì quá chậm. Ta gán cho mỗi bước một **dấu vân tay**, tính từ mọi thứ ảnh hưởng tới kết quả của nó:
 
 $$
 k_v = H\left(c_v \,\|\, \theta_v \,\|\, h_{u_1} \,\|\, \cdots \,\|\, h_{u_m}\right),
@@ -44,35 +63,39 @@ h_u = H(o_u)
 \tag{2}
 $$
 
-- $H$: hàm băm SHA-256, trả về 256 bit. $\|$: phép nối chuỗi. $c_v$: code của bước $v$. $\theta_v$: tham số mà bước đó dùng. $o_u$: đầu ra của bước $u$, với $u_1, \dots, u_m$ là các bước mà $v$ cần.
+- $H$: hàm băm SHA-256, biến nội dung bất kỳ thành một chuỗi 256 bit, đổi một chữ là ra chuỗi khác hẳn. $\|$: nối chuỗi.
+- $c_v$: code của bước $v$. $\theta_v$ (đọc "tê-ta"): tham số của nó. $o_u$: kết quả của bước $u$ đứng trước.
 
-Nếu $k_v$ đã có trong kho thì lấy kết quả cũ, không chạy. Vì $k_v$ dùng mã băm của **nội dung** đầu ra chứ không phải thời gian sửa file, một thay đổi không ảnh hưởng tới kết quả sẽ không lan xuống dưới. Đây cũng là cách DVC và Git lưu dữ liệu: địa chỉ của một file chính là mã băm của nó, nên hai phiên bản giống nhau chỉ tốn chỗ một lần.
+Dấu vân tay đã có trong kho thì lấy kết quả cũ, không chạy. Vì tính từ **nội dung** chứ không phải giờ sửa file, một thay đổi không làm đổi kết quả sẽ không lan xuống dưới. Git và DVC cũng lưu dữ liệu theo kiểu này: hai file giống hệt nhau chỉ tốn chỗ một lần.
 
-Hai nội dung khác nhau có thể trùng mã không? Với $n$ đối tượng, xác suất có ít nhất một cặp trùng xấp xỉ:
+Hai nội dung khác nhau có thể trùng dấu vân tay không? Với $n$ file, xác suất có ít nhất một cặp trùng xấp xỉ:
 
 $$
 P \approx \frac{n^2}{2^{257}}
 \tag{3}
 $$
 
-Với một nghìn tỉ file ($n = 10^{12}$), con số là khoảng $4 \times 10^{-54}$. Bạn có thể yên tâm.
+- $n$: số file. $P$: một con số.
 
-### Cổng duyệt mô hình
+Một nghìn tỉ file ($n = 10^{12}$) thì $P \approx 4 \times 10^{-54}$. Bạn ngủ ngon được.
 
-Mô hình mới (**challenger**) chỉ được thay mô hình đang chạy (**champion**) khi có bằng chứng. So hai mô hình trên **cùng** tập test, tính hiệu loss từng mẫu:
+### Cổng duyệt: mô hình mới có thật sự tốt hơn?
+
+Mô hình đang chạy gọi là **champion** (đương kim vô địch). Mô hình mới, **challenger** (người thách đấu), chỉ được lên thay khi có bằng chứng. Cho cả hai thi trên **cùng** một tập test, rồi tính hiệu loss của từng mẫu:
 
 $$
-d_i = \ell\left(y_i, \hat{p}_i^{\text{new}}\right) - \ell\left(y_i, \hat{p}_i^{\text{old}}\right),
+d_i = \ell\left(y_i, \hat{p}_i^{\mathrm{new}}\right) - \ell\left(y_i, \hat{p}_i^{\mathrm{old}}\right),
 \qquad
-\bar{d} \pm 1.96 \, \frac{s_d}{\sqrt{n}}
+\bar{d} \pm 1{,}96 \, \frac{s_d}{\sqrt{n}}
 \tag{4}
 $$
 
-- $\ell$: loss của một mẫu, ví dụ log loss. $\hat{\mathbf{p}}^{\text{new}}, \hat{\mathbf{p}}^{\text{old}}, \mathbf{d}$: $(n)$. $\bar{d}, s_d$: trung bình và độ lệch chuẩn của $\mathbf{d}$, vô hướng.
+- $\ell$: loss của một mẫu, ví dụ log loss. $\mathbf{d}$, $\hat{\mathbf{p}}^{\mathrm{new}}$, $\hat{\mathbf{p}}^{\mathrm{old}}$: $(n)$.
+- $\bar{d}, s_d$: trung bình và độ lệch chuẩn của $\mathbf{d}$. Vế phải là [khoảng tin cậy 95%](/lesson/thong-ke-suy-luan) của mức chênh.
 
-Duyệt khi **cận trên** của khoảng tin cậy nhỏ hơn 0: ngay cả trong trường hợp xấu, mô hình mới vẫn tốt hơn. So theo cặp nhạy hơn nhiều so với so hai con số trung bình riêng lẻ, vì mẫu khó thì khó với cả hai và phần đó triệt tiêu trong $d_i$.
+Duyệt khi **cả khoảng** nằm dưới 0: ngay trong trường hợp xấu, bản mới vẫn tốt hơn. So từng mẫu nhạy hơn nhiều so với so hai con số trung bình, vì mẫu khó thì khó với cả hai, và phần đó tự triệt tiêu.
 
-Có lúc bạn chỉ cần mô hình mới **không tệ hơn đáng kể**, ví dụ khi nó rẻ hơn mười lần. Khi đó so cận trên với một mức chấp nhận được $\epsilon > 0$ thay cho 0.
+Có lúc bạn chỉ cần bản mới **không tệ hơn bao nhiêu**, ví dụ khi nó rẻ hơn mười lần. Khi đó so cận trên với một mức chấp nhận được, thay cho 0.
 
 ## Trực quan hóa và video
 
@@ -80,43 +103,74 @@ Có lúc bạn chỉ cần mô hình mới **không tệ hơn đáng kể**, ví
 
 **Tự thử:**
 
-1. Ở hình trái, nếu có thêm một dòng dữ liệu thô thì những bước nào phải chạy lại? Nếu chỉ đổi định dạng của báo cáo trong bước evaluate thì sao?
-2. Ở hình phải, rollback thay đổi điều gì? Có file mô hình nào bị chép hay xóa không?
-3. Vẽ pipeline của dự án gần nhất bạn làm. Bước nào hiện đang được làm bằng tay?
-
-### Video tham khảo
+1. Ở hình trái, thêm một dòng dữ liệu thô thì những bước nào phải chạy lại? Chỉ đổi cách trình bày báo cáo trong bước evaluate thì sao?
+2. Ở hình phải, quay về bản cũ (rollback) thay đổi điều gì? Có file mô hình nào bị chép hay xóa không?
+3. Vẽ dây chuyền của dự án gần nhất bạn làm. Bước nào đang được làm bằng tay?
 
 ```video
 {
-  "title": "MLOps Zoomcamp 2.2: Getting started with MLflow",
-  "source": "DataTalksClub",
+  "title": "Introduction To MLflow - Giới Thiệu về MLflow #python #mlops #llm #chatgpt #machinelearning #nlp",
+  "source": "AI Coding",
+  "youtubeId": "sO5NcaARq3g",
+  "searchQuery": "AI Coding Introduction To MLflow - Giới Thiệu về MLflow python mlops llm chatgpt machinelearning nlp",
+  "length": "6:59",
+  "lang": "vi",
+  "note": "Làm quen MLflow trong 7 phút."
+}
+```
+
+```video
+{
+  "title": "Thử dùng Airflow để crawl dữ liệu, train model hoàn toàn tự động - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "LtInPTXfdb8",
+  "searchQuery": "Mì AI Thử dùng Airflow để crawl dữ liệu, train model hoàn toàn tự động - Mì AI",
+  "length": "46:27",
+  "lang": "vi",
+  "note": "Dùng Airflow để tự động lấy dữ liệu và huấn luyện mô hình."
+}
+```
+
+```video
+{
+  "title": "CI/CD với GitHub Action Trong 15 Phút – Không Cần Biết DevOps",
+  "source": "CuliOps",
+  "youtubeId": "lQzpuHGlqcw",
+  "searchQuery": "CuliOps CI/CD với GitHub Action Trong 15 Phút – Không Cần Biết DevOps",
+  "length": "17:18",
+  "lang": "vi",
+  "note": "CI/CD với GitHub Actions cho người mới."
+}
+```
+
+```video
+{
+  "title": "MLOps Zoomcamp 2.2 - Getting started with MLflow",
+  "source": "DataTalksClub ⬛",
   "youtubeId": "cESCQE9J3ZE",
-  "searchQuery": "DataTalksClub MLOps Zoomcamp experiment tracking MLflow"
+  "searchQuery": "DataTalksClub ⬛ MLOps Zoomcamp 2.2 - Getting started with MLflow",
+  "lang": "en",
+  "note": "MLflow từng bước, trong khóa MLOps Zoomcamp miễn phí."
 }
 ```
 
 ```video
 {
   "title": "Versioning Data with DVC (Hands-On Tutorial!)",
-  "source": "DVC",
+  "source": "DVCorg",
   "youtubeId": "kLKBcPonMYw",
-  "searchQuery": "DVC versioning data tutorial DVCorg"
-}
-```
-
-```video
-{
-  "title": "MLOps Zoomcamp: orchestration và ML pipelines",
-  "source": "DataTalksClub",
-  "searchQuery": "DataTalksClub MLOps Zoomcamp orchestration ML pipelines"
+  "searchQuery": "DVCorg Versioning Data with DVC (Hands-On Tutorial )",
+  "length": "13:04",
+  "lang": "en",
+  "note": "Đánh phiên bản dữ liệu với DVC, làm theo được ngay."
 }
 ```
 
 ## Code thực hành
 
-### Một bộ chạy pipeline có cache
+### Một dây chuyền có trí nhớ
 
-Năm bước, mỗi bước là một hàm thuần: cùng đầu vào thì cùng đầu ra. `version` đóng vai mã băm của code, tăng lên mỗi khi bạn sửa hàm.
+Năm bước, mỗi bước là một hàm. `version` đóng vai dấu vân tay của code: sửa hàm thì tăng lên. Để gọn, bước `evaluate` chấm ngay trên dữ liệu đã học. Dự án thật phải có thêm bước chia train và test.
 
 ```python title="DAG, dấu vân tay và cache theo nội dung"
 import hashlib
@@ -152,6 +206,7 @@ def train(rows: list, lam: float) -> list[float]:
 
 
 def evaluate(rows: list, w: list[float]) -> float:
+    """MSE trên chính dữ liệu đã học, chỉ để minh họa dây chuyền."""
     data = np.array(rows, dtype=float)
     return float(np.mean((data[:, :-1] @ w - data[:, -1]) ** 2))
 
@@ -210,13 +265,13 @@ viết lại clean, cùng kết quả  mse 0.024 | chạy: clean
 quay về lam cũ                mse 0.024 | chạy: không bước nào
 ```
 
-Đổi `lam` thì chỉ `train` và `evaluate` chạy lại. Hàng thứ năm thú vị hơn: hàm `clean` được viết lại nên phải chạy, nhưng đầu ra không đổi, nên mã băm $h_u$ không đổi và mọi bước sau dùng lại cache. Hàng cuối cho thấy kho nhớ cả các phiên bản cũ, quay về một thí nghiệm trước không tốn gì.
+Đổi `lam` thì chỉ `train` và `evaluate` chạy lại. Dòng thứ năm thú vị hơn: hàm `clean` được viết lại nên phải chạy, nhưng kết quả y như cũ, nên mọi bước sau dùng lại kho. Dòng cuối cho thấy kho nhớ cả các bản cũ, quay về một thí nghiệm trước không tốn gì.
 
-Các công cụ thật thêm vào đây lịch chạy, thử lại khi lỗi, chạy song song trên nhiều máy và giao diện xem log. Ý tưởng cốt lõi không khác.
+Airflow, Dagster hay Prefect thêm vào đây lịch chạy, tự thử lại khi lỗi, chạy song song nhiều máy, và một giao diện để xem. Ý tưởng cốt lõi vẫn vậy.
 
-### Kiểm tra dữ liệu trước khi huấn luyện
+### Kiểm tra nguyên liệu trước khi nấu
 
-Code có unit test, dữ liệu cũng cần. Mỗi lô mới phải qua một danh sách kỳ vọng, và pipeline **dừng** nếu có lỗi, thay vì lặng lẽ huấn luyện trên rác.
+Code có test thì dữ liệu cũng cần test. Mỗi lô mới phải qua một danh sách điều kiện, và dây chuyền **dừng** nếu có lỗi, thay vì lặng lẽ học trên rác:
 
 ```python title="Data validation cho một lô đơn hàng"
 import numpy as np
@@ -280,11 +335,11 @@ ghi hai lần       5200 mã đơn trùng; số dòng bằng 208% so với lô t
 nguồn bị kẹt      dữ liệu cũ 8 ngày
 ```
 
-Bốn lô lỗi đều đúng kiểu dữ liệu và không có ô trống, nên code huấn luyện sẽ chạy trơn tru trên cả bốn. Lô "đổi mã thành phố" là loại hiểm nhất: sau one-hot, mọi đơn ở TP.HCM thành hàng toàn số 0.
+Cả bốn lô lỗi đều đúng kiểu dữ liệu và không có ô trống, nên code huấn luyện sẽ chạy trơn tru trên cả bốn. Lô "đổi mã thành phố" là loại hiểm nhất: sau one-hot, mọi đơn ở TP.HCM thành một hàng toàn số 0.
 
-Các ngưỡng 0,5 và 2 cố tình rất rộng. Bước này để chặn dữ liệu **hỏng**. Phát hiện dữ liệu **trôi dần** là việc của [bài về drift](/lesson/giam-sat-va-drift).
+Các ngưỡng 0,5 và 2 cố tình rất rộng. Bước này chỉ để chặn dữ liệu **hỏng**. Phát hiện dữ liệu **thay đổi từ từ** là việc của [bài về drift](/lesson/giam-sat-va-drift).
 
-### Registry và cổng duyệt
+### Sổ đăng ký và cổng duyệt
 
 ```python title="Champion, challenger và rollback"
 import hashlib
@@ -381,9 +436,7 @@ v3 boosting, dữ liệu mới bị lỗi: hiệu loss so với v2 [+0.134, +0.1
 sau rollback: v1
 ```
 
-Bản 2 thắng vì dữ liệu có tương tác mà hồi quy logistic không biểu diễn được. Bản 3 học trên nhãn lệch hàng và bị chặn lại dù pipeline chạy không báo lỗi gì. Rollback chỉ đổi một con trỏ nên xong ngay lập tức, không phải huấn luyện lại.
-
-Trong thực tế, cổng duyệt còn kiểm tra thêm: loss trên từng nhóm người dùng quan trọng, độ trễ, kích thước mô hình.
+Bản 2 thắng vì dữ liệu có tương tác mà hồi quy logistic không vẽ được. Bản 3 học trên nhãn bị lệch hàng, và bị chặn lại dù dây chuyền chạy không báo lỗi gì. Quay về bản cũ chỉ là đổi một con trỏ, nên xong ngay lập tức.
 
 ### Cùng việc đó với MLflow
 
@@ -440,13 +493,13 @@ params.max_depth  metrics.auc  metrics.log_loss
 champion là phiên bản 1 với max_depth = 2
 ```
 
-Đây là MLflow 3.19. Mỗi `run` lưu tham số, metric và mô hình, và `mlflow ui` cho xem, lọc, so sánh trên trình duyệt. Code phục vụ gọi `models:/bom-hang@champion` nên đổi mô hình không cần sửa code. Nếu đọc hướng dẫn cũ, bạn sẽ gặp các **stage** như "Staging" và "Production": chúng đã bị deprecated, và alias là cách thay thế.
+Đây là MLflow 3.19. Mỗi `run` lưu tham số, điểm số và mô hình. Gõ `mlflow ui` là có trang web để xem, lọc và so sánh. Code phục vụ chỉ gọi `models:/bom-hang@champion`, nên đổi mô hình không phải sửa code. Hướng dẫn cũ hay nhắc các **stage** như "Staging", "Production": chúng đã bị thay bằng alias.
 
-Hai metric chọn hai mô hình khác nhau: AUC cao nhất ở `max_depth=5`, log loss thấp nhất ở `max_depth=2`. Cây sâu hơn xếp hạng tốt hơn nhưng có những lá toàn một lớp, cho xác suất đúng bằng 0 hoặc 1, và log loss phạt rất nặng khi chúng sai. Chọn metric nào phải quay về [quyết định cần đưa ra](/lesson/thiet-ke-he-thong-ml): cần thứ hạng hay cần xác suất đúng?
+Để ý: hai thước đo chọn hai mô hình khác nhau. AUC cao nhất ở `max_depth=5`, log loss thấp nhất ở `max_depth=2`. Cây sâu có những lá toàn một lớp, cho xác suất đúng bằng 0 hoặc 1, và log loss phạt rất nặng khi chúng sai. Chọn thước nào thì phải quay về [quyết định cần đưa ra](/lesson/thiet-ke-he-thong-ml).
 
-### Phiên bản hóa dữ liệu với DVC
+### Đánh phiên bản dữ liệu với DVC
 
-**DVC** giữ file lớn ở kho riêng (S3, Google Cloud Storage, ổ mạng) và chỉ commit vào Git một file nhỏ chứa mã băm. Pipeline khai báo trong `dvc.yaml`:
+Git không hợp với file nặng. **DVC** cất file nặng ở kho riêng (S3, Google Cloud Storage, ổ mạng), còn trong Git chỉ có một file nhỏ chứa dấu vân tay. Dây chuyền khai báo trong `dvc.yaml`:
 
 ```yaml
 stages:
@@ -465,14 +518,25 @@ stages:
           cache: false
 ```
 
-`deps`, `params` và `outs` chính là $h_u$, $\theta_v$ và $o_v$ trong (2). Phiên làm việc dưới đây chạy bằng DVC 3.67, đã lược các dòng gợi ý:
+Tham số nằm riêng trong `params.yaml`, để sửa mà không đụng vào code:
+
+```yaml
+prepare:
+  seed: 0
+train:
+  max_depth: 12
+```
+
+`deps`, `params` và `outs` chính là $h_u$, $\theta_v$ và $o_v$ trong (2). Một buổi làm việc với DVC 3.67 trông như sau (đã lược các dòng gợi ý):
 
 ```bash
+$ pip install dvc
+$ git init && dvc init         # chỉ làm một lần cho mỗi dự án
 $ dvc add data/orders.csv      # tạo data/orders.csv.dvc chứa mã băm
 $ dvc repro                    # lần đầu: chạy prepare rồi train
 $ git add -A && git commit -m "Baseline, max_depth 12"
 
-$ sed -i 's/max_depth: 12/max_depth: 4/' params.yaml
+# Mở params.yaml, sửa max_depth từ 12 thành 4, rồi:
 $ dvc repro
 'data/orders.csv.dvc' didn't change, skipping
 Stage 'prepare' didn't change, skipping
@@ -485,11 +549,11 @@ metrics.json  auc       0.6228  0.7146       0.0918
 metrics.json  log_loss  3.719   0.3397       -3.3793
 ```
 
-Muốn quay về đúng trạng thái của ba tháng trước: `git checkout <commit>` rồi `dvc checkout`. Code, tham số, dữ liệu và mô hình cùng lùi về một lúc.
+Muốn về đúng trạng thái của ba tháng trước: `git checkout <commit>` rồi `dvc checkout`. Code, tham số, dữ liệu và mô hình cùng lùi về một lúc.
 
 ### CI/CD: máy kiểm tra thay bạn
 
-**CI** (continuous integration) chạy kiểm tra cho mỗi thay đổi. Với ML, ngoài test code còn có test dữ liệu và cổng duyệt mô hình:
+**CI** (continuous integration) chạy kiểm tra cho mỗi thay đổi trước khi được gộp vào nhánh chính. Với ML, ngoài test code còn có test dữ liệu và cổng duyệt mô hình. Lưu file này vào `.github/workflows/` là GitHub tự chạy:
 
 ```yaml
 name: Kiểm tra mô hình
@@ -499,7 +563,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install -r requirements.lock
@@ -509,17 +573,17 @@ jobs:
       - run: python src/gate.py         # thoát mã khác 0 nếu bị từ chối
 ```
 
-`src/gate.py` là hàm `gate` ở trên, kết thúc bằng `sys.exit(1)` khi mô hình không đạt. Khi đó pull request bị chặn. **CD** (continuous delivery) làm phần còn lại sau khi merge: đóng gói, đăng ký phiên bản và triển khai dần, chủ đề của [bài cuối](/lesson/giam-sat-va-drift).
+`src/gate.py` là hàm `gate` ở trên, kết thúc bằng `sys.exit(1)` khi mô hình không đạt, và lúc đó thay đổi bị chặn. **CD** (continuous delivery) làm phần còn lại: đóng gói, đăng ký phiên bản, đưa lên dần dần. Bạn sẽ tự làm cả hai trong [dự án tổng kết](/lesson/du-an-tong-ket).
 
 ## Bẫy thường gặp trong production
 
-### Phụ thuộc không khai báo
+### Phụ thuộc mà không khai báo
 
-Bước `load` chạy `SELECT * FROM orders WHERE day >= now() - 90`. Tham số không đổi, code không đổi, nhưng kết quả mỗi ngày một khác. Cache trả về dữ liệu cũ mà không ai biết, còn chạy lại thì không ra kết quả cũ. Mọi thứ ảnh hưởng tới đầu ra phải nằm trong (2): truyền ngày chốt dữ liệu làm tham số, cố định phiên bản image, truyền seed. Nếu một bước buộc phải đọc thế giới bên ngoài, hãy lưu ngay một bản chụp bất biến rồi cho mọi bước sau đọc bản chụp đó.
+Bước `load` chạy câu lệnh "lấy đơn hàng 90 ngày gần nhất". Tham số không đổi, code không đổi, nhưng kết quả mỗi ngày một khác. Kho trả về dữ liệu cũ mà không ai biết. Mọi thứ ảnh hưởng tới kết quả phải có mặt trong (2): đưa ngày chốt dữ liệu vào tham số, cố định phiên bản môi trường, truyền seed. Bước nào buộc phải đọc thế giới bên ngoài thì chụp lại ngay một bản, rồi mọi bước sau đọc bản chụp đó.
 
 ### Chạy lại làm dữ liệu nhân đôi
 
-Job đêm qua hỏng giữa chừng, orchestrator tự chạy lại, và 30% đơn hàng xuất hiện hai lần. Bước ghi dữ liệu phải **idempotent**: chạy một lần hay năm lần đều cho cùng kết quả. Cách làm phổ biến là ghi đè cả phân vùng của ngày đó, thay vì nối thêm.
+Đêm qua dây chuyền hỏng giữa chừng, tự chạy lại, và 30% đơn hàng xuất hiện hai lần. Bước ghi dữ liệu phải **idempotent**: chạy một lần hay năm lần đều cho cùng kết quả. Cách làm phổ biến là ghi đè cả phần của ngày đó, thay vì nối thêm:
 
 ```python title="Nối thêm và ghi đè phân vùng"
 import pandas as pd
@@ -550,19 +614,19 @@ append    sau 3 lần chạy: 11 dòng
 overwrite sau 3 lần chạy: 5 dòng
 ```
 
-### Tin tưởng một file pickle
+### Tin một file pickle
 
-`pickle.loads` có thể chạy **code bất kỳ** nằm trong file. Tải mô hình `.pkl` từ nguồn lạ cũng nguy hiểm như chạy một chương trình lạ. Mã băm trong registry ở trên chỉ chứng minh file không bị sửa sau khi đăng ký, không chứng minh nó an toàn. Với mô hình từ bên ngoài, hãy dùng định dạng chỉ chứa số: safetensors cho trọng số mạng, ONNX cho đồ thị tính toán. Đó cũng là lý do MLflow lưu mô hình scikit-learn bằng skops và bắt bạn liệt kê rõ các kiểu dữ liệu mình tin.
+`pickle.loads` có thể chạy **code bất kỳ** giấu trong file. Tải mô hình `.pkl` từ nguồn lạ cũng nguy hiểm như chạy một chương trình lạ. Với mô hình từ bên ngoài, hãy dùng định dạng chỉ chứa số: safetensors cho trọng số mạng, ONNX cho mô hình. Đó cũng là lý do MLflow bắt bạn liệt kê rõ các kiểu dữ liệu mình tin.
 
-Pickle còn gắn với phiên bản thư viện. File lưu bằng scikit-learn 1.8 có thể không mở được, hoặc tệ hơn là mở được mà cho kết quả khác, ở phiên bản sau. Ngay cả code huấn luyện cũng vậy: từ scikit-learn 1.10, tham số `C` quen thuộc của `LogisticRegression` đã bị deprecated để thay bằng `alpha`. Luôn lưu lockfile cùng mô hình.
+Pickle còn dính chặt vào phiên bản thư viện. File lưu bằng scikit-learn 1.8 có thể không mở được ở bản sau, hoặc tệ hơn là mở được mà cho kết quả khác. Luôn lưu danh sách phiên bản thư viện cùng mô hình.
 
-### So hai mô hình trên hai tập test khác nhau
+### So hai mô hình trên hai đề thi khác nhau
 
-Champion có log loss 0,31 ghi từ tháng trước. Challenger đạt 0,29 trên tập test của tháng này. Con số đẹp hơn có thể chỉ vì tháng này dễ đoán hơn. Cổng duyệt phải chấm lại **cả hai** trên cùng một tập, như hàm `gate` ở trên. Và nếu dùng cùng một tập test để duyệt năm này qua năm khác, bạn đang dần overfit vào nó, nên hãy thay bằng dữ liệu mới định kỳ.
+Champion có log loss 0,31, ghi từ tháng trước. Challenger đạt 0,29 trên tập test của tháng này. Số đẹp hơn có khi chỉ vì tháng này dễ đoán hơn. Phải chấm lại **cả hai** trên cùng một tập. Và nếu dùng mãi một tập test để duyệt năm này qua năm khác, bạn đang dần học vẹt chính nó, nên hãy thay bằng dữ liệu mới định kỳ.
 
-### Mật khẩu nằm trong tham số thí nghiệm
+### Mật khẩu nằm trong sổ thí nghiệm
 
-`log_params(vars(config))` rất tiện, tới khi `config` chứa chuỗi kết nối cơ sở dữ liệu. Giờ mật khẩu hiện trên giao diện cho cả công ty xem. Đọc bí mật từ biến môi trường hoặc secret manager, và chỉ ghi các tham số được liệt kê rõ.
+`log_params(vars(config))` rất tiện, tới khi `config` chứa mật khẩu cơ sở dữ liệu. Giờ nó hiện trên giao diện cho cả công ty xem. Đọc bí mật từ biến môi trường, và chỉ ghi những tham số được liệt kê rõ.
 
 ## Kiểm tra hiểu bài
 
@@ -570,38 +634,38 @@ Champion có log loss 0,31 ghi từ tháng trước. Challenger đạt 0,29 trê
 [
   {
     "id": "cache-cu",
-    "prompt": "Bạn sửa một hằng số trong `utils.py`, file được `train.py` import. `dvc repro` báo \"Stage 'train' didn't change, skipping\". Vì sao?",
+    "prompt": "Bạn sửa một hằng số trong `utils.py`, file mà `train.py` có import. `dvc repro` báo \"Stage 'train' didn't change, skipping\". Vì sao?",
     "options": [
       { "text": "DVC chỉ theo dõi file dữ liệu, không theo dõi code", "explanation": "DVC theo dõi mọi thứ nằm trong `deps`, kể cả file code." },
-      { "text": "`utils.py` không có trong `deps`, nên dấu vân tay của bước không đổi", "explanation": "Đúng. Công cụ chỉ biết những gì bạn khai báo, nó không tự phân tích lệnh import. Thêm `utils.py` hoặc cả thư mục `src/` vào `deps`.", "correct": true },
-      { "text": "Hai mã băm của `utils.py` tình cờ trùng nhau", "explanation": "Theo (3), khả năng này nhỏ tới mức không cần nghĩ tới." }
+      { "text": "`utils.py` không có trong `deps`, nên dấu vân tay của bước không đổi", "explanation": "Đúng. Công cụ chỉ biết những gì bạn khai báo, nó không tự đọc lệnh import. Thêm `utils.py` hoặc cả thư mục `src/` vào `deps`.", "correct": true },
+      { "text": "Hai dấu vân tay của `utils.py` tình cờ trùng nhau", "explanation": "Theo (3), khả năng này nhỏ tới mức không cần nghĩ tới." }
     ]
   },
   {
     "id": "duong-gang",
-    "prompt": "Pipeline có hai nhánh song song rồi gộp lại: nhánh A mất 50 phút, nhánh B mất 20 phút, bước gộp 10 phút. Kỹ sư tối ưu nhánh B từ 20 xuống 5 phút. Tổng thời gian giảm bao nhiêu?",
+    "prompt": "Dây chuyền có hai nhánh chạy song song rồi gộp lại: nhánh A mất 50 phút, nhánh B mất 20 phút, bước gộp 10 phút. Bạn rút nhánh B từ 20 xuống 5 phút. Tổng thời gian giảm bao nhiêu?",
     "options": [
       { "text": "15 phút", "explanation": "Đó là phần giảm của nhánh B, nhưng bước gộp vẫn phải chờ nhánh A." },
-      { "text": "0 phút", "explanation": "Đúng. Đường găng là A rồi gộp, dài 60 phút trước và sau. Nhánh B rẻ hơn về tiền máy, nhưng muốn nhanh hơn thì phải rút ngắn A.", "correct": true },
-      { "text": "7,5 phút, vì hai nhánh chia đôi", "explanation": "Thời gian của các bước song song là giá trị lớn nhất, không phải trung bình." }
+      { "text": "0 phút", "explanation": "Đúng. Đường găng là A rồi gộp, dài 60 phút cả trước lẫn sau. Muốn nhanh hơn thì phải rút ngắn A.", "correct": true },
+      { "text": "7,5 phút, vì hai nhánh chia đôi", "explanation": "Các bước chạy song song thì lấy cái chậm nhất, không lấy trung bình." }
     ]
   },
   {
     "id": "su-co-dem",
     "prompt": "2 giờ sáng, phiên bản 7 vừa lên thay phiên bản 6 thì tỉ lệ lỗi tăng gấp ba. Việc đầu tiên nên làm?",
     "options": [
-      { "text": "Trỏ alias `champion` về phiên bản 6, rồi mới tìm nguyên nhân", "explanation": "Đúng. Rollback chỉ đổi một con trỏ nên mất vài giây và không cần huấn luyện gì. Người dùng hết bị ảnh hưởng, còn bạn có thời gian điều tra phiên bản 7 vẫn nằm nguyên trong registry.", "correct": true },
+      { "text": "Trỏ alias `champion` về phiên bản 6, rồi mới tìm nguyên nhân", "explanation": "Đúng. Chỉ đổi một con trỏ nên mất vài giây. Khách hết bị ảnh hưởng, còn bạn có thời gian điều tra phiên bản 7 vẫn nằm nguyên trong sổ.", "correct": true },
       { "text": "Huấn luyện lại phiên bản 8 trên dữ liệu mới nhất", "explanation": "Mất nhiều giờ, trong khi chưa biết nguyên nhân. Phiên bản 8 có thể mắc đúng lỗi đó." },
-      { "text": "Xóa phiên bản 7 khỏi registry", "explanation": "Xóa làm mất bằng chứng để điều tra, và chưa chắc đã đưa phiên bản 6 trở lại phục vụ." }
+      { "text": "Xóa phiên bản 7 khỏi sổ đăng ký", "explanation": "Xóa là mất bằng chứng để điều tra, và chưa chắc đã đưa phiên bản 6 trở lại." }
     ]
   },
   {
     "id": "khoang-tin-cay",
-    "prompt": "Challenger có log loss thấp hơn champion 0,004 trên tập test chung. Khoảng tin cậy 95% của hiệu là $[-0.011,\\ +0.003]$. Hai mô hình tốn tài nguyên như nhau. Quyết định nào hợp lý?",
+    "prompt": "Challenger có log loss thấp hơn champion 0,004 trên cùng tập test. Khoảng tin cậy 95% của mức chênh là $[-0{,}011;\\ +0{,}003]$. Hai mô hình tốn tài nguyên như nhau. Quyết định nào hợp lý?",
     "options": [
-      { "text": "Triển khai, vì trung bình tốt hơn", "explanation": "Khoảng tin cậy chứa 0 và cả giá trị dương, tức là mô hình mới có thể tệ hơn. Mỗi lần thay mô hình cũng có rủi ro vận hành." },
-      { "text": "Kết luận hai mô hình tốt bằng nhau", "explanation": "Chưa đủ bằng chứng để nói khác nhau không phải là bằng chứng rằng chúng bằng nhau." },
-      { "text": "Giữ champion, gom thêm dữ liệu test nếu mức cải thiện 0,004 đáng giá", "explanation": "Đúng. Độ rộng của khoảng giảm theo $1/\\sqrt{n}$, nên thêm dữ liệu test sẽ trả lời được câu hỏi. Nếu 0,004 không đáng giá thì dừng ở đây.", "correct": true }
+      { "text": "Đưa lên, vì trung bình tốt hơn", "explanation": "Khoảng tin cậy chứa cả giá trị dương, tức là bản mới có thể tệ hơn. Mỗi lần thay mô hình cũng có rủi ro vận hành." },
+      { "text": "Kết luận hai mô hình tốt bằng nhau", "explanation": "Chưa đủ bằng chứng để nói khác nhau, không có nghĩa là đã chứng minh chúng bằng nhau." },
+      { "text": "Giữ champion, gom thêm dữ liệu test nếu mức 0,004 đáng giá", "explanation": "Đúng. Khoảng hẹp dần theo $1/\\sqrt{n}$, nên thêm dữ liệu test sẽ trả lời được. Nếu 0,004 không đáng giá thì dừng ở đây.", "correct": true }
     ]
   }
 ]
@@ -609,7 +673,7 @@ Champion có log loss 0,31 ghi từ tháng trước. Challenger đạt 0,29 trê
 
 ### Bài tập
 
-Pipeline đêm phải xong trước 6 giờ sáng. Viết `critical_path(duration, needs)` trả về tổng thời gian khi có đủ máy và danh sách các bước trên đường găng, theo công thức (1). Rồi trả lời: nếu được phép tăng tốc gấp đôi **một** bước, nên chọn bước nào?
+Dây chuyền chạy đêm phải xong trước 6 giờ sáng. Viết `critical_path(duration, needs)` trả về tổng thời gian khi có đủ máy, và danh sách các bước trên đường găng, theo công thức (1). Rồi trả lời: nếu được tăng tốc gấp đôi **một** bước, nên chọn bước nào?
 
 ````solution title="Lời giải"
 Đi theo topological order, mỗi bước nhớ xem nó phải chờ ai lâu nhất. Từ bước xong cuối cùng, lần ngược lại là ra đường găng.
@@ -664,11 +728,9 @@ tuần tự 180 phút, song song 155 phút
 Chọn `sessions`. Bước `orders` và `clean` nằm ngoài đường găng nên tối ưu chúng không đổi được gì. Hãy tính lại sau mỗi lần tối ưu: khi `sessions` đủ nhanh, đường găng có thể chuyển sang nhánh kia.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm:
 
-- Pipeline là DAG. Dấu vân tay từ code, tham số và dữ liệu cho phép chỉ chạy lại phần bị ảnh hưởng.
-- Kiểm tra dữ liệu trước khi huấn luyện, và cho pipeline dừng khi dữ liệu sai.
-- Registry giữ các phiên bản bất biến. Triển khai và rollback chỉ là đổi một alias.
-- Mô hình mới phải thắng mô hình cũ trên cùng tập test, với khoảng tin cậy.
+- Viết code có máy chấm: [kiểm tra schema](/practice/kiem-tra-schema), [thử lại khi lỗi](/practice/thu-lai-khi-loi), [thứ tự môn học](/practice/thu-tu-mon-hoc) (sắp xếp một DAG).
+- [Bộ đề thống kê](/problems/thong-ke): khoảng tin cậy và so sánh theo cặp.
 
-Mô hình đã được duyệt và có tên trong registry. Bài tiếp theo, [Serving mô hình và tối ưu inference](/lesson/serving-va-toi-uu-inference), đưa nó ra trước người dùng với độ trễ và chi phí chấp nhận được.
+Mô hình đã được duyệt và có tên trong sổ. Bài [serving và tối ưu inference](/lesson/serving-va-toi-uu-inference) đưa nó ra trước người dùng, đủ nhanh và đủ rẻ.

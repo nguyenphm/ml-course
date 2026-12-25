@@ -63,5 +63,7 @@ python -m gia_thue.giam_sat yeu-cau.jsonl
 ## Giới hạn đã biết
 
 - Mô hình không biết hướng nhà, tình trạng thật của phòng hay hợp đồng dài bao lâu.
+- Mô hình không biết giá thuê tăng dần theo thời gian. Trong tập thi, giá thật đã cao hơn giá đoán khoảng 4%,
+  và sẽ còn lệch thêm. Hãy huấn luyện lại mỗi khi có dữ liệu mới.
 - Khu chưa từng thấy vẫn có giá gợi ý, nhưng chỉ dựa vào khoảng cách tới trung tâm.
 - Khoảng thấp – cao chứa khoảng 80% số tin trong tập thi, không phải mọi tin.

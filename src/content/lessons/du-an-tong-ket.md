@@ -94,6 +94,8 @@ Lỗi hay gặp nhất khi đưa mô hình ra chạy thật là **training-servi
 
 `KIEU` là bảng ghi kiểu dữ liệu của từng cột. Ô để trống trong yêu cầu gửi lên sẽ thành `None`, và cả cột biến thành kiểu lạ. Dòng `astype(KIEU)` kéo mọi thứ về đúng kiểu mà mô hình đã thấy khi học.
 
+Nếu vừa làm [bài 2.8](/lesson/du-an-du-lieu-bang), bạn sẽ thấy ở đây thiếu cột `so_ngay`, và đó là cố ý. Ở bài 2.8, mô hình chỉ đoán cho ba tháng kế tiếp. Còn dịch vụ này có thể được bật vào năm sau hoặc năm sau nữa, trong khi dữ liệu dừng ở cuối năm 2025. Kéo một đường thẳng đi xa như vậy là đoán mò. Khung code chọn giữ mức giá của lúc học, chịu 89% thay vì 91%, và trông vào việc huấn luyện lại đều đặn.
+
 ### Huấn luyện có cổng chặn
 
 ```python no-run title="gia_thue/train.py" file="capstone/gia_thue/train.py"
@@ -133,6 +135,13 @@ Ba điều nên chép sang dự án của bạn:
 - **Thi trên tương lai.** Tin từ ngày 1/10 trở đi không được đụng tới khi học.
 - **Có cổng.** Dưới 80% thì chương trình thoát với mã lỗi và không lưu gì. Nhờ vậy không ai lỡ tay đưa một mô hình kém ra ngoài.
 - **Có mã phiên bản.** Mã được tính từ dữ liệu và code huấn luyện, nên đổi một trong hai là mã đổi theo. Mỗi dự đoán trả về đều kèm mã này. Ba tháng sau có người hỏi "sao hôm đó hệ thống báo 3,3 triệu", bạn biết chính xác mô hình nào đã trả lời.
+
+Còn một lựa chọn bạn phải tự cân nhắc. Mô hình được lưu chỉ học tin trước 1/10, nên vừa đưa lên đã cũ ba tháng. Có hai cách làm, cách nào cũng có lý:
+
+- **Lưu đúng mô hình vừa thi**, như khung code. 89% là điểm của chính nó.
+- **Thi đạt rồi thì học lại trên toàn bộ 1.200 tin, xong mới lưu.** Mô hình biết cả quý cuối năm, nhưng không còn tin nào để chấm nó. 89% lúc này là điểm của cách làm, không phải của mô hình đang chạy.
+
+Nơi nào dữ liệu đổi nhanh thì hay chọn cách thứ hai. Nếu bạn cũng vậy, hãy giữ nguyên mọi thiết lập đã thi đạt, và theo dõi sát mấy tuần đầu.
 
 ### API từ chối dữ liệu sai ngay từ cửa
 
@@ -362,7 +371,7 @@ Mỗi tuần dành khoảng 8 tới 10 giờ. Nguyên tắc quan trọng nhất:
 | 3. Dịch vụ | Kiểm tra đầu vào, test, Docker, CI | Máy khác chạy được bằng một lệnh `docker run`, CI xanh |
 | 4. Vận hành và kể lại | Đo tải, giám sát, đưa lên mạng, viết README, quay video ba phút | Một người bạn gọi được API từ máy của họ |
 
-Bị trễ thì cắt độ phức tạp của mô hình trước, đừng cắt test hay README. Một mô hình tuyến tính có đủ các phần còn lại vẫn là sản phẩm. Một mạng neural nằm trong notebook thì chưa.
+Bị trễ thì cắt độ phức tạp của mô hình trước, đừng cắt test hay README. Một mô hình tuyến tính có đủ các phần còn lại vẫn là sản phẩm. Một mạng nơ-ron nằm trong notebook thì chưa.
 
 ### Đưa lên mạng
 

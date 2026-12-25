@@ -10,6 +10,7 @@ import { SITE_URL } from '../../lib/site'
 import { ScrollArea } from '../ScrollArea'
 import { CodeBlock } from './CodeBlock'
 import { CollapsibleSolution } from './CollapsibleSolution'
+import { Figure } from './Figure'
 import { InteractiveQuiz } from './InteractiveQuiz'
 import { MathBlock } from './MathBlock'
 import { VideoEmbed } from './VideoEmbed'
@@ -99,7 +100,7 @@ export const LessonMarkdown = memo(function LessonMarkdown({ slug, markdown, idP
     img: ({ src: address = '', alt = '' }: ComponentProps<'img'>) => {
       const src = local(address)
       // "/images/..." trỏ vào thư mục public, phải thêm base path của GitHub Pages.
-      return <img src={src.startsWith('/') ? import.meta.env.BASE_URL + src.slice(1) : src} alt={alt} loading="lazy" />
+      return <Figure src={src.startsWith('/') ? import.meta.env.BASE_URL + src.slice(1) : src} alt={alt} />
     },
     'lesson-block': ({ block }: { block: string }) => <Block slug={slug} block={JSON.parse(block) as LessonBlock} />,
   } as Components

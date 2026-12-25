@@ -355,6 +355,24 @@ const FEATURES = {
     await count.filter({ hasText: '(0)' }).waitFor()
     await page.getByLabel('Đáp án đúng').waitFor()
   },
+  'bộ lọc còn nguyên khi bấm Back và khi tải lại trang': async (page, url) => {
+    const pressed = (name) => page.getByRole('button', { name, exact: true, pressed: true })
+    await open(page, url, '/practice')
+    await page.getByRole('button', { name: 'Khó', exact: true }).click()
+    await page.getByRole('checkbox', { name: 'Chỉ hiện bài chưa giải' }).check()
+    await page.getByRole('main').locator('section li a').first().click()
+    await page.waitForURL(/#\/practice\/[a-z]/)
+    await page.goBack()
+    await pressed('Khó').waitFor()
+    assert(await page.getByRole('checkbox', { name: 'Chỉ hiện bài chưa giải' }).isChecked(), 'mất lựa chọn chỉ hiện bài chưa giải')
+    await open(page, url, '/videos')
+    await page.getByRole('button', { name: 'Tiếng Việt', exact: true }).click()
+    await page.getByRole('button', { name: '3', exact: true }).click()
+    await page.reload()
+    await settle(page)
+    await pressed('Tiếng Việt').waitFor()
+    await pressed('3').waitFor()
+  },
   'tra thuật ngữ bằng tiếng Việt không dấu': async (page, url) => {
     await open(page, url, '/glossary')
     await page.getByRole('searchbox', { name: 'Tìm thuật ngữ' }).fill('hoc vet')
@@ -408,6 +426,22 @@ async function drawerOnMobile(page, url) {
   await page.getByRole('button', { name: 'Mở menu' }).click()
   await lesson.click()
   await closed()
+}
+
+/** Chữ trong hình rất nhỏ ở 390px, nên phải mở lớn được ít nhất tới cỡ thật. */
+async function enlargeFigure(page, url) {
+  const { slug } = lessons.find((lesson) => contentOf('lessons', lesson.slug).includes('](/images/'))
+  await open(page, url, `/lesson/${slug}`)
+  await page.getByRole('button', { name: 'Phóng to hình' }).first().click()
+  const image = page.locator('dialog[open] img')
+  await image.waitFor()
+  const { shown, natural } = await image.evaluate(async (node) => {
+    await node.decode()
+    return { shown: node.getBoundingClientRect().width, natural: node.naturalWidth }
+  })
+  assert(shown >= natural - 1, `hình phóng to rộng ${shown}px, cỡ thật là ${natural}px`)
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await image.waitFor({ state: 'detached' })
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -520,6 +554,7 @@ export async function testBuild({ base, outDir, full, only = '' }) {
     await Promise.all([
       ...Object.entries(FEATURES).map(([label, action]) => feature('desktop', label, action)),
       feature('mobile', 'drawer trên mobile', drawerOnMobile),
+      feature('mobile', 'phóng to hình trên mobile', enlargeFigure),
       // Chặn mạng thì trang phải báo lỗi tải file, nên không tính các lỗi đó.
       feature('desktop', 'nút Chạy khi không có mạng', runOffline, { ignoreErrors: true }),
     ])

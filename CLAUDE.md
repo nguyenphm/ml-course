@@ -12,8 +12,8 @@ Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên Git
 | Style | Tailwind CSS | Màu, khoảng cách, font khai báo thành token, không viết hex rải rác trong component |
 | Routing | `react-router-dom`, dùng `HashRouter` | Tránh lỗi 404 trên GitHub Pages |
 | Icon | `lucide-react` | Không dùng emoji làm icon |
-| Markdown | `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` | |
-| Toán | `katex` | Xem quy chuẩn KaTeX bên dưới |
+| Markdown | `react-markdown` + `remark-gfm` + `remark-math` | Bài học được đọc từng mục một bằng `readLesson.ts`, để bài dài không làm điện thoại yếu bị khựng |
+| Toán | `katex` | `MathBlock` cho công thức riêng dòng, `InlineMath` cho công thức trong dòng. Xem quy chuẩn KaTeX bên dưới |
 | Tô màu code | `shiki` | Đóng gói sẵn 6 ngôn ngữ trong `src/lib/highlight.ts`, tải khi có khối code đầu tiên |
 | Soạn code | CodeMirror 6 | Tải khi mở khung soạn code đầu tiên; trong lúc chờ dùng ô nhập chữ thường |
 | Chạy Python | Pyodide | Chạy trong Web Worker, chỉ tải khi người học bấm Chạy hoặc bắt đầu sửa code lần đầu, có hiện số MB đã tải; offline thì hiện `expectedOutput`. Bài tập được chấm bằng `src/lib/python/harness.py`, script kiểm tra dùng chung file này |
@@ -29,7 +29,7 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 - `src/data/`: `practice.json` (chủ đề và thứ tự bài tập, thứ tự chương công thức), `glossary.json`, `playlists.json`, `resources.json`.
 - `src/lib/content/`: bộ đọc nội dung, dùng chung cho trang web, plugin lập chỉ mục lúc build và các script.
 - `src/components/lesson/`: `MathBlock`, `CodeBlock`, `VideoEmbed`, `InteractiveQuiz`, `CollapsibleSolution`, `VisualizerSlot`.
-- `src/components/visualizers/`: 7 visualizer, khai báo trong `registry.ts`; `kit/` là control và biểu đồ dùng chung. Phần tính toán nằm ở `src/lib/viz/`, tách khỏi giao diện để `npm test` kiểm tra được.
+- `src/components/visualizers/`: 7 visualizer, khai báo trong `registry.ts`; `kit/` là control và biểu đồ dùng chung. Phần tính toán nằm ở `src/lib/viz/`, tách khỏi giao diện để `npm test` kiểm tra được. Mọi con số trang tự tính ra đều qua `src/lib/number.ts` để viết kiểu Việt Nam.
 - `src/styles/index.css`: token màu cho dark và light, font, style thân bài. Màu `--m0`…`--m5` chỉ dùng để chỉ module.
 - `notebooks/`: sinh từ bài học bằng `npm run notebooks`, không sửa tay.
 - `capstone/`: khung code của dự án tổng kết. Bài `du-an-tong-ket` trích nguyên văn từ đây, bộ kiểm tra so từng ký tự.

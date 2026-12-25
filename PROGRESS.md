@@ -99,3 +99,16 @@ Chủ dự án nhận xét bản đầu tiên quá hàn lâm, bỏ qua phần c�
 - [x] `npm run check:browser`: bấm Chạy mọi khối code và chấm mọi lời giải bằng Pyodide thật
 - [x] `npm run verify` đạt cả 5 lớp trên bản cuối cùng
 - [x] Các khối cần PyTorch, XGBoost, MLflow, ONNX Runtime: chạy riêng, khớp output
+
+### Sửa theo hai báo cáo review
+
+Sau Phase 5, hai agent khác xem lại toàn bộ: một agent xem sản phẩm, một agent xem nội dung. Từng lỗi trong hai báo cáo được kiểm chứng lại trước khi sửa.
+
+- [x] Bài tập đầu khóa chỉ dùng thứ đã dạy: ba bài dời chỗ, thêm bài "Tiền xăng"; bài 0.8 giới thiệu đủ tám kỹ thuật mà bài tập đi kèm cần
+- [x] Thêm lượng giác và radian (bài 1.1), kiểm định t (bài 1.15), kế thừa, `*args`, `__call__` (bài 0.9); dự án 2.8 tách xu hướng tăng giá khỏi mùa cao điểm tháng 8
+- [x] Viết đủ các bước biến đổi ở những công thức từng bỏ bước, từ module 1 tới module 4; 22 lời giải chỉ có code nay có giải thích
+- [x] Trắc nghiệm xáo thứ tự lựa chọn; viết lại 104 câu mà nhìn độ dài là đoán được đáp án
+- [x] Lần chạy Python đầu hiện số MB đã tải, và khối đầu tiên chỉ cần 6 MB thay vì 27 MB
+- [x] Bộ chấm chấm đủ mọi test khi bài làm trả về sai kiểu; toán tự chấm phân biệt chưa điền, viết chưa đọc được và sai
+- [x] Bài dài mở nhẹ hơn, menu gọn ở màn hình vừa, phóng to hình, hoàn tác sau khi khôi phục code, bộ lọc nhớ trong địa chỉ, hình trong file `.ipynb` tải về
+- [x] `npm run lint`; đẩy lên `main` phải qua đủ kiểm tra của pull request rồi mới deploy

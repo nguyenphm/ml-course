@@ -30,7 +30,7 @@ $$
 d(\mathbf{q}, \mathbf{x}_i) = \sqrt{\sum_{j=1}^{d} (q_j - x_{ij})^2} \tag{1}
 $$
 
-- $\mathbf{q}, \mathbf{x}_i$: $(d,)$; kết quả là một số cho mỗi điểm dữ liệu.
+- $\mathbf{q}, \mathbf{x}_i$: $(d)$; kết quả là một số cho mỗi điểm dữ liệu.
 
 rồi lấy $k$ điểm gần nhất. Phân loại thì chọn nhãn xuất hiện nhiều nhất, hồi quy thì lấy trung bình.
 

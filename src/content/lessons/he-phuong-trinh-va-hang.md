@@ -42,8 +42,8 @@ $$
 $$
 
 - $\mathbf{A}$: $(m \times d)$, mỗi hàng là một phương trình, mỗi cột là một ẩn. Ở đây $m = d = 2$.
-- $\mathbf{x}$: $(d,)$, các ẩn cần tìm.
-- $\mathbf{b}$: $(m,)$, vế phải.
+- $\mathbf{x}$: $(d)$, các ẩn cần tìm.
+- $\mathbf{b}$: $(m)$, vế phải.
 
 Có hai cách nhìn $\mathbf{A}\mathbf{x} = \mathbf{b}$, và cách thứ hai quan trọng hơn cho ML:
 

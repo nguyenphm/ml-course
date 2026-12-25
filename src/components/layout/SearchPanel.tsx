@@ -63,7 +63,9 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
         <Search size={18} className="shrink-0 text-muted" aria-hidden />
         <input
           ref={input}
-          type="search"
+          // Không dùng type="search": ở đó phím Esc đầu tiên chỉ xóa chữ chứ chưa đóng hộp thoại.
+          type="text"
+          enterKeyHint="search"
           name="q"
           role="combobox"
           aria-label="Tìm bài học, công thức, thuật ngữ, bài tập"
@@ -76,7 +78,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
           value={query}
           onChange={(event) => type(event.target.value)}
           onKeyDown={onKeyDown}
-          className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
         />
         <button type="button" className="btn btn-icon w-auto px-2 text-sm" onClick={onClose}>
           Đóng

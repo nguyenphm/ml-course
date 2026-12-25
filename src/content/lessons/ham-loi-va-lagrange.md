@@ -63,7 +63,7 @@ Gốc tọa độ có gradient bằng 0 nhưng là điểm yên ngựa. Để ý
 
 ### Phương pháp Newton
 
-Khai triển Taylor bậc hai quanh điểm hiện tại $\mathbf{x}$, với $\mathbf{g}$ $(d,)$ là gradient:
+Khai triển Taylor bậc hai quanh điểm hiện tại $\mathbf{x}$, với $\mathbf{g}$ $(d)$ là gradient:
 
 $$
 f(\mathbf{x} + \mathbf{s}) \approx f(\mathbf{x}) + \mathbf{g}^\top\mathbf{s} + \frac{1}{2}\mathbf{s}^\top\mathbf{H}\,\mathbf{s}

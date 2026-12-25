@@ -128,7 +128,7 @@ $$
 \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)
 $$
 
-Với $d$ biến, gom mọi hiệp phương sai vào ma trận $\boldsymbol{\Sigma}$ $(d \times d)$, trong đó $\boldsymbol{\Sigma}_{ij} = \operatorname{Cov}(X_i, X_j)$. **Phân phối chuẩn nhiều chiều** với trung bình $\boldsymbol{\mu}$ $(d,)$ có mật độ
+Với $d$ biến, gom mọi hiệp phương sai vào ma trận $\boldsymbol{\Sigma}$ $(d \times d)$, trong đó $\boldsymbol{\Sigma}_{ij} = \operatorname{Cov}(X_i, X_j)$. **Phân phối chuẩn nhiều chiều** với trung bình $\boldsymbol{\mu}$ $(d)$ có mật độ
 
 $$
 p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \lvert\boldsymbol{\Sigma}\rvert}}

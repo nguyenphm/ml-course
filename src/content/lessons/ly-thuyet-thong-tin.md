@@ -40,7 +40,7 @@ $$
 H(\mathbf{p}) = \sum_{i=1}^{K} p_i \log_2 \frac{1}{p_i} = -\sum_{i=1}^{K} p_i \log_2 p_i \tag{2}
 $$
 
-Ở đây $\mathbf{p}$ có shape $(K,)$, còn $H$ là một con số. Quy ước $0 \log 0 = 0$.
+Ở đây $\mathbf{p}$ có shape $(K)$, còn $H$ là một con số. Quy ước $0 \log 0 = 0$.
 
 | Nguồn | Entropy |
 |---|---|

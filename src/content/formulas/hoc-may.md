@@ -11,7 +11,7 @@ $$
 \hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b, \qquad \hat{\mathbf{w}} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}
 $$
 
-$\mathbf{X}$: $(n \times d)$, $\mathbf{w}$: $(d,)$. Công thức bên phải coi cột toàn số 1 đã nằm trong $\mathbf{X}$. [Bài học](/lesson/hoi-quy-tuyen-tinh).
+$\mathbf{X}$: $(n \times d)$, $\mathbf{w}$: $(d)$. Công thức bên phải coi cột toàn số 1 đã nằm trong $\mathbf{X}$. [Bài học](/lesson/hoi-quy-tuyen-tinh).
 
 ### MSE, RMSE và MAE
 
@@ -85,7 +85,7 @@ $$
 \mathcal{L} = -\frac{1}{n}\sum_{i=1}^{n}\log\operatorname{softmax}(\mathbf{z}_i)_{y_i}
 $$
 
-$\mathbf{z}_i$: $(K,)$ là logit của mẫu $i$. Mô hình chưa học gì có loss khoảng $\log K$.
+$\mathbf{z}_i$: $(K)$ là logit của mẫu $i$. Mô hình chưa học gì có loss khoảng $\log K$.
 
 ### Hinge loss
 

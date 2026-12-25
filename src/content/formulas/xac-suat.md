@@ -275,7 +275,7 @@ $$
 f(\mathbf{x}) = \frac{1}{(2\pi)^{d/2}\det(\boldsymbol{\Sigma})^{1/2}}\exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^\top\boldsymbol{\Sigma}^{-1}(\mathbf{x} - \boldsymbol{\mu})\right)
 $$
 
-$\boldsymbol{\mu}$: $(d,)$, $\boldsymbol{\Sigma}$: $(d \times d)$. Đường đồng mức là các hình elip.
+$\boldsymbol{\mu}$: $(d)$, $\boldsymbol{\Sigma}$: $(d \times d)$. Đường đồng mức là các hình elip.
 
 ### Laplace
 

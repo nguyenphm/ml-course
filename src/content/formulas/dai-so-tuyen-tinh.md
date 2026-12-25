@@ -11,7 +11,7 @@ $$
 \mathbf{a}^\top\mathbf{b} = \sum_{i=1}^{d} a_i b_i = \lVert \mathbf{a} \rVert\,\lVert \mathbf{b} \rVert\cos\theta
 $$
 
-$\mathbf{a}, \mathbf{b}$: $(d,)$, kết quả là một số. Dương khi hai vector cùng hướng, bằng 0 khi vuông góc.
+$\mathbf{a}, \mathbf{b}$: $(d)$, kết quả là một số. Dương khi hai vector cùng hướng, bằng 0 khi vuông góc.
 
 ### Các loại chuẩn
 

@@ -108,7 +108,7 @@ $$
 \nabla f(\mathbf{x}) = \left(\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_d}\right)^\top
 $$
 
-Cùng shape với $\mathbf{x}$: $(d,)$. Chỉ hướng dốc lên nhanh nhất, độ dài là độ dốc theo hướng đó.
+Cùng shape với $\mathbf{x}$: $(d)$. Chỉ hướng dốc lên nhanh nhất, độ dài là độ dốc theo hướng đó.
 
 ### Đạo hàm theo hướng
 

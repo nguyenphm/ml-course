@@ -25,7 +25,9 @@ const TOPICS = [
   { id: 'mle', title: 'Đưa mô hình ra dùng thật' },
 ]
 
-const hours = Math.round(lessonVideos.flatMap(({ videos }) => videos).reduce((sum, video) => sum + (minutesOf(video) ?? 0), 0) / 60)
+const videos = lessonVideos.flatMap((lesson) => lesson.videos)
+const hours = Math.round(videos.reduce((sum, video) => sum + (minutesOf(video) ?? 0), 0) / 60)
+const youtubeOnly = videos.filter(({ youtubeId }) => youtubeId === undefined).length
 const playlistFacts = (item: Playlist) => videoFacts({ ...item, length: `${item.videos} video${item.hours ? `, khoảng ${item.hours} giờ` : ''}` })
 const playlistUrl = ({ id }: Playlist) => `https://www.youtube.com/playlist?list=${id}`
 
@@ -40,8 +42,8 @@ export function VideosPage() {
     <div className="mx-auto max-w-[68rem] px-4 pt-8 pb-24 sm:px-8 sm:pt-12">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Thư viện video</h1>
       <p className="mt-4 max-w-[43rem] font-serif text-xl leading-relaxed text-muted">
-        {videoCount} video chọn riêng cho từng bài học, khoảng {hours} giờ, và {playlists.length} khóa học trọn bộ. Tất cả xem được ngay trên trang này. Video
-        tiếng Anh có phụ đề; bật dịch tự động trong nút bánh răng của trình phát.
+        {videoCount} video chọn riêng cho từng bài học, khoảng {hours} giờ, và {playlists.length} khóa học trọn bộ. Bấm là xem ngay trên trang này, trừ {youtubeOnly} bài
+        giảng mà chủ kênh chỉ cho xem trên YouTube. Video tiếng Anh thường có phụ đề, bật dịch tự động trong nút bánh răng của trình phát.
       </p>
       <div className="mt-7">
         <Choices

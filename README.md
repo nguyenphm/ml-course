@@ -9,7 +9,7 @@ Khóa học machine learning bằng tiếng Việt, bắt đầu từ câu "mach
 | Bài học, chia 6 module | 50 bài, tổng khoảng 160 giờ nếu làm hết bài tập |
 | Video trong bài, tiếng Việt và tiếng Anh | 253, thêm 41 khóa học trọn bộ |
 | Khối code sửa và chạy được trong bài | 283 |
-| Bài tập code tự chấm (Python, thuật toán, NumPy, toán, ML, deep learning) | 136 |
+| Bài tập code tự chấm (Python, thuật toán, NumPy, toán, ML, deep learning) | 137 |
 | Bài toán tự chấm, có lời giải từng bước | 231 bài trong 20 bộ đề |
 | Sổ tay công thức | 289 công thức, 11 chương |
 | Từ điển thuật ngữ | 357 từ |

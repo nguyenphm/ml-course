@@ -134,6 +134,12 @@ Có hai quy tắc ẩn trong đó:
 2. Ở khối "Tự làm bộ sinh số ngẫu nhiên" bên dưới, thêm một dòng `next(gen)` trước khi lấy dãy số. Dãy dịch đi ra sao?
 3. Ở khối "Một mô hình, mười seed", đổi `N_TEST` từ 200 thành 2000. Theo (4), dao động phải nhỏ đi khoảng mấy lần? Chạy lại xem có đúng không.
 
+````solution title="Đáp án phần Tự thử"
+1. Mỗi dự án mỗi khác, nhưng câu hỏi thường rơi vào đúng năm nhóm: "chạy file nào trước?" (code), "tải dữ liệu ở đâu, bản nào?" (dữ liệu), "Python mấy, thư viện phiên bản mấy?" (môi trường), "learning rate bao nhiêu?" (siêu tham số), "sao tôi ra số khác?" (seed).
+2. Cả dãy dịch đi một vị trí: số đầu tiên giờ là 282475249, tức số thứ hai của dãy cũ. Chỉ một lần lấy số thừa ra ở đầu chương trình là mọi con số ngẫu nhiên phía sau đều khác.
+3. Đề thi dài gấp 10 thì dao động nhỏ đi $\sqrt{10} \approx 3{,}2$ lần, từ 0,026 còn khoảng 0,008. Chạy lại đo được độ lệch chuẩn 0,006, và seed hên nhất chỉ còn hơn seed xui nhất 2 điểm phần trăm thay vì 9,5.
+````
+
 ```video
 {
   "title": "Hướng Dẫn Sử Dụng Virtual Environment Trong Lập Trình Python",
@@ -183,8 +189,11 @@ uv init rent-price --python 3.13   # tạo thư mục, pyproject.toml, kho Git
 cd rent-price
 uv add numpy scikit-learn          # cài gói và ghi vào uv.lock
 uv add --dev pytest                # gói chỉ cần khi phát triển
+```
 
-printf 'data/\nruns/\n.env\n' >> .gitignore   # chặn trước khi commit
+Trước khi lưu mốc đầu tiên, mở file `.gitignore` mà `uv` vừa tạo và thêm ba dòng `data/`, `runs/`, `.env`. Đó là những thứ không bao giờ được đưa lên Git. Xong rồi mới gõ tiếp:
+
+```bash title="Lưu mốc đầu tiên"
 git add .                          # chọn thay đổi cho commit tới
 git commit -m "Khởi tạo dự án"     # lưu một mốc có thể quay lại
 ```
@@ -208,7 +217,8 @@ uv run python main.py              # chạy bằng môi trường của dự án
 git switch -c exp/log-target       # nhánh mới cho một ý tưởng
 # ... sửa code ...
 git diff                           # xem lại mình đã đổi gì
-git add src/ && git commit -m "Dự đoán log của giá thuê"
+git add src/                       # chọn phần vừa sửa
+git commit -m "Dự đoán log của giá thuê"
 git rev-parse HEAD                 # mã commit, ghi vào log thí nghiệm
 git switch -                       # quay lại nhánh trước đó
 ```

@@ -240,7 +240,10 @@ Mọi giá trị trong khoảng đều ngang nhau.
 ### Phân phối mũ
 
 $$
-f(x) = \lambda e^{-\lambda x}\ (x \ge 0), \qquad P(X > x) = e^{-\lambda x}, \qquad \mathbb{E}[X] = \frac{1}{\lambda}
+\begin{gathered}
+f(x) = \lambda e^{-\lambda x}\ (x \ge 0), \qquad P(X > x) = e^{-\lambda x} \\[0.9em]
+\mathbb{E}[X] = \frac{1}{\lambda}, \qquad \operatorname{Var}(X) = \frac{1}{\lambda^2}
+\end{gathered}
 $$
 
 Thời gian chờ tới sự kiện tiếp theo. Không có trí nhớ: đã chờ lâu không làm nó tới sớm hơn.

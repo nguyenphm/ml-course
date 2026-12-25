@@ -123,6 +123,12 @@ Bốn biểu đồ này vẽ từ 400 căn hộ mô phỏng, bằng đoạn code
 2. Đổi `bins=30` thành 5, rồi thành 200. Hình dạng thay đổi theo ra sao?
 3. Xóa mọi hàng thiếu diện tích, rồi so trung vị giá trước và sau.
 
+````solution title="Đáp án phần Tự thử"
+1. Gần như không. Trục ngang phải kéo dài tới hơn 8.000 m² để chứa vài căn gõ nhầm, nên cả đám căn hộ thật bị ép thành một vệt dọc sát lề trái. Vài điểm lỗi đủ làm hỏng cả biểu đồ.
+2. Với 5 cột thì chỉ còn thấy "nhiều căn rẻ, ít căn đắt", mất hết chi tiết. Với 200 cột thì mỗi cột chỉ có vài căn, biểu đồ lởm chởm và khó nhận ra hình dạng. Không có con số đúng duy nhất, nên hãy thử vài mức trước khi kết luận.
+3. Thêm `print(df["price"].median(), df.dropna(subset=["area"])["price"].median())` vào cuối. Còn 333 trên 400 căn, và trung vị giá tăng từ 13,0 lên 13,9 triệu. Căn rẻ hay thiếu diện tích hơn, nên xóa hàng thiếu là lặng lẽ bỏ bớt căn rẻ.
+````
+
 ```video
 {
   "title": "Ứng dụng Python Siêu dễ: Làm Báo cáo & Phân tích Doanh số Bán hàng với Python, Pandas, và Matplotlib",

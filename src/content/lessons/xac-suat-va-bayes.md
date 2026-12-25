@@ -123,7 +123,7 @@ Giờ giả sử một hệ thống thứ hai, chất lượng y hệt, cũng b�
 
 Hai chuyện **độc lập** khi biết chuyện này không giúp đoán chuyện kia: $P(A, B) = P(A)\,P(B)$.
 
-Hai hệ thống báo động có độc lập không? Không. Nếu hệ thống một kêu thì khả năng gian lận cao hơn, nên hệ thống hai cũng dễ kêu hơn. Thứ ta cần là một điều kiện yếu hơn, tên là **độc lập có điều kiện**: *khi đã biết giao dịch này là gian lận hay thật*, thì cái này kêu không cho biết thêm gì về cái kia.
+Hai hệ thống báo động có độc lập không? Không. Nếu hệ thống một kêu thì khả năng gian lận cao hơn, nên hệ thống hai cũng dễ kêu hơn. Thứ ta cần là một điều kiện khác, tên là **độc lập có điều kiện**: *khi đã biết giao dịch này là gian lận hay thật*, thì cái này kêu không cho biết thêm gì về cái kia.
 
 $$
 \begin{aligned}
@@ -134,6 +134,8 @@ P(A_1, A_2 \mid \bar{H}) &= P(A_1 \mid \bar{H})\,P(A_2 \mid \bar{H})
 $$
 
 - $A_1, A_2$: hệ thống một kêu, hệ thống hai kêu. Dòng trên nói về nhóm gian lận, dòng dưới nói về nhóm giao dịch thật.
+
+Hai điều kiện này **không kéo theo nhau**. Hai hệ thống báo động độc lập có điều kiện mà không độc lập, như vừa thấy. Chiều ngược lại cũng vậy: tung riêng hai đồng xu thì hai kết quả độc lập, nhưng khi có người mách "hai mặt giống nhau" thì biết đồng này là biết luôn đồng kia.
 
 Nói cho dễ hiểu: trong nhóm giao dịch *thật*, hai hệ thống phải báo nhầm ở những chỗ không liên quan gì nhau. Nếu cả hai cùng dựa vào một dấu hiệu, chẳng hạn "địa chỉ IP nước ngoài", thì chúng luôn báo nhầm cùng nhau. Báo động thứ hai khi đó chỉ là tiếng vọng của báo động thứ nhất.
 
@@ -167,7 +169,7 @@ $$
 \tag{7}
 $$
 
-Dòng đầu luôn đúng, kể cả khi $X$ và $Y$ liên quan tới nhau. Dòng cuối thì **chỉ đúng khi hai biến độc lập**.
+Dòng đầu luôn đúng, kể cả khi $X$ và $Y$ liên quan tới nhau. Dòng cuối thì cần hai biến **không tương quan**, chẳng hạn khi chúng độc lập. [Bài sau](/lesson/phan-phoi-xac-suat?muc=hai-bien-cung-luc-hiep-phuong-sai-va-tuong-quan) có công thức đầy đủ cho mọi trường hợp.
 
 Kỳ vọng là cách ra quyết định chuẩn trong kinh doanh: "thiệt hại kỳ vọng bằng xác suất gian lận nhân số tiền". Muốn dùng được công thức đó, xác suất phải đúng. Phần bẫy bên dưới cho thấy nó hay sai thế nào.
 
@@ -182,6 +184,12 @@ Hai thanh trên vẽ theo tỉ lệ bên trong mỗi nhóm, thanh dưới gộp 
 1. Giảm tỉ lệ báo nhầm từ 1% xuống 0,1%. Posterior tăng lên bao nhiêu? So với việc nâng tỉ lệ phát hiện từ 99% lên 99,9%, cách nào đáng tiền hơn?
 2. Đổi prior thành 0,5. Khi nào thì câu trả lời "99%" theo trực giác lại đúng?
 3. Mở [mô phỏng MLE và MAP](/playground?id=probability-mle-map), bấm +1 vài lần và xem niềm tin dịch chuyển sau mỗi quan sát.
+
+````solution title="Đáp án phần Tự thử"
+1. Giảm báo nhầm xuống 0,1% thì posterior tăng từ 9% lên khoảng 50%. Còn nâng tỉ lệ phát hiện lên 99,9% thì posterior chỉ nhích từ 9,0% lên 9,1%. Khi thứ cần tìm quá hiếm, phần lớn báo động đến từ nhóm giao dịch thật, nên giảm báo nhầm đáng tiền hơn hẳn.
+2. Với prior 0,5 thì posterior đúng bằng 99%. Tức là trực giác ngầm coi gian lận và giao dịch thật dễ xảy ra như nhau. Nó sai vì quên mất prior.
+3. Đường posterior dịch dần về phía dữ liệu và hẹp lại. Vài mẫu đầu làm nó dịch nhiều. Càng về sau mỗi mẫu càng ít ảnh hưởng, vì bằng chứng gom được đã nhiều.
+````
 
 ```video
 {

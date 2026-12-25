@@ -138,6 +138,12 @@ Số hạng thứ nhất chỉ phụ thuộc điểm trong $\mathbf{A}$, số h�
 2. `X` có shape `(5, 3)`. Đoán shape của `X.mean(axis=1)`, rồi thử `X - X.mean(axis=1)`. Vì sao lỗi, và vì sao thêm `keepdims=True` thì hết lỗi?
 3. Tìm hai shape mà `A + B` chạy được nhưng `A @ B` thì không.
 
+````solution title="Đáp án phần Tự thử"
+1. `x[:, None]` có shape `(3, 1)`. Cộng với `(3,)` thì được `(3, 3)`, đúng như ví dụ dưới của hình.
+2. `X.mean(axis=1)` có shape `(5,)`. Căn phải thì nó thành `(1, 5)`, so với `(5, 3)` thì cặp cuối là 3 và 5, không khớp nên báo lỗi. `keepdims=True` giữ lại trục vừa gộp với độ dài 1, shape thành `(5, 1)`, và luật 2 cho phép lặp số 1.
+3. Ví dụ `(5, 3)` với `(5, 3)`. Phép cộng cần từng cặp số bằng nhau, còn `@` cần số cuối của A bằng số áp chót của B, ở đây là 3 và 5. Một ví dụ khác là `(5, 3)` với `(5, 1)`.
+````
+
 ```video
 {
   "title": "Learn NumPy broadcasting in 6 minutes!",

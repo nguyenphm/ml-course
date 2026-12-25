@@ -45,7 +45,7 @@ Công ty lớn chia nhỏ các bước cho nhiều người, công ty nhỏ thì
 | AI Engineer | Dùng mô hình có sẵn để làm ứng dụng gì? | chatbot, trợ lý, tìm kiếm thông minh | API của LLM, RAG, đánh giá |
 | Research Scientist | Có cách nào tốt hơn mọi cách đang có không? | bài báo khoa học, phương pháp mới | toán, PyTorch, rất nhiều GPU |
 
-Khóa học này nhắm tới **ML Engineer**, vị trí đứng giữa: đủ toán để hiểu mô hình, đủ kỹ năng phần mềm để đưa nó tới người dùng. Học xong bạn cũng làm được phần lớn việc của AI Engineer, và có nền tốt nếu muốn sang Data Scientist.
+Khóa học này nhắm tới **ML Engineer**, vị trí đứng giữa: đủ toán để hiểu mô hình, đủ kỹ năng phần mềm để đưa nó tới người dùng. Bạn cũng có nền tốt nếu muốn sang Data Scientist hay AI Engineer. Riêng với AI Engineer, khóa học dạy các ứng dụng LLM hoạt động thế nào và cho bạn tự xây từng bộ phận bằng mô hình thu nhỏ chạy ngay trong trình duyệt. Còn gọi API của một LLM thật hay tinh chỉnh một mô hình có sẵn thì bạn cần tự làm thêm sau module 4.
 
 ```video
 {
@@ -82,7 +82,7 @@ Bạn không cần giỏi mọi thứ. Bảng này ghi mức **đủ dùng** cho
 | Toán | đọc được công thức, hiểu gradient, ma trận, xác suất có điều kiện | module 1 |
 | ML cổ điển | chọn mô hình hợp bài toán, đánh giá mà không tự lừa mình | module 2 |
 | Deep learning | huấn luyện được mạng nơ-ron bằng PyTorch, biết tìm lỗi khi nó không học | module 3 |
-| LLM | hiểu Transformer, dùng được RAG và fine-tuning, biết đo chất lượng | module 4 |
+| LLM | hiểu Transformer, biết RAG và fine-tuning hoạt động ra sao, biết đo chất lượng | module 4 |
 | Vận hành | gói mô hình thành dịch vụ, theo dõi nó, thiết kế được cả hệ thống | module 5 |
 | Thuật toán | giải được bài mức dễ và vừa trên LeetCode | trang [Luyện tập](/practice) |
 
@@ -97,6 +97,8 @@ Hai câu hỏi hay gặp:
 Khóa học có 50 bài, đọc và chạy code mất khoảng 63 giờ. Cộng thêm bài tập và hai dự án thì tổng cỡ 160 giờ. Điền số giờ bạn rảnh mỗi tuần rồi bấm **Chạy**:
 
 ```python title="Bao lâu thì học xong?"
+import math
+
 gio_moi_tuan = 8          # sửa số này thành số giờ của bạn
 
 cac_chang = [
@@ -111,14 +113,14 @@ cac_chang = [
 da_hoc = 0
 for ten, so_gio in cac_chang:
     da_hoc = da_hoc + so_gio
-    tuan = da_hoc / gio_moi_tuan
-    print(f"{ten:<22} xong vào cuối tuần {tuan:4.0f}")
+    tuan = math.ceil(da_hoc / gio_moi_tuan)    # làm tròn lên cho đủ giờ
+    print(f"{ten:<22} xong vào cuối tuần {tuan:4}")
 ```
 
 ```output
-Nhập môn và Python     xong vào cuối tuần    4
+Nhập môn và Python     xong vào cuối tuần    5
 Toán                   xong vào cuối tuần   10
-ML cổ điển             xong vào cuối tuần   13
+ML cổ điển             xong vào cuối tuần   14
 Deep learning          xong vào cuối tuần   16
 Transformer và LLM     xong vào cuối tuần   18
 Vận hành và dự án      xong vào cuối tuần   20

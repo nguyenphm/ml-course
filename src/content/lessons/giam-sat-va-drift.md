@@ -73,6 +73,8 @@ $$
 
 Với 10 khoảng và chỉ 50 mẫu mới, con số này đã là 0,18. Ngày nào bạn cũng thấy "trôi", dù chẳng có gì xảy ra.
 
+PSI còn một **điểm mù**: nó xem từng cột một. Giả sử trước đây khách ở xa hay đặt đơn to, còn giờ khách ở xa toàn đặt đơn nhỏ. Cột khoảng cách vẫn phân phối như cũ, cột giá trị đơn cũng vậy, nên cả hai PSI đều gần 0, trong khi mối liên hệ giữa hai cột đã đảo ngược. Đó vẫn là data drift. Muốn thấy nó, hãy so thêm ma trận tương quan của dữ liệu cũ và mới. Hoặc huấn luyện một mô hình phân loại đoán xem mỗi mẫu thuộc đợt cũ hay đợt mới: đoán trúng hơn hẳn tung đồng xu nghĩa là hai đợt khác nhau thật.
+
 ### Kiểm định Kolmogorov-Smirnov
 
 Cách khác không cần chia khoảng: với mỗi $x$, tính tỉ lệ mẫu không vượt quá $x$ ở dữ liệu cũ và ở dữ liệu mới. Vẽ ra được hai đường, rồi đo chỗ chúng cách xa nhau nhất:
@@ -141,6 +143,12 @@ Cả khoảng nằm trên 0 thì quay về bản cũ. Cận trên thấp hơn m�
 1. Ở hình trái, những khoảng nào đóng góp nhiều nhất vào PSI? Kiểm tra bằng công thức (2): số hạng lớn khi cả hiệu lẫn tỉ số đều lớn.
 2. Ở hình phải, nếu nhãn tới trễ 8 tuần thay vì vài ngày, tuần nào bạn mới biết có chuyện?
 3. Với một mô hình bạn từng làm, hãy viết ra một chỉ số cho mỗi tầng trong bảng đầu bài.
+
+````solution title="Đáp án phần Tự thử"
+1. Hai khoảng ngoài cùng. Chia theo phân vị thì lúc huấn luyện mỗi khoảng có 10% số mẫu. Dịch sang phải nửa độ lệch chuẩn, khoảng cuối phình lên 21,7% và góp 0,091 vào PSI, khoảng đầu teo còn 3,7% và góp 0,062. Mấy khoảng ở giữa gần như không đổi nên góp gần bằng 0.
+2. Cú đổi xảy ra ở tuần 30, nhưng nhãn của tuần đó tới tuần 38 mới về. Suốt hai tháng, biểu đồ log loss vẫn chưa có cú nhảy nào, vì nó đang kể chuyện của 8 tuần trước. Đó là lý do cần các tầng báo sớm hơn: phân phối đầu vào, phân phối điểm dự đoán, và những dấu hiệu về nhanh như khách bấm hủy đơn.
+3. Ví dụ với mô hình đoán bom hàng. Máy móc: tỉ lệ yêu cầu bị lỗi. Dữ liệu vào: tỉ lệ ô trống của cột khoảng cách. Dự đoán ra: tỉ lệ đơn bị gọi xác nhận mỗi ngày. Kết quả thật: chi phí trung bình mỗi đơn. Chỉ số nào cũng cần kèm một ngưỡng và tên người chịu trách nhiệm xem.
+````
 
 ```video
 {
@@ -506,8 +514,8 @@ Mô hình duyệt vay từ chối một khách. Bạn sẽ không bao giờ bi�
     "id": "psi-khong-doi",
     "prompt": "PSI của mọi đặc trưng và của điểm dự đoán đều dưới 0,02. Nhãn tuần trước vừa về: log loss tăng từ 0,35 lên 0,52. Chẩn đoán nào hợp lý nhất?",
     "options": [
-      { "text": "Data drift ở một đặc trưng nào đó", "explanation": "Data drift làm $P(\\mathbf{x})$ đổi, nên PSI phải tăng ở ít nhất một đặc trưng." },
-      { "text": "Concept drift: $P(y \\mid \\mathbf{x})$ đã đổi, hoặc cách ghi nhãn đã đổi", "explanation": "Đúng. Đầu vào y như cũ mà kết quả khác, nên quan hệ giữa chúng đã thay đổi. Kiểm tra cách ghi nhãn trước vì việc đó rẻ, rồi mới huấn luyện lại trên dữ liệu gần đây.", "correct": true },
+      { "text": "Data drift ở một đặc trưng nào đó", "explanation": "Một đặc trưng đổi phân phối thì PSI của chính nó phải tăng, mà ở đây mọi PSI đều thấp. PSI từng cột chỉ bỏ sót một kiểu: từng cột giữ nguyên còn mối liên hệ giữa các cột đổi. Muốn loại trừ thì so ma trận tương quan của dữ liệu cũ và mới." },
+      { "text": "Concept drift: $P(y \\mid \\mathbf{x})$ đã đổi, hoặc cách ghi nhãn đã đổi", "explanation": "Đúng. Từng cột đầu vào vẫn như cũ mà kết quả khác hẳn, nên nghi nhất là quan hệ giữa đầu vào và nhãn đã thay đổi. Kiểm tra cách ghi nhãn trước vì việc đó rẻ, rồi mới huấn luyện lại trên dữ liệu gần đây.", "correct": true },
       { "text": "Mô hình học vẹt từ đầu", "explanation": "Học vẹt thì đã kém ngay từ ngày đưa lên, không tự xuất hiện sau nhiều tuần chạy ổn." }
     ]
   },

@@ -273,6 +273,8 @@ for cau in tin:
 
 Dòng tạo `tu_vung` có hai chữ `for` nối nhau. Đọc từ trái sang phải như hai vòng lặp lồng nhau: với mỗi câu trong `tin`, với mỗi từ trong câu đó, lấy từ ấy. Bọc bằng ngoặc nhọn thì ra set, nên các từ trùng tự biến mất.
 
+Vì sao `ăn` lại đứng cuối, sau cả `tối`? Mỗi ký tự trong máy có một mã số, và `sorted` so chữ theo mã đó. Mã của `ă` là 259, lớn hơn mã của `t` là 116. Ở đây ta chỉ cần một thứ tự cố định nên không sao. Còn khi in danh sách cho người Việt đọc thì phải dùng thư viện biết thứ tự chữ cái tiếng Việt.
+
 Mỗi câu giờ là một hàng số dài bằng nhau, và một chồng hàng số như vậy là một bảng, thứ mà mọi mô hình ML đều ăn được. Bạn vừa làm công việc có tên **trích xuất đặc trưng** (feature extraction), chỉ bằng list, set và vòng lặp.
 
 Cách này bỏ mất thứ tự từ: "chó cắn người" và "người cắn chó" cho ra cùng một hàng số. Với lọc tin rác thì không sao, còn với dịch máy thì hỏng. Chuyện giữ lại thứ tự và ý nghĩa của từ là câu chuyện của module 3 và module 4.
@@ -312,6 +314,23 @@ print(a, c)
 `b = a` chỉ dán thêm một tờ giấy tên `b` lên **cùng một danh sách**. Sửa qua tên nào thì tên kia cũng thấy. Hai vợ chồng dùng chung một tài khoản: người này rút tiền thì người kia mở ra cũng thấy hụt.
 
 Số và chuỗi không gặp chuyện này vì chúng không sửa được, chỉ thay được bằng cái mới. Với list và dict, hễ truyền đi chỗ khác mà sợ bị sửa thì dùng `.copy()`.
+
+Nhưng `.copy()` **chỉ chép lớp ngoài cùng**. List chứa các dict, như bảng phòng trọ ở trên, thì bản sao vẫn trỏ vào đúng những dict cũ. Muốn chép tới tận bên trong, dùng `copy.deepcopy`:
+
+```python title="Chép lớp ngoài và chép tận bên trong"
+import copy                       # gọi thêm đồ nghề, bài sau nói kỹ
+
+phong = [{"quan": "Gò Vấp", "gia": 3.5}]
+chep_ngoai = phong.copy()
+chep_het = copy.deepcopy(phong)
+
+chep_ngoai[0]["gia"] = 9          # sửa bản sao, mà bản gốc cũng đổi
+print("gốc:", phong[0]["gia"], "| chép hết:", chep_het[0]["gia"])
+```
+
+```output
+gốc: 9 | chép hết: 3.5
+```
 
 Thêm hai bẫy nữa cho đủ bộ:
 
@@ -429,5 +448,7 @@ không 3
 
 `key` trả về một cặp: số lần lấy dấu âm để số lớn đứng trước, rồi tới chính từ đó để phân định khi bằng nhau. Có mẹo này là sắp xếp được theo nhiều tiêu chí cùng lúc.
 ````
+
+Khung của các bài tập dưới đây có thêm vài [ghi chú kiểu](/lesson/python-bien-va-kieu-du-lieu?muc=doc-de-bai-tap-code) mới. `list[int]` là list chứa số nguyên. `dict[str, int]` là dict có khóa là chuỗi và giá trị là số nguyên. `int | None` là số nguyên hoặc `None`, giá trị đặc biệt mang nghĩa "không có gì". Muốn hỏi một biến có phải `None` không thì viết `x is None`.
 
 Bài sau: gói code thành [hàm, đọc ghi file và tạo class](/lesson/python-ham-file-va-class).

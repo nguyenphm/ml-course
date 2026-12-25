@@ -13,7 +13,7 @@ Trang web cần biến tiêu đề `"Đà Nẵng: 5 quán ăn NGON!"` thành đ�
 3. mọi đoạn không phải chữ cái a tới z hay chữ số thì thay bằng **một** dấu gạch ngang,
 4. không để gạch ngang ở đầu và cuối.
 
-Module `unicodedata` giúp tách dấu ra khỏi chữ: sau `normalize("NFD", s)`, chữ `ế` thành ba ký tự `e`, dấu mũ, dấu sắc.
+Python có sẵn một bộ code tên `unicodedata` giúp tách dấu ra khỏi chữ, dòng `import` ở đầu khung đã gọi nó vào cho bạn: sau `normalize("NFD", s)`, chữ `ế` thành ba ký tự `e`, dấu mũ, dấu sắc.
 
 ```starter
 import unicodedata

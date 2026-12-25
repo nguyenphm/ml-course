@@ -77,9 +77,10 @@ Kỳ vọng **bằng** phương sai là dấu hiệu nhận dạng rất tiện.
 **Mũ** (exponential) $(\lambda)$: thời gian chờ tới sự kiện kế tiếp, khi các sự kiện theo kiểu Poisson.
 
 $$
-p(x) = \lambda e^{-\lambda x} \;\; (x \ge 0)
-\qquad \mathbb{E}[X] = \frac{1}{\lambda}
-\qquad P(X > t) = e^{-\lambda t}
+\begin{gathered}
+p(x) = \lambda e^{-\lambda x} \;\; (x \ge 0), \qquad P(X > t) = e^{-\lambda t} \\[0.9em]
+\mathbb{E}[X] = \frac{1}{\lambda}, \qquad \operatorname{Var}(X) = \frac{1}{\lambda^2}
+\end{gathered}
 $$
 
 Nó **không có trí nhớ**: đã chờ 10 phút rồi thì thời gian phải chờ thêm vẫn có phân phối y như lúc mới bắt đầu.
@@ -92,6 +93,33 @@ $$
 
 Phần trong dấu $\exp$ nói rằng xác suất giảm theo **bình phương** khoảng cách tới trung tâm, còn phân số đứng trước chỉ để diện tích bằng 1. Quy tắc nhẩm: khoảng 68% nằm trong $\mu \pm \sigma$, 95% trong $\mu \pm 2\sigma$, 99,7% trong $\mu \pm 3\sigma$.
 
+````solution title="Vì sao kỳ vọng và phương sai lại như vậy?"
+Phần này đọc sau cũng được, nhưng đọc rồi thì khỏi phải học thuộc công thức nào.
+
+**Nhị thức.** Gọi $X_i$ bằng 1 nếu lần thử thứ $i$ ra "có", bằng 0 nếu ra "không". Mỗi $X_i$ là một Bernoulli, và $X = X_1 + \dots + X_n$. Kỳ vọng của tổng bằng tổng kỳ vọng, nên được $np$. Các lần thử độc lập nên phương sai cũng cộng được, thành $np(1-p)$.
+
+**Poisson.** Chia một giờ thành $n$ khoảng rất ngắn, mỗi khoảng có một khách với xác suất $\lambda / n$. Số khách khi đó là nhị thức, kỳ vọng $n \cdot \frac{\lambda}{n} = \lambda$, phương sai $\lambda\left(1 - \frac{\lambda}{n}\right)$. Chia càng nhỏ thì $\frac{\lambda}{n}$ càng gần 0, và phương sai tiến về $\lambda$. Vì vậy Poisson có kỳ vọng bằng phương sai.
+
+**Đều.** Kỳ vọng nằm chính giữa đoạn vì hai bên đối xứng. Với đoạn từ 0 tới 1:
+
+$$
+\operatorname{Var}(X) = \mathbb{E}[X^2] - \mathbb{E}[X]^2 = \int_0^1 x^2 \, dx - \left(\frac{1}{2}\right)^2 = \frac{1}{3} - \frac{1}{4} = \frac{1}{12}
+$$
+
+Kéo đoạn dài ra $b - a$ lần thì mọi khoảng cách cũng dài ra chừng ấy lần, nên phương sai nhân với $(b - a)^2$.
+
+**Mũ.** Với một biến không âm, kỳ vọng bằng diện tích dưới đường $P(X > t)$: ở mỗi thời điểm $t$ mà bạn vẫn còn phải chờ, thời gian chờ dài thêm một chút. Vậy:
+
+$$
+\begin{aligned}
+\mathbb{E}[X] &= \int_0^\infty P(X > t) \, dt = \int_0^\infty e^{-\lambda t} \, dt = \frac{1}{\lambda} \\[0.9em]
+\mathbb{E}[X^2] &= \int_0^\infty 2t \, P(X > t) \, dt = \frac{2}{\lambda} \int_0^\infty t \, \lambda e^{-\lambda t} \, dt = \frac{2}{\lambda} \, \mathbb{E}[X] = \frac{2}{\lambda^2}
+\end{aligned}
+$$
+
+Lấy dòng dưới trừ bình phương của dòng trên: $\frac{2}{\lambda^2} - \frac{1}{\lambda^2} = \frac{1}{\lambda^2}$.
+````
+
 ### Chuẩn hóa: đưa về cùng một thước
 
 $$
@@ -100,7 +128,7 @@ $$
 
 **z-score** cho biết giá trị cách trung bình mấy độ lệch chuẩn. Bạn được 8 điểm Toán (trung bình 6, lệch chuẩn 1) và 9 điểm Văn (trung bình 8, lệch chuẩn 2). Môn nào giỏi hơn so với cả lớp? Toán có $z = 2$, Văn có $z = 0{,}5$. Toán.
 
-Nếu $X \sim \mathcal{N}(\mu, \sigma^2)$ thì $z \sim \mathcal{N}(0, 1)$. Chuẩn hóa đặc trưng trước khi huấn luyện chính là công thức (1).
+Dấu $\sim$ đọc là "có phân phối". Nếu $X \sim \mathcal{N}(\mu, \sigma^2)$ thì $z \sim \mathcal{N}(0, 1)$. Chuẩn hóa đặc trưng trước khi huấn luyện chính là công thức (1).
 
 ### Định lý giới hạn trung tâm
 
@@ -242,20 +270,20 @@ import numpy as np
 rng = np.random.default_rng(0)
 for n in (1, 5, 30, 200):
     tb = rng.exponential(1.0, size=(50_000, n)).mean(axis=1)
-    lech = ((tb - tb.mean()) ** 3).mean() / tb.std() ** 3
+    xien = ((tb - tb.mean()) ** 3).mean() / tb.std() ** 3
     trong = (np.abs(tb - 1) < 1 / np.sqrt(n)).mean()
-    print(f"n = {n:>3}: độ lệch {lech:4.2f},"
+    print(f"n = {n:>3}: độ xiên {xien:4.2f},"
           f" {trong:.1%} nằm trong 1 độ lệch chuẩn")
 ```
 
 ```output
-n =   1: độ lệch 2.02, 86.3% nằm trong 1 độ lệch chuẩn
-n =   5: độ lệch 0.89, 69.6% nằm trong 1 độ lệch chuẩn
-n =  30: độ lệch 0.37, 68.9% nằm trong 1 độ lệch chuẩn
-n = 200: độ lệch 0.14, 68.3% nằm trong 1 độ lệch chuẩn
+n =   1: độ xiên 2.02, 86.3% nằm trong 1 độ lệch chuẩn
+n =   5: độ xiên 0.89, 69.6% nằm trong 1 độ lệch chuẩn
+n =  30: độ xiên 0.37, 68.9% nằm trong 1 độ lệch chuẩn
+n = 200: độ xiên 0.14, 68.3% nằm trong 1 độ lệch chuẩn
 ```
 
-Độ lệch (skewness) bằng 0 khi đối xứng, và tỉ lệ cuối tiến về con số 68% của phân phối chuẩn.
+**Độ xiên** (skewness) đo phân phối nghiêng về một bên bao nhiêu, đối xứng thì bằng 0. Đừng nhầm nó với độ lệch chuẩn. Càng gộp nhiều giá trị, độ xiên càng gần 0 và tỉ lệ ở cột cuối càng gần con số 68% của phân phối chuẩn.
 
 ```python title="Lấy mẫu chuẩn nhiều chiều từ số ngẫu nhiên thường"
 import numpy as np

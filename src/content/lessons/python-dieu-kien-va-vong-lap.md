@@ -81,6 +81,20 @@ Hai điểm về hình thức mà bạn bắt buộc phải theo:
 
 Thử đổi thứ tự hai câu hỏi đầu, để `diem >= 6.5` lên trước, rồi cho `diem = 9`. Kết quả là "Khá", vì câu đó đúng trước. **Điều kiện hẹp phải đứng trước điều kiện rộng.**
 
+Khi chỉ cần chọn một trong hai giá trị, Python cho viết gọn trên một dòng:
+
+```python title="Chọn một trong hai"
+tong = 80
+phi_giao = 0 if tong >= 100 else 15    # nghìn đồng
+print("Phí giao hàng:", phi_giao)
+```
+
+```output
+Phí giao hàng: 15
+```
+
+Đọc y như câu nói: phí giao là 0 *nếu* tổng từ 100 nghìn trở lên, *nếu không thì* 15. Bạn sẽ gặp kiểu viết này rất nhiều khi đọc code của người khác.
+
 ## for: làm một việc với từng thứ
 
 ```python title="Lặp với for"
@@ -424,5 +438,7 @@ for hang in range(1, n + 1):
 
 Mẹo khi kẹt: viết bảng "hàng thứ mấy, mấy dấu cách, mấy ngôi sao" ra giấy rồi tìm công thức cho từng cột. Đó là cách nghĩ dùng được cho mọi bài vẽ hình.
 ````
+
+Bài tập code nào ở dưới cũng yêu cầu viết một hàm. Chưa quen khung `def` và `return` thì xem lại [cách đọc đề bài tập code](/lesson/python-bien-va-kieu-du-lieu?muc=doc-de-bai-tap-code) ở bài trước.
 
 Bài sau: cất [nhiều dữ liệu cùng lúc](/lesson/python-list-dict-chuoi) bằng danh sách và từ điển.

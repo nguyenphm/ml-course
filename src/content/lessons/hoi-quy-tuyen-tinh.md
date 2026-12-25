@@ -533,9 +533,9 @@ Thêm bất kỳ cột nào, kể cả một cột số ngẫu nhiên, thì $R^2
     "id": "he-so-doi-dau",
     "prompt": "Mỗi tuần mô hình giá nhà được huấn luyện lại. RMSE ổn định, nhưng hệ số của `so_phong_ngu` lúc thì $+0{,}8$, lúc thì $-0{,}6$. Mô hình có cả cột `dien_tich`. Nguyên nhân dễ xảy ra nhất?",
     "options": [
-      { "text": "Số phòng ngủ và diện tích đi sát nhau, nên dữ liệu không chia được công cho từng cột", "explanation": "Đúng. Nhiều cặp hệ số cho dự đoán gần như nhau, nên may rủi trong mẫu quyết định cặp nào được chọn. RMSE vì thế vẫn ổn định.", "correct": true },
-      { "text": "Learning rate quá lớn", "explanation": "Quá lớn thì loss dao động hoặc nổ, và RMSE không thể ổn định." },
-      { "text": "Thị trường đổi chiều mỗi tuần", "explanation": "Nếu quan hệ thật đảo chiều hằng tuần, mô hình tuần trước sẽ đoán sai rõ rệt ở tuần sau." }
+      { "text": "Số phòng ngủ và diện tích đi sát nhau, khó tách riêng công của từng cột", "explanation": "Đúng. Nhiều cặp hệ số cho dự đoán gần như nhau, nên may rủi trong mẫu quyết định cặp nào được chọn. RMSE vì thế vẫn ổn định.", "correct": true },
+      { "text": "Learning rate quá lớn nên mỗi tuần thuật toán dừng ở một chỗ khác", "explanation": "Quá lớn thì loss dao động hoặc nổ, và RMSE không thể ổn định." },
+      { "text": "Thị trường đổi chiều mỗi tuần, tuần thích nhiều phòng, tuần thì không", "explanation": "Nếu quan hệ thật đảo chiều hằng tuần, mô hình tuần trước sẽ đoán sai rõ rệt ở tuần sau." }
     ]
   },
   {
@@ -551,9 +551,9 @@ Thêm bất kỳ cột nào, kể cả một cột số ngẫu nhiên, thì $R^2
     "id": "r2-am",
     "prompt": "Mô hình có $R^2 = 0{,}92$ trên dữ liệu năm ngoái và $R^2 = -0{,}4$ trên dữ liệu tháng này. Đồng nghiệp nói $R^2$ không thể âm nên chắc code đo bị lỗi. Bạn trả lời sao?",
     "options": [
-      { "text": "Đồng ý, vì $R^2$ là bình phương của một số", "explanation": "Tên gọi gây hiểu nhầm. Theo định nghĩa (8) thì không có gì chặn nó ở 0 trên dữ liệu mới." },
-      { "text": "Âm nghĩa là tệ hơn cả việc luôn đoán giá trung bình tháng này, nên cần xem dữ liệu có thay đổi không", "explanation": "Đúng. Ví dụ giá tăng đồng loạt 30%: mô hình vẫn xếp đúng căn nào đắt hơn nhưng lệch hẳn mức giá.", "correct": true },
-      { "text": "Mô hình đảo dấu, chỉ cần nhân dự đoán với $-1$", "explanation": "Đảo dấu cho giá âm. $R^2$ âm nói về độ lớn của sai số, không nói rằng dự đoán ngược chiều." }
+      { "text": "Đồng ý, vì $R^2$ là bình phương của một số nên không thể nhỏ hơn 0", "explanation": "Tên gọi gây hiểu nhầm. Theo định nghĩa (8) thì không có gì chặn nó ở 0 trên dữ liệu mới." },
+      { "text": "Âm nghĩa là còn tệ hơn việc lúc nào cũng đoán giá trung bình tháng này", "explanation": "Đúng. Vậy phải xem dữ liệu tháng này đã đổi ra sao. Ví dụ giá tăng đồng loạt 30%: mô hình vẫn xếp đúng căn nào đắt hơn nhưng lệch hẳn mức giá.", "correct": true },
+      { "text": "Âm nghĩa là mô hình đoán ngược chiều, chỉ cần nhân dự đoán với $-1$", "explanation": "Đảo dấu cho giá âm. $R^2$ âm nói về độ lớn của sai số, không nói rằng dự đoán ngược chiều." }
     ]
   }
 ]

@@ -375,10 +375,10 @@ Với `float64`, $h$ khoảng $10^{-5}$ là hợp lý cho hiệu trung tâm. V�
     "id": "mat-do",
     "prompt": "Hàm mật độ của một biến liên tục có giá trị 2,5 tại $x = 0{,}1$. Điều này có thể không?",
     "options": [
-      { "text": "Không, xác suất không vượt quá 1", "explanation": "Mật độ không phải xác suất. Diện tích dưới đường cong mới là xác suất." },
+      { "text": "Không, vì xác suất không bao giờ vượt quá 1", "explanation": "Mật độ không phải xác suất. Diện tích dưới đường cong mới là xác suất." },
       { "text": "Có, miễn là tổng diện tích dưới đường cong bằng 1", "explanation": "Đúng. Phân phối đều trên đoạn dài 0,4 có mật độ đúng bằng 2,5.", "correct": true },
-      { "text": "Chỉ khi x là số nguyên", "explanation": "Biến liên tục nhận mọi giá trị thực." },
-      { "text": "Có, và khi đó P(X = 0,1) = 2,5", "explanation": "Xác suất tại đúng một điểm của biến liên tục bằng 0." }
+      { "text": "Có, nhưng chỉ khi biến nhận toàn giá trị nguyên", "explanation": "Biến liên tục nhận mọi giá trị thực." },
+      { "text": "Có, và khi đó xác suất để biến đúng bằng 0,1 là 2,5", "explanation": "Xác suất tại đúng một điểm của biến liên tục bằng 0." }
     ]
   }
 ]

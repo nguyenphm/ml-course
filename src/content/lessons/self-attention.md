@@ -517,9 +517,9 @@ Bảng màu attention đưa vào báo cáo rất đẹp. Nhưng nó chỉ cho bi
     "id": "loss-qua-dep",
     "prompt": "Mô hình viết văn bản đạt loss 0,02 chỉ sau vài trăm bước, loss validation cũng 0,02. Nhưng khi cho viết thật, nó lặp lại một ký tự vô nghĩa. Bạn nghi điều gì đầu tiên?",
     "options": [
-      { "text": "Học vẹt, cần thêm dropout", "explanation": "Học vẹt thì loss validation phải cao hơn loss lúc học. Ở đây hai số bằng nhau." },
+      { "text": "Mô hình học vẹt tập train nên cần thêm dropout", "explanation": "Học vẹt thì loss validation phải cao hơn loss lúc học. Ở đây hai số bằng nhau." },
       { "text": "Causal mask bị hở nên mỗi từ nhìn thấy đáp án", "explanation": "Đúng. Mô hình chép từ kế tiếp chứ không đoán, nên cả hai loss đều đẹp. Khi viết thật, không có tương lai để chép, nó không biết làm gì. Hãy sửa một từ rồi xem các vị trí phía trước có đổi không.", "correct": true },
-      { "text": "Learning rate quá nhỏ", "explanation": "Learning rate nhỏ làm loss giảm chậm, không phải thấp bất thường." },
+      { "text": "Learning rate quá nhỏ nên mô hình dừng quá sớm", "explanation": "Learning rate nhỏ làm loss giảm chậm, không phải thấp bất thường." },
       { "text": "Quá ít đầu attention", "explanation": "Ít đầu có thể làm chất lượng kém đi, nhưng khi đó loss cũng cao." }
     ]
   },
@@ -527,8 +527,8 @@ Bảng màu attention đưa vào báo cáo rất đẹp. Nhưng nó chỉ cho bi
     "id": "quen-chia-can",
     "prompt": "Bạn quên chia cho $\\sqrt{d_k}$. Mô hình với $d_k = 8$ vẫn học được, nhưng với $d_k = 512$ thì loss gần như đứng yên ngay từ đầu. Vì sao?",
     "options": [
-      { "text": "Ma trận lớn hơn gây tràn số", "explanation": "Điểm có độ lệch chuẩn khoảng 23, còn rất xa giới hạn của `float32`." },
-      { "text": "Nhiều tham số hơn nên cần nhiều dữ liệu hơn", "explanation": "Thiếu dữ liệu làm validation kém, chứ không làm loss lúc học đứng yên ngay từ đầu." },
+      { "text": "Ma trận lớn hơn làm các điểm bị tràn số, nên softmax trả về toàn `nan`", "explanation": "Điểm có độ lệch chuẩn khoảng 23, còn rất xa giới hạn của `float32`." },
+      { "text": "Nhiều tham số hơn nên cần nhiều dữ liệu hơn hẳn thì loss mới bắt đầu giảm", "explanation": "Thiếu dữ liệu làm validation kém, chứ không làm loss lúc học đứng yên ngay từ đầu." },
       { "text": "Điểm có độ lệch chuẩn cỡ $\\sqrt{512} \\approx 23$, softmax dồn hết vào một từ nên gradient gần 0", "explanation": "Đúng. Theo (4) độ lệch chuẩn tăng theo $\\sqrt{d_k}$, và theo (5) đạo hàm tắt khi một phần chú ý gần 1. Với $d_k = 8$ thì chỉ khoảng 2,8 nên vẫn học được.", "correct": true }
     ]
   },

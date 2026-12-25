@@ -550,9 +550,9 @@ Mô hình cho ra xác suất, còn quyết định thì tùy cái giá phải tr
     "id": "he-so-odds",
     "prompt": "Mô hình đoán khách rời bỏ dịch vụ có hệ số $w = 1{,}1$ cho đặc trưng `so_lan_khieu_nai`. Khách A đang có $p = 0{,}02$, khách B có $p = 0{,}5$. Cả hai thêm một lần khiếu nại. Điều gì đúng?",
     "options": [
-      { "text": "Xác suất của cả hai tăng thêm 1,1", "explanation": "Xác suất không thể vượt 1. Hệ số cộng vào logit, không cộng vào xác suất." },
-      { "text": "Xác suất của cả hai nhân 3", "explanation": "Khách B sẽ thành 1,5, không thể nào. Chính *odds* mới được nhân với $e^{1{,}1} \\approx 3$." },
-      { "text": "Odds của cả hai nhân khoảng 3, nên A lên khoảng 0,06 còn B lên khoảng 0,75", "explanation": "Đúng. Odds của A từ 0,0204 lên 0,0613, tức $p \\approx 0{,}058$. Odds của B từ 1 lên 3, tức $p = 0{,}75$.", "correct": true }
+      { "text": "Xác suất của cả hai tăng thêm 1,1, vì hai khách dùng chung một hệ số $w$", "explanation": "Xác suất không thể vượt 1. Hệ số cộng vào logit, không cộng vào xác suất." },
+      { "text": "Xác suất của cả hai nhân khoảng 3, vì $e^{1{,}1} \\approx 3$", "explanation": "Khách B sẽ thành 1,5, không thể nào. Chính *odds* mới được nhân với $e^{1{,}1} \\approx 3$." },
+      { "text": "Odds của cả hai nhân khoảng 3, nên A lên gần 0,06 còn B lên 0,75", "explanation": "Đúng. Odds của A từ 0,0204 lên 0,0613, tức $p \\approx 0{,}058$. Odds của B từ 1 lên 3, tức $p = 0{,}75$.", "correct": true }
     ]
   }
 ]

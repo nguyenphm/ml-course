@@ -523,10 +523,10 @@ Trung bình và $\mathbf{V}_k$ là thứ **đã học**, phải lấy từ tập
     "id": "elbow-khong-co",
     "prompt": "Bạn vẽ inertia theo $K$ từ 2 tới 15: đường giảm đều, không có khuỷu. Silhouette nằm từ 0,36 tới 0,41 với mọi $K$, và dữ liệu rải đều cùng kích thước cũng cho khoảng 0,4. Kết luận nào hợp lý nhất?",
     "options": [
-      { "text": "Chọn $K$ có silhouette cao nhất là 0,41", "explanation": "Dữ liệu không có nhóm nào cũng đạt mức đó, nên chênh lệch này không có ý nghĩa." },
-      { "text": "Có lẽ không có nhóm tách biệt trên các cột này. Nếu vẫn cần chia thì chọn $K$ theo nhu cầu sử dụng", "explanation": "Đúng. Chia khách thành nhóm vẫn có thể tiện cho công việc, miễn là đừng trình bày như những nhóm có thật.", "correct": true },
-      { "text": "Tăng $K$ tới khi inertia bằng 0", "explanation": "Inertia bằng 0 khi mỗi điểm là một nhóm, tức là chẳng tóm tắt được gì." },
-      { "text": "K-Means bị lỗi vì inertia phải có khuỷu", "explanation": "Khuỷu chỉ xuất hiện khi các nhóm tách rõ. Không có khuỷu là thông tin về dữ liệu, không phải lỗi." }
+      { "text": "Chọn $K$ có silhouette cao nhất, vì 0,41 vẫn hơn hẳn 0,36 của các $K$ khác", "explanation": "Dữ liệu không có nhóm nào cũng đạt mức đó, nên chênh lệch này không có ý nghĩa." },
+      { "text": "Có lẽ dữ liệu không có nhóm tách biệt, cần chia thì chọn $K$ theo nhu cầu", "explanation": "Đúng. Chia khách thành nhóm vẫn có thể tiện cho công việc, miễn là đừng trình bày như những nhóm có thật.", "correct": true },
+      { "text": "Tăng $K$ tiếp cho tới khi inertia bằng 0, vì càng thấp thì càng sát dữ liệu", "explanation": "Inertia bằng 0 khi mỗi điểm là một nhóm, tức là chẳng tóm tắt được gì." },
+      { "text": "K-Means chạy lỗi, vì đường inertia của dữ liệu nào cũng phải có khuỷu", "explanation": "Khuỷu chỉ xuất hiện khi các nhóm tách rõ. Không có khuỷu là thông tin về dữ liệu, không phải lỗi." }
     ]
   },
   {
@@ -534,17 +534,17 @@ Trung bình và $\mathbf{V}_k$ là thứ **đã học**, phải lấy từ tập
     "prompt": "PCA trên 30 cột khách hàng báo thành phần đầu giữ 99,8% phương sai. Đồng nghiệp đề nghị thay cả 30 cột bằng một cột. Kiểm tra gì trước?",
     "options": [
       { "text": "Đã chuẩn hóa chưa, có cột nào mang đơn vị lớn như đồng hay mili giây không", "explanation": "Đúng. Một cột cỡ hàng triệu có phương sai lớn gấp nhiều tỉ lần cột khác, nên thành phần đầu chỉ là chính cột đó.", "correct": true },
-      { "text": "Không cần, 99,8% là quá tốt", "explanation": "Phương sai phụ thuộc đơn vị đo. Tốt bất thường là lý do để nghi ngờ." },
-      { "text": "Số mẫu có là bội số của 30 không", "explanation": "PCA không có yêu cầu nào như vậy." }
+      { "text": "Không cần kiểm tra gì, giữ được 99,8% phương sai nghĩa là gần như không mất gì", "explanation": "Phương sai phụ thuộc đơn vị đo. Tốt bất thường là lý do để nghi ngờ." },
+      { "text": "Số mẫu có đủ lớn và là bội số của 30 không, vì PCA chia dữ liệu theo cột", "explanation": "PCA không có yêu cầu nào như vậy." }
     ]
   },
   {
     "id": "kmeans-hai-lan-khac",
     "prompt": "Chạy `KMeans(8, n_init=1)` hai lần với seed khác nhau: inertia lần đầu là 5.210, lần hai là 7.940, các nhóm khác hẳn. Giải thích và cách xử lý nào đúng?",
     "options": [
-      { "text": "Dữ liệu đã thay đổi giữa hai lần chạy", "explanation": "Chỉ riêng việc đổi seed đã đủ cho kết quả khác, chưa có lý do nghi ngờ dữ liệu." },
-      { "text": "Thuật toán chưa chạy xong, cần tăng `max_iter`", "explanation": "Lloyd thường dừng sau vài chục vòng. Lần hai rất có thể đã dừng, nhưng ở một chỗ kém." },
-      { "text": "Lần hai mắc kẹt ở cực tiểu địa phương kém hơn. Tăng `n_init` và giữ lần có inertia nhỏ nhất", "explanation": "Đúng. Cùng $K$ và cùng dữ liệu thì so inertia trực tiếp được.", "correct": true }
+      { "text": "Dữ liệu đã thay đổi giữa hai lần chạy, phải đọc lại file rồi chạy từ đầu", "explanation": "Chỉ riêng việc đổi seed đã đủ cho kết quả khác, chưa có lý do nghi ngờ dữ liệu." },
+      { "text": "Lần hai chưa chạy xong, phải tăng `max_iter` tới khi hai lần bằng nhau", "explanation": "Lloyd thường dừng sau vài chục vòng. Lần hai rất có thể đã dừng, nhưng ở một chỗ kém." },
+      { "text": "Lần hai kẹt ở cực tiểu địa phương kém hơn, tăng `n_init` để chọn lần tốt", "explanation": "Đúng. Cùng $K$ và cùng dữ liệu thì so inertia trực tiếp được.", "correct": true }
     ]
   },
   {

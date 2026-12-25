@@ -416,10 +416,10 @@ GPU cộng các số theo thứ tự không cố định, mà trên máy tính t
     "id": "tang-nua-phan-tram",
     "prompt": "Mô hình A đạt 90,0%, mô hình B đạt 90,5%. Mỗi cái chạy một seed, và thi trên hai tập khác nhau, mỗi tập 500 mẫu. Kết luận nào hợp lý?",
     "options": [
-      { "text": "B tốt hơn, nên dùng B", "explanation": "Theo (4), mỗi con số dao động cỡ 1,3 điểm phần trăm. Chênh 0,5 điểm nhỏ hơn nhiều so với mức đó." },
-      { "text": "Chưa đủ bằng chứng. Cần cho cả hai thi cùng một tập lớn hơn, và chạy nhiều seed", "explanation": "Đúng. Thi cùng đề thì bỏ được phần may rủi do đề khác nhau. Nhiều câu và nhiều seed làm nhỏ phần còn lại.", "correct": true },
-      { "text": "Hai mô hình tốt ngang nhau", "explanation": "Chưa thấy khác biệt không có nghĩa là không có khác biệt. Cái thước đang dùng chỉ là quá thô để đo." },
-      { "text": "Cố định seed 42 cho cả hai rồi so lại một lần", "explanation": "Cố định seed làm kết quả lặp lại được, nhưng vẫn chỉ là một lần rút thăm." }
+      { "text": "B tốt hơn 0,5 điểm phần trăm, mức chênh này đủ để chọn B", "explanation": "Theo (4), mỗi con số dao động cỡ 1,3 điểm phần trăm. Chênh 0,5 điểm nhỏ hơn nhiều so với mức đó." },
+      { "text": "Chưa đủ bằng chứng, cần thi lại trên cùng một tập lớn, với nhiều seed", "explanation": "Đúng. Thi cùng đề thì bỏ được phần may rủi do đề khác nhau. Nhiều câu và nhiều seed làm nhỏ phần còn lại.", "correct": true },
+      { "text": "Hai mô hình tốt ngang nhau, vì chênh lệch 0,5 điểm là quá nhỏ", "explanation": "Chưa thấy khác biệt không có nghĩa là không có khác biệt. Cái thước đang dùng chỉ là quá thô để đo." },
+      { "text": "Cố định seed 42 cho cả hai, so lại một lần rồi chọn mô hình cao hơn", "explanation": "Cố định seed làm kết quả lặp lại được, nhưng vẫn chỉ là một lần rút thăm." }
     ]
   },
   {
@@ -427,26 +427,26 @@ GPU cộng các số theo thứ tự không cố định, mà trên máy tính t
     "prompt": "Code chạy trên máy bạn, còn máy đồng nghiệp báo `ImportError` ở một hàm của scikit-learn. Cả hai dùng cùng commit. Dự án ghi `scikit-learn>=1.4` và không có lockfile. Sửa tận gốc thế nào?",
     "options": [
       { "text": "Commit `uv.lock` và yêu cầu mọi người cài bằng `uv sync --locked`", "explanation": "Đúng. Điều kiện `>=1.4` cho phép hai máy nhận hai phiên bản khác nhau. Lockfile ghi chính xác từng phiên bản.", "correct": true },
-      { "text": "Commit luôn thư mục `.venv`", "explanation": "Trong đó có những file chỉ chạy được trên máy bạn, và nó làm dự án phình to hàng trăm MB." },
+      { "text": "Commit luôn thư mục `.venv` để ai kéo code về cũng có sẵn thư viện", "explanation": "Trong đó có những file chỉ chạy được trên máy bạn, và nó làm dự án phình to hàng trăm MB." },
       { "text": "Bảo đồng nghiệp cài bản scikit-learn mới nhất", "explanation": "Có thể hết lỗi hôm nay. Tháng sau \"mới nhất\" lại là bản khác." },
-      { "text": "Cố định seed", "explanation": "Seed chỉ điều khiển số ngẫu nhiên, không liên quan tới việc một hàm có tồn tại trong thư viện hay không." }
+      { "text": "Cố định seed ở đầu chương trình để hai máy chạy giống nhau", "explanation": "Seed chỉ điều khiển số ngẫu nhiên, không liên quan tới việc một hàm có tồn tại trong thư viện hay không." }
     ]
   },
   {
     "id": "seed-khong-du",
     "prompt": "Bạn gọi `np.random.seed(0)` ở đầu file. Sau khi thêm một dòng vẽ biểu đồ lấy ngẫu nhiên 100 điểm *trước* bước huấn luyện, kết quả đổi từ 88% thành 86%. Mô hình và dữ liệu vẫn như cũ. Vì sao?",
     "options": [
-      { "text": "Dòng vẽ biểu đồ đã sửa dữ liệu huấn luyện", "explanation": "Lấy mẫu để vẽ thì không sửa gì. Có một nguyên nhân chắc chắn hơn nằm ngay trong đề bài." },
-      { "text": "`np.random.seed(0)` chỉ có tác dụng với lần gọi đầu tiên", "explanation": "Seed đặt trạng thái ban đầu, và ảnh hưởng tới mọi số sinh ra sau đó." },
-      { "text": "Lần lấy mẫu mới đã dùng mất 100 số của cùng một dãy, nên phần huấn luyện nhận những số khác", "explanation": "Đúng. Cho mỗi việc một bộ sinh số riêng, cái để vẽ và cái để huấn luyện, thì chúng không ảnh hưởng nhau.", "correct": true }
+      { "text": "Dòng vẽ biểu đồ đã lấy mất 100 điểm khỏi dữ liệu huấn luyện", "explanation": "Lấy mẫu để vẽ thì không sửa gì. Có một nguyên nhân chắc chắn hơn nằm ngay trong đề bài." },
+      { "text": "`np.random.seed(0)` chỉ có tác dụng với lần lấy số ngẫu nhiên đầu tiên sau đó", "explanation": "Seed đặt trạng thái ban đầu, và ảnh hưởng tới mọi số sinh ra sau đó." },
+      { "text": "Lần lấy mẫu mới dùng mất một đoạn của dãy số, nên phần huấn luyện nhận số khác", "explanation": "Đúng. Cho mỗi việc một bộ sinh số riêng, cái để vẽ và cái để huấn luyện, thì chúng không ảnh hưởng nhau.", "correct": true }
     ]
   },
   {
     "id": "metric-tut",
     "prompt": "Kết quả tụt từ 91% xuống 87% giữa hai lần chạy. Tờ khai cho thấy cùng commit, cùng cấu hình, cùng seed, cùng phiên bản thư viện, chỉ khác `data_sha256`. Làm gì tiếp?",
     "options": [
-      { "text": "Thử thêm vài seed để tìm lại mức 91%", "explanation": "Seed không đổi giữa hai lần nên không phải nguyên nhân. Đi tìm seed đẹp là tự lừa mình." },
-      { "text": "Chỉnh lại siêu tham số cho hợp với dữ liệu mới", "explanation": "Có thể cần về sau. Nhưng nếu dữ liệu mới bị lỗi thì bạn đang chỉnh mô hình cho vừa với dữ liệu hỏng." },
+      { "text": "Thử thêm vài seed, lần 87% có thể chỉ là một lần xui", "explanation": "Seed không đổi giữa hai lần nên không phải nguyên nhân. Đi tìm seed đẹp là tự lừa mình." },
+      { "text": "Chỉnh lại siêu tham số cho hợp với dữ liệu mới, rồi xem có về lại 91% không", "explanation": "Có thể cần về sau. Nhưng nếu dữ liệu mới bị lỗi thì bạn đang chỉnh mô hình cho vừa với dữ liệu hỏng." },
       { "text": "So hai phiên bản dữ liệu: số hàng, tỉ lệ ô trống, phân phối từng cột", "explanation": "Đúng. Chỉ có $D$ thay đổi nên câu trả lời nằm ở đó. Dùng lại đúng những bước đã học ở [bài pandas](/lesson/du-lieu-voi-pandas).", "correct": true }
     ]
   }

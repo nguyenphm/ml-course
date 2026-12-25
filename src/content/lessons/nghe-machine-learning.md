@@ -181,10 +181,10 @@ Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toá
     "id": "baseline",
     "prompt": "Vì sao nhóm giao đồ ăn làm cách \"lấy trung bình 4 tuần gần nhất\" trước khi dùng ML?",
     "options": [
-      { "text": "Vì ML luôn kém hơn cách đơn giản", "explanation": "Không đúng. ML thường hơn, nhưng phải có mốc thì mới biết hơn bao nhiêu." },
+      { "text": "Vì ML luôn kém hơn cách đơn giản khi bài toán có yếu tố thời gian", "explanation": "Không đúng. ML thường hơn, nhưng phải có mốc thì mới biết hơn bao nhiêu." },
       { "text": "Để có mốc so sánh: mô hình phức tạp phải thắng được nó thì mới đáng làm", "explanation": "Đúng. Không có baseline, bạn không biết sai số 6 phút là giỏi hay dở.", "correct": true },
-      { "text": "Vì luật yêu cầu như vậy", "explanation": "Không có luật nào. Đây là thói quen nghề nghiệp để khỏi tự lừa mình." },
-      { "text": "Để có thêm dữ liệu huấn luyện", "explanation": "Baseline không sinh ra dữ liệu mới, nó chỉ là một cách đoán đơn giản." }
+      { "text": "Vì quy định trong nghề bắt buộc phải nộp một bản đơn giản trước", "explanation": "Không có luật nào. Đây là thói quen nghề nghiệp để khỏi tự lừa mình." },
+      { "text": "Để có thêm dữ liệu huấn luyện: mỗi lần đoán thử là thêm một dòng", "explanation": "Baseline không sinh ra dữ liệu mới, nó chỉ là một cách đoán đơn giản." }
     ]
   },
   {
@@ -201,9 +201,9 @@ Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toá
     "id": "sau-khi-ra-mat",
     "prompt": "Mô hình đoán giờ giao chạy tốt ba tháng rồi bắt đầu sai nhiều, dù không ai sửa code. Lý do hợp lý nhất?",
     "options": [
-      { "text": "Máy tính bị cũ đi", "explanation": "Phần cứng cũ có thể chạy chậm, nhưng cùng phép tính thì vẫn ra cùng kết quả." },
+      { "text": "Máy chủ chạy lâu ngày bị cũ đi nên tính kém chính xác dần", "explanation": "Phần cứng cũ có thể chạy chậm, nhưng cùng phép tính thì vẫn ra cùng kết quả." },
       { "text": "Thực tế đã thay đổi so với lúc thu thập dữ liệu huấn luyện", "explanation": "Đúng. Đường sá, mùa, thói quen khách thay đổi, còn mô hình vẫn đoán theo quá khứ. Hiện tượng này gọi là drift.", "correct": true },
-      { "text": "Mô hình tự quên dần kiến thức", "explanation": "Tham số đứng yên sau khi huấn luyện, không tự thay đổi." },
+      { "text": "Mô hình tự quên dần những gì đã học nếu không được ôn lại", "explanation": "Tham số đứng yên sau khi huấn luyện, không tự thay đổi." },
       { "text": "Overfitting tăng dần theo thời gian", "explanation": "Overfitting xảy ra lúc huấn luyện. Sau đó mô hình không học nữa nên mức này cũng không tăng." }
     ]
   }

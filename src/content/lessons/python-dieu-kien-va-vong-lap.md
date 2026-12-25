@@ -382,9 +382,9 @@ Dòng này vẫn chạy dù x là 7
     "prompt": "Bạn tính tổng danh sách bằng vòng lặp nhưng kết quả luôn bằng phần tử cuối cùng. Nguyên nhân dễ gặp nhất?",
     "options": [
       { "text": "Danh sách chỉ có một phần tử", "explanation": "Có thể, nhưng khi đó kết quả vẫn đúng." },
-      { "text": "Quên dấu hai chấm sau for", "explanation": "Thiếu dấu hai chấm thì chương trình không chạy." },
+      { "text": "Quên dấu hai chấm ở cuối dòng for", "explanation": "Thiếu dấu hai chấm thì chương trình không chạy." },
       { "text": "Dòng tong = 0 nằm bên trong vòng lặp", "explanation": "Đúng. Mỗi vòng tổng bị đưa về 0 rồi mới cộng, nên chỉ còn lại phần tử cuối.", "correct": true },
-      { "text": "Dùng range sai", "explanation": "range sai thường làm thiếu hoặc thừa phần tử, không cho đúng phần tử cuối." }
+      { "text": "Dùng range sai nên bỏ sót phần tử đầu", "explanation": "range sai thường làm thiếu hoặc thừa phần tử, không cho đúng phần tử cuối." }
     ]
   },
   {
@@ -392,8 +392,8 @@ Dòng này vẫn chạy dù x là 7
     "prompt": "Vòng `while n > 0:` chạy mãi không dừng. Bạn kiểm tra gì trước tiên?",
     "options": [
       { "text": "Trong thân vòng lặp có dòng nào làm n giảm xuống không", "explanation": "Đúng. Nếu không có gì thay đổi n thì điều kiện mãi đúng.", "correct": true },
-      { "text": "n có phải số thực không", "explanation": "Số thực vẫn dừng được, miễn là nó giảm tới 0 hoặc thấp hơn." },
-      { "text": "Máy có đủ RAM không", "explanation": "Thiếu RAM gây lỗi khác, không làm vòng lặp chạy mãi." },
+      { "text": "n có phải số thực không, vì số thực không bao giờ bằng 0", "explanation": "Số thực vẫn dừng được, miễn là nó giảm tới 0 hoặc thấp hơn." },
+      { "text": "Máy có đủ RAM không, vì thiếu RAM thì Python lặp lại", "explanation": "Thiếu RAM gây lỗi khác, không làm vòng lặp chạy mãi." },
       { "text": "Có quên dấu ngoặc quanh điều kiện không", "explanation": "Python không cần ngoặc quanh điều kiện của while." }
     ]
   }

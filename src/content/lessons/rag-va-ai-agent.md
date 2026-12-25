@@ -594,18 +594,18 @@ LLM chấm bài có những tật đã được ghi nhận: thích câu dài, th
     "id": "loi-o-dau",
     "prompt": "Hệ thống RAG trả lời sai 30% câu hỏi. Bạn đo được Recall@5 là 72%, và khi đoạn đúng có mặt trong câu lệnh thì mô hình trả lời đúng 97%. Nên đầu tư vào đâu trước?",
     "options": [
-      { "text": "Đổi sang LLM lớn hơn", "explanation": "Khi có đoạn đúng, mô hình đã đúng 97%. LLM hoàn hảo cũng chỉ thêm khoảng 2 điểm phần trăm." },
+      { "text": "Đổi sang LLM lớn hơn để trả lời đúng cả khi đoạn văn thiếu ý", "explanation": "Khi có đoạn đúng, mô hình đã đúng 97%. LLM hoàn hảo cũng chỉ thêm khoảng 2 điểm phần trăm." },
       { "text": "Cải thiện phần tìm kiếm: cách cắt đoạn, tìm kiểu hybrid, xếp hạng lại", "explanation": "Đúng. $0{,}72 \\times 0{,}97 \\approx 0{,}70$, khớp với tỉ lệ đúng quan sát được. Trần hiện tại là 72%, nên phần lớn lỗi đến từ việc không tìm ra đoạn đúng.", "correct": true },
-      { "text": "Viết câu lệnh yêu cầu mô hình cẩn thận hơn", "explanation": "Mô hình không thể cẩn thận với một đoạn văn mà nó không được đưa cho." },
-      { "text": "Giảm temperature về 0", "explanation": "Temperature ảnh hưởng tới cách chọn từ, không tạo ra thông tin còn thiếu." }
+      { "text": "Viết lại câu lệnh, yêu cầu mô hình đọc thật kỹ và cẩn thận hơn", "explanation": "Mô hình không thể cẩn thận với một đoạn văn mà nó không được đưa cho." },
+      { "text": "Giảm temperature về 0 để mô hình bớt bịa ra câu trả lời", "explanation": "Temperature ảnh hưởng tới cách chọn từ, không tạo ra thông tin còn thiếu." }
     ]
   },
   {
     "id": "ma-san-pham",
     "prompt": "Khách tìm \"XR-2040\" và nhận về tài liệu của XR-2400, XR-2010, dù tài liệu XR-2040 có trong kho. Hệ thống chỉ tìm theo nghĩa. Cách sửa phù hợp?",
     "options": [
-      { "text": "Tăng số chiều của embedding", "explanation": "Mô hình embedding được dạy để gom văn bản cùng nghĩa. Ba mã này đóng vai trò gần như nhau, nên có thêm chiều vẫn nằm gần nhau." },
-      { "text": "Cắt đoạn ngắn lại còn một câu", "explanation": "Đoạn ngắn không giúp phân biệt các chuỗi số gần giống nhau." },
+      { "text": "Tăng số chiều của embedding để tách được các mã gần nhau", "explanation": "Mô hình embedding được dạy để gom văn bản cùng nghĩa. Ba mã này đóng vai trò gần như nhau, nên có thêm chiều vẫn nằm gần nhau." },
+      { "text": "Cắt đoạn ngắn lại còn một câu để mã sản phẩm nổi bật hơn", "explanation": "Đoạn ngắn không giúp phân biệt các chuỗi số gần giống nhau." },
       { "text": "Thêm tìm theo từ khóa như BM25 rồi kết hợp bằng RRF", "explanation": "Đúng. BM25 khớp chính xác từng chữ, và mã hiếm được điểm idf rất cao. Nhớ kiểm tra bộ tách từ không xé mã thành \"XR\" và \"2040\".", "correct": true }
     ]
   },
@@ -613,8 +613,8 @@ LLM chấm bài có những tật đã được ghi nhận: thích câu dài, th
     "id": "agent-hoan-tien",
     "prompt": "Agent chăm sóc khách hàng có công cụ `refund`. Để tránh hoàn tiền sai, nhóm thêm vào câu lệnh: \"Tuyệt đối không hoàn quá 1 triệu đồng\". Đánh giá nào đúng?",
     "options": [
-      { "text": "Đủ an toàn nếu viết hoa và lặp lại câu đó", "explanation": "Nhấn mạnh giúp mô hình nghe lời thường xuyên hơn, nhưng vẫn là may rủi, và prompt injection có thể vượt qua." },
-      { "text": "Đủ an toàn nếu temperature bằng 0", "explanation": "Temperature bằng 0 làm kết quả ít ngẫu nhiên, không làm nó đúng quy định." },
+      { "text": "Đủ an toàn, nếu viết hoa câu đó và nhắc lại ở cuối câu lệnh", "explanation": "Nhấn mạnh giúp mô hình nghe lời thường xuyên hơn, nhưng vẫn là may rủi, và prompt injection có thể vượt qua." },
+      { "text": "Đủ an toàn, nếu đặt temperature bằng 0 để mô hình không tùy hứng", "explanation": "Temperature bằng 0 làm kết quả ít ngẫu nhiên, không làm nó đúng quy định." },
       { "text": "Chưa đủ, giới hạn phải được kiểm tra trong code chạy công cụ", "explanation": "Đúng. Mô hình chỉ đề nghị, code mới là nơi thực hiện. Kiểm tra `amount` và bắt duyệt ngay trong hàm thì không lời lẽ nào vượt qua được.", "correct": true }
     ]
   },
@@ -622,9 +622,9 @@ LLM chấm bài có những tật đã được ghi nhận: thích câu dài, th
     "id": "giam-khao-90",
     "prompt": "Giám khảo LLM trùng với người chấm 92% trên 500 câu, trong đó 91% câu được người chấm là đạt. Kappa bằng 0,26. Bạn làm gì?",
     "options": [
-      { "text": "Dùng luôn, vì 92% là rất cao", "explanation": "Một giám khảo lúc nào cũng nói \"đạt\" đã trùng 91% rồi. Con số 92% hầu như không cho biết thêm gì." },
+      { "text": "Dùng luôn, vì trùng 92% trên 500 câu đã là mức rất cao và khá chắc chắn", "explanation": "Một giám khảo lúc nào cũng nói \"đạt\" đã trùng 91% rồi. Con số 92% hầu như không cho biết thêm gì." },
       { "text": "Xem các câu người chấm không đạt mà giám khảo cho đạt, sửa tiêu chí rồi đo lại", "explanation": "Đúng. Kappa thấp nghĩa là chỉ hơn may rủi một chút. Giá trị của giám khảo nằm ở việc bắt được câu tệ, nên phải soi đúng nhóm đó.", "correct": true },
-      { "text": "Bỏ kappa vì nó mâu thuẫn với tỉ lệ trùng", "explanation": "Hai số không mâu thuẫn. Kappa trừ đi phần trùng có được chỉ vì nhãn bị lệch." }
+      { "text": "Bỏ kappa, vì nó mâu thuẫn với tỉ lệ trùng và khó giải thích cho người khác", "explanation": "Hai số không mâu thuẫn. Kappa trừ đi phần trùng có được chỉ vì nhãn bị lệch." }
     ]
   }
 ]

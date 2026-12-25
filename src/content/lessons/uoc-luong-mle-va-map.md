@@ -427,27 +427,27 @@ Công thức (1) nhân các xác suất vì tin rằng mẫu độc lập. Một
     "prompt": "Hệ thống chọn quảng cáo theo tỉ lệ bấm $k/n$. Quảng cáo mới được 1 lượt bấm trong 2 lượt xem, nên có tỉ lệ 50% và chiếm hết chỗ, trong khi mức chung là 2%. Cách sửa nào nhắm đúng nguyên nhân?",
     "options": [
       { "text": "Dùng MAP với prior quanh 2%, nặng bằng vài trăm lượt xem", "explanation": "Đúng. Với $m = 0{,}02$ và $s = 300$, ước lượng là $(6 + 1)/(300 + 2) \\approx 2{,}3\\%$. Quảng cáo phải tích lũy đủ bằng chứng mới được xếp cao.", "correct": true },
-      { "text": "Dùng log-likelihood thay cho likelihood", "explanation": "Log giúp máy tính ổn định nhưng không đổi chỗ của đỉnh. MLE vẫn là 50%." },
+      { "text": "Dùng log-likelihood thay cho likelihood để số bớt lệch", "explanation": "Log giúp máy tính ổn định nhưng không đổi chỗ của đỉnh. MLE vẫn là 50%." },
       { "text": "Làm tròn tỉ lệ về hai chữ số", "explanation": "Vấn đề là quá ít dữ liệu, không phải số chữ số. 0,50 vẫn đứng đầu." },
-      { "text": "Loại mọi quảng cáo có dưới 10.000 lượt xem", "explanation": "Quảng cáo mới sẽ không bao giờ được xem đủ để vượt ngưỡng." }
+      { "text": "Loại khỏi bảng mọi quảng cáo có dưới 10.000 lượt xem", "explanation": "Quảng cáo mới sẽ không bao giờ được xem đủ để vượt ngưỡng." }
     ]
   },
   {
     "id": "doc-likelihood",
     "prompt": "Tung đồng xu 10 lần được 7 ngửa. Likelihood của $\\theta = 0{,}7$ là 0,00222. Câu nào đúng?",
     "options": [
-      { "text": "Xác suất để đồng xu này có $\\theta = 0{,}7$ là 0,222%", "explanation": "Likelihood không phải xác suất của $\\theta$. Muốn nói về xác suất của $\\theta$ thì phải có prior và dùng Bayes." },
+      { "text": "Sau khi tung, xác suất để đồng xu này có $\\theta = 0{,}7$ là 0,222%", "explanation": "Likelihood không phải xác suất của $\\theta$. Muốn nói về xác suất của $\\theta$ thì phải có prior và dùng Bayes." },
       { "text": "Nếu $\\theta = 0{,}7$ thì khả năng ra đúng dãy vừa thấy là 0,222%", "explanation": "Đúng. Con số tuy nhỏ nhưng vẫn lớn hơn của mọi $\\theta$ khác, nên 0,7 là ước lượng MLE.", "correct": true },
-      { "text": "0,222% quá nhỏ nên $\\theta = 0{,}7$ là đoán sai", "explanation": "Dãy cụ thể nào cũng có xác suất nhỏ. Điều đáng quan tâm là *so sánh* giữa các ứng viên." }
+      { "text": "0,222% là quá nhỏ, nên $\\theta = 0{,}7$ khó mà là giá trị thật", "explanation": "Dãy cụ thể nào cũng có xác suất nhỏ. Điều đáng quan tâm là *so sánh* giữa các ứng viên." }
     ]
   },
   {
     "id": "loss-va-nhieu",
     "prompt": "Dự đoán thời gian giao hàng: đa số lệch vài phút, nhưng khoảng 2% đơn trễ nhiều giờ vì sự cố. Mô hình dùng bình phương sai số luôn đoán dài hơn thời gian thường gặp. Vì sao?",
     "options": [
-      { "text": "Bình phương sai số ứng với giả định sai lệch hình chuông, nên vài đơn trễ nặng kéo dự đoán về phía chúng", "explanation": "Đúng. Hình chuông coi sai lệch lớn là gần như không thể, nên mô hình phải dời đi để giảm chúng. MAE hoặc Huber ít bị kéo hơn nhiều.", "correct": true },
-      { "text": "Learning rate quá nhỏ nên chưa học xong", "explanation": "Học chưa xong không làm lệch đều về một phía. Nghiệm tốt nhất của bình phương sai số là trung bình, vốn đã bị kéo lên." },
-      { "text": "Cần thêm regularization L2", "explanation": "L2 kéo trọng số về 0, không sửa được giả định sai về hình dạng của sai lệch." },
+      { "text": "Nó ngầm giả định sai lệch hình chuông, nên bị vài đơn trễ nặng kéo đi", "explanation": "Đúng. Hình chuông coi sai lệch lớn là gần như không thể, nên mô hình phải dời về phía các đơn trễ nặng để giảm chúng. MAE hoặc Huber ít bị kéo hơn nhiều.", "correct": true },
+      { "text": "Learning rate quá nhỏ nên chưa học xong, chạy lâu hơn là hết lệch", "explanation": "Học chưa xong không làm lệch đều về một phía. Nghiệm tốt nhất của bình phương sai số là trung bình, vốn đã bị kéo lên." },
+      { "text": "Thiếu regularization L2, nên trọng số lớn và dự đoán cũng lớn theo", "explanation": "L2 kéo trọng số về 0, không sửa được giả định sai về hình dạng của sai lệch." },
       { "text": "Bình phương sai số không dùng được cho thời gian", "explanation": "Nó dùng được cho mọi đại lượng số. Vấn đề là hình dạng của sai lệch." }
     ]
   },

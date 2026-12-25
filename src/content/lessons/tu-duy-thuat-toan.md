@@ -326,8 +326,8 @@ Muốn làm nhiều hơn thì [danh sách NeetCode 150](https://neetcode.io/prac
     "id": "in-list",
     "prompt": "Đoạn `[x for x in a if x in b]`, với a và b là hai list 100.000 phần tử, chạy rất chậm. Sửa thế nào là hiệu quả nhất?",
     "options": [
-      { "text": "Đổi thành vòng for thường", "explanation": "Cách viết khác nhưng số bước vẫn vậy." },
-      { "text": "Sắp xếp a trước", "explanation": "Vẫn phải tìm từng phần tử trong b bằng cách đi lần lượt." },
+      { "text": "Đổi thành vòng for thường để dễ tối ưu", "explanation": "Cách viết khác nhưng số bước vẫn vậy." },
+      { "text": "Sắp xếp a trước, rồi mới lọc", "explanation": "Vẫn phải tìm từng phần tử trong b bằng cách đi lần lượt." },
       { "text": "Đổi b thành set trước, rồi mới lọc", "explanation": "Đúng. Mỗi phép in trên set gần như tức thì, tổng còn O(n) thay vì O(n²).", "correct": true },
       { "text": "Mua máy nhanh gấp đôi", "explanation": "Giảm được một nửa thời gian, trong khi đổi sang set nhanh hơn hàng nghìn lần." }
     ]
@@ -346,10 +346,10 @@ Muốn làm nhiều hơn thì [danh sách NeetCode 150](https://neetcode.io/prac
     "id": "de-quy",
     "prompt": "Hàm đệ quy của bạn báo RecursionError. Việc đầu tiên cần kiểm tra là gì?",
     "options": [
-      { "text": "Máy có đủ RAM không", "explanation": "Python chặn ở khoảng 1000 tầng gọi, lâu trước khi hết RAM." },
+      { "text": "Máy có đủ RAM cho chừng đó tầng gọi hàm không", "explanation": "Python chặn ở khoảng 1000 tầng gọi, lâu trước khi hết RAM." },
       { "text": "Có điểm dừng không, và mỗi lần gọi bài toán có nhỏ đi không", "explanation": "Đúng. Thiếu một trong hai thì hàm gọi chính nó mãi.", "correct": true },
-      { "text": "Tên hàm có quá dài không", "explanation": "Tên hàm không ảnh hưởng." },
-      { "text": "Có dùng return không", "explanation": "Quên return làm kết quả thành None, không gây RecursionError." }
+      { "text": "Tên hàm có quá dài, làm mỗi lần gọi tốn thêm bộ nhớ không", "explanation": "Tên hàm không ảnh hưởng." },
+      { "text": "Có quên return ở dòng gọi lại chính hàm đó không", "explanation": "Quên return làm kết quả thành None, không gây RecursionError." }
     ]
   }
 ]

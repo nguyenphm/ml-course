@@ -371,20 +371,20 @@ Thay nghiệm của `solve` vào thì hệ khớp gần như hoàn hảo, còn c
     "id": "trong-so-khong-on",
     "prompt": "Huấn luyện hồi quy tuyến tính hai lần trên hai mẫu gần giống nhau. Dự đoán gần như nhau nhưng trọng số của hai cột \"chiều cao cm\" và \"chiều cao inch\" thay đổi dữ dội. Vì sao?",
     "options": [
-      { "text": "Dữ liệu quá ít", "explanation": "Có thể góp phần, nhưng thêm dữ liệu cũng không sửa được vì hai cột vẫn trùng thông tin." },
-      { "text": "Learning rate quá lớn", "explanation": "Learning rate lớn làm loss dao động, dự đoán cũng sẽ thay đổi." },
+      { "text": "Số mẫu quá ít, thêm dữ liệu cùng loại là trọng số đứng yên", "explanation": "Có thể góp phần, nhưng thêm dữ liệu cũng không sửa được vì hai cột vẫn trùng thông tin." },
+      { "text": "Learning rate quá lớn nên hai lần dừng ở hai chỗ khác nhau", "explanation": "Learning rate lớn làm loss dao động, dự đoán cũng sẽ thay đổi." },
       { "text": "Hai cột cùng phương nên có cả một đường các bộ trọng số cho cùng dự đoán", "explanation": "Đúng. Đi dọc theo hướng trong hạt nhân, dự đoán không đổi còn trọng số thì chạy xa tùy ý.", "correct": true },
-      { "text": "Cần chuẩn hóa dữ liệu là hết", "explanation": "Chuẩn hóa xong hai cột còn giống hệt nhau, vấn đề vẫn nguyên." }
+      { "text": "Hai cột khác đơn vị đo, chuẩn hóa xong thì trọng số sẽ ổn định lại", "explanation": "Chuẩn hóa xong hai cột còn giống hệt nhau, vấn đề vẫn nguyên." }
     ]
   },
   {
     "id": "nghich-dao",
     "prompt": "Cần giải $\\mathbf{A}\\mathbf{x} = \\mathbf{b}$ cho 1000 vector $\\mathbf{b}$ khác nhau với cùng một $\\mathbf{A}$. Cách nào hợp lý nhất?",
     "options": [
-      { "text": "Gọi inv(A) rồi nhân với từng b", "explanation": "Chạy được nhưng kém chính xác hơn, và không nhanh hơn cách phân tích một lần." },
+      { "text": "Gọi inv(A) một lần rồi nhân kết quả với từng b", "explanation": "Chạy được nhưng kém chính xác hơn, và không nhanh hơn cách phân tích một lần." },
       { "text": "Gộp các b thành một ma trận rồi gọi solve(A, B) một lần", "explanation": "Đúng. Phép khử tốn công nhất chỉ làm một lần, phần thế ngược cho mỗi cột thì rẻ.", "correct": true },
-      { "text": "Gọi solve(A, b) 1000 lần", "explanation": "Đúng kết quả, nhưng mỗi lần lại khử Gauss từ đầu." },
-      { "text": "Dùng gradient descent", "explanation": "Hợp với ma trận khổng lồ và thưa, còn ở đây thừa thãi." }
+      { "text": "Gọi solve(A, b) 1000 lần, mỗi lần một b cho chính xác", "explanation": "Đúng kết quả, nhưng mỗi lần lại khử Gauss từ đầu." },
+      { "text": "Dùng gradient descent cho từng b, xuất phát từ 0", "explanation": "Hợp với ma trận khổng lồ và thưa, còn ở đây thừa thãi." }
     ]
   }
 ]

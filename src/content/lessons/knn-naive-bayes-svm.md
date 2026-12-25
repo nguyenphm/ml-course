@@ -452,10 +452,10 @@ rbf     accuracy 1.00
     "id": "don-vi-do",
     "prompt": "Mô hình KNN dự đoán khách rời bỏ đang đạt 85%. Đồng nghiệp đổi cột doanh thu từ triệu đồng sang đồng, huấn luyện lại, còn 61%. Vì sao?",
     "options": [
-      { "text": "Số quá lớn làm tràn bộ nhớ", "explanation": "Số thực 64 bit chứa thoải mái các con số cỡ tỉ. Không có gì bị tràn ở đây." },
-      { "text": "KNN cần huấn luyện lâu hơn với số lớn", "explanation": "KNN không có bước tối ưu nào cả. Nó chỉ lưu dữ liệu." },
-      { "text": "Chênh lệch doanh thu lớn gấp một triệu lần, nên khoảng cách gần như chỉ còn tính theo doanh thu", "explanation": "Đúng. Các cột khác mất tiếng nói. Chuẩn hóa trước thì đổi đơn vị không ảnh hưởng gì.", "correct": true },
-      { "text": "Đơn vị đồng kém chính xác hơn triệu đồng", "explanation": "Đổi đơn vị không làm mất thông tin. Thứ thay đổi là vai trò của cột trong khoảng cách." }
+      { "text": "Số quá lớn nên khoảng cách bị tràn số, nhiều kết quả thành vô cực", "explanation": "Số thực 64 bit chứa thoải mái các con số cỡ tỉ. Không có gì bị tràn ở đây." },
+      { "text": "KNN cần huấn luyện lâu hơn thì mới quen được với các con số lớn", "explanation": "KNN không có bước tối ưu nào cả. Nó chỉ lưu dữ liệu." },
+      { "text": "Chênh lệch doanh thu to gấp một triệu lần, lấn át mọi cột khác", "explanation": "Đúng. Các cột khác mất tiếng nói. Chuẩn hóa trước thì đổi đơn vị không ảnh hưởng gì.", "correct": true },
+      { "text": "Đổi sang đồng phải làm tròn nên mất bớt thông tin về doanh thu", "explanation": "Đổi đơn vị không làm mất thông tin. Thứ thay đổi là vai trò của cột trong khoảng cách." }
     ]
   },
   {
@@ -472,10 +472,10 @@ rbf     accuracy 1.00
     "id": "gamma-lon",
     "prompt": "SVM kernel RBF đạt 100% trên train và 52% trên validation (hai lớp cân bằng). Nên thử gì trước?",
     "options": [
-      { "text": "Tăng $\\gamma$ để mô hình linh hoạt hơn", "explanation": "$\\gamma$ lớn làm vùng ảnh hưởng của mỗi điểm nhỏ hơn nữa. Mô hình đang học thuộc lòng rồi." },
-      { "text": "Tăng $C$ để giảm số lỗi trên train", "explanation": "Train đã 100% rồi. Tăng $C$ là phạt nặng hơn nữa, theo hướng overfit." },
+      { "text": "Tăng $\\gamma$ để đường biên uốn theo dữ liệu tốt hơn", "explanation": "$\\gamma$ lớn làm vùng ảnh hưởng của mỗi điểm nhỏ hơn nữa. Mô hình đang học thuộc lòng rồi." },
+      { "text": "Tăng $C$ để mô hình phạt nặng hơn mỗi điểm đoán sai", "explanation": "Train đã 100% rồi. Tăng $C$ là phạt nặng hơn nữa, theo hướng overfit." },
       { "text": "Giảm $\\gamma$ và kiểm tra xem dữ liệu đã chuẩn hóa chưa", "explanation": "Đúng. Với $\\gamma$ quá lớn, mỗi điểm chỉ soi sáng chính nó. Dữ liệu chưa chuẩn hóa cũng gây ra đúng hiện tượng này vì khoảng cách quá lớn.", "correct": true },
-      { "text": "Đổi sang kernel phức tạp hơn RBF", "explanation": "RBF đã tương ứng với vô hạn chiều. Ở đây cần bớt linh hoạt chứ không cần thêm." }
+      { "text": "Đổi sang một kernel có nhiều chiều hơn để tách được hai lớp", "explanation": "RBF đã tương ứng với vô hạn chiều. Ở đây cần bớt linh hoạt chứ không cần thêm." }
     ]
   }
 ]

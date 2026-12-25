@@ -534,10 +534,10 @@ Kết quả sai mà không có cảnh báo nào. Nhớ đổi sang kiểu rộng
     "id": "thu-tu-lora",
     "prompt": "LoRA là cách tinh chỉnh mô hình ngôn ngữ lớn cho rẻ: thay vì sửa một ma trận khổng lồ, người ta cộng thêm phần `B @ A @ x` với hai ma trận mỏng, `B`: `(4096, 8)` và `A`: `(8, 4096)`, còn `x`: `(4096,)`. Đồng nghiệp viết `(B @ A) @ x` và thấy chậm hơn hẳn. Vì sao?",
     "options": [
-      { "text": "Vì hai cách cho kết quả khác nhau nên phải tính lại", "explanation": "Đặt ngoặc chỗ nào cũng ra cùng kết quả, theo (6), chỉ lệch ở mức sai số làm tròn." },
-      { "text": "Vì `@` trong Python tính từ phải sang trái", "explanation": "Ngược lại, `@` tính từ trái sang phải. Chính vì thế viết `B @ A @ x` không ngoặc cũng rơi vào cách chậm." },
-      { "text": "Vì `B @ A` tạo ma trận `(4096, 4096)`, tốn khoảng 134 triệu phép nhân thay vì 65 nghìn", "explanation": "Đúng. `B @ A` tốn 4096·8·4096 phép nhân. Viết `B @ (A @ x)` chỉ tốn 8·4096 + 4096·8 = 65.536 phép và không tạo ma trận lớn nào.", "correct": true },
-      { "text": "Vì `A` và `B` không vuông nên không chạy song song được", "explanation": "Thư viện tính toán chạy song song với ma trận chữ nhật bình thường. Vấn đề là số phép tính." }
+      { "text": "Vì hai cách cho kết quả khác nhau, nên cách này phải tính thêm một lượt để sửa", "explanation": "Đặt ngoặc chỗ nào cũng ra cùng kết quả, theo (6), chỉ lệch ở mức sai số làm tròn." },
+      { "text": "Vì `@` trong Python tính từ phải sang trái, dấu ngoặc bắt nó làm ngược lại", "explanation": "Ngược lại, `@` tính từ trái sang phải. Chính vì thế viết `B @ A @ x` không ngoặc cũng rơi vào cách chậm." },
+      { "text": "Vì `B @ A` tạo ma trận `(4096, 4096)`, tốn thêm hơn 130 triệu phép nhân", "explanation": "Đúng. `B @ A` tốn 4096·8·4096 phép nhân. Viết `B @ (A @ x)` chỉ tốn 8·4096 + 4096·8 = 65.536 phép và không tạo ma trận lớn nào.", "correct": true },
+      { "text": "Vì `A` và `B` không vuông nên thư viện không chạy song song được", "explanation": "Thư viện tính toán chạy song song với ma trận chữ nhật bình thường. Vấn đề là số phép tính." }
     ]
   },
   {

@@ -517,8 +517,8 @@ Viết `for line in open("a.csv")` cho gọn thì không ai đóng file. Trên m
     "prompt": "Hàm `def lich(lr: float, n: int) -> list[float]: return [lr] * n` được gọi là `lich(\"0.01\", 3)` vì `lr` đọc từ một file cấu hình. Chuyện gì xảy ra?",
     "options": [
       { "text": "Python báo `TypeError` ngay khi gọi vì `lr` không phải `float`", "explanation": "Python không kiểm tra type hint lúc chạy. Chỉ công cụ như `mypy` mới phát hiện, và chỉ khi bạn chạy nó." },
-      { "text": "Python tự đổi `\"0.01\"` thành `0.01`", "explanation": "Type hint không đổi kiểu giúp. Muốn có số thì phải viết `float(...)`." },
-      { "text": "Hàm trả về `['0.01', '0.01', '0.01']`, và lỗi chỉ lộ ra ở một nơi khác khi làm phép tính", "explanation": "Đúng. Nhân danh sách với 3 thì kiểu gì cũng chạy. Vì vậy phải đổi kiểu và kiểm tra ngay chỗ đọc file.", "correct": true }
+      { "text": "Python đọc type hint rồi tự đổi `\"0.01\"` thành `0.01` trước khi nhân", "explanation": "Type hint không đổi kiểu giúp. Muốn có số thì phải viết `float(...)`." },
+      { "text": "Hàm trả về `['0.01', '0.01', '0.01']`, tới lúc tính toán mới lộ lỗi", "explanation": "Đúng. Nhân danh sách với 3 thì kiểu gì cũng chạy. Vì vậy phải đổi kiểu và kiểm tra ngay chỗ đọc file.", "correct": true }
     ]
   },
   {

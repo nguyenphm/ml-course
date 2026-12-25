@@ -344,11 +344,12 @@ const FEATURES = {
     const correct = question.options.findIndex((option) => option.correct)
     const count = page.getByRole('button', { name: /^Câu cần ôn lại/ })
     await open(page, url, `/lesson/${slug}`)
-    await page.getByRole('region', { name: 'Câu hỏi kiểm tra' }).locator('ol > li').first().getByRole('button').nth(correct === 0 ? 1 : 0).click()
+    // Các lựa chọn hiện theo thứ tự ngẫu nhiên, data-choice là vị trí trong file.
+    await page.getByRole('region', { name: 'Câu hỏi kiểm tra' }).locator('ol > li').first().locator(`[data-choice="${correct === 0 ? 1 : 0}"]`).click()
     await open(page, url, '/')
     await page.getByRole('link', { name: 'Ôn lại 1 câu từng làm sai' }).click()
     await count.filter({ hasText: '(1)' }).waitFor()
-    await page.getByRole('main').locator('section li').first().getByRole('button').nth(correct).click()
+    await page.getByRole('main').locator('section li').first().locator(`[data-choice="${correct}"]`).click()
     await count.filter({ hasText: '(0)' }).waitFor()
     await page.getByLabel('Đáp án đúng').waitFor()
   },

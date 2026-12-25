@@ -462,11 +462,11 @@ Bạn đã đổi ảnh sang `float32`, rồi viết hàm tiền xử lý: `batc
   },
   {
     "id": "transpose-re",
-    "prompt": "`X` nặng 8 GB trên máy có 12 GB RAM. Dòng nào dễ làm tràn bộ nhớ?",
+    "prompt": "`X` nặng 8 GB trên máy có 12 GB RAM, và 90% số hàng có cột đầu lớn hơn 0. Dòng nào dễ làm tràn bộ nhớ?",
     "options": [
       { "text": "`Y = X.T`", "explanation": "Chuyển vị chỉ đổi chỗ hai stride, không chép số nào." },
-      { "text": "`Y = X[::2]`", "explanation": "Lấy cách một hàng thì stride của trục 0 gấp đôi lên. Đây vẫn là view." },
-      { "text": "`Y = X[X[:, 0] > 0]`, khi 90% số hàng thỏa điều kiện", "explanation": "Đúng. Chọn bằng mask luôn tạo bản sao, ở đây khoảng 7,2 GB. Cộng với 8 GB có sẵn là vượt 12 GB.", "correct": true },
+      { "text": "`Y = X[::2, 1:]`", "explanation": "Lấy cách một hàng thì stride của trục 0 gấp đôi lên, bỏ cột đầu thì chỉ dời điểm bắt đầu. Đây vẫn là view." },
+      { "text": "`Y = X[X[:, 0] > 0]`", "explanation": "Đúng. Chọn bằng mask luôn tạo bản sao, ở đây khoảng 7,2 GB. Cộng với 8 GB có sẵn là vượt 12 GB.", "correct": true },
       { "text": "`X *= 2`", "explanation": "Nhân tại chỗ ghi đè lên chính `X`, không cần thêm chỗ cỡ 8 GB." }
     ]
   },

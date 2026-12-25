@@ -137,7 +137,9 @@ Id nằm trong `src/components/visualizers/registry.ts`. Khi viết mục "Thử
 
 - Nội dung là JSON nên backslash trong LaTeX phải viết đôi.
 - Mỗi câu có đúng một lựa chọn `"correct": true`, và mọi lựa chọn đều có `explanation`.
-- Điểm, câu đã trả lời và câu cần ôn lại lưu theo slug của bài, id của quiz và id của câu hỏi. Đổi các id này là mất dữ liệu cũ của người học.
+- Trang xáo thứ tự các lựa chọn mỗi lần hiện, nên đừng viết "đáp án A", "các ý trên" hay "cả hai câu trên".
+- Đáp án nhiễu phải dài và cụ thể gần bằng đáp án đúng, kèm lý do nghe hợp lý. Đáp án đúng dài hơn 1,3 lần đáp án nhiễu dài nhất thì `npm run check` báo lỗi; ý phụ hãy chuyển sang `explanation`.
+- Điểm, câu đã trả lời và câu cần ôn lại lưu theo slug của bài, id của quiz, id của câu hỏi và vị trí của lựa chọn trong file. Đổi id hay đổi thứ tự trong file là sai lệch dữ liệu cũ của người học.
 
 ### Lời giải (`CollapsibleSolution`)
 

@@ -585,10 +585,10 @@ Lịch có 10.000 bước nhưng `scheduler.step()` lại được gọi mỗi e
     "id": "train-tot-eval-te",
     "prompt": "Mô hình có batch norm, batch size 4. Loss lúc huấn luyện là 0,1. Chạy `model.eval()` trên **chính tập train** thì loss là 1,9. Nguyên nhân khả dĩ nhất?",
     "options": [
-      { "text": "Học vẹt", "explanation": "Học vẹt chỉ lộ ra ở dữ liệu mới. Ở đây là chính tập train, nên phải tìm khác biệt giữa hai chế độ của mô hình." },
+      { "text": "Mô hình học vẹt: thuộc lòng tập train nên đổi chế độ là sai ngay", "explanation": "Học vẹt chỉ lộ ra ở dữ liệu mới. Ở đây là chính tập train, nên phải tìm khác biệt giữa hai chế độ của mô hình." },
       { "text": "Con số trong sổ của batch norm không khớp với con số mạng thấy lúc huấn luyện", "explanation": "Đúng. Lúc học, mỗi lớp chuẩn hóa bằng thống kê rất nhiễu của 4 mẫu. Lúc đánh giá, nó dùng trung bình trượt. Hãy tăng batch size hoặc đổi sang group norm, layer norm.", "correct": true },
-      { "text": "Quên `torch.no_grad()`", "explanation": "`no_grad()` chỉ ảnh hưởng tới bộ nhớ và tốc độ, không đổi kết quả." },
-      { "text": "Learning rate quá nhỏ", "explanation": "Learning rate không tham gia vào lúc đánh giá, và loss huấn luyện đã thấp." }
+      { "text": "Quên `torch.no_grad()`, nên lúc đánh giá trọng số vẫn tiếp tục bị cập nhật", "explanation": "Trọng số chỉ đổi khi gọi `optimizer.step()`. `no_grad()` chỉ ảnh hưởng tới bộ nhớ và tốc độ, không đổi kết quả." },
+      { "text": "Learning rate quá nhỏ nên mô hình chưa học xong khi đem đi đánh giá", "explanation": "Learning rate không tham gia vào lúc đánh giá, và loss huấn luyện đã thấp." }
     ]
   },
   {
@@ -605,17 +605,17 @@ Lịch có 10.000 bước nhưng `scheduler.step()` lại được gọi mỗi e
     "prompt": "Bạn cắt gradient ở ngưỡng 1. Log cho thấy độ dài trước khi cắt là khoảng 40 ở **mọi** bước, từ đầu tới cuối. Nhận xét nào đúng?",
     "options": [
       { "text": "Bước nào cũng bị cắt, nên ngưỡng đang quyết định độ dài bước thay cho gradient", "explanation": "Đúng. Clipping nên là dây an toàn cho vài mẻ hiếm hoi. Bị cắt liên tục nghĩa là ngưỡng quá thấp, hoặc bạn đang cắt trước khi `unscale_`.", "correct": true },
-      { "text": "Tốt, clipping đang bảo vệ mô hình", "explanation": "Nếu bước nào cũng cần bảo vệ thì đó không còn là ngoại lệ nữa." },
-      { "text": "Gradient tiêu biến ở lớp đầu", "explanation": "Độ dài 40 là lớn. Hơn nữa con số tổng không cho biết gì về từng lớp." }
+      { "text": "Tốt, clipping đang làm đúng việc của nó là bảo vệ mô hình ở mọi bước", "explanation": "Nếu bước nào cũng cần bảo vệ thì đó không còn là ngoại lệ nữa." },
+      { "text": "Gradient đang tiêu biến ở các lớp đầu, nên phải cắt thì mới học được", "explanation": "Độ dài 40 là lớn. Hơn nữa con số tổng không cho biết gì về từng lớp." }
     ]
   },
   {
     "id": "dropout-underfit",
     "prompt": "Mô hình đúng 71% trên train, 70% trên validation, mục tiêu là 90%. Đồng nghiệp đề nghị tăng dropout từ 0,1 lên 0,5. Bạn trả lời sao?",
     "options": [
-      { "text": "Đồng ý, vì dropout luôn cải thiện validation", "explanation": "Dropout chỉ giúp khi train và validation cách xa nhau. Ở đây chỉ cách 1 điểm." },
-      { "text": "Không, mô hình đang học chưa tới. Hãy giảm dropout, tăng kích thước mạng hoặc huấn luyện lâu hơn", "explanation": "Đúng. Trước hết phải học được tập train, rồi mới lo chuyện học vẹt.", "correct": true },
-      { "text": "Đồng ý, nhưng phải tắt batch norm trước", "explanation": "Vấn đề không nằm ở chỗ hai lớp này ở cạnh nhau. Thêm dropout vẫn làm điểm train giảm." }
+      { "text": "Đồng ý, vì dropout luôn kéo điểm validation lên, dù điểm train có giảm", "explanation": "Dropout chỉ giúp khi train và validation cách xa nhau. Ở đây chỉ cách 1 điểm." },
+      { "text": "Không, mô hình đang học chưa tới, nên phải giảm dropout chứ không tăng", "explanation": "Đúng. Trước hết phải học được tập train, rồi mới lo chuyện học vẹt. Ngoài giảm dropout, hãy thử tăng kích thước mạng hoặc huấn luyện lâu hơn.", "correct": true },
+      { "text": "Đồng ý, nhưng phải tắt batch norm trước vì hai lớp này kỵ nhau", "explanation": "Vấn đề không nằm ở chỗ hai lớp này ở cạnh nhau. Thêm dropout vẫn làm điểm train giảm." }
     ]
   }
 ]

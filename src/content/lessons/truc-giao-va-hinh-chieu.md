@@ -290,20 +290,20 @@ lstsq sai dưới 0,001%:         True
     "id": "phan-du",
     "prompt": "Sau khi giải bình phương tối thiểu, phần dư luôn có tính chất nào?",
     "options": [
-      { "text": "Bằng $\\mathbf{0}$", "explanation": "Chỉ đúng khi hệ có nghiệm chính xác." },
+      { "text": "Bằng $\\mathbf{0}$ ở mọi phần tử", "explanation": "Chỉ đúng khi hệ có nghiệm chính xác." },
       { "text": "Vuông góc với $\\mathbf{b}$", "explanation": "Phần dư là một phần của $\\mathbf{b}$, nhìn chung không vuông góc với nó." },
       { "text": "Vuông góc với mọi cột của $\\mathbf{A}$", "explanation": "Đúng. Đó chính là phương trình chuẩn. Nếu còn thành phần theo một cột nào thì vẫn cải thiện được.", "correct": true },
-      { "text": "Có mọi phần tử bằng nhau", "explanation": "Không có lý do gì để các phần dư bằng nhau." }
+      { "text": "Có mọi phần tử bằng nhau và khác 0", "explanation": "Không có lý do gì để các phần dư bằng nhau." }
     ]
   },
   {
     "id": "chieu-hai-lan",
     "prompt": "Vì sao $\\mathbf{P}^2 = \\mathbf{P}$ với mọi ma trận chiếu?",
     "options": [
-      { "text": "Vì $\\mathbf{P}$ là ma trận đơn vị", "explanation": "Chỉ đúng khi chiếu lên toàn bộ không gian." },
+      { "text": "Vì ma trận chiếu nào cũng chính là ma trận đơn vị", "explanation": "Chỉ đúng khi chiếu lên toàn bộ không gian." },
       { "text": "Vì điểm đã nằm trong không gian con thì điểm gần nó nhất là chính nó", "explanation": "Đúng. Chiếu lần hai không làm gì cả.", "correct": true },
-      { "text": "Vì $\\mathbf{P}$ có nghịch đảo", "explanation": "Ngược lại, ma trận chiếu lên không gian nhỏ hơn thì không có nghịch đảo vì đã làm mất thông tin." },
-      { "text": "Vì các phần tử của $\\mathbf{P}$ là 0 hoặc 1", "explanation": "Chiếu lên hướng $(1, 1)$ thì mọi phần tử của $\\mathbf{P}$ đều bằng 0,5, mà vẫn có $\\mathbf{P}^2 = \\mathbf{P}$." }
+      { "text": "Vì $\\mathbf{P}$ có nghịch đảo, nhân hai vế với nghịch đảo là ra ngay", "explanation": "Ngược lại, ma trận chiếu lên không gian nhỏ hơn thì không có nghịch đảo vì đã làm mất thông tin." },
+      { "text": "Vì các phần tử của $\\mathbf{P}$ chỉ là 0 hoặc 1, bình phương lên vẫn thế", "explanation": "Chiếu lên hướng $(1, 1)$ thì mọi phần tử của $\\mathbf{P}$ đều bằng 0,5, mà vẫn có $\\mathbf{P}^2 = \\mathbf{P}$." }
     ]
   },
   {

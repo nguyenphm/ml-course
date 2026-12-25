@@ -494,9 +494,9 @@ Người làm dữ liệu viết "tỉ lệ bom 30 ngày" bằng pandas. Ngườ
     "id": "auc-tang-tien-khong",
     "prompt": "Mô hình mới có AUC 0,86, mô hình cũ 0,82. A/B test đủ mẫu cho thấy chi phí mỗi đơn **tăng**. Nhóm vừa thêm `class_weight=\"balanced\"` và giữ nguyên ngưỡng 0,2. Giải thích hợp lý nhất?",
     "options": [
-      { "text": "A/B test sai, vì AUC cao hơn thì chi phí phải thấp hơn", "explanation": "AUC chỉ đo thứ tự. Chi phí phụ thuộc vào thứ tự **và** ngưỡng, nên hai số có thể ngược chiều." },
+      { "text": "A/B test làm sai ở đâu đó, vì AUC cao hơn thì chi phí phải thấp hơn", "explanation": "AUC chỉ đo thứ tự. Chi phí phụ thuộc vào thứ tự **và** ngưỡng, nên hai số có thể ngược chiều." },
       { "text": "Trọng số lớp đẩy mọi xác suất lên cao, nên ngưỡng 0,2 gọi quá nhiều đơn", "explanation": "Đúng. Xác suất không còn thật nên công thức (2) mất hiệu lực. Bỏ trọng số lớp, hoặc hiệu chuẩn lại trên tập validation.", "correct": true },
-      { "text": "Mô hình mới bị học vẹt", "explanation": "AUC 0,86 đo trên dữ liệu chưa thấy và cao hơn bản cũ. Dấu hiệu ở đây là số cuộc gọi tăng vọt, vì thang xác suất đã đổi." }
+      { "text": "Mô hình mới học vẹt dữ liệu cũ, nên gặp đơn mới thì đoán sai nhiều", "explanation": "AUC 0,86 đo trên dữ liệu chưa thấy và cao hơn bản cũ. Dấu hiệu ở đây là số cuộc gọi tăng vọt, vì thang xác suất đã đổi." }
     ]
   },
   {
@@ -512,18 +512,18 @@ Người làm dữ liệu viết "tỉ lệ bom 30 ngày" bằng pandas. Ngườ
     "id": "auc-qua-dep",
     "prompt": "Đặc trưng \"số đơn bom của khách trong 90 ngày\" giúp AUC trên dữ liệu cũ đạt 0,97. Đem chạy thật thì còn 0,71. Kiểm tra gì trước?",
     "options": [
-      { "text": "Lúc tạo dữ liệu huấn luyện, đặc trưng có chứa kết quả của chính đơn đó hoặc các đơn sau đó không", "explanation": "Đúng. Đây là dấu hiệu điển hình của việc vi phạm (6). Tính lại đặc trưng cho vài đơn cũ, chỉ dùng bản ghi đã biết trước lúc đặt, rồi so.", "correct": true },
-      { "text": "Mô hình quá đơn giản cho dữ liệu thật", "explanation": "Mô hình đơn giản sẽ kém ở cả hai nơi. Khoảng cách lớn giữa hai nơi gợi ý rằng đầu vào khác nhau." },
-      { "text": "Máy chủ dùng CPU khác", "explanation": "Khác biệt làm tròn giữa các CPU rất nhỏ, không làm AUC mất 0,26." }
+      { "text": "Đặc trưng có lỡ tính cả kết quả của chính đơn đó và các đơn sau không", "explanation": "Đúng. Đây là dấu hiệu điển hình của việc vi phạm (6). Tính lại đặc trưng cho vài đơn cũ, chỉ dùng bản ghi đã biết trước lúc đặt, rồi so.", "correct": true },
+      { "text": "Mô hình có quá đơn giản so với dữ liệu thật, nên cần thêm cây không", "explanation": "Mô hình đơn giản sẽ kém ở cả hai nơi. Khoảng cách lớn giữa hai nơi gợi ý rằng đầu vào khác nhau." },
+      { "text": "Máy chủ có dùng loại CPU khác, nên kết quả làm tròn khác đi không", "explanation": "Khác biệt làm tròn giữa các CPU rất nhỏ, không làm AUC mất 0,26." }
     ]
   },
   {
     "id": "it-nguoi-dung",
     "prompt": "Công ty có 3.000 đơn mỗi tháng. Bạn muốn A/B test một mô hình dự kiến giảm tỉ lệ bom từ 12% xuống 11,4%. Đánh giá nào đúng?",
     "options": [
-      { "text": "Chạy một tháng rồi chọn nhóm có số đẹp hơn", "explanation": "Với 1.500 đơn mỗi nhóm, chênh lệch dao động tự nhiên khoảng 1,2 điểm phần trăm, gấp đôi mức cần đo. Kết quả gần như tung đồng xu." },
-      { "text": "Hạ mức báo nhầm xuống 1% cho chắc", "explanation": "$\\alpha$ nhỏ hơn làm cỡ mẫu cần thiết **tăng lên**, khiến vấn đề nặng thêm." },
-      { "text": "Theo (4) cần khoảng 45.000 đơn mỗi nhóm, nên hãy thử một thay đổi có tác động lớn hơn", "explanation": "Đúng. Với 3.000 đơn mỗi tháng thì phải chạy khoảng hai năm rưỡi. Hãy tìm cách can thiệp mạnh hơn, hoặc một metric ít nhiễu hơn.", "correct": true }
+      { "text": "Cứ chạy một tháng rồi chọn nhóm có số đẹp hơn, vì có số liệu vẫn hơn không", "explanation": "Với 1.500 đơn mỗi nhóm, chênh lệch dao động tự nhiên khoảng 1,2 điểm phần trăm, gấp đôi mức cần đo. Kết quả gần như tung đồng xu." },
+      { "text": "Hạ mức báo nhầm xuống 1% cho chắc, như vậy cần ít đơn hơn", "explanation": "$\\alpha$ nhỏ hơn làm cỡ mẫu cần thiết **tăng lên**, khiến vấn đề nặng thêm." },
+      { "text": "Cần khoảng 45.000 đơn mỗi nhóm, nên hãy thử thay đổi có tác động lớn hơn", "explanation": "Đúng. Với 3.000 đơn mỗi tháng thì phải chạy khoảng hai năm rưỡi. Hãy tìm cách can thiệp mạnh hơn, hoặc một metric ít nhiễu hơn.", "correct": true }
     ]
   }
 ]

@@ -642,38 +642,38 @@ Mặc định random forest không giới hạn độ sâu. Với vài triệu m
     "id": "them-cay-khong-giup",
     "prompt": "Random forest của bạn có 300 cây, tương quan trung bình giữa các cây là 0,7. Tăng lên 3.000 cây mà điểm validation không nhúc nhích. Hướng nào có cơ sở nhất?",
     "options": [
-      { "text": "Tăng tiếp lên 30.000 cây", "explanation": "Theo (3), phần giảm được nhờ thêm cây chỉ còn $0{,}3/300 = 0{,}001\\sigma^2$. Thêm nữa chỉ tốn giờ." },
+      { "text": "Tăng tiếp lên 30.000 cây để giảm thêm variance", "explanation": "Theo (3), phần giảm được nhờ thêm cây chỉ còn $0{,}3/300 = 0{,}001\\sigma^2$. Thêm nữa chỉ tốn giờ." },
       { "text": "Giảm `max_features` để các cây khác nhau hơn", "explanation": "Đúng. Phần còn lại là $\\rho\\sigma^2 = 0{,}7\\sigma^2$, muốn giảm phải giảm $\\rho$. Hãy thử vài giá trị, vì che quá nhiều cột thì từng cây lại quá yếu.", "correct": true },
-      { "text": "Giảm learning rate", "explanation": "Random forest không có learning rate. Đó là của boosting." },
-      { "text": "Chuẩn hóa các cột", "explanation": "Cây chỉ dùng thứ tự lớn nhỏ, nên chuẩn hóa không đổi gì." }
+      { "text": "Giảm learning rate để từng cây học chậm mà chắc", "explanation": "Random forest không có learning rate. Đó là của boosting." },
+      { "text": "Chuẩn hóa các cột để cây dễ tìm ngưỡng chia hơn", "explanation": "Cây chỉ dùng thứ tự lớn nhỏ, nên chuẩn hóa không đổi gì." }
     ]
   },
   {
     "id": "boosting-test-tang",
     "prompt": "Gradient boosting với $\\nu = 0{,}1$: sau 200 cây, validation loss là 0,31. Sau 2.000 cây, train loss gần 0 còn validation loss là 0,38. Nên làm gì?",
     "options": [
-      { "text": "Bật early stopping theo validation loss, sau đó có thể thử $\\nu$ nhỏ hơn với nhiều cây hơn", "explanation": "Đúng. Boosting cứ tiếp tục sửa \"phần còn sai\" ngay cả khi phần đó chỉ là nhiễu. Hãy dừng ở đáy.", "correct": true },
+      { "text": "Bật early stopping theo validation loss để dừng ở đúng số cây", "explanation": "Đúng. Boosting cứ tiếp tục sửa \"phần còn sai\" ngay cả khi phần đó chỉ là nhiễu, nên hãy dừng ở đáy. Sau đó có thể thử $\\nu$ nhỏ hơn với nhiều cây hơn.", "correct": true },
       { "text": "Giữ 2.000 cây, vì thêm cây không bao giờ gây học vẹt", "explanation": "Điều đó đúng với random forest. Trong boosting, mỗi cây làm mô hình phức tạp thêm." },
-      { "text": "Tăng độ sâu của mỗi cây", "explanation": "Cây sâu hơn học nhiễu còn nhanh hơn. Train loss đã gần 0 rồi, thiếu sức mạnh không phải là vấn đề." }
+      { "text": "Tăng độ sâu của mỗi cây để validation loss giảm theo train loss", "explanation": "Cây sâu hơn học nhiễu còn nhanh hơn. Train loss đã gần 0 rồi, thiếu sức mạnh không phải là vấn đề." }
     ]
   },
   {
     "id": "gia-nha-tang",
     "prompt": "Random forest đoán giá nhà, học từ dữ liệu tới năm 2023. Năm 2025 giá tăng 40% và mô hình luôn đoán thấp. Cả nhóm đề xuất thêm cột `nam_ban` mà giữ nguyên dữ liệu cũ. Vì sao không ăn thua?",
     "options": [
-      { "text": "Vì cây không xử lý được số nguyên", "explanation": "Cây xử lý số nguyên bình thường. Vấn đề là nó làm gì với giá trị chưa thấy bao giờ." },
-      { "text": "Vì phải chuẩn hóa cột năm trước", "explanation": "Chuẩn hóa không đổi thứ tự nên không đổi cây." },
-      { "text": "Vì 2025 lớn hơn mọi ngưỡng đã học, nên rơi vào cùng một lá với năm gần nhất trong dữ liệu", "explanation": "Đúng. Cây không nhìn ra ngoài vùng đã thấy. Cần dữ liệu mới, hoặc dự đoán tỉ lệ giữa giá nhà và chỉ số giá của khu vực.", "correct": true },
-      { "text": "Vì cột mới cần nhiều cây hơn", "explanation": "Cây nào cũng có cùng giới hạn này, nên trung bình của chúng cũng vậy." }
+      { "text": "Vì cây chỉ chia được cột số thực, không chia được cột số nguyên như năm", "explanation": "Cây xử lý số nguyên bình thường. Vấn đề là nó làm gì với giá trị chưa thấy bao giờ." },
+      { "text": "Vì cột năm có giá trị rất lớn, phải chuẩn hóa thì cây mới dùng được", "explanation": "Chuẩn hóa không đổi thứ tự nên không đổi cây." },
+      { "text": "Vì 2025 lớn hơn mọi ngưỡng đã học, nên rơi vào cùng lá với năm 2023", "explanation": "Đúng. Cây không nhìn ra ngoài vùng đã thấy. Cần dữ liệu mới, hoặc dự đoán tỉ lệ giữa giá nhà và chỉ số giá của khu vực.", "correct": true },
+      { "text": "Vì thêm một cột thì phải thêm nhiều cây, và sâu hơn, mới học hết", "explanation": "Cây nào cũng có cùng giới hạn này, nên trung bình của chúng cũng vậy." }
     ]
   },
   {
     "id": "phan-du-boosting",
     "prompt": "Bạn viết boosting cho bài toán có/không với cross-entropy, và để mỗi cây học $y - F$, trong đó $F$ là tổng đầu ra các cây (logit). Mô hình học kém, logit cứ quanh quẩn từ 0 tới 1. Lỗi ở đâu?",
     "options": [
-      { "text": "Cần nhiều cây hơn để logit lớn lên", "explanation": "Với mục tiêu $y - F$, khi $F$ tới 1 thì phần dư của mẫu dương bằng 0 và việc học dừng lại. Thêm cây không giúp." },
+      { "text": "Số cây còn ít, phải thêm cây thì logit mới vượt ra khỏi khoảng 0 tới 1", "explanation": "Với mục tiêu $y - F$, khi $F$ tới 1 thì phần dư của mẫu dương bằng 0 và việc học dừng lại. Thêm cây không giúp." },
       { "text": "Phần còn sai phải là $y - \\sigma(F)$, vì đó mới là âm gradient của cross-entropy", "explanation": "Đúng. $y - F$ là của loss bình phương. Với cross-entropy, phải đưa logit qua sigmoid rồi mới so với nhãn.", "correct": true },
-      { "text": "Phải dùng cây phân loại thay cho cây hồi quy", "explanation": "Phần còn sai là số thực, nên dùng cây hồi quy là đúng, kể cả khi bài toán gốc là phân loại." }
+      { "text": "Bài toán có/không thì phải dùng cây phân loại thay cho cây hồi quy", "explanation": "Phần còn sai là số thực, nên dùng cây hồi quy là đúng, kể cả khi bài toán gốc là phân loại." }
     ]
   }
 ]

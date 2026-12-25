@@ -297,10 +297,10 @@ Tính ngây thơ: [ nan -inf -inf]
     "id": "san-loss",
     "prompt": "Dữ liệu có 10% nhãn bị gán ngẫu nhiên. Trên dữ liệu mới cùng loại, loss tốt nhất có thể đạt là?",
     "options": [
-      { "text": "0", "explanation": "Nhãn ngẫu nhiên thì không ai đoán được, nên luôn còn phần bất ngờ." },
+      { "text": "0, nếu mô hình đủ lớn và học đủ lâu", "explanation": "Nhãn ngẫu nhiên thì không ai đoán được, nên luôn còn phần bất ngờ." },
       { "text": "Bằng entropy của nhãn khi đã biết đầu vào, lớn hơn 0", "explanation": "Đúng. Cross-entropy không bao giờ nhỏ hơn entropy của chính dữ liệu.", "correct": true },
-      { "text": "Âm vô cùng", "explanation": "Cross-entropy của biến rời rạc không âm." },
-      { "text": "0,1 vì có 10% nhãn sai", "explanation": "Tỉ lệ nhãn sai không phải là loss, đơn vị cũng khác." }
+      { "text": "Âm vô cùng, vì loss không có giới hạn dưới", "explanation": "Cross-entropy của biến rời rạc không âm." },
+      { "text": "0,1, vì có đúng 10% nhãn bị gán ngẫu nhiên", "explanation": "Tỉ lệ nhãn sai không phải là loss, đơn vị cũng khác." }
     ]
   },
   {

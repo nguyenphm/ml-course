@@ -664,7 +664,7 @@ Perplexity có thể gần như đứng yên khi xuống INT4, trong khi tỉ l�
     "id": "gpu-manh-hon",
     "prompt": "Bạn thay RTX 3090 (936 GB/s) bằng RTX 4090 (1008 GB/s, tính nhanh hơn 2,3 lần) để chatbot một người dùng viết chữ nhanh hơn. Tốc độ chỉ tăng khoảng 8%. Vì sao?",
     "options": [
-      { "text": "Driver chưa được tối ưu cho GPU mới", "explanation": "Có thể ảnh hưởng chút ít, nhưng 8% khớp gần như hoàn hảo với một nguyên nhân khác." },
+      { "text": "Driver và thư viện chưa được tối ưu cho GPU mới, chờ bản cập nhật là nhanh", "explanation": "Có thể ảnh hưởng chút ít, nhưng 8% khớp gần như hoàn hảo với một nguyên nhân khác." },
       { "text": "Giai đoạn viết nghẽn ở băng thông bộ nhớ, và băng thông chỉ tăng 8%", "explanation": "Đúng. $1008 / 936 \\approx 1{,}08$. Theo (7), mỗi token phải đọc hết trọng số một lần. Muốn nhanh hơn thì giảm số byte phải đọc bằng quantization. Phần được lợi từ GPU mới là giai đoạn đọc đề, tức TTFT.", "correct": true },
       { "text": "Mô hình quá nhỏ nên GPU không có việc để làm", "explanation": "GPU đang bận chờ bộ nhớ. Mô hình lớn hơn chỉ làm nó chậm hơn." }
     ]
@@ -673,9 +673,9 @@ Perplexity có thể gần như đứng yên khi xuống INT4, trong khi tỉ l�
     "id": "muc-su-dung",
     "prompt": "Dịch vụ chạy ở mức bận 90%, độ trễ trung bình 500 ms. Quản lý muốn tắt bớt máy để đạt 95% cho tiết kiệm. Theo công thức (3), điều gì xảy ra?",
     "options": [
-      { "text": "Độ trễ tăng khoảng 5%", "explanation": "Quan hệ không phải đường thẳng. Độ trễ tỉ lệ với $1 / (1 - \\rho)$, không tỉ lệ với $\\rho$." },
+      { "text": "Độ trễ tăng khoảng 5%, lên cỡ 525 ms", "explanation": "Quan hệ không phải đường thẳng. Độ trễ tỉ lệ với $1 / (1 - \\rho)$, không tỉ lệ với $\\rho$." },
       { "text": "Độ trễ tăng khoảng gấp đôi, lên cỡ 1 giây", "explanation": "Đúng. $1 - \\rho$ giảm từ 0,10 xuống 0,05, nên $W$ gấp đôi. Chỉ cần đông lên một chút là $\\rho$ vượt 1, và khi đó hàng dài ra không ngừng.", "correct": true },
-      { "text": "Không đổi, miễn là chưa tới 100%", "explanation": "Hàng đợi hình thành từ lâu trước mức 100%, vì khách tới không đều." }
+      { "text": "Độ trễ không đổi, miễn là mức bận chưa tới 100%", "explanation": "Hàng đợi hình thành từ lâu trước mức 100%, vì khách tới không đều." }
     ]
   },
   {

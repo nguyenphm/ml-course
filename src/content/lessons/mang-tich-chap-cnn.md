@@ -664,8 +664,8 @@ Trung bình trong "sổ ghi" của [batch norm](/lesson/huan-luyen-mang-sau) kh�
     "id": "sau-hon-train-te-hon",
     "prompt": "CNN 18 lớp đúng 94% trên tập train. Thêm cho đủ 50 lớp cùng kiểu, có batch norm, không có đường tắt: tập train còn 88%, validation cũng giảm. Kết luận nào đúng?",
     "options": [
-      { "text": "Mạng 50 lớp học vẹt, cần thêm dropout", "explanation": "Học vẹt làm điểm train **tăng**. Ở đây chính điểm train giảm." },
-      { "text": "Mạng 50 lớp diễn tả được ít thứ hơn", "explanation": "Ngược lại, nó làm được mọi thứ mạng 18 lớp làm, nếu các lớp thừa chịu cho tín hiệu đi thẳng qua." },
+      { "text": "Mạng 50 lớp học vẹt vì quá nhiều tham số, cần thêm dropout", "explanation": "Học vẹt làm điểm train **tăng**. Ở đây chính điểm train giảm." },
+      { "text": "Mạng 50 lớp diễn tả được ít thứ hơn, nên quay lại 18 lớp", "explanation": "Ngược lại, nó làm được mọi thứ mạng 18 lớp làm, nếu các lớp thừa chịu cho tín hiệu đi thẳng qua." },
       { "text": "Mạng sâu khó huấn luyện hơn. Hãy thêm residual connection", "explanation": "Đúng. Thêm lớp mà train kém đi chính là chuyện ResNet chữa.", "correct": true }
     ]
   },
@@ -674,17 +674,17 @@ Trung bình trong "sổ ghi" của [batch norm](/lesson/huan-luyen-mang-sau) kh�
     "prompt": "Mạng gồm 5 lớp convolution $3 \\times 3$ stride 1, rồi global pooling, dùng để phân loại ảnh $512 \\times 512$ theo hình dáng của vật chiếm nửa ảnh. Kết quả kém, trong khi hoa văn bề mặt thì phân biệt tốt. Vì sao?",
     "options": [
       { "text": "Mỗi ô chỉ nhìn được 11 điểm ảnh, nên không ô nào thấy được hình dáng tổng thể", "explanation": "Đúng. $1 + 5 \\cdot 2 = 11$. Hoa văn nằm gọn trong 11 điểm, còn hình dáng thì không. Thêm stride hoặc pooling để tầm nhìn rộng nhanh hơn.", "correct": true },
-      { "text": "Quá ít tham số nên phải tăng số kênh", "explanation": "Thêm kênh giúp dò nhiều loại mẫu hơn, nhưng mỗi mẫu vẫn chỉ rộng 11 điểm." },
-      { "text": "Global pooling chỉ chạy với ảnh vuông nhỏ", "explanation": "Lớp này nhận mọi kích thước." }
+      { "text": "Quá ít tham số, tăng số kênh ở mỗi lớp thì mạng mới nhớ được nhiều hình dáng", "explanation": "Thêm kênh giúp dò nhiều loại mẫu hơn, nhưng mỗi mẫu vẫn chỉ rộng 11 điểm." },
+      { "text": "Global pooling chỉ chạy đúng với ảnh vuông nhỏ, còn $512 \\times 512$ là quá lớn", "explanation": "Lớp này nhận mọi kích thước." }
     ]
   },
   {
     "id": "server-kem-hon",
     "prompt": "Mô hình đúng 95% trên tập test. Trên server, cùng những ảnh đó chỉ còn 71%, log không có lỗi nào. Kiểm tra gì trước?",
     "options": [
-      { "text": "Gom thêm dữ liệu và huấn luyện lại", "explanation": "Đây vẫn là **cùng** những ảnh đó. Khác biệt nằm ở đường đi của ảnh tới mô hình." },
+      { "text": "Gom thêm ảnh lấy từ server rồi huấn luyện lại cho quen với môi trường thật", "explanation": "Đây vẫn là **cùng** những ảnh đó. Khác biệt nằm ở đường đi của ảnh tới mô hình." },
       { "text": "So tensor đầu vào của cùng một ảnh ở hai nơi, và xem đã gọi `eval()` chưa", "explanation": "Đúng. Thứ tự kênh, thang giá trị hay cách thu nhỏ khác nhau đều làm điểm tụt mà không báo lỗi.", "correct": true },
-      { "text": "Đổi sang mạng lớn hơn", "explanation": "Mạng hiện tại đã đúng 95% với chính những ảnh này." }
+      { "text": "Đổi sang mạng lớn hơn, vì 95% trên tập test vẫn chưa đủ để chạy thật", "explanation": "Mạng hiện tại đã đúng 95% với chính những ảnh này." }
     ]
   }
 ]

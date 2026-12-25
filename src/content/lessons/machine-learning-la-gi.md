@@ -249,10 +249,10 @@ Còn một điểm yếu khó thấy hơn: **mô hình học cả định kiến
     "id": "khac-lap-trinh",
     "prompt": "Điểm khác cốt lõi giữa machine learning và lập trình truyền thống là gì?",
     "options": [
-      { "text": "ML chạy nhanh hơn", "explanation": "Không hẳn. Một công thức viết tay thường chạy nhanh hơn mô hình ML nhiều lần." },
+      { "text": "ML chạy nhanh hơn chương trình viết tay thông thường", "explanation": "Không hẳn. Một công thức viết tay thường chạy nhanh hơn mô hình ML nhiều lần." },
       { "text": "Quy tắc được rút ra từ dữ liệu thay vì do người viết ra", "explanation": "Đúng. Người vẫn chọn dạng mô hình và chuẩn bị dữ liệu, nhưng các con số quyết định câu trả lời thì do máy tìm.", "correct": true },
-      { "text": "ML không cần lập trình viên", "explanation": "Vẫn cần người viết code để lấy dữ liệu, huấn luyện, kiểm tra và đưa mô hình vào sản phẩm." },
-      { "text": "ML luôn cho kết quả chính xác hơn", "explanation": "Với việc có quy tắc rõ ràng như tính tiền, chương trình thường đúng 100%, còn ML thì có thể sai." }
+      { "text": "ML không cần lập trình viên, máy tự lo hết từ đầu tới cuối", "explanation": "Vẫn cần người viết code để lấy dữ liệu, huấn luyện, kiểm tra và đưa mô hình vào sản phẩm." },
+      { "text": "ML luôn cho kết quả chính xác hơn quy tắc do người viết", "explanation": "Với việc có quy tắc rõ ràng như tính tiền, chương trình thường đúng 100%, còn ML thì có thể sai." }
     ]
   },
   {
@@ -269,8 +269,8 @@ Còn một điểm yếu khó thấy hơn: **mô hình học cả định kiến
     "id": "hoc-thuoc",
     "prompt": "Mô hình đúng 100% trên dữ liệu huấn luyện nhưng chỉ đúng 60% trên dữ liệu mới. Chuyện gì đang xảy ra?",
     "options": [
-      { "text": "Mô hình rất tốt, dữ liệu mới bị lỗi", "explanation": "Có thể dữ liệu mới có vấn đề, nhưng khoảng cách lớn thế này trước hết là dấu hiệu của học thuộc." },
-      { "text": "Mô hình chưa học đủ lâu", "explanation": "Đã đúng 100% trên dữ liệu huấn luyện thì học thêm cũng không còn gì để sửa." },
+      { "text": "Mô hình rất tốt, chỉ là dữ liệu mới bị lỗi hoặc quá khó", "explanation": "Có thể dữ liệu mới có vấn đề, nhưng khoảng cách lớn thế này trước hết là dấu hiệu của học thuộc." },
+      { "text": "Mô hình chưa học đủ lâu, cứ cho học thêm là đúng hết", "explanation": "Đã đúng 100% trên dữ liệu huấn luyện thì học thêm cũng không còn gì để sửa." },
       { "text": "Mô hình đang học thuộc dữ liệu huấn luyện (overfitting)", "explanation": "Đúng. Nó nhớ từng ví dụ, kể cả chi tiết ngẫu nhiên, thay vì nắm quy luật chung.", "correct": true },
       { "text": "Đây là chuyện bình thường, cứ đem ra dùng", "explanation": "Người dùng thật chỉ gặp dữ liệu mới, nên con số họ nhận được là 60%." }
     ]
@@ -279,10 +279,10 @@ Còn một điểm yếu khó thấy hơn: **mô hình học cả định kiến
     "id": "co-nen-dung",
     "prompt": "Việc nào dưới đây KHÔNG nên dùng machine learning?",
     "options": [
-      { "text": "Đoán khách nào sắp ngừng dùng dịch vụ", "explanation": "Hợp với ML: có nhiều dữ liệu quá khứ, và rất khó viết thành quy tắc." },
-      { "text": "Nhận diện biển số xe trong ảnh", "explanation": "Hợp với ML: người nhìn là đọc được nhưng khó mô tả bằng quy tắc." },
+      { "text": "Đoán khách nào sắp ngừng dùng dịch vụ để gọi hỏi thăm", "explanation": "Hợp với ML: có nhiều dữ liệu quá khứ, và rất khó viết thành quy tắc." },
+      { "text": "Đọc biển số xe trong ảnh chụp từ camera ở bãi giữ xe", "explanation": "Hợp với ML: người nhìn là đọc được nhưng khó mô tả bằng quy tắc." },
       { "text": "Tính tiền điện theo bảng giá bậc thang của nhà nước", "explanation": "Đúng. Quy tắc đã rõ từng đồng, viết thẳng vào code vừa nhanh vừa không bao giờ sai.", "correct": true },
-      { "text": "Gợi ý bài hát tiếp theo", "explanation": "Hợp với ML: sở thích khó nói thành quy tắc, và gợi ý nhầm thì không gây hại." }
+      { "text": "Gợi ý bài hát tiếp theo dựa vào những bài đã nghe", "explanation": "Hợp với ML: sở thích khó nói thành quy tắc, và gợi ý nhầm thì không gây hại." }
     ]
   }
 ]

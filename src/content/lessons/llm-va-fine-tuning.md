@@ -688,9 +688,9 @@ Các bộ đề công khai nằm đầy trên mạng, nên có thể mô hình �
     "id": "so-perplexity",
     "prompt": "Mô hình A có perplexity 12 với từ điển 32.000 token. Mô hình B có perplexity 20 với từ điển 200.000 token. Cả hai đo trên cùng một văn bản. Kết luận nào đúng?",
     "options": [
-      { "text": "A tốt hơn vì perplexity thấp hơn", "explanation": "Perplexity tính trên mỗi token. Token của B dài hơn, nên mỗi lần đoán khó hơn, nhưng B phải đoán ít lần hơn." },
+      { "text": "A tốt hơn, vì đo trên cùng văn bản thì perplexity thấp hơn là tốt hơn", "explanation": "Perplexity tính trên mỗi token. Token của B dài hơn, nên mỗi lần đoán khó hơn, nhưng B phải đoán ít lần hơn." },
       { "text": "Chưa so được, phải quy về cùng đơn vị, ví dụ loss trên mỗi byte", "explanation": "Đúng. Lấy tổng âm log xác suất của cả văn bản rồi chia cho số byte thì hai mô hình có chung mẫu số.", "correct": true },
-      { "text": "B tốt hơn vì 20 nhỏ hơn nhiều so với 200.000", "explanation": "Khoảng cách tới mức đoán đều cũng phụ thuộc cách tách token, nên không phải thước đo chung." }
+      { "text": "B tốt hơn, vì 20 trên 200.000 là tỉ lệ nhỏ hơn nhiều so với 12 trên 32.000", "explanation": "Khoảng cách tới mức đoán đều cũng phụ thuộc cách tách token, nên không phải thước đo chung." }
     ]
   },
   {
@@ -707,19 +707,19 @@ Các bộ đề công khai nằm đầy trên mạng, nên có thể mô hình �
     "prompt": "Một đồng nghiệp tự viết LoRA và cho cả $\\mathbf{A}$ lẫn $\\mathbf{B}$ bắt đầu bằng 0 \"cho an toàn\". Điều gì xảy ra?",
     "options": [
       { "text": "Học bình thường, vì mô hình gốc không bị đổi lúc đầu", "explanation": "Đúng là lúc đầu không đổi, nhưng về sau cũng không bao giờ đổi." },
-      { "text": "Loss bùng nổ ngay bước đầu", "explanation": "Phần thêm bằng 0 nên đầu ra y hệt mô hình gốc, không có gì để bùng nổ." },
+      { "text": "Loss bùng nổ ngay bước đầu, vì tích của hai ma trận không ổn định", "explanation": "Phần thêm bằng 0 nên đầu ra y hệt mô hình gốc, không có gì để bùng nổ." },
       { "text": "Không học được gì, vì gradient của ma trận này tỉ lệ với ma trận kia", "explanation": "Đúng. Cả hai bằng 0 thì cả hai gradient bằng 0 mãi mãi. Chỉ cần một trong hai bằng 0 là đủ để bắt đầu từ mô hình gốc.", "correct": true },
-      { "text": "Học chậm hơn hai lần", "explanation": "Gradient bằng đúng 0 chứ không phải nhỏ đi, nên chạy bao lâu cũng vậy." }
+      { "text": "Học chậm khoảng gấp đôi, vì cả hai ma trận cùng phải rời khỏi số 0", "explanation": "Gradient bằng đúng 0 chứ không phải nhỏ đi, nên chạy bao lâu cũng vậy." }
     ]
   },
   {
     "id": "chon-cach",
     "prompt": "Cửa hàng muốn chatbot trả lời giá và tồn kho, thay đổi mỗi giờ, bằng giọng thân thiện của thương hiệu. Cách nào hợp lý nhất?",
     "options": [
-      { "text": "Tinh chỉnh lại mỗi ngày với bảng giá mới nhất", "explanation": "Giá đổi mỗi giờ nên mô hình luôn lỗi thời, và tinh chỉnh không đảm bảo nhớ đúng từng con số." },
-      { "text": "Huấn luyện một mô hình riêng từ đầu cho cửa hàng", "explanation": "Đắt hơn gấp nhiều nghìn lần, và kiến thức vẫn đóng băng ở thời điểm huấn luyện." },
+      { "text": "Tinh chỉnh lại mô hình mỗi đêm với bảng giá và tồn kho mới nhất", "explanation": "Giá đổi mỗi giờ nên mô hình luôn lỗi thời, và tinh chỉnh không đảm bảo nhớ đúng từng con số." },
+      { "text": "Huấn luyện từ đầu một mô hình riêng, chỉ dùng dữ liệu của cửa hàng", "explanation": "Đắt hơn gấp nhiều nghìn lần, và kiến thức vẫn đóng băng ở thời điểm huấn luyện." },
       { "text": "Tăng temperature để câu trả lời linh hoạt hơn", "explanation": "Temperature chỉ đổi độ ngẫu nhiên. Nó không thêm thông tin nào về giá." },
-      { "text": "Đưa giá và tồn kho vào câu lệnh lúc trả lời, giọng văn cũng chỉnh bằng câu lệnh, chỉ tinh chỉnh nếu vẫn chưa đủ", "explanation": "Đúng. Dữ liệu hay đổi thì tra lúc trả lời. Giọng văn là cách cư xử, thường viết câu lệnh tốt đã đủ.", "correct": true }
+      { "text": "Đưa giá, tồn kho và yêu cầu về giọng văn vào câu lệnh lúc trả lời", "explanation": "Đúng. Dữ liệu hay đổi thì tra lúc trả lời. Giọng văn là cách cư xử, thường viết câu lệnh tốt đã đủ, chưa đủ thì mới tinh chỉnh.", "correct": true }
     ]
   }
 ]

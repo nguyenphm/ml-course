@@ -585,10 +585,10 @@ Dropout còn bật thì mỗi từ được viết bởi một mạng khác nhau
     "id": "loss-ban-dau",
     "prompt": "Một GPT mới khởi tạo có từ điển 32.000 token. Chưa cập nhật bước nào mà loss đã là 0,9. Kết luận nào hợp lý nhất?",
     "options": [
-      { "text": "Khởi tạo rất tốt, cứ huấn luyện tiếp", "explanation": "Chưa học gì thì không thể giỏi hơn đoán đều. Khởi tạo tốt cho loss gần $\\log 32000 \\approx 10{,}4$." },
+      { "text": "Khởi tạo rất tốt, cứ huấn luyện tiếp thì sẽ hội tụ nhanh", "explanation": "Chưa học gì thì không thể giỏi hơn đoán đều. Khởi tạo tốt cho loss gần $\\log 32000 \\approx 10{,}4$." },
       { "text": "Đáp án bị rò rỉ, vì đoán đều phải cho loss khoảng 10,4", "explanation": "Đúng. Thường là do nhãn chưa được dịch: mô hình mới khởi tạo có xu hướng lặp lại từ đầu vào, và nhãn lại chính là từ đó.", "correct": true },
-      { "text": "Learning rate quá lớn", "explanation": "Chưa có bước cập nhật nào nên learning rate chưa có tác dụng gì." },
-      { "text": "Từ điển quá lớn so với mô hình", "explanation": "Từ điển lớn làm loss ban đầu cao hơn, không thấp đi." }
+      { "text": "Learning rate quá lớn nên loss tụt ngay từ bước đầu", "explanation": "Chưa có bước cập nhật nào nên learning rate chưa có tác dụng gì." },
+      { "text": "Từ điển quá lớn so với mô hình nên loss bị tính thiếu", "explanation": "Từ điển lớn làm loss ban đầu cao hơn, không thấp đi." }
     ]
   },
   {
@@ -614,9 +614,9 @@ Dropout còn bật thì mỗi từ được viết bởi một mạng khác nhau
     "prompt": "Dịch vụ viết văn bản cho kết quả tốt khi tắt KV cache. Bật lên thì từ đầu tiên vẫn đúng, các từ sau dở dần. Kiểm tra gì trước?",
     "options": [
       { "text": "Vị trí của từ mới: có thể bước nào cũng bị gán vị trí 0", "explanation": "Đúng. Từ đầu tiên được viết sau lượt đọc cả câu hỏi nên vị trí đúng. Từ bước thứ hai, đầu vào chỉ có một từ, và vị trí của nó phải bằng độ dài cache.", "correct": true },
-      { "text": "Temperature quá cao", "explanation": "Temperature ảnh hưởng như nhau dù bật hay tắt cache." },
-      { "text": "GPU thiếu bộ nhớ cho cache", "explanation": "Thiếu bộ nhớ thì chương trình báo lỗi và dừng, không phải dở đi từ từ." },
-      { "text": "Cache làm mất độ chính xác vì lưu số đã tính", "explanation": "Nhờ causal mask, key và value của từ cũ không bao giờ đổi, nên về mặt toán học cache cho đúng kết quả cũ. Sai số làm tròn rất nhỏ." }
+      { "text": "Temperature: có thể quá cao nên càng viết càng loạn", "explanation": "Temperature ảnh hưởng như nhau dù bật hay tắt cache." },
+      { "text": "Bộ nhớ GPU: có thể không đủ chỗ nên cache bị cắt bớt", "explanation": "Thiếu bộ nhớ thì chương trình báo lỗi và dừng, không phải dở đi từ từ." },
+      { "text": "Độ chính xác: cache lưu số đã tính nên sai số cộng dồn dần", "explanation": "Nhờ causal mask, key và value của từ cũ không bao giờ đổi, nên về mặt toán học cache cho đúng kết quả cũ. Sai số làm tròn rất nhỏ." }
     ]
   }
 ]

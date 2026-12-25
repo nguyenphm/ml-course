@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fromIpynb, toIpynb } from '../ipynb.ts'
+import { createRandom } from '../viz/random.ts'
 import { exampleFrom } from './examples.ts'
 import { parseExercise, referenceCode } from './exercise.ts'
 import { parseFormulaTopic } from './formulas.ts'
 import { lessonToCells } from './lessonNotebook.ts'
 import { hasFlag, parseFrontMatter, splitBlocks, toMarkdown } from './markdown.ts'
 import { parseAnswer, parseProblemSet } from './problemSet.ts'
-import { parseQuiz, questionsOf } from './quiz.ts'
+import { parseQuiz, questionsOf, shuffledOrder } from './quiz.ts'
 import { minutesOf, parseVideo } from './video.ts'
 
 test('front matter và khối lồng nhau', () => {
@@ -76,6 +77,17 @@ test('quiz: khóa của từng câu, báo lỗi khi viết sai', () => {
   assert.throws(() => parseQuiz('[]'), /mảng câu hỏi/)
   assert.throws(() => parseQuiz(JSON.stringify([{ id: 'x', prompt: '?', options: [options[1], options[1]] }])), /đúng 1 lựa chọn/)
   assert.throws(() => questionsOf(quiz([{ id: 'x', prompt: '?', options }, { id: 'x', prompt: '?', options }])), /bị trùng/)
+})
+
+test('quiz: xáo lựa chọn đủ mặt, và chỗ nào cũng có thể là đáp án đúng', () => {
+  const random = createRandom(1)
+  const places = [0, 0, 0, 0]
+  for (let round = 0; round < 4000; round++) {
+    const order = shuffledOrder(4, random)
+    assert.deepEqual(order.toSorted(), [0, 1, 2, 3])
+    places[order.indexOf(0)]! += 1
+  }
+  for (const times of places) assert.ok(Math.abs(times - 1000) < 100, `lệch nhiều: ${places}`)
 })
 
 test('ví dụ lấy từ bộ test: bỏ lời gọi dùng tên riêng của test và lời gọi đã có trong đề', () => {

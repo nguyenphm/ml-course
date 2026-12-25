@@ -39,6 +39,16 @@ export function parseQuiz(json: string): QuizQuestion[] {
   return questions as QuizQuestion[]
 }
 
+/** Thứ tự hiện các lựa chọn, xáo ngẫu nhiên (Fisher–Yates). Giá trị là vị trí của lựa chọn trong file. */
+export function shuffledOrder(count: number, random: () => number = Math.random): number[] {
+  const order = Array.from({ length: count }, (_, choice) => choice)
+  for (let last = count - 1; last > 0; last--) {
+    const pick = Math.floor(random() * (last + 1))
+    ;[order[last], order[pick]] = [order[pick]!, order[last]!]
+  }
+  return order
+}
+
 /** Id của một quiz, lấy từ phần sau tên khối. */
 export const quizId = (meta: string): string => attribute(meta, 'id') ?? 'quiz'
 

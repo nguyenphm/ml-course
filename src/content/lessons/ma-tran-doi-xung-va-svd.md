@@ -289,20 +289,20 @@ Bảng trên vô lý theo một nghĩa rất đời thường: nếu biến 1 đ
     "id": "gia-tri-suy-bien-phang",
     "prompt": "Giá trị suy biến của bảng dữ liệu gần như bằng nhau hết. Điều này nói gì?",
     "options": [
-      { "text": "Dữ liệu nén rất tốt", "explanation": "Ngược lại, nén tốt khi vài giá trị đầu lớn vượt trội." },
+      { "text": "Dữ liệu nén rất tốt, chỉ cần giữ vài giá trị suy biến đầu là đủ", "explanation": "Ngược lại, nén tốt khi vài giá trị đầu lớn vượt trội." },
       { "text": "Không hướng nào quan trọng hơn hẳn, giảm chiều sẽ mất nhiều thông tin", "explanation": "Đúng. Nhiễu ngẫu nhiên hoặc dữ liệu đã được làm trắng (whitening) trông như vậy.", "correct": true },
-      { "text": "Ma trận có hạng 1", "explanation": "Hạng 1 nghĩa là chỉ có một giá trị khác 0." },
-      { "text": "Có lỗi khi tính SVD", "explanation": "Danh sách phẳng hoàn toàn có thể xảy ra." }
+      { "text": "Ma trận có hạng 1, vì mọi giá trị suy biến đều như nhau", "explanation": "Hạng 1 nghĩa là chỉ có một giá trị khác 0." },
+      { "text": "Có lỗi khi tính SVD, vì các giá trị suy biến phải giảm thật nhanh", "explanation": "Danh sách phẳng hoàn toàn có thể xảy ra." }
     ]
   },
   {
     "id": "eig-eigh",
     "prompt": "Đồng nghiệp chạy `np.linalg.eig` trên ma trận hiệp phương sai và lấy hai vector riêng **đầu tiên** làm hai trục chính. Lỗi nằm ở đâu?",
     "options": [
-      { "text": "Không có lỗi", "explanation": "eig không hứa trả về theo thứ tự nào cả." },
-      { "text": "eig không sắp xếp trị riêng, nên hai vector đầu chưa chắc ứng với hai trị riêng lớn nhất", "explanation": "Đúng. Dùng eigh rồi lấy hai cột cuối, hoặc tự sắp xếp.", "correct": true },
-      { "text": "Phải dùng hai vector cuối của eig", "explanation": "Thứ tự của eig không xác định, lấy đầu hay cuối đều là may rủi." },
-      { "text": "Ma trận hiệp phương sai không có vector riêng", "explanation": "Ma trận đối xứng luôn có đủ bộ vector riêng trực chuẩn." }
+      { "text": "Không có lỗi, vì eig luôn trả về vector riêng quan trọng nhất trước", "explanation": "eig không hứa trả về theo thứ tự nào cả." },
+      { "text": "eig không sắp xếp trị riêng, nên hai vector đầu chưa chắc là hai trục chính", "explanation": "Đúng. Dùng eigh rồi lấy hai cột cuối, hoặc tự sắp xếp.", "correct": true },
+      { "text": "eig xếp trị riêng tăng dần, nên phải lấy hai vector cuối mới đúng", "explanation": "Thứ tự của eig không xác định, lấy đầu hay cuối đều là may rủi." },
+      { "text": "Ma trận hiệp phương sai không có vector riêng, phải dùng SVD thay thế", "explanation": "Ma trận đối xứng luôn có đủ bộ vector riêng trực chuẩn." }
     ]
   }
 ]

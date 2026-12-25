@@ -403,9 +403,9 @@ Thêm hai bẫy nữa cho đủ bộ:
     "id": "alias",
     "prompt": "Hàm của bạn nhận một list, sắp xếp bằng `ds.sort()` rồi trả về trung vị. Người gọi phàn nàn dữ liệu gốc của họ bị đảo thứ tự. Sửa thế nào?",
     "options": [
-      { "text": "Đổi tên tham số cho khác tên biến của người gọi", "explanation": "Tên khác nhau vẫn có thể trỏ vào cùng một danh sách." },
+      { "text": "Đổi tên tham số `ds` cho khác với tên biến của người gọi", "explanation": "Tên khác nhau vẫn có thể trỏ vào cùng một danh sách." },
       { "text": "Dùng `sorted(ds)` để tạo danh sách mới thay vì sửa tại chỗ", "explanation": "Đúng. `.sort()` sửa chính danh sách được truyền vào, còn `sorted` trả về danh sách mới.", "correct": true },
-      { "text": "Chuyển ds thành chuỗi trước khi sắp xếp", "explanation": "Việc này làm mất kiểu số và không giải quyết nguyên nhân." },
+      { "text": "Chuyển `ds` thành chuỗi trước khi sắp xếp cho khỏi bị sửa", "explanation": "Việc này làm mất kiểu số và không giải quyết nguyên nhân." },
       { "text": "Sắp xếp hai lần để về thứ tự cũ", "explanation": "Sắp xếp lần nữa không khôi phục được thứ tự ban đầu." }
     ]
   },

@@ -342,9 +342,9 @@ Card đồ họa 8 GB không chứa nổi, còn card 24 GB thì được. Từ b
     "prompt": "Bạn đang viết bài mà mất điện, phần chưa bấm Lưu biến mất. Vì sao?",
     "options": [
       { "text": "Phần đó mới nằm trên RAM, mà RAM mất dữ liệu khi mất điện", "explanation": "Đúng. Bấm Lưu chính là chép từ RAM xuống ổ cứng, nơi dữ liệu còn nguyên khi tắt máy.", "correct": true },
-      { "text": "Ổ cứng bị xóa khi mất điện", "explanation": "Ổ cứng giữ dữ liệu không cần điện. Các bài đã lưu vẫn còn." },
-      { "text": "CPU quên lệnh đang chạy", "explanation": "CPU đúng là dừng lại, nhưng bài viết không nằm trong CPU mà nằm trên RAM." },
-      { "text": "GPU chưa vẽ xong bài viết", "explanation": "GPU chỉ lo hiển thị, không cất nội dung." }
+      { "text": "Phần đó đã ở trên ổ cứng, nhưng mất điện thì ổ cứng bị xóa", "explanation": "Ổ cứng giữ dữ liệu không cần điện. Các bài đã lưu vẫn còn." },
+      { "text": "CPU đang giữ phần đó, mà CPU dừng lại khi mất điện", "explanation": "CPU đúng là dừng lại, nhưng bài viết không nằm trong CPU mà nằm trên RAM." },
+      { "text": "GPU chưa kịp vẽ xong phần đó lên màn hình để lưu lại", "explanation": "GPU chỉ lo hiển thị, không cất nội dung." }
     ]
   },
   {

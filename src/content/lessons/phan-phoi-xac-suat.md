@@ -375,10 +375,10 @@ Chậm hơn trung bình: 31% số lần gọi
     "id": "clt",
     "prompt": "Thời gian một yêu cầu có phân phối lệch rất mạnh. Trung bình của mỗi nhóm 500 yêu cầu có dạng gì?",
     "options": [
-      { "text": "Lệch y như phân phối gốc", "explanation": "Trung bình của nhiều giá trị làm hình dạng gốc mờ đi." },
+      { "text": "Lệch mạnh y như phân phối gốc, vì vẫn là dữ liệu đó", "explanation": "Trung bình của nhiều giá trị làm hình dạng gốc mờ đi." },
       { "text": "Gần phân phối chuẩn, tập trung quanh trung bình thật", "explanation": "Đúng, theo định lý giới hạn trung tâm, miễn là phương sai hữu hạn.", "correct": true },
-      { "text": "Đều", "explanation": "Không có cơ chế nào tạo ra phân phối đều ở đây." },
-      { "text": "Không biết được gì", "explanation": "Định lý giới hạn trung tâm áp dụng cho mọi phân phối có phương sai hữu hạn." }
+      { "text": "Phân phối đều, vì nhóm nào cũng có 500 yêu cầu", "explanation": "Không có cơ chế nào tạo ra phân phối đều ở đây." },
+      { "text": "Không biết được, trừ khi biết rõ dạng phân phối gốc", "explanation": "Định lý giới hạn trung tâm áp dụng cho mọi phân phối có phương sai hữu hạn." }
     ]
   }
 ]

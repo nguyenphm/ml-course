@@ -370,8 +370,8 @@ Hãy tính cỡ mẫu trước, và chỉ kết luận khi đủ. Nếu buộc p
     "id": "p-value-nghia",
     "prompt": "Kiểm định cho p-value bằng 0,30. Kết luận nào đúng?",
     "options": [
-      { "text": "Hai nhóm giống nhau", "explanation": "Không bác bỏ được không có nghĩa là đã chứng minh giống nhau." },
-      { "text": "Có 30% khả năng hai nhóm giống nhau", "explanation": "p-value được tính với giả định là giống nhau, không phải xác suất của giả định đó." },
+      { "text": "Hai nhóm giống nhau, vì p-value lớn hơn 0,05 khá nhiều", "explanation": "Không bác bỏ được không có nghĩa là đã chứng minh giống nhau." },
+      { "text": "Có 30% khả năng hai nhóm giống nhau, 70% khả năng khác nhau", "explanation": "p-value được tính với giả định là giống nhau, không phải xác suất của giả định đó." },
       { "text": "Dữ liệu này chưa đủ để loại trừ khả năng chênh lệch chỉ do may", "explanation": "Đúng. Có thể khác thật nhưng mẫu còn nhỏ.", "correct": true },
       { "text": "Thí nghiệm bị lỗi, phải làm lại", "explanation": "p-value lớn là một kết quả hợp lệ." }
     ]
@@ -380,9 +380,9 @@ Hãy tính cỡ mẫu trước, và chỉ kết luận khi đủ. Nếu buộc p
     "id": "nhieu-metric",
     "prompt": "Nhóm bạn so mô hình mới với mô hình cũ trên 30 chỉ số, thấy 2 chỉ số tốt hơn với p-value nhỏ hơn 0,05. Nên hiểu thế nào?",
     "options": [
-      { "text": "Mô hình mới tốt hơn ở 2 chỉ số đó, chắc chắn 95%", "explanation": "Khi thử 30 lần, trung bình 1,5 lần sẽ nhỏ hơn 0,05 chỉ vì may." },
-      { "text": "Rất có thể là may, vì 30 phép thử thì trung bình cũng có 1,5 cái như vậy dù không khác gì", "explanation": "Đúng. Hãy chọn một chỉ số chính từ trước, hoặc dùng ngưỡng 0,05/30.", "correct": true },
-      { "text": "Mô hình mới tệ hơn ở 28 chỉ số còn lại", "explanation": "Không khác biệt rõ ràng không có nghĩa là tệ hơn." },
+      { "text": "Mô hình mới tốt hơn ở đúng 2 chỉ số đó, với độ chắc chắn 95%", "explanation": "Khi thử 30 lần, trung bình 1,5 lần sẽ nhỏ hơn 0,05 chỉ vì may." },
+      { "text": "Rất có thể là may, vì thử 30 lần thì trung bình cũng có 1,5 lần như vậy", "explanation": "Đúng. Hãy chọn một chỉ số chính từ trước, hoặc dùng ngưỡng 0,05/30.", "correct": true },
+      { "text": "Mô hình mới tệ hơn ở 28 chỉ số còn lại, nên tính chung là kém mô hình cũ", "explanation": "Không khác biệt rõ ràng không có nghĩa là tệ hơn." },
       { "text": "Phải tăng số chỉ số lên 100 cho chắc", "explanation": "Càng nhiều chỉ số càng nhiều báo động giả." }
     ]
   },
@@ -390,10 +390,10 @@ Hãy tính cỡ mẫu trước, và chỉ kết luận khi đủ. Nếu buộc p
     "id": "khoang-tin-cay",
     "prompt": "Khoảng tin cậy 95% của mức tăng doanh thu là [−0,2%; +3,0%]. Nói gì với sếp?",
     "options": [
-      { "text": "Tăng 1,4%, chắc chắn 95%", "explanation": "1,4% chỉ là điểm giữa. Khoảng tin cậy còn chứa cả số âm." },
-      { "text": "Không có tác dụng gì", "explanation": "Khoảng này chứa cả mức tăng 3%, nên không thể nói là không có tác dụng." },
-      { "text": "Có thể tăng tới 3% nhưng cũng chưa loại trừ được là không tăng, nên chạy thêm", "explanation": "Đúng. Khoảng tin cậy cho biết cả độ lớn lẫn độ chắc chắn.", "correct": true },
-      { "text": "Sai vì mức tăng không thể âm", "explanation": "Doanh thu hoàn toàn có thể giảm." }
+      { "text": "Tăng khoảng 1,4%, và ta chắc chắn 95% về con số này", "explanation": "1,4% chỉ là điểm giữa. Khoảng tin cậy còn chứa cả số âm." },
+      { "text": "Không có tác dụng gì, vì khoảng tin cậy có chứa số 0", "explanation": "Khoảng này chứa cả mức tăng 3%, nên không thể nói là không có tác dụng." },
+      { "text": "Có thể tăng tới 3%, nhưng chưa loại trừ được là không tăng", "explanation": "Đúng. Khoảng tin cậy cho biết cả độ lớn lẫn độ chắc chắn. Muốn biết rõ hơn thì chạy thí nghiệm thêm.", "correct": true },
+      { "text": "Tính sai ở đâu đó, vì mức tăng doanh thu không thể âm", "explanation": "Doanh thu hoàn toàn có thể giảm." }
     ]
   },
   {

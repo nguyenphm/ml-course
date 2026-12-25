@@ -527,18 +527,18 @@ Một batch có dữ liệu bất thường cho gradient lớn gấp nghìn lầ
     "prompt": "Loss của bạn qua các bước là 2,1; 2,6; 3,9; 7,8; 21; `nan`. Việc đầu tiên nên làm là gì?",
     "options": [
       { "text": "Giảm learning rate khoảng 10 lần rồi chạy lại", "explanation": "Đúng. Loss tăng ngày càng nhanh ngay từ đầu là dấu hiệu $\\eta$ vượt ngưỡng $2/\\lambda_{\\mathrm{max}}$. Giảm mạnh để xác nhận, rồi mới tăng dần để tìm giá trị tốt.", "correct": true },
-      { "text": "Tăng số epoch để mô hình kịp học", "explanation": "Mỗi bước đều đi xa đáy hơn thì chạy lâu chỉ làm loss lớn hơn." },
-      { "text": "Đổi sang mô hình lớn hơn", "explanation": "Mô hình lớn hơn không chữa được bước đi quá dài." },
-      { "text": "Thêm dữ liệu", "explanation": "Dữ liệu nhiều hơn không đổi được ngưỡng ổn định. Ở đây chính loss trên dữ liệu huấn luyện đang nổ." }
+      { "text": "Tăng số epoch để mô hình có thời gian học tiếp", "explanation": "Mỗi bước đều đi xa đáy hơn thì chạy lâu chỉ làm loss lớn hơn." },
+      { "text": "Đổi sang mô hình lớn hơn để khớp được dữ liệu", "explanation": "Mô hình lớn hơn không chữa được bước đi quá dài." },
+      { "text": "Thêm dữ liệu để các bước đi đỡ dao động", "explanation": "Dữ liệu nhiều hơn không đổi được ngưỡng ổn định. Ở đây chính loss trên dữ liệu huấn luyện đang nổ." }
     ]
   },
   {
     "id": "adam-lr-sgd",
     "prompt": "Mô hình chạy tốt với SGD ở $\\eta = 0{,}1$. Bạn đổi sang Adam, giữ nguyên $\\eta = 0{,}1$, và loss dao động mạnh ngay từ đầu. Vì sao?",
     "options": [
-      { "text": "Adam có lỗi khi dùng với mini-batch", "explanation": "Adam được thiết kế cho gradient ước lượng từ mini-batch và là lựa chọn phổ biến nhất cho Transformer." },
-      { "text": "Adam chia gradient cho độ lớn của nó, nên mỗi tham số bước một đoạn cỡ $\\eta$ dù gradient nhỏ tới đâu", "explanation": "Đúng. Với SGD, gradient cỡ 0,001 cho bước 0,0001. Với Adam, cùng tham số đó bước tới gần 0,1. Vì vậy Adam thường bắt đầu quanh $10^{-3}$ hoặc nhỏ hơn.", "correct": true },
-      { "text": "Cần tắt bias correction", "explanation": "Tắt đi thì bước đầu tiên còn dài gấp khoảng 3 lần, dao động nặng thêm." }
+      { "text": "Adam cần gradient của toàn bộ dữ liệu, dùng mini-batch thì sẽ dao động", "explanation": "Adam được thiết kế cho gradient ước lượng từ mini-batch và là lựa chọn phổ biến nhất cho Transformer." },
+      { "text": "Adam chia gradient cho độ lớn của nó, nên bước nào cũng dài cỡ $\\eta$", "explanation": "Đúng. Với SGD, gradient cỡ 0,001 cho bước 0,0001. Với Adam, cùng tham số đó bước tới gần 0,1. Vì vậy Adam thường bắt đầu quanh $10^{-3}$ hoặc nhỏ hơn.", "correct": true },
+      { "text": "Bias correction làm các bước đầu quá dài, tắt nó đi là hết", "explanation": "Tắt đi thì bước đầu tiên còn dài gấp khoảng 3 lần, dao động nặng thêm." }
     ]
   },
   {

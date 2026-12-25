@@ -243,6 +243,9 @@ async function runSnippet({ code, prelude, meta, expected, noRun }, fail, onOutp
 // ---------------------------------------------------------------------------------------------
 // Bài học.
 
+/** Độ dài của một lựa chọn như người đọc nhìn thấy: công thức tính gọn vì mã LaTeX dài hơn hình hiện ra nhiều. */
+const seenLength = ({ text }) => text.replace(/\$[^$]*\$/g, 'công thức').length
+
 function checkQuiz(source, fail, onMarkdown) {
   const questions = attempt('quiz', () => parseQuiz(source))
   if (!questions) return
@@ -250,6 +253,9 @@ function checkQuiz(source, fail, onMarkdown) {
   if (questions.length < 3) fail('quiz có ít hơn 3 câu')
   for (const { id, prompt, options } of questions) {
     if (options.some((option) => option.explanation === '')) fail(`câu "${id}" thiếu giải thích`)
+    const right = seenLength(options.find((option) => option.correct))
+    const wrong = Math.max(...options.filter((option) => !option.correct).map(seenLength))
+    if (right > 1.3 * wrong && right > wrong + 10) fail(`câu "${id}": đáp án đúng dài hơn hẳn các lựa chọn còn lại, nhìn độ dài là đoán ra`)
     for (const text of [prompt, ...options.flatMap((option) => [option.text, option.explanation])]) onMarkdown(text)
   }
 }

@@ -662,7 +662,7 @@ Champion có log loss 0,31, ghi từ tháng trước. Challenger đạt 0,29 tr�
     "id": "cache-cu",
     "prompt": "Bạn sửa một hằng số trong `utils.py`, file mà `train.py` có import. `dvc repro` báo \"Stage 'train' didn't change, skipping\". Vì sao?",
     "options": [
-      { "text": "DVC chỉ theo dõi file dữ liệu, không theo dõi code", "explanation": "DVC theo dõi mọi thứ nằm trong `deps`, kể cả file code." },
+      { "text": "DVC chỉ theo dõi file dữ liệu, còn code thì phải dùng git để theo dõi", "explanation": "DVC theo dõi mọi thứ nằm trong `deps`, kể cả file code." },
       { "text": "`utils.py` không có trong `deps`, nên dấu vân tay của bước không đổi", "explanation": "Đúng. Công cụ chỉ biết những gì bạn khai báo, nó không tự đọc lệnh import. Thêm `utils.py` hoặc cả thư mục `src/` vào `deps`.", "correct": true },
       { "text": "Hai dấu vân tay của `utils.py` tình cờ trùng nhau", "explanation": "Theo (3), khả năng này nhỏ tới mức không cần nghĩ tới." }
     ]
@@ -681,16 +681,16 @@ Champion có log loss 0,31, ghi từ tháng trước. Challenger đạt 0,29 tr�
     "prompt": "2 giờ sáng, phiên bản 7 vừa lên thay phiên bản 6 thì tỉ lệ lỗi tăng gấp ba. Việc đầu tiên nên làm?",
     "options": [
       { "text": "Trỏ alias `champion` về phiên bản 6, rồi mới tìm nguyên nhân", "explanation": "Đúng. Chỉ đổi một con trỏ nên mất vài giây. Khách hết bị ảnh hưởng, còn bạn có thời gian điều tra phiên bản 7 vẫn nằm nguyên trong sổ.", "correct": true },
-      { "text": "Huấn luyện lại phiên bản 8 trên dữ liệu mới nhất", "explanation": "Mất nhiều giờ, trong khi chưa biết nguyên nhân. Phiên bản 8 có thể mắc đúng lỗi đó." },
-      { "text": "Xóa phiên bản 7 khỏi sổ đăng ký", "explanation": "Xóa là mất bằng chứng để điều tra, và chưa chắc đã đưa phiên bản 6 trở lại." }
+      { "text": "Huấn luyện ngay phiên bản 8 trên dữ liệu mới nhất để thay thế", "explanation": "Mất nhiều giờ, trong khi chưa biết nguyên nhân. Phiên bản 8 có thể mắc đúng lỗi đó." },
+      { "text": "Xóa phiên bản 7 khỏi sổ đăng ký để không ai dùng nhầm nữa", "explanation": "Xóa là mất bằng chứng để điều tra, và chưa chắc đã đưa phiên bản 6 trở lại." }
     ]
   },
   {
     "id": "khoang-tin-cay",
     "prompt": "Challenger có log loss thấp hơn champion 0,004 trên cùng tập test. Khoảng tin cậy 95% của mức chênh là $[-0{,}011;\\ +0{,}003]$. Hai mô hình tốn tài nguyên như nhau. Quyết định nào hợp lý?",
     "options": [
-      { "text": "Đưa lên, vì trung bình tốt hơn", "explanation": "Khoảng tin cậy chứa cả giá trị dương, tức là bản mới có thể tệ hơn. Mỗi lần thay mô hình cũng có rủi ro vận hành." },
-      { "text": "Kết luận hai mô hình tốt bằng nhau", "explanation": "Chưa đủ bằng chứng để nói khác nhau, không có nghĩa là đã chứng minh chúng bằng nhau." },
+      { "text": "Đưa challenger lên, vì tính trung bình thì nó vẫn tốt hơn", "explanation": "Khoảng tin cậy chứa cả giá trị dương, tức là bản mới có thể tệ hơn. Mỗi lần thay mô hình cũng có rủi ro vận hành." },
+      { "text": "Kết luận hai mô hình tốt bằng nhau, rồi chọn cái nào cũng được", "explanation": "Chưa đủ bằng chứng để nói khác nhau, không có nghĩa là đã chứng minh chúng bằng nhau." },
       { "text": "Giữ champion, gom thêm dữ liệu test nếu mức 0,004 đáng giá", "explanation": "Đúng. Khoảng hẹp dần theo $1/\\sqrt{n}$, nên thêm dữ liệu test sẽ trả lời được. Nếu 0,004 không đáng giá thì dừng ở đây.", "correct": true }
     ]
   }

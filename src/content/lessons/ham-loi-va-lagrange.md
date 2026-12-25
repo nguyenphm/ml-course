@@ -336,9 +336,9 @@ Từ -2.0: x = -1.04, f = -0.305, True
     "prompt": "Tối ưu lợi nhuận với ngân sách 100 triệu cho $\\lambda = 0{,}58$ (tính bằng triệu lợi nhuận trên triệu chi). Nên làm gì nếu được vay thêm 1 triệu với chi phí 0,2 triệu?",
     "options": [
       { "text": "Nên vay, vì lợi nhuận tăng khoảng 0,58 triệu, nhiều hơn chi phí 0,2 triệu", "explanation": "Đúng. Nhân tử Lagrange là giá trị của việc nới ràng buộc thêm một đơn vị.", "correct": true },
-      { "text": "Không nên, vì đã tối ưu rồi", "explanation": "Tối ưu trong ngân sách cũ. Nới ngân sách thì có điểm tốt hơn." },
-      { "text": "Không kết luận được gì từ $\\lambda$", "explanation": "$\\lambda$ chính là thông tin đang cần." },
-      { "text": "Nên vay càng nhiều càng tốt", "explanation": "$\\lambda$ chỉ đúng gần mức hiện tại và giảm dần khi ngân sách tăng." }
+      { "text": "Không nên, vì điểm tối ưu nghĩa là không cách nào lời thêm được nữa", "explanation": "Tối ưu trong ngân sách cũ. Nới ngân sách thì có điểm tốt hơn." },
+      { "text": "Chưa kết luận được, vì $\\lambda$ chỉ là biến phụ để giải bài toán", "explanation": "$\\lambda$ chính là thông tin đang cần." },
+      { "text": "Nên vay càng nhiều càng tốt, vì triệu nào cũng lời thêm 0,38 triệu", "explanation": "$\\lambda$ chỉ đúng gần mức hiện tại và giảm dần khi ngân sách tăng." }
     ]
   },
   {

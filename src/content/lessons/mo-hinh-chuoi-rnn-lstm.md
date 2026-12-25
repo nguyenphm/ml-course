@@ -530,18 +530,18 @@ Lúc huấn luyện, decoder luôn được đưa từ *đúng* ở bước trư
     "id": "nho-30-buoc",
     "prompt": "RNN dự báo lượng điện theo giờ học tốt ảnh hưởng của 3 giờ gần nhất, nhưng bỏ qua quy luật lặp lại sau 168 giờ (một tuần). Gradient không hề bùng nổ. Cách nào nhắm đúng nguyên nhân?",
     "options": [
-      { "text": "Thêm gradient clipping", "explanation": "Clipping chỉ xử lý gradient quá lớn. Ở đây gradient từ 168 bước trước đã tắt gần hết." },
+      { "text": "Thêm gradient clipping để gradient từ xa không bị lấn át", "explanation": "Clipping chỉ xử lý gradient quá lớn. Ở đây gradient từ 168 bước trước đã tắt gần hết." },
       { "text": "Đưa thẳng giá trị cách đây 168 giờ vào làm một cột đầu vào", "explanation": "Đúng. Theo (3), ảnh hưởng tắt rất nhanh theo khoảng cách. Thêm cột đó thì khoảng cách từ 168 bước còn 0. LSTM cũng giúp, nhưng 168 bước vẫn là xa.", "correct": true },
       { "text": "Tăng learning rate để gradient nhỏ có tác dụng", "explanation": "Phần gradient từ các bước gần cũng tăng theo, nên tỉ lệ giữa gần và xa không đổi." },
-      { "text": "Tăng độ dài của hidden state", "explanation": "Mẩu giấy to hơn chứa được nhiều hơn, nhưng gradient vẫn đi qua cùng số phép nhân." }
+      { "text": "Tăng độ dài của hidden state để nó nhớ được đủ một tuần", "explanation": "Mẩu giấy to hơn chứa được nhiều hơn, nhưng gradient vẫn đi qua cùng số phép nhân." }
     ]
   },
   {
     "id": "batch-size-doi-ket-qua",
     "prompt": "Mô hình GRU phân loại câu đúng 91% khi chạy từng câu, nhưng chỉ 84% khi chạy mẻ 64 câu. Mô hình đã ở chế độ `eval()`. Nguyên nhân khả dĩ nhất?",
     "options": [
-      { "text": "Dropout vẫn đang bật", "explanation": "`eval()` đã tắt dropout, và dropout không phụ thuộc batch size." },
-      { "text": "Mẻ lớn làm phép tính kém chính xác", "explanation": "Sai số làm tròn cỡ một phần triệu, không thể đổi 7 điểm phần trăm." },
+      { "text": "Dropout vẫn đang bật nên mẻ càng lớn thì càng nhiễu", "explanation": "`eval()` đã tắt dropout, và dropout không phụ thuộc batch size." },
+      { "text": "Mẻ lớn làm GPU phải làm tròn nhiều hơn nên kém chính xác", "explanation": "Sai số làm tròn cỡ một phần triệu, không thể đổi 7 điểm phần trăm." },
       { "text": "Mô hình lấy trạng thái ở bước cuối của mẻ, gồm cả phần đệm", "explanation": "Đúng. Chạy từng câu thì không có phần đệm. Dùng `pack_padded_sequence`, hoặc lấy đầu ra tại vị trí `lengths - 1`.", "correct": true }
     ]
   },
@@ -550,8 +550,8 @@ Lúc huấn luyện, decoder luôn được đưa từ *đúng* ở bước trư
     "prompt": "Trong LSTM, nếu cổng quên luôn bằng 1 và cổng vào luôn bằng 0 thì cuốn sổ (cell state) thế nào?",
     "options": [
       { "text": "Giữ nguyên nội dung cũ mãi mãi, và gradient đi qua không đổi", "explanation": "Đúng. Theo (4), $\\mathbf{c}_t = \\mathbf{c}_{t-1}$. Vì vậy người ta hay khởi tạo bias của cổng quên là số dương.", "correct": true },
-      { "text": "Bị xóa về 0 sau mỗi bước", "explanation": "Tên gọi dễ gây nhầm: $\\mathbf{f}_t$ là tỉ lệ được **giữ lại**. Bằng 0 mới là xóa." },
-      { "text": "Trở thành một RNN thường", "explanation": "RNN thường viết lại toàn bộ mẩu giấy ở mỗi bước. Ở đây chẳng có gì được viết." }
+      { "text": "Bị xóa về 0 sau mỗi bước, vì cổng quên mở hết cỡ", "explanation": "Tên gọi dễ gây nhầm: $\\mathbf{f}_t$ là tỉ lệ được **giữ lại**. Bằng 0 mới là xóa." },
+      { "text": "Được viết lại từ đầu ở mỗi bước, giống hệt một RNN thường", "explanation": "RNN thường viết lại toàn bộ mẩu giấy ở mỗi bước. Ở đây chẳng có gì được viết." }
     ]
   },
   {

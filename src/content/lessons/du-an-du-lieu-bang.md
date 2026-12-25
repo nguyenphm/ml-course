@@ -446,9 +446,9 @@ Xong thì đưa lên GitHub: một notebook sạch, một file `README.md` có �
     "id": "tieu-chi-truoc",
     "prompt": "Vì sao tiêu chí \"80% số tin lệch không quá 15%\" phải viết ra trước khi huấn luyện?",
     "options": [
-      { "text": "Vì thư viện cần biết tiêu chí để tối ưu", "explanation": "Mô hình tối ưu hàm loss, không biết gì về tiêu chí này. Tiêu chí là để con người ra quyết định." },
+      { "text": "Vì thư viện cần biết tiêu chí này thì mới chọn được hàm loss để tối ưu", "explanation": "Mô hình tối ưu hàm loss, không biết gì về tiêu chí này. Tiêu chí là để con người ra quyết định." },
       { "text": "Để kết quả không làm ta hạ thấp yêu cầu cho vừa với mô hình đang có", "explanation": "Đúng. Thấy 71% rồi mới nghĩ \"70% cũng ổn mà\" là chuyện rất dễ xảy ra, kể cả với người có kinh nghiệm.", "correct": true },
-      { "text": "Vì sau khi huấn luyện thì không đo được nữa", "explanation": "Đo lúc nào cũng được. Vấn đề là đo rồi mới chọn vạch đích." },
+      { "text": "Vì huấn luyện xong thì mô hình đã cố định, không đo tiêu chí được nữa", "explanation": "Đo lúc nào cũng được. Vấn đề là đo rồi mới chọn vạch đích." },
       { "text": "Để biết nên chia tập test bao nhiêu phần trăm", "explanation": "Cỡ tập test nên đủ lớn để khoảng tin cậy hẹp, nhưng đó không phải lý do chính phải viết tiêu chí trước." }
     ]
   },
@@ -458,28 +458,28 @@ Xong thì đưa lên GitHub: một notebook sạch, một file `README.md` có �
     "options": [
       { "text": "Mô hình huấn luyện chậm hơn đáng kể", "explanation": "Thêm 45 dòng vào 1.200 dòng gần như không ảnh hưởng tới tốc độ." },
       { "text": "Điểm test đẹp hơn thực tế, vì vài tin trong test đã có bản sao trong train", "explanation": "Đúng. Mô hình được chấm bằng câu hỏi nó đã thấy đáp án. Đây là rò rỉ dữ liệu qua dòng trùng lặp.", "correct": true },
-      { "text": "Điểm test xấu hơn thực tế, vì dữ liệu bị nhiễu", "explanation": "Bản sao giống hệt bản gốc nên không gây nhiễu. Nó làm bài thi dễ đi." },
-      { "text": "Không ảnh hưởng gì, vì mỗi bản sao có mã tin khác nhau", "explanation": "Mã tin không nằm trong đặc trưng. Mọi cột mô hình nhìn thấy đều giống nhau, kể cả giá." }
+      { "text": "Điểm test xấu hơn thực tế, vì các bản sao làm dữ liệu huấn luyện nhiễu hơn", "explanation": "Bản sao giống hệt bản gốc nên không gây nhiễu. Nó làm bài thi dễ đi." },
+      { "text": "Không ảnh hưởng gì, vì mỗi bản sao có mã tin khác nên được tính là tin mới", "explanation": "Mã tin không nằm trong đặc trưng. Mọi cột mô hình nhìn thấy đều giống nhau, kể cả giá." }
     ]
   },
   {
     "id": "ridge-thang",
     "prompt": "Ridge thắng gradient boosting trong dự án này. Đồng nghiệp đề nghị từ nay công ty chỉ dùng ridge cho mọi bài toán dữ liệu bảng. Bạn trả lời sao?",
     "options": [
-      { "text": "Đồng ý, vì đã có bằng chứng bằng số liệu", "explanation": "Bằng chứng này chỉ có giá trị cho bộ dữ liệu nhỏ này, nơi giá đúng là tích của các hệ số." },
+      { "text": "Đồng ý, vì kết luận này có số liệu chứ không phải cảm tính", "explanation": "Bằng chứng này chỉ có giá trị cho bộ dữ liệu nhỏ này, nơi giá đúng là tích của các hệ số." },
       { "text": "Phản đối, vì gradient boosting luôn tốt hơn trên dữ liệu bảng", "explanation": "\"Luôn\" cũng sai như đề nghị kia. Số liệu của chính dự án này là phản ví dụ." },
-      { "text": "Không: kết quả phụ thuộc cỡ và dạng dữ liệu, nên dự án sau vẫn phải thử cả hai", "explanation": "Đúng. Thứ nên giữ lại là quy trình: có baseline, thử mô hình đơn giản, chọn bằng tập val.", "correct": true },
-      { "text": "Không, vì ridge không xử lý được cột nhóm", "explanation": "One-hot đã giải quyết việc đó, và mô hình trong bài đang chạy với ba cột nhóm." }
+      { "text": "Không: mô hình nào thắng còn tùy cỡ và dạng của dữ liệu", "explanation": "Đúng. Dự án sau vẫn phải thử cả hai. Thứ nên giữ lại là quy trình: có baseline, thử mô hình đơn giản, chọn bằng tập val.", "correct": true },
+      { "text": "Không, vì ridge không xử lý được cột nhóm như khu vực hay loại nhà", "explanation": "One-hot đã giải quyết việc đó, và mô hình trong bài đang chạy với ba cột nhóm." }
     ]
   },
   {
     "id": "sua-sau-test",
     "prompt": "Kết quả test là 78%, thiếu một chút so với tiêu chí 80%. Việc nào giữ được sự trung thực?",
     "options": [
-      { "text": "Đổi seed tới khi được 80%", "explanation": "Đó là chọn con số may mắn nhất. Chạy trên dữ liệu mới sẽ lại về quanh 78%." },
+      { "text": "Đổi seed tới khi được 80%, rồi ghi seed đó vào báo cáo", "explanation": "Đó là chọn con số may mắn nhất. Chạy trên dữ liệu mới sẽ lại về quanh 78%." },
       { "text": "Bỏ vài tin khó khỏi tập test vì chúng là ngoại lệ", "explanation": "Người dùng thật vẫn đăng những tin khó đó. Bỏ chúng đi chỉ làm bản báo cáo đẹp hơn." },
       { "text": "Thêm đặc trưng rồi chấm lại trên cùng tập test cho tới khi đạt", "explanation": "Mỗi lần chấm lại là một lần học từ tập test. Vài lần như vậy thì nó chỉ còn là tập val thứ hai." },
-      { "text": "Báo cáo 78% kèm khoảng tin cậy, cải tiến trên train và val, rồi chấm lại bằng tin đăng của những tháng tới", "explanation": "Đúng. Dữ liệu mới là tập test mới, chưa ai nhìn thấy.", "correct": true }
+      { "text": "Báo cáo 78% kèm khoảng tin cậy, cải tiến xong thì chấm bằng tin mới", "explanation": "Đúng. Cải tiến chỉ dựa vào train và val, rồi chấm bằng tin đăng của những tháng tới. Đó là tập test mới, chưa ai nhìn thấy.", "correct": true }
     ]
   }
 ]

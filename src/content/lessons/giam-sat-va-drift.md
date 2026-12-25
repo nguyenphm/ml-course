@@ -514,9 +514,9 @@ Mô hình duyệt vay từ chối một khách. Bạn sẽ không bao giờ bi�
     "id": "psi-khong-doi",
     "prompt": "PSI của mọi đặc trưng và của điểm dự đoán đều dưới 0,02. Nhãn tuần trước vừa về: log loss tăng từ 0,35 lên 0,52. Chẩn đoán nào hợp lý nhất?",
     "options": [
-      { "text": "Data drift ở một đặc trưng nào đó", "explanation": "Một đặc trưng đổi phân phối thì PSI của chính nó phải tăng, mà ở đây mọi PSI đều thấp. PSI từng cột chỉ bỏ sót một kiểu: từng cột giữ nguyên còn mối liên hệ giữa các cột đổi. Muốn loại trừ thì so ma trận tương quan của dữ liệu cũ và mới." },
+      { "text": "Data drift: $P(\\mathbf{x})$ đã đổi ở một đặc trưng nào đó mà ta chưa nhìn kỹ", "explanation": "Một đặc trưng đổi phân phối thì PSI của chính nó phải tăng, mà ở đây mọi PSI đều thấp. PSI từng cột chỉ bỏ sót một kiểu: từng cột giữ nguyên còn mối liên hệ giữa các cột đổi. Muốn loại trừ thì so ma trận tương quan của dữ liệu cũ và mới." },
       { "text": "Concept drift: $P(y \\mid \\mathbf{x})$ đã đổi, hoặc cách ghi nhãn đã đổi", "explanation": "Đúng. Từng cột đầu vào vẫn như cũ mà kết quả khác hẳn, nên nghi nhất là quan hệ giữa đầu vào và nhãn đã thay đổi. Kiểm tra cách ghi nhãn trước vì việc đó rẻ, rồi mới huấn luyện lại trên dữ liệu gần đây.", "correct": true },
-      { "text": "Mô hình học vẹt từ đầu", "explanation": "Học vẹt thì đã kém ngay từ ngày đưa lên, không tự xuất hiện sau nhiều tuần chạy ổn." }
+      { "text": "Overfitting: mô hình học vẹt từ đầu, tới giờ mới lộ ra", "explanation": "Học vẹt thì đã kém ngay từ ngày đưa lên, không tự xuất hiện sau nhiều tuần chạy ổn." }
     ]
   },
   {
@@ -541,8 +541,8 @@ Mô hình duyệt vay từ chối một khách. Bạn sẽ không bao giờ bi�
     "id": "shadow-hay-ab",
     "prompt": "Mô hình gợi ý mới chạy shadow hai tuần: không lỗi, nhanh, dự đoán hợp lý. Có thể kết luận nó giúp khách mua nhiều hơn không?",
     "options": [
-      { "text": "Có, vì nó đã chạy trên yêu cầu thật", "explanation": "Yêu cầu là thật, nhưng khách không hề thấy gợi ý của mô hình mới. Họ phản ứng với mô hình cũ." },
-      { "text": "Có, nếu offline metric của nó cũng cao hơn", "explanation": "Offline metric đo trên hành vi do mô hình cũ tạo ra. Hai loại metric có thể ngược chiều nhau." },
+      { "text": "Có, vì nó đã chạy đủ hai tuần trên đúng những yêu cầu thật của khách", "explanation": "Yêu cầu là thật, nhưng khách không hề thấy gợi ý của mô hình mới. Họ phản ứng với mô hình cũ." },
+      { "text": "Có, nếu offline metric của nó trên cùng hai tuần đó cũng cao hơn bản cũ", "explanation": "Offline metric đo trên hành vi do mô hình cũ tạo ra. Hai loại metric có thể ngược chiều nhau." },
       { "text": "Không, shadow chỉ cho biết hệ thống chạy ổn, cần A/B test để đo tác động", "explanation": "Đúng. Shadow trả lời \"có hỏng không?\", A/B test trả lời \"có ích không?\". Trình tự hay gặp là shadow, canary, rồi A/B test đủ mẫu.", "correct": true }
     ]
   }

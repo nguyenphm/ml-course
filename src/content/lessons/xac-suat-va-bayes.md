@@ -374,18 +374,18 @@ Hai luật chống gian lận cùng dựa vào địa chỉ IP thì gần như l
     "id": "hai-chieu",
     "prompt": "Trong 100 người thuê nhà bùng tiền, có 90 người từng trả tiền trễ. Chủ nhà kết luận: \"Ai từng trả trễ thì 90% là sẽ bùng\". Sai ở đâu?",
     "options": [
-      { "text": "Không sai, 90 trên 100 là 90%", "explanation": "Con số 90% đếm trong nhóm *đã bùng tiền*, không phải trong nhóm *từng trả trễ*." },
+      { "text": "Không sai ở đâu cả, 90 trên 100 người thì đúng là 90%", "explanation": "Con số 90% đếm trong nhóm *đã bùng tiền*, không phải trong nhóm *từng trả trễ*." },
       { "text": "Nhầm \"từng trả trễ, khi biết đã bùng\" với \"sẽ bùng, khi biết từng trả trễ\"", "explanation": "Đúng. Phải đếm trong tất cả những người từng trả trễ. Nếu có 900 người từng trả trễ mà chỉ 90 người bùng thì con số đúng là 10%.", "correct": true },
-      { "text": "Mẫu 100 người quá ít nên không kết luận được gì", "explanation": "Dù có một triệu người, đếm nhầm nhóm vẫn ra câu trả lời cho một câu hỏi khác." }
+      { "text": "Mẫu 100 người quá ít, phải đếm vài nghìn người thì con số 90% mới đáng tin", "explanation": "Dù có một triệu người, đếm nhầm nhóm vẫn ra câu trả lời cho một câu hỏi khác." }
     ]
   },
   {
     "id": "precision-tut",
     "prompt": "Bộ phát hiện gian lận đạt precision 60% trên tập thi có 10% gian lận. Đưa vào chạy thật, precision chỉ còn khoảng 1,5%, trong khi recall và tỉ lệ báo nhầm đo lại vẫn như cũ. Giải thích nào hợp lý nhất?",
     "options": [
-      { "text": "Mô hình học vẹt tập thi", "explanation": "Nếu vậy thì recall hoặc tỉ lệ báo nhầm cũng phải xấu đi trên dữ liệu thật, nhưng hai số này không đổi." },
+      { "text": "Mô hình học vẹt tập thi nên gặp dữ liệu thật thì kém", "explanation": "Nếu vậy thì recall hoặc tỉ lệ báo nhầm cũng phải xấu đi trên dữ liệu thật, nhưng hai số này không đổi." },
       { "text": "Tỉ lệ gian lận ngoài đời thấp hơn 10% rất nhiều", "explanation": "Đúng. Recall và tỉ lệ báo nhầm tính *trong từng lớp* nên không đổi khi prior đổi. Precision là posterior, phụ thuộc thẳng vào prior: với khoảng 0,1% gian lận, nó rơi xuống cỡ 1%.", "correct": true },
-      { "text": "Ai đó đã đổi ngưỡng báo động", "explanation": "Đổi ngưỡng thì recall và tỉ lệ báo nhầm phải đổi theo. Ở đây cả hai vẫn như cũ." },
+      { "text": "Ai đó đã hạ ngưỡng báo động khi đưa lên server", "explanation": "Đổi ngưỡng thì recall và tỉ lệ báo nhầm phải đổi theo. Ở đây cả hai vẫn như cũ." },
       { "text": "Dữ liệu thật nhiễu hơn", "explanation": "Nhiễu làm hai lớp khó tách, tức là recall giảm hoặc báo nhầm tăng. Quan sát không cho thấy điều đó." }
     ]
   },
@@ -393,9 +393,9 @@ Hai luật chống gian lận cùng dựa vào địa chỉ IP thì gần như l
     "id": "hai-model",
     "prompt": "Hai mô hình huấn luyện trên cùng dữ liệu đều báo gian lận cho một giao dịch. Riêng mỗi báo động thì posterior là 9%. Nên kết luận gì?",
     "options": [
-      { "text": "Khoảng 91%, vì nhân likelihood ratio hai lần", "explanation": "Phép nhân chỉ đúng khi hai báo động độc lập trong từng lớp. Hai mô hình học cùng dữ liệu thường nhầm ở cùng một chỗ." },
-      { "text": "18%, vì cộng hai xác suất", "explanation": "Xác suất kiểu này không cộng được. Làm vậy với 12 mô hình sẽ được hơn 100%." },
-      { "text": "Từ 9% trở lên nhưng có thể thấp hơn 91% nhiều. Phải đếm tỉ lệ thật khi cả hai cùng báo động", "explanation": "Đúng. Báo động thứ hai chỉ thêm phần thông tin mà báo động đầu chưa có. Nếu hai mô hình gần như trùng nhau, nó gần như không thêm gì.", "correct": true }
+      { "text": "Khoảng 91%, vì hai báo động thì được nhân likelihood ratio hai lần", "explanation": "Phép nhân chỉ đúng khi hai báo động độc lập trong từng lớp. Hai mô hình học cùng dữ liệu thường nhầm ở cùng một chỗ." },
+      { "text": "Khoảng 18%, vì mỗi mô hình góp thêm 9% khả năng gian lận", "explanation": "Xác suất kiểu này không cộng được. Làm vậy với 12 mô hình sẽ được hơn 100%." },
+      { "text": "Đâu đó giữa 9% và 91%, phải đếm tỉ lệ thật khi cả hai cùng báo", "explanation": "Đúng. Báo động thứ hai chỉ thêm phần thông tin mà báo động đầu chưa có. Nếu hai mô hình gần như trùng nhau, nó gần như không thêm gì.", "correct": true }
     ]
   },
   {

@@ -38,7 +38,7 @@ export function CodeCell({ kernel, cell, number, autoFocus, onSource, onOutputs,
   }, [register, id, run])
 
   return (
-    <div className="overflow-hidden rounded-md border border-line bg-surface focus-within:border-control">
+    <div className="overflow-hidden rounded-md border border-line bg-surface">
       <div className="flex">
         <div className="shrink-0 border-r border-line p-1">
           <button

@@ -64,7 +64,7 @@ export function CodeEditor({ value, onChange, label, onRun, autoFocus = false, c
   }
 
   return (
-    <div className={className}>
+    <div className={`code-editor ${className}`}>
       <div ref={host} />
       {!ready && (
         <textarea

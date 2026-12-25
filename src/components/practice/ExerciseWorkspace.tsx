@@ -1,4 +1,4 @@
-import { ChevronRight, ListChecks, Play, RotateCcw, Square } from 'lucide-react'
+import { ChevronRight, ListChecks, Play, Square } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { Exercise } from '../../lib/content/exercise'
 import { useDraft } from '../../lib/drafts'
@@ -7,6 +7,7 @@ import { judge, runPython, warmUp, type DownloadProgress, type JudgeResult } fro
 import { CodeEditor } from '../code/CodeEditor'
 import { DownloadBar, LOADING_TEXT } from '../code/DownloadBar'
 import { OutputPanel } from '../code/OutputPanel'
+import { ResetButton } from '../code/ResetButton'
 import { useRun } from '../code/useRun'
 import { CollapsibleSolution } from '../lesson/CollapsibleSolution'
 import { LessonMarkdown } from '../lesson/LessonMarkdown'
@@ -24,7 +25,7 @@ const JUDGING_TEXT: Record<Exclude<Judging, 'idle'>, string> = {
 
 /** Khung làm bài: soạn code, chạy thử, chấm bằng test, gợi ý và lời giải. */
 export function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
-  const [code, setCode, changed] = useDraft(`exercise:${exercise.id}`, exercise.starter)
+  const [code, setCode] = useDraft(`exercise:${exercise.id}`, exercise.starter)
   const [judging, setJudging] = useState<Judging>('idle')
   const [judgeProgress, setJudgeProgress] = useState<DownloadProgress>()
   const [result, setResult] = useState<JudgeResult>()
@@ -67,11 +68,7 @@ export function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
       <section aria-label="Bài làm" className="widget overflow-hidden rounded-md border border-line bg-surface font-sans">
         <div className="flex flex-wrap items-center justify-end gap-1 border-b border-line py-1 pr-1.5 pl-4 text-sm">
           <span className="mr-auto text-muted max-sm:sr-only">Bài làm của bạn</span>
-          {changed && (
-            <button type="button" className="btn btn-icon w-auto px-2.5" onClick={() => setCode(exercise.starter)}>
-              <RotateCcw size={15} aria-hidden /> Làm lại từ đầu
-            </button>
-          )}
+          <ResetButton label="Làm lại từ đầu" text={code} original={exercise.starter} onChange={setCode} />
           {busy ? (
             <button type="button" className="btn" onClick={() => (running ? stopRun() : stopJudge.current?.())}>
               <Square size={14} aria-hidden /> Dừng

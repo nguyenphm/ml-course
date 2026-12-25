@@ -1,4 +1,4 @@
-import { Check, Copy, Pencil, Play, RotateCcw, Square } from 'lucide-react'
+import { Check, Copy, Pencil, Play, Square } from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { getDraft, hash, useDraft } from '../../lib/drafts'
 import { highlight } from '../../lib/highlight'
@@ -6,6 +6,7 @@ import { runPython, warmUp } from '../../lib/python'
 import { ScrollArea } from '../ScrollArea'
 import { CodeEditor } from '../code/CodeEditor'
 import { OutputPanel } from '../code/OutputPanel'
+import { ResetButton } from '../code/ResetButton'
 import { StdinField, needsStdin } from '../code/StdinField'
 import { useRun } from '../code/useRun'
 
@@ -98,11 +99,7 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
           {changed && <span className="text-accent"> (bạn đã sửa)</span>}
         </span>
         <span className="ml-auto flex items-center gap-1">
-          {changed && (
-            <button type="button" className="btn btn-icon w-auto px-2.5" onClick={() => setText(code)} title="Bỏ các thay đổi, quay về code của bài">
-              <RotateCcw size={15} aria-hidden /> <span className="max-sm:sr-only">Khôi phục</span>
-            </button>
-          )}
+          {canRun && <ResetButton label="Khôi phục" text={text} original={code} onChange={setText} compact />}
           <button type="button" className="btn btn-icon w-auto px-2.5" onClick={copy}>
             {copyState === 'copied' ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
             <span aria-live="polite" className="max-sm:sr-only">

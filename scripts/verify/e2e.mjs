@@ -319,6 +319,8 @@ const FEATURES = {
     await block.getByText('mình đã sửa').waitFor()
     await block.getByRole('button', { name: 'Khôi phục' }).click()
     await block.getByText('mình đã sửa').waitFor({ state: 'detached' })
+    await block.getByRole('button', { name: 'Hoàn tác' }).click()
+    await block.getByText('mình đã sửa').waitFor()
   },
   'bài toán: báo sai, báo đúng, nhớ bài đã làm': async (page, url) => {
     const { id } = index.problemSets[0]

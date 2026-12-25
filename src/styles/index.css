@@ -465,6 +465,18 @@
     font-variant-ligatures: none;
     tab-size: 4;
   }
+  /* Viền focus nằm lọt vào trong vì khung ngoài cắt phần tràn, và nằm trên CodeMirror nên phải là một lớp riêng. */
+  .code-editor {
+    position: relative;
+    &:focus-within::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border: 2px solid var(--accent);
+      pointer-events: none;
+    }
+  }
   .shiki span {
     color: var(--shiki-dark);
   }

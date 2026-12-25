@@ -29,13 +29,16 @@ def test_phong_rong_hon_thi_dat_hon(client):
     assert goi_y(client, dien_tich=40)["gia"] > goi_y(client)["gia"]
 
 
-@pytest.mark.parametrize("doi", [{"khu": "Khu Chưa Có"}, {"dien_tich": None},
-                                 {"noi_that": None}, {"mo_ta": "🙂 (đẹp*"}])
+@pytest.mark.parametrize("doi", [
+    {"khu": "Khu Chưa Có"}, {"dien_tich": None}, {"noi_that": None},
+    {"mo_ta": "🙂 (đẹp*"},
+])
 def test_khong_sap_khi_dau_vao_la(client, doi):
     assert goi_y(client, **doi)["gia"] > 0
 
 
-@pytest.mark.parametrize("doi", [{"dien_tich": -5}, {"loai": "lâu đài"},
-                                 {"cach_trung_tam": "xa"}])
+@pytest.mark.parametrize("doi", [
+    {"dien_tich": -5}, {"loai": "lâu đài"}, {"cach_trung_tam": "xa"},
+])
 def test_tu_choi_dau_vao_sai(client, doi):
     assert client.post("/goi-y", json=PHONG | doi).status_code == 422

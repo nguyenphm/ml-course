@@ -1,9 +1,10 @@
 """So những gì người dùng gửi với dữ liệu huấn luyện.
 
-Chạy: python -m gia_thue.giam_sat logs/yeu-cau.jsonl
+Chạy: python -m gia_thue.giam_sat yeu-cau.jsonl
 """
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -28,9 +29,12 @@ def psi(goc: pd.Series, moi: pd.Series, so_khoang: int = 5) -> float:
 
 
 def doc_nhat_ky(duong_dan: str) -> pd.DataFrame:
-    with open(duong_dan, encoding="utf-8") as f:
-        # Nhật ký của server có lẫn các dòng khác, chỉ lấy dòng JSON
-        return pd.DataFrame([json.loads(d) for d in f if d.startswith("{")])
+    tho = Path(duong_dan).read_bytes()
+    # PowerShell 5 ghi file bằng UTF-16, các shell khác bằng UTF-8
+    chu = tho.decode("utf-16" if tho[:2] == b"\xff\xfe" else "utf-8")
+    # Nhật ký của server có lẫn các dòng khác, chỉ lấy dòng JSON
+    dong = [json.loads(d) for d in chu.splitlines() if d.startswith("{")]
+    return pd.DataFrame(dong)
 
 
 def bao_cao(goc: pd.DataFrame, moi: pd.DataFrame) -> dict[str, float]:

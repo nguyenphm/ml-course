@@ -27,7 +27,7 @@ nhat_ky.addHandler(logging.StreamHandler(sys.stdout))
 
 
 class Tin(BaseModel):
-    """Những gì chủ nhà điền. Sai kiểu hay sai khoảng thì bị từ chối ngay."""
+    """Những gì chủ nhà điền. Sai kiểu, sai khoảng thì bị từ chối ngay."""
     khu: str = Field(min_length=1, max_length=50)
     loai: Literal["phòng trọ", "căn hộ mini", "nhà nguyên căn"]
     cach_trung_tam: float = Field(ge=0, le=50)
@@ -49,7 +49,7 @@ class GoiY(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    app.state.goi = joblib.load(MO_HINH)      # chỉ nạp một lần lúc khởi động
+    app.state.goi = joblib.load(MO_HINH)    # chỉ nạp một lần lúc khởi động
     yield
 
 
@@ -69,7 +69,7 @@ def goi_y(tin: Tin, request: Request) -> GoiY:
     # Mỗi yêu cầu một dòng JSON, để sau này còn biết người dùng gửi gì
     ghi = tin.model_dump() | {"luc": luc.isoformat(), "gia": round(gia, 2),
                               "phien_ban": goi["phien_ban"]}
-    nhat_ky.info(json.dumps(ghi, ensure_ascii=False))
+    nhat_ky.info(json.dumps(ghi))
     thap, cao = goi["khoang"]
     return GoiY(gia=round(gia, 1), thap=round(gia * thap, 1),
                 cao=round(gia * cao, 1), phien_ban=goi["phien_ban"])

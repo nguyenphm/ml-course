@@ -1,9 +1,10 @@
-"""Vẽ bốn hình minh họa của Module 5 vào public/images/.
+"""Vẽ năm hình minh họa của Module 5 vào public/images/.
 
 - kien-truc-batch-va-online.svg (bài 5.1): hai đường phục vụ, chi phí theo ngưỡng.
 - dag-va-registry.svg (bài 5.2): bước nào chạy lại, champion và rollback.
 - batching-va-hang-doi.svg (bài 5.3): static và continuous batching, hàng đợi M/M/1.
 - drift-va-huan-luyen-lai.svg (bài 5.4): PSI và loss theo tuần.
+- kien-truc-du-an-tong-ket.svg (bài 5.5): các file trong capstone/ nối với nhau ra sao.
 
 Chạy từ thư mục gốc: python scripts/figures/module_5.py
 """
@@ -162,8 +163,36 @@ def drift():
     save(fig, "drift-va-huan-luyen-lai")
 
 
+def capstone():
+    fig, ax = plt.subplots(figsize=(10.2, 4.8))
+    ax.set(xlim=(0, 11.4), ylim=(0, 5.4))
+    ax.axis("off")
+    ax.text(0.1, 5.05, "Lúc huấn luyện: chạy khi có dữ liệu mới hoặc sửa code", color=BLUE, fontsize=13)
+    for x, name, width in ((1.05, "nha-tro.csv", 1.9), (7.0, "train.py\nhọc + chấm", 2.0), (10.1, "gia-thue.joblib", 2.3)):
+        box(ax, (x, 4.05), name, BLUE, (width, 1.0))
+    ax.text(0.1, 0.3, "Lúc phục vụ: chạy suốt ngày", color=ORANGE, fontsize=13)
+    for x, name, width in ((1.05, "chủ nhà\nđiền form", 1.9), (7.0, "app.py\nPOST /goi-y", 2.0), (10.1, "giá gợi ý", 2.3)):
+        box(ax, (x, 1.25), name, ORANGE, (width, 1.0))
+    box(ax, (4.0, 2.65), "du_lieu.py\ncùng một code\ntạo đặc trưng", GREEN, (2.3, 1.7))
+    arrow(ax, (2.03, 3.95), (2.8, 3.3), BLUE, 2)
+    arrow(ax, (5.2, 3.2), (5.95, 3.85), BLUE, 2)
+    arrow(ax, (8.03, 4.05), (8.9, 4.05), BLUE, 2)
+    ax.text(8.47, 4.25, "đạt 80%", ha="center", va="bottom", color=TEXT, fontsize=12)
+    arrow(ax, (2.03, 1.35), (2.8, 2.0), ORANGE, 2)
+    arrow(ax, (5.2, 2.1), (5.95, 1.45), ORANGE, 2)
+    arrow(ax, (8.03, 1.25), (8.9, 1.25), ORANGE, 2)
+    arrow(ax, (9.6, 3.52), (7.75, 1.8), ORANGE, 2)
+    ax.text(9.0, 2.55, "nạp lúc\nkhởi động", ha="left", va="center", color=TEXT, fontsize=12)
+    arrow(ax, (6.55, 1.8), (6.55, 2.2), PINK, 2)
+    ax.text(6.55, 2.65, "giam_sat.py\nđọc nhật ký", ha="center", va="center", color=PINK, fontsize=12.5)
+    arrow(ax, (6.55, 3.05), (6.55, 3.5), PINK, 2, linestyle=(0, (4, 3)))
+    fig.subplots_adjust(0.01, 0.01, 0.99, 0.99)
+    save(fig, "kien-truc-du-an-tong-ket")
+
+
 if __name__ == "__main__":
     system_design()
     pipeline()
     serving()
     drift()
+    capstone()

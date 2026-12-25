@@ -261,6 +261,11 @@ function checkLesson({ id: slug, path, text }) {
 
   const onCode = (node, next) => {
     kinds.add(node.lang)
+    const source = attribute(node.meta ?? '', 'file')
+    // Code trích từ một file có thật trong repo thì phải giống hệt file đó, không để hai bản lệch nhau.
+    if (source && !(existsSync(join(ROOT, source)) && readFileSync(join(ROOT, source), 'utf8').replaceAll('\r\n', '\n').includes(node.value))) {
+      fail(`đoạn trích khác với ${source}`)
+    }
     if (node.lang === 'quiz') checkQuiz(node.value, fail, read)
     if (node.lang === 'solution') read(node.value)
     if (node.lang === 'video') {

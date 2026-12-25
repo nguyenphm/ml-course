@@ -3,8 +3,9 @@ import pandas as pd
 from gia_thue.du_lieu import dac_trung, lam_sach
 
 TIN = {
-    "ma_tin": "T1", "ngay_dang": pd.Timestamp("2025-08-20"), "khu": "Gò Sen",
-    "loai": "phòng trọ", "dien_tich": 20.0, "cach_trung_tam": 3.0, "tang": 4,
+    "ma_tin": "T1", "ngay_dang": pd.Timestamp("2025-08-20"),
+    "khu": "Gò Sen", "loai": "phòng trọ", "dien_tich": 20.0,
+    "cach_trung_tam": 3.0, "tang": 4,
     "noi_that": None, "wc_rieng": 1, "gac_lung": 0, "tuoi_nha": None,
     "mo_ta": "máy lạnh, an ninh", "tien_coc": 3.0, "gia": 3.0,
 }

@@ -39,6 +39,14 @@ def ti_le_dat(y: np.ndarray, doan: np.ndarray) -> float:
     return float((np.abs(doan / y - 1) <= 0.15).mean())
 
 
+def phien_ban() -> str:
+    """Đổi dữ liệu hoặc đổi code huấn luyện thì mã này đổi theo."""
+    ma = hashlib.sha256(DU_LIEU.read_bytes())
+    for ten in ("du_lieu.py", "train.py"):
+        ma.update((Path(__file__).parent / ten).read_bytes())
+    return ma.hexdigest()[:8]
+
+
 def main() -> None:
     df = lam_sach(pd.read_csv(DU_LIEU, parse_dates=["ngay_dang"]))
     hoc = df[df["ngay_dang"] < TU_NGAY_THI]
@@ -47,8 +55,7 @@ def main() -> None:
     y, doan = thi["gia"].to_numpy(), m.predict(dac_trung(thi))
 
     ket_qua = {
-        # Cùng dữ liệu, cùng cấu hình thì cùng mã: biết chắc mô hình từ đâu ra
-        "phien_ban": hashlib.sha256(DU_LIEU.read_bytes()).hexdigest()[:8],
+        "phien_ban": phien_ban(),
         "so_tin_hoc": len(hoc),
         "so_tin_thi": len(thi),
         "mae": round(float(np.abs(doan - y).mean()), 3),

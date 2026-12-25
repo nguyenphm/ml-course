@@ -1,4 +1,4 @@
-"""Dọn dữ liệu và tạo đặc trưng. Huấn luyện và phục vụ cùng dùng file này."""
+"""Dọn dữ liệu, tạo đặc trưng. Huấn luyện và phục vụ cùng dùng file này."""
 import numpy as np
 import pandas as pd
 

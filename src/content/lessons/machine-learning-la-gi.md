@@ -94,10 +94,10 @@ Có một căn 70 m², giá bao nhiêu là hợp lý? Máy sẽ làm bốn bư�
 **Bước 1. Chọn dạng công thức, chừa chỗ trống.** Ta đoán rằng giá tăng đều theo diện tích:
 
 $$
-\text{gia} = w \times \text{dien tich} + b
+\hat{y} = w \times x + b
 $$
 
-Hai chữ $w$ và $b$ là hai chỗ trống chưa biết. $w$ là số tiền phải trả thêm cho mỗi mét vuông, $b$ là phần tiền cố định dù nhà nhỏ tới đâu. Người ta gọi chúng là **tham số** (parameter). Cả công thức gọi là **mô hình** (model).
+Ở đây $x$ là diện tích, $\hat{y}$ (đọc là "y mũ") là giá mà máy đoán. Hai chữ $w$ và $b$ là hai chỗ trống chưa biết. $w$ là số tiền phải trả thêm cho mỗi mét vuông, $b$ là phần tiền cố định dù nhà nhỏ tới đâu. Người ta gọi chúng là **tham số** (parameter). Cả công thức gọi là **mô hình** (model).
 
 Bạn cứ hình dung mô hình là một cái máy có vài núm vặn. Vặn khác đi thì máy trả lời khác đi. Mô hình ở đây có 2 núm. Mô hình đằng sau ChatGPT có hàng trăm tỉ núm, nhưng nguyên tắc vẫn vậy.
 

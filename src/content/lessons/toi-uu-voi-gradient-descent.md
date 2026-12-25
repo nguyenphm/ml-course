@@ -1,18 +1,32 @@
 ## Trực giác
 
-Bạn đứng trên sườn núi giữa sương mù dày đặc và muốn xuống thung lũng. Bạn không thấy đáy ở đâu, chỉ cảm nhận được độ dốc dưới chân. Cách hợp lý là bước một bước theo hướng dốc xuống mạnh nhất, dừng lại, cảm nhận lại độ dốc, rồi bước tiếp. Đó là **gradient descent**.
+Bạn lạc trên sườn núi giữa sương mù dày đặc và muốn xuống thung lũng. Không thấy đáy ở đâu, chỉ cảm nhận được mặt đất dưới chân đang dốc về phía nào. Bạn sẽ làm gì? Bước một bước theo hướng dốc xuống mạnh nhất, dừng lại, dò lại độ dốc, rồi bước tiếp.
 
-Huấn luyện mô hình là đúng tình huống này, chỉ khác là "ngọn núi" có hàng triệu chiều. Độ cao là loss, vị trí là bộ tham số, còn độ dốc là gradient mà [bài về chain rule](/lesson/dao-ham-gradient-chain-rule) đã chỉ cách tính. Vậy khó ở đâu? Ở ba câu hỏi:
+Vậy là bạn vừa phát minh ra **gradient descent**, thuật toán đứng sau việc huấn luyện gần như mọi mô hình ML hiện nay. Độ cao là loss, tức mức sai. Vị trí của bạn là bộ tham số. Độ dốc là gradient mà [bài trước](/lesson/dao-ham-gradient-chain-rule) đã dạy cách tính.
 
-1. **Bước dài bao nhiêu?** Bước ngắn quá thì đi mãi không tới. Bước dài quá thì nhảy qua đáy, sang sườn bên kia, có khi còn cao hơn chỗ cũ.
-2. **Nếu địa hình không đều thì sao?** Trong một khe hẹp, vách hai bên rất dốc còn lòng khe gần như phẳng. Hướng dốc nhất chỉ vào vách, nên bạn cứ đập qua đập lại giữa hai vách mà nhích rất chậm dọc theo khe.
-3. **Nếu cảm nhận độ dốc bị nhiễu thì sao?** Tính gradient trên toàn bộ dữ liệu quá đắt, nên ta chỉ ước lượng nó từ một nhóm nhỏ mẫu.
+```video
+{
+  "title": "Machine Learning #1: Giải thích Gradient Descent bằng ví dụ (DỄ HIỂU NHẤT)",
+  "source": "HOÀNG QUÂN",
+  "youtubeId": "c7kGj3wyVgg",
+  "searchQuery": "HOÀNG QUÂN Machine Learning 1: Giải thích Gradient Descent bằng ví dụ (DỄ HIỂU NHẤT)",
+  "length": "21:31",
+  "lang": "vi",
+  "note": "Gradient descent giải thích từ đầu bằng ví dụ, tiếng Việt. Xem xong đọc tiếp sẽ rất nhẹ."
+}
+```
 
-**Momentum**, **RMSProp** và **Adam** là các câu trả lời lần lượt được đề xuất cho câu thứ hai và thứ ba. Còn câu thứ nhất, chọn **learning rate**, vẫn là quyết định quan trọng nhất mà bạn phải tự đưa ra.
+Ý tưởng dễ vậy thì khó ở đâu? Ở ba câu hỏi:
+
+1. **Bước dài bao nhiêu?** Nghĩ tới lúc chỉnh vòi nước nóng lạnh. Vặn từng tí thì đợi mãi nước mới ấm. Vặn mạnh tay thì đang lạnh cóng nhảy sang bỏng rát, vặn ngược lại thì lại lạnh cóng. Độ dài bước trong ML gọi là **learning rate**.
+2. **Địa hình không đều thì sao?** Trong một khe núi hẹp, hai vách rất dốc còn lòng khe gần như phẳng. Hướng dốc nhất chỉ vào vách, nên bạn cứ đập qua đập lại giữa hai vách mà nhích rất chậm dọc theo khe.
+3. **Không đủ thời gian dò cho kỹ thì sao?** Tính gradient trên toàn bộ dữ liệu tốn quá nhiều thời gian, nên ta chỉ dò trên một nhóm nhỏ mẫu và chấp nhận sai số.
+
+Các thuật toán **momentum**, **RMSProp** và **Adam** trả lời câu hai và câu ba. Còn câu một, chọn learning rate, vẫn là quyết định quan trọng nhất mà bạn phải tự đưa ra.
 
 ## Nền tảng toán học
 
-### Gradient descent
+### Một bước đi
 
 $$
 \boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\, \mathbf{g}_t,
@@ -21,12 +35,23 @@ $$
 \tag{1}
 $$
 
-- $\boldsymbol{\theta}_t$: $(d)$, tham số ở bước $t$. $\mathbf{g}_t$: $(d)$, gradient tại đó.
-- $\eta > 0$: **learning rate** (tốc độ học), vô hướng.
+- $\boldsymbol{\theta}_t$ (đọc "thê-ta"): $(d)$, bộ tham số ở bước thứ $t$.
+- $\mathbf{g}_t$: $(d)$, gradient tại đó. Có dấu trừ vì ta đi **ngược** gradient.
+- $\eta$ (đọc "ê-ta"): learning rate, một số dương.
+
+Tính tay thử với một tham số. Loss là $\mathcal{L}(\theta) = \theta^2$, gradient là $2\theta$, xuất phát tại $\theta = 3$, learning rate $0{,}1$:
+
+| Bước | $\theta$ | Gradient $2\theta$ | $\theta$ mới | Loss |
+|---|---|---|---|---|
+| 1 | 3 | 6 | $3 - 0{,}1 \cdot 6 = 2{,}4$ | 5,76 |
+| 2 | 2,4 | 4,8 | $1{,}92$ | 3,69 |
+| 3 | 1,92 | 3,84 | $1{,}536$ | 2,36 |
+
+Càng gần đáy thì gradient càng nhỏ, nên bước tự ngắn lại dù $\eta$ không đổi.
 
 ### Learning rate lớn nhất là bao nhiêu?
 
-Xét loss một biến đơn giản nhất, $\mathcal{L}(\theta) = \frac{1}{2} c\, \theta^2$, với $c > 0$ là **độ cong**. Gradient là $c\,\theta$, nên (1) thành
+Xét cái bát có độ cong $c$: $\mathcal{L}(\theta) = \frac{1}{2} c\, \theta^2$. Số $c$ càng lớn thì bát càng dốc. Gradient là $c\,\theta$, thay vào (1):
 
 $$
 \theta_{t+1} = (1 - \eta c)\,\theta_t
@@ -35,69 +60,97 @@ $$
 \tag{2}
 $$
 
-Mọi thứ phụ thuộc vào thừa số $1 - \eta c$:
+Mỗi bước nhân $\theta$ với cùng một số là $1 - \eta c$. Mọi chuyện phụ thuộc vào con số đó:
 
-| Điều kiện | Chuyện gì xảy ra |
-|---|---|
-| $\eta < 1/c$ | Tiến đều về 0, không vượt qua |
-| $\eta = 1/c$ | Tới đáy trong một bước |
-| $1/c < \eta < 2/c$ | Nhảy qua lại hai bên đáy nhưng vẫn gần dần |
-| $\eta > 2/c$ | Mỗi bước xa đáy hơn: **phân kỳ** |
+| Learning rate | Số nhân $1 - \eta c$ | Chuyện gì xảy ra |
+|---|---|---|
+| $\eta < 1/c$ | Từ 0 tới 1 | Tiến đều về đáy |
+| $\eta = 1/c$ | Đúng bằng 0 | Tới đáy trong một bước |
+| $1/c < \eta < 2/c$ | Từ $-1$ tới 0 | Nhảy qua lại hai bên nhưng vẫn gần dần |
+| $\eta > 2/c$ | Nhỏ hơn $-1$ | Mỗi bước xa đáy hơn: **phân kỳ** |
 
-Với nhiều biến, độ cong được mô tả bởi **ma trận Hessian** $\mathbf{H}$: $(d \times d)$, chứa các đạo hàm bậc hai $H_{ij} = \partial^2 \mathcal{L} / \partial\theta_i \partial\theta_j$. Theo mỗi eigenvector của $\mathbf{H}$, bài toán lại giống trường hợp một biến với $c$ là eigenvalue tương ứng. Hướng cong nhất đặt ra giới hạn cho tất cả: $\eta < 2 / \lambda_{\mathrm{max}}$.
+Bốn dòng này chính là bốn kiểu vặn vòi nước ở đầu bài.
 
-### Condition number và chuyện đi lòng vòng
+Với nhiều tham số, mỗi hướng có một độ cong riêng. Chúng là các trị riêng của ma trận Hessian mà bạn đã gặp ở bài [hàm lồi](/lesson/ham-loi-va-lagrange). Gọi độ cong lớn nhất là $\lambda_{\mathrm{max}}$. Chỉ cần một hướng phân kỳ là hỏng hết, nên hướng cong nhất đặt giới hạn cho cả nhóm: $\eta < 2 / \lambda_{\mathrm{max}}$.
 
-Learning rate bị hướng cong nhất chặn trên, nhưng hướng phẳng nhất với độ cong $\lambda_{\mathrm{min}}$ lại chỉ co lại theo $1 - \eta\lambda_{\mathrm{min}}$ mỗi bước. Tỉ số
+### Vì sao khe hẹp làm ta đi chậm
+
+Learning rate bị hướng dốc nhất chặn lại. Nhưng ở hướng thoải nhất, với độ cong $\lambda_{\mathrm{min}}$, bước đi như vậy lại quá ngắn. Tỉ số giữa hai độ cong cho biết khe hẹp cỡ nào:
 
 $$
 \kappa = \frac{\lambda_{\mathrm{max}}}{\lambda_{\mathrm{min}}}
 \tag{3}
 $$
 
-là **condition number** từ [bài 1.2](/lesson/bien-doi-tuyen-tinh-va-eigenvector). Số bước cần để hội tụ tăng tỉ lệ với $\kappa$. Nếu $\kappa = 10^4$, chuyện đơn giản nhất cũng cần hàng chục nghìn bước. Đây là lý do toán học của việc chuẩn hóa đặc trưng: nó kéo $\kappa$ về gần 1.
+- $\kappa$ (đọc "káp-pa"): **condition number**, một số từ 1 trở lên. Bằng 1 là cái bát tròn đều, càng lớn thì khe càng hẹp.
 
-### Lồi, cực tiểu và saddle point
+Số bước cần đi tăng tỉ lệ với $\kappa$. Nếu $\kappa = 10^4$, bài toán đơn giản nhất cũng cần hàng chục nghìn bước.
 
-Hàm **lồi** (convex) là hàm mà đoạn thẳng nối hai điểm bất kỳ trên đồ thị không bao giờ nằm dưới đồ thị. Với hàm lồi, mọi cực tiểu địa phương đều là cực tiểu toàn cục. MSE của hồi quy tuyến tính và cross-entropy của hồi quy logistic đều lồi.
+Đây là lý do phải **chuẩn hóa đặc trưng** trước khi huấn luyện. Cột "diện tích" cỡ hàng trăm nằm cạnh cột "số phòng" cỡ vài đơn vị sẽ tạo ra một cái khe rất hẹp. Đưa chúng về cùng thang đo thì khe mở ra thành bát.
 
-Loss của mạng nơ-ron thì không lồi. Gradient bằng 0 tại một điểm có thể ứng với ba tình huống, phân biệt qua eigenvalue của Hessian:
+### Gradient bằng 0 chưa chắc là đáy
 
-- Tất cả dương: cực tiểu địa phương.
-- Tất cả âm: cực đại địa phương.
-- Có cả dương lẫn âm: **saddle point** (điểm yên ngựa), xuống theo hướng này nhưng lên theo hướng kia.
+Với hàm lồi như MSE của hồi quy tuyến tính, gradient bằng 0 là tới đáy thật. Loss của mạng nơ-ron thì không lồi, nên gradient bằng 0 có thể là nhiều thứ. Nhìn các trị riêng của Hessian để phân biệt:
 
-Trong không gian nhiều chiều, để là cực tiểu thì **mọi** hướng đều phải cong lên. Vì vậy saddle point thường gặp hơn hẳn cực tiểu địa phương tồi. Quanh saddle, gradient rất nhỏ nên thuật toán chậm hẳn lại, trông như đã hội tụ.
+- **Tất cả dương:** một cái đáy, có thể không phải đáy thấp nhất.
+- **Tất cả âm:** một cái đỉnh.
+- **Có cả dương lẫn âm:** **saddle point** (điểm yên ngựa), xuống theo hướng này nhưng lên theo hướng kia, như yên ngựa hay miếng khoai tây lát.
+- **Có số 0, còn lại cùng dấu:** chưa kết luận được. Hướng đó phẳng ở mức bậc hai, phải xét kỹ hơn. Ví dụ $x^4$ có đáy tại 0, còn $x^3$ thì không, dù cả hai có đạo hàm bậc hai bằng 0 ở đó.
 
-### SGD: gradient từ mini-batch
+Trong không gian hàng triệu chiều, muốn là đáy thì **mọi** hướng đều phải cong lên. Vì vậy yên ngựa thường gặp hơn hẳn những cái đáy tồi. Quanh yên ngựa mặt đất gần như phẳng, nên thuật toán chậm hẳn lại, trông như đã học xong.
 
-Loss thường là trung bình trên $n$ mẫu. **Stochastic Gradient Descent** (SGD) thay gradient đầy đủ bằng trung bình trên một mini-batch $\mathcal{B}$ gồm $B$ mẫu chọn ngẫu nhiên:
+### Nếm một muỗng, không uống cả nồi
+
+Muốn biết nồi canh mặn hay nhạt, bạn nếm một muỗng chứ không uống hết nồi. Loss là trung bình trên cả $n$ mẫu, nhưng ta có thể ước lượng gradient từ một nhóm nhỏ $B$ mẫu lấy ngẫu nhiên, gọi là **mini-batch**:
 
 $$
-\hat{\mathbf{g}}_t = \frac{1}{B}\sum_{i \in \mathcal{B}} \nabla \mathcal{L}_i(\boldsymbol{\theta}_t),
-\qquad
-\mathbb{E}[\hat{\mathbf{g}}_t] = \mathbf{g}_t
+\hat{\mathbf{g}}_t = \frac{1}{B}\sum_{i \in \mathcal{B}} \nabla \mathcal{L}_i(\boldsymbol{\theta}_t)
 \tag{4}
 $$
 
-- $\mathcal{L}_i$: loss của mẫu $i$, vô hướng. $\hat{\mathbf{g}}_t$: $(d)$.
+- $\mathcal{B}$: nhóm $B$ mẫu được chọn. $\mathcal{L}_i$: loss của riêng mẫu $i$.
+- $\hat{\mathbf{g}}_t$: $(d)$, gradient ước lượng. Tính trung bình qua nhiều lần chọn thì nó đúng bằng gradient thật.
 
-Ước lượng này đúng về trung bình, và độ lệch chuẩn của nó giảm theo $1/\sqrt{B}$, như [bài xác suất](/lesson/xac-suat-va-bayes) đã chỉ ra. Tăng batch gấp 4 lần thì chi phí tăng 4 lần mà nhiễu chỉ giảm một nửa. Nhiễu cũng có ích: nó đẩy tham số ra khỏi saddle point.
+Cách làm này tên là **SGD** (Stochastic Gradient Descent, gradient descent ngẫu nhiên). Ba từ bạn sẽ nghe hằng ngày:
 
-### Momentum: nhớ hướng đã đi
+- **Batch size:** số mẫu mỗi lần nếm, ví dụ 32.
+- **Step** (bước): một lần cập nhật tham số.
+- **Epoch:** đi hết dữ liệu một lượt. Có 50.000 mẫu, batch 100 thì một epoch là 500 bước.
+
+Nếm nhiều hơn thì chính xác hơn, nhưng không lời lắm. Sai số giảm theo $1/\sqrt{B}$: batch gấp 4 thì tốn công gấp 4 mà sai số chỉ giảm một nửa. Và một chút sai số lại có ích, vì nó giúp đẩy ta ra khỏi yên ngựa.
+
+```video
+{
+  "title": "Gradient Descent Là Gì? Hiểu Từ Gốc Đến Batch & SGD",
+  "source": "Gà AI",
+  "youtubeId": "TklchFMgMvo",
+  "searchQuery": "Gà AI Gradient Descent Là Gì Hiểu Từ Gốc Đến Batch & SGD",
+  "length": "26:19",
+  "lang": "vi",
+  "note": "Từ gradient descent tới batch và SGD, giảng chậm bằng tiếng Việt."
+}
+```
+
+### Momentum: viên bi lăn có đà
+
+Thay người đi bộ bằng một viên bi. Bi có đà, nó nhớ hướng vừa lăn:
 
 $$
-\mathbf{v}_{t+1} = \beta\,\mathbf{v}_t + \mathbf{g}_t,
+\mathbf{u}_{t+1} = \beta\,\mathbf{u}_t + \mathbf{g}_t,
 \qquad
-\boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\,\mathbf{v}_{t+1}
+\boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\,\mathbf{u}_{t+1}
 \tag{5}
 $$
 
-- $\mathbf{v}_t$: $(d)$, "vận tốc", bắt đầu từ $\mathbf{0}$. $\beta$: vô hướng, thường là $0.9$.
+- $\mathbf{u}_t$: $(d)$, "vận tốc", bắt đầu bằng 0. $\beta$: phần đà giữ lại sau mỗi bước, thường là $0{,}9$.
 
-Hình dung một viên bi lăn. Theo hướng hai vách khe, gradient đổi dấu liên tục nên các đóng góp triệt tiêu nhau. Theo lòng khe, gradient luôn cùng hướng nên chúng cộng dồn, tối đa tới $1/(1 - \beta) = 10$ lần. Đây là quy ước của PyTorch. Một số tài liệu nhân $\mathbf{g}_t$ với $1 - \beta$, khi đó learning rate tương đương phải lớn hơn 10 lần.
+Trong khe hẹp, gradient theo hướng hai vách cứ đổi dấu qua lại nên triệt tiêu nhau. Còn theo lòng khe, gradient luôn cùng chiều nên cộng dồn, tối đa tới $1/(1 - \beta) = 10$ lần. Đúng thứ ta cần: bớt đập vào vách, lao nhanh theo lòng khe.
+
+(Đây là cách viết của PyTorch. Có tài liệu nhân thêm $1 - \beta$ vào $\mathbf{g}_t$, khi đó learning rate tương đương phải lớn hơn 10 lần.)
 
 ### RMSProp: mỗi tham số một cỡ bước
+
+Có tham số lúc nào cũng nhận gradient to, có tham số chỉ nhận gradient bé xíu. Dùng chung một learning rate thì không công bằng. RMSProp theo dõi độ lớn gradient của **từng** tham số rồi chia cho nó:
 
 $$
 \mathbf{s}_{t+1} = \rho\,\mathbf{s}_t + (1 - \rho)\,\mathbf{g}_t^{2},
@@ -106,12 +159,14 @@ $$
 \tag{6}
 $$
 
-- $\mathbf{s}_t$: $(d)$, trung bình trượt của bình phương gradient. Bình phương, căn và chia đều tính **từng phần tử**.
-- $\rho$: vô hướng, ở đây dùng $0.9$. $\epsilon$: hằng số nhỏ để không chia cho 0, thường là $10^{-8}$.
+- $\mathbf{s}_t$: $(d)$, trung bình của bình phương gradient gần đây. Bình phương, căn và chia đều tính trên từng phần tử.
+- $\rho$ (đọc "rô"): giữ lại bao nhiêu phần quá khứ, ở đây dùng $0{,}9$. $\epsilon$: một số rất nhỏ như $10^{-8}$ để không chia cho 0.
 
-Tham số có gradient lớn thì bị chia cho số lớn, gradient nhỏ thì chia cho số nhỏ. Kết quả là mọi tham số đi những bước có độ dài cỡ $\eta$, bất kể độ dốc.
+Gradient to thì chia cho số to, gradient bé thì chia cho số bé. Kết quả là mọi tham số đều bước một đoạn cỡ $\eta$.
 
-### Adam: kết hợp cả hai
+### Adam: có đà, và mỗi tham số một cỡ bước
+
+Adam ghép hai ý trên lại:
 
 $$
 \begin{aligned}
@@ -125,10 +180,31 @@ $$
 \tag{7}
 $$
 
-- $\mathbf{m}_t, \mathbf{v}_t, \hat{\mathbf{m}}_t, \hat{\mathbf{v}}_t$: $(d)$. Ở đây $\mathbf{g}_t$ là gradient tại $\boldsymbol{\theta}_{t-1}$, và $t$ đếm từ 1.
-- Mặc định $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$.
+- $\mathbf{m}_t$: $(d)$, trung bình của gradient, là phần đà của momentum.
+- $\mathbf{v}_t$: $(d)$, trung bình của bình phương gradient, là phần chia của RMSProp.
+- Mặc định $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$, $\epsilon = 10^{-8}$. Bước $t$ đếm từ 1.
 
-Dòng thứ ba là **bias correction**. Vì $\mathbf{m}_0$ và $\mathbf{v}_0$ bằng 0, các trung bình trượt lúc đầu bị kéo về 0. Ở $t = 1$, $\mathbf{m}_1$ chỉ bằng $0.1\,\mathbf{g}_1$ và $\mathbf{v}_1$ chỉ bằng $0.001\,\mathbf{g}_1^2$. Không sửa thì bước đầu tiên dài gấp $0.1 / \sqrt{0.001} \approx 3.2$ lần dự kiến. Sửa xong, bước đầu có độ dài đúng cỡ $\eta$ cho mỗi tham số.
+Dòng thứ ba hơi lạ, nó tên là **bias correction** (hiệu chỉnh độ lệch). Lý do: $\mathbf{m}$ và $\mathbf{v}$ bắt đầu từ 0, nên những bước đầu chúng bị kéo về 0. Ví dụ ở bước 1, $\mathbf{m}_1$ chỉ bằng $0{,}1\,\mathbf{g}_1$. Chia cho $1 - 0{,}9 = 0{,}1$ thì được lại đúng $\mathbf{g}_1$. Càng về sau, $\beta^t$ càng gần 0 và phép hiệu chỉnh tự biến mất.
+
+Vậy dùng cái nào? Gợi ý để bắt đầu:
+
+| Tình huống | Bắt đầu với |
+|---|---|
+| Chưa biết chọn gì, Transformer | AdamW, $\eta$ từ $10^{-4}$ tới $10^{-3}$ |
+| Mạng tích chập cho ảnh | SGD có momentum, $\eta = 0{,}1$, giảm dần |
+| Hồi quy tuyến tính nhỏ | Giải thẳng bằng công thức, khỏi cần gradient descent |
+
+```video
+{
+  "title": "AI Talk Việt | Ep35 – Optimizer trong Deep Learning: Adam, SGD… chọn cái nào và tại sao?",
+  "source": "AI Talk Việt",
+  "youtubeId": "Rg6nN9WMMYk",
+  "searchQuery": "AI Talk Việt AI Talk Việt Ep35 – Optimizer trong Deep Learning: Adam, SGD… chọn cái nào và tại sao",
+  "length": "10:05",
+  "lang": "vi",
+  "note": "SGD, momentum, Adam: khi nào chọn cái nào, 10 phút."
+}
+```
 
 ## Trực quan hóa và video
 
@@ -138,18 +214,19 @@ optimizer-arena
 
 **Thử làm gì với visualizer này?**
 
-1. Chọn **Learning rate quá lớn**. Bát có độ cong 1 theo trục x và 10 theo trục y, nên giới hạn của SGD là $2/10 = 0.2$. Với $\eta = 0.21$, SGD phân kỳ dù chỉ vượt ngưỡng 5%. Hạ $\eta$ xuống $0.19$ và chạy lại.
+1. Chọn **Learning rate quá lớn**. Bát có độ cong 1 theo trục x và 10 theo trục y, nên giới hạn của SGD là $2/10 = 0{,}2$. Với $\eta = 0{,}21$, SGD phân kỳ dù chỉ vượt ngưỡng 5%. Hạ $\eta$ xuống $0{,}19$ và chạy lại.
 2. Chọn **Đứng yên tại saddle**: gradient bằng đúng 0 nên không ai nhúc nhích. Sau đó chọn **Nhiễu giúp thoát saddle**, cùng điểm xuất phát nhưng có thêm nhiễu mini-batch.
-3. Chọn **Rosenbrock valley** với $\eta = 0.01$. Momentum xuống dưới 0,001 sau khoảng 90 bước, SGD cần hơn 700, còn Adam hơn 1.300. Đừng vội kết luận Adam kém: tăng $\eta$ lên $0.1$, Adam chỉ cần khoảng 210 bước, trong khi SGD và Momentum phân kỳ ngay. Mỗi optimizer có một khoảng learning rate riêng.
-
-### Video tham khảo
+3. Chọn **Rosenbrock valley** với $\eta = 0{,}01$. Momentum xuống dưới 0,001 sau khoảng 90 bước, SGD cần hơn 700, còn Adam hơn 1.300. Đừng vội kết luận Adam kém: tăng $\eta$ lên $0{,}1$, Adam chỉ cần khoảng 210 bước, trong khi SGD và momentum phân kỳ ngay. Mỗi thuật toán có một khoảng learning rate riêng.
 
 ```video
 {
-  "title": "Gradient descent, how neural networks learn",
+  "title": "Gradient descent, how neural networks learn | Deep Learning Chapter 2",
   "source": "3Blue1Brown",
   "youtubeId": "IHZwWFHWa-w",
-  "searchQuery": "3Blue1Brown gradient descent how neural networks learn"
+  "searchQuery": "3Blue1Brown Gradient descent, how neural networks learn Deep Learning Chapter 2",
+  "length": "20:33",
+  "lang": "en",
+  "note": "Gradient descent trong một mạng nơ-ron nhận diện chữ số, có phụ đề."
 }
 ```
 
@@ -158,27 +235,33 @@ optimizer-arena
   "title": "Stochastic Gradient Descent, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "vMh0zPT0tLI",
-  "searchQuery": "StatQuest Stochastic Gradient Descent Clearly Explained"
+  "searchQuery": "StatQuest with Josh Starmer Stochastic Gradient Descent, Clearly Explained",
+  "length": "10:53",
+  "lang": "en",
+  "note": "SGD giải thích thật chậm, có ví dụ số."
 }
 ```
 
 ```video
 {
   "title": "CS231n Lecture 7: Training Neural Networks II",
-  "source": "Stanford University",
+  "source": "Stanford University School of Engineering",
   "youtubeId": "_JB0AO7QxSA",
-  "searchQuery": "Stanford CS231n training neural networks optimization momentum RMSProp Adam lecture"
+  "searchQuery": "Stanford University School of Engineering CS231n Lecture 7: Training Neural Networks II",
+  "length": "1:15:30",
+  "lang": "en",
+  "note": "Bài giảng Stanford về momentum, RMSProp, Adam. Xem khi muốn đào sâu."
 }
 ```
 
 ## Code thực hành
 
-### Ngưỡng ổn định của learning rate
+### Bước dài quá thì nổ
 
-```python title="Kiểm chứng công thức (2) trên bát lồi"
+```python title="Kiểm chứng công thức (2) trên cái bát"
 import numpy as np
 
-CURVATURE = np.array([1.0, 10.0])  # eigenvalue của Hessian, shape: (2,)
+CURVATURE = np.array([1.0, 10.0])  # độ cong theo x và y, shape: (2,)
 
 
 def loss(theta: np.ndarray) -> float:
@@ -187,7 +270,7 @@ def loss(theta: np.ndarray) -> float:
 
 
 def descend(eta: float, steps: int) -> float:
-    """Chạy gradient descent, trả về loss cuối cùng."""
+    """Đi steps bước, trả về loss cuối cùng."""
     theta = np.array([-2.6, 1.0])  # điểm xuất phát
     for _ in range(steps):
         gradient = CURVATURE * theta  # shape: (2,)
@@ -197,24 +280,24 @@ def descend(eta: float, steps: int) -> float:
 
 print("ngưỡng 2 / lambda_max =", 2 / CURVATURE.max())
 for eta in (0.01, 0.1, 0.19, 0.21):
-    factors = 1 - eta * CURVATURE  # thừa số co của từng trục
-    print(f"eta = {eta:.2f}: thừa số {factors.round(2)}, "
+    factors = 1 - eta * CURVATURE  # số nhân của từng trục
+    print(f"eta = {eta:.2f}: số nhân {factors.round(2)}, "
           f"loss sau 60 bước = {descend(eta, 60):.1e}")
 ```
 
 ```output
 ngưỡng 2 / lambda_max = 0.2
-eta = 0.01: thừa số [0.99 0.9 ], loss sau 60 bước = 1.0e+00
-eta = 0.10: thừa số [0.9 0. ], loss sau 60 bước = 1.1e-05
-eta = 0.19: thừa số [ 0.81 -0.9 ], loss sau 60 bước = 1.6e-05
-eta = 0.21: thừa số [ 0.79 -1.1 ], loss sau 60 bước = 4.6e+05
+eta = 0.01: số nhân [0.99 0.9 ], loss sau 60 bước = 1.0e+00
+eta = 0.10: số nhân [0.9 0. ], loss sau 60 bước = 1.1e-05
+eta = 0.19: số nhân [ 0.81 -0.9 ], loss sau 60 bước = 1.6e-05
+eta = 0.21: số nhân [ 0.79 -1.1 ], loss sau 60 bước = 4.6e+05
 ```
 
-Với $\eta = 0.21$, thừa số theo trục y là $-1.1$. Trị tuyệt đối vượt 1 nên loss tăng theo cấp số nhân. Từ $0.19$ sang $0.21$ là ranh giới giữa hội tụ và phân kỳ.
+Với $\eta = 0{,}21$, số nhân theo trục y là $-1{,}1$. Độ lớn vượt 1 nên loss tăng theo cấp số nhân. Từ 0,19 sang 0,21 là ranh giới giữa hội tụ và phân kỳ. Hãy tự thử 0,2 xem sao.
 
-### Bốn optimizer từ đầu
+### Bốn thuật toán, viết từ đầu
 
-```python title="Công thức (1), (5), (6), (7) trên hai bề mặt"
+```python title="Công thức (1), (5), (6), (7) trên hai địa hình"
 from collections.abc import Callable
 
 import numpy as np
@@ -308,11 +391,11 @@ Rosenbrock, eta = 0.1
   adam     212
 ```
 
-Đây là cùng bài toán với mô phỏng ở trên, nên các con số phải khớp với cột "Tới đáy ở bước". RMSProp không xuống được dưới 0,001 trên Rosenbrock vì bước của nó luôn dài cỡ $\eta$, nên cứ dao động quanh lòng thung lũng. Muốn dừng hẳn, phải giảm dần $\eta$.
+Đây là cùng bài toán với mô phỏng ở trên, nên các con số khớp với cột "Tới đáy ở bước". RMSProp không xuống nổi dưới 0,001 trên Rosenbrock vì bước của nó luôn dài cỡ $\eta$, nên cứ dao động quanh lòng thung lũng. Muốn đậu hẳn, phải giảm dần $\eta$.
 
-### Đối chiếu với PyTorch
+### So với PyTorch
 
-```python no-run title="Tự viết và torch.optim cho cùng quỹ đạo"
+```python no-run title="Bản tự viết và torch.optim đi cùng một đường"
 import torch
 
 start = [-1.6, 2.0]
@@ -341,15 +424,16 @@ for t in range(1, 101):
 print("torch.optim:", [round(value, 4) for value in p.tolist()])
 print("khớp bản tự viết:", torch.allclose(p.detach(), q))
 ```
-
 ```output
 torch.optim: [0.4254, 0.1598]
 khớp bản tự viết: True
 ```
 
-### Mini-batch SGD và learning rate giảm dần
+### Learning rate giảm dần
 
-```python title="Hồi quy tuyến tính, so với nghiệm chính xác"
+Lúc đầu còn xa thì đi nhanh, gần tới nơi thì đi chậm để đậu cho chính xác. Khối này so ba cách trên bài hồi quy tuyến tính, nơi ta biết trước đáp án:
+
+```python title="Mini-batch SGD, so với đáp án chính xác"
 import numpy as np
 
 
@@ -389,7 +473,7 @@ eta = 0.01 cố định: cách nghiệm 0.0051
 eta = 0.1 giảm dần: cách nghiệm 0.0026
 ```
 
-Với learning rate cố định, SGD không dừng ở cực tiểu mà dao động quanh nó, và biên độ tăng theo $\eta$. Learning rate lớn lúc đầu để đi nhanh, nhỏ dần về cuối để đậu chính xác, là lý do hầu như mọi công thức huấn luyện đều có **learning rate schedule**.
+Với learning rate cố định, SGD không dừng ở đáy mà rung quanh nó, và $\eta$ càng lớn thì rung càng mạnh. Vì vậy hầu như mọi công thức huấn luyện đều có **learning rate schedule**, tức lịch giảm learning rate theo thời gian.
 
 ## Bẫy thường gặp trong production
 
@@ -415,23 +499,23 @@ gốc: kappa = 467.1, eta tối đa = 0.0024
 chuẩn hóa: kappa = 1.0, eta tối đa = 0.9947
 ```
 
-Chỉ hai đặc trưng lệch thang đo 20 lần đã cho $\kappa$ hơn 400, và learning rate phải nhỏ đi hàng trăm lần. Triệu chứng: loss giảm rất chậm nhưng cứ tăng $\eta$ là phân kỳ.
+Chỉ hai cột lệch thang đo 20 lần đã cho $\kappa$ hơn 400, và learning rate phải nhỏ đi hàng trăm lần. Dấu hiệu: loss giảm rất chậm, nhưng cứ tăng $\eta$ là phân kỳ.
 
 ### Dùng L2 với Adam mà tưởng là weight decay
 
-Với SGD, cộng $\lambda\boldsymbol{\theta}$ vào gradient tương đương với co trọng số lại một chút ở mỗi bước. Với Adam thì không: phần $\lambda\boldsymbol{\theta}$ bị chia cho $\sqrt{\hat{\mathbf{v}}_t}$, nên tham số nào có gradient lớn lại được phạt **ít** hơn. **AdamW** tách việc co trọng số ra khỏi gradient. Trong PyTorch, dùng `torch.optim.AdamW` thay vì `torch.optim.Adam(weight_decay=...)`, và đừng chép giá trị `weight_decay` từ cái này sang cái kia.
+**Weight decay** là co trọng số nhỏ lại một chút ở mỗi bước, giúp mô hình bớt học vẹt. Với SGD, việc này giống hệt cộng thêm $\lambda\boldsymbol{\theta}$ vào gradient. Với Adam thì không: phần cộng thêm bị chia cho $\sqrt{\hat{\mathbf{v}}_t}$, nên tham số nào có gradient lớn lại được co *ít* hơn. **AdamW** tách riêng việc co trọng số ra. Trong PyTorch, hãy dùng `torch.optim.AdamW` thay vì `torch.optim.Adam(weight_decay=...)`.
 
-### Lưu checkpoint mà không lưu optimizer
+### Lưu mô hình mà không lưu optimizer
 
-Adam giữ $\mathbf{m}$, $\mathbf{v}$ và bộ đếm $t$. Nếu chỉ lưu trọng số, khi huấn luyện tiếp thì các trung bình trượt về 0 và loss thường vọt lên trong vài trăm bước đầu. Lưu cả `optimizer.state_dict()` lẫn trạng thái của scheduler. Adam cần thêm hai mảng bằng kích thước mô hình, nên hãy tính trước khoản bộ nhớ và đĩa này.
+Adam giữ $\mathbf{m}$, $\mathbf{v}$ và số bước $t$. Nếu chỉ lưu trọng số thì khi huấn luyện tiếp, ba thứ này về 0 và loss thường vọt lên trong vài trăm bước. Hãy lưu cả `optimizer.state_dict()` lẫn trạng thái của lịch learning rate. Adam cần thêm bộ nhớ bằng **hai lần** mô hình, nhớ tính trước.
 
 ### Đổi batch size mà giữ nguyên learning rate
 
-Chuyển từ 1 GPU sang 8 GPU thường làm batch tăng 8 lần, và số bước mỗi epoch giảm 8 lần. Giữ nguyên $\eta$ thì mô hình đi được quãng đường ngắn hơn nhiều sau cùng số epoch. Quy tắc kinh nghiệm: với SGD, tăng $\eta$ tỉ lệ với batch. Với Adam, nhiều người dùng hệ số căn bậc hai. Cả hai chỉ là điểm bắt đầu, nên cần warmup và quét lại vài giá trị $\eta$ quanh đó.
+Chuyển từ 1 GPU sang 8 GPU thường làm batch tăng 8 lần, nên số bước mỗi epoch giảm 8 lần. Giữ nguyên $\eta$ thì mô hình đi được quãng đường ngắn hơn nhiều. Quy tắc kinh nghiệm: với SGD, tăng $\eta$ theo cùng tỉ lệ. Với Adam, nhiều người chỉ tăng theo căn bậc hai. Cả hai chỉ là điểm bắt đầu, vẫn phải thử lại vài giá trị quanh đó.
 
 ### Một batch xấu phá hỏng cả lần chạy
 
-Một batch có dữ liệu bất thường cho gradient lớn gấp nghìn lần bình thường, và một bước là đủ để đưa mô hình tới vùng loss rất cao hoặc `nan`. **Gradient clipping** co gradient về norm tối đa $c$ mà giữ nguyên hướng: $\mathbf{g} \leftarrow \mathbf{g} \cdot \min(1,\; c / \lVert \mathbf{g} \rVert_2)$. Hãy ghi log norm của gradient **trước khi** cắt. Nếu gần như bước nào cũng bị cắt, vấn đề nằm ở learning rate chứ không phải ở vài batch lẻ.
+Một batch có dữ liệu bất thường cho gradient lớn gấp nghìn lần, và một bước là đủ để mô hình văng đi rất xa. **Gradient clipping** rút ngắn gradient về độ dài tối đa $c$ mà giữ nguyên hướng: $\mathbf{g} \leftarrow \mathbf{g} \cdot \min(1,\; c / \lVert \mathbf{g} \rVert_2)$. Nhớ ghi lại độ dài gradient *trước khi* cắt. Nếu gần như bước nào cũng bị cắt thì vấn đề nằm ở learning rate, không phải ở vài batch lẻ.
 
 ## Kiểm tra hiểu bài
 
@@ -439,40 +523,40 @@ Một batch có dữ liệu bất thường cho gradient lớn gấp nghìn lầ
 [
   {
     "id": "loss-tang-luy-thua",
-    "prompt": "Loss của bạn qua các bước là 2,1; 2,6; 3,9; 7,8; 21; `nan`. Bước đầu tiên nên làm là gì?",
+    "prompt": "Loss của bạn qua các bước là 2,1; 2,6; 3,9; 7,8; 21; `nan`. Việc đầu tiên nên làm là gì?",
     "options": [
-      { "text": "Giảm learning rate khoảng 10 lần rồi chạy lại", "explanation": "Đúng. Loss tăng ngày càng nhanh ngay từ đầu là dấu hiệu $\\eta$ vượt ngưỡng $2/\\lambda_{\\max}$. Giảm mạnh để xác nhận, rồi mới tăng dần để tìm giá trị tốt.", "correct": true },
-      { "text": "Tăng số epoch để mô hình kịp hội tụ", "explanation": "Khi mỗi bước đều đi xa đáy hơn, chạy lâu hơn chỉ làm loss lớn hơn." },
-      { "text": "Đổi sang mô hình lớn hơn", "explanation": "Mô hình lớn hơn thường có độ cong lớn hơn, khiến ngưỡng ổn định còn thấp hơn." },
-      { "text": "Thêm dropout để chống overfitting", "explanation": "Overfitting thể hiện ở loss validation tăng trong khi loss train giảm. Ở đây chính loss train phân kỳ." }
+      { "text": "Giảm learning rate khoảng 10 lần rồi chạy lại", "explanation": "Đúng. Loss tăng ngày càng nhanh ngay từ đầu là dấu hiệu $\\eta$ vượt ngưỡng $2/\\lambda_{\\mathrm{max}}$. Giảm mạnh để xác nhận, rồi mới tăng dần để tìm giá trị tốt.", "correct": true },
+      { "text": "Tăng số epoch để mô hình kịp học", "explanation": "Mỗi bước đều đi xa đáy hơn thì chạy lâu chỉ làm loss lớn hơn." },
+      { "text": "Đổi sang mô hình lớn hơn", "explanation": "Mô hình lớn hơn không chữa được bước đi quá dài." },
+      { "text": "Thêm dữ liệu", "explanation": "Dữ liệu nhiều hơn không đổi được ngưỡng ổn định. Ở đây chính loss trên dữ liệu huấn luyện đang nổ." }
     ]
   },
   {
     "id": "adam-lr-sgd",
-    "prompt": "Mô hình chạy tốt với SGD ở $\\eta = 0.1$. Bạn đổi sang Adam, giữ nguyên $\\eta = 0.1$, và loss dao động mạnh ngay từ đầu. Vì sao?",
+    "prompt": "Mô hình chạy tốt với SGD ở $\\eta = 0{,}1$. Bạn đổi sang Adam, giữ nguyên $\\eta = 0{,}1$, và loss dao động mạnh ngay từ đầu. Vì sao?",
     "options": [
-      { "text": "Adam có lỗi khi dùng với mini-batch", "explanation": "Adam được thiết kế cho gradient nhiễu từ mini-batch và là lựa chọn phổ biến nhất cho Transformer." },
-      { "text": "Adam chuẩn hóa gradient nên mỗi tham số đi bước cỡ $\\eta$, bất kể gradient nhỏ tới đâu", "explanation": "Đúng. Với SGD, gradient cỡ 0,001 cho bước 0,0001. Với Adam, cùng tham số đó đi bước tới gần 0,1. Vì vậy Adam thường bắt đầu quanh $10^{-3}$ hoặc nhỏ hơn.", "correct": true },
-      { "text": "Cần tắt bias correction", "explanation": "Tắt đi còn làm các bước đầu dài hơn khoảng 3 lần, dao động sẽ nặng thêm." }
+      { "text": "Adam có lỗi khi dùng với mini-batch", "explanation": "Adam được thiết kế cho gradient ước lượng từ mini-batch và là lựa chọn phổ biến nhất cho Transformer." },
+      { "text": "Adam chia gradient cho độ lớn của nó, nên mỗi tham số bước một đoạn cỡ $\\eta$ dù gradient nhỏ tới đâu", "explanation": "Đúng. Với SGD, gradient cỡ 0,001 cho bước 0,0001. Với Adam, cùng tham số đó bước tới gần 0,1. Vì vậy Adam thường bắt đầu quanh $10^{-3}$ hoặc nhỏ hơn.", "correct": true },
+      { "text": "Cần tắt bias correction", "explanation": "Tắt đi thì bước đầu tiên còn dài gấp khoảng 3 lần, dao động nặng thêm." }
+    ]
+  },
+  {
+    "id": "epoch-buoc",
+    "prompt": "Có 60.000 ảnh, batch size 128, huấn luyện 10 epoch. Khoảng bao nhiêu lần cập nhật tham số?",
+    "options": [
+      { "text": "10 lần, mỗi epoch một lần", "explanation": "Đó là khi dùng toàn bộ dữ liệu cho mỗi bước. Với mini-batch, mỗi batch là một lần cập nhật." },
+      { "text": "Khoảng 4.700 lần", "explanation": "Đúng. $60\\,000 / 128 \\approx 469$ bước mỗi epoch, nhân 10 epoch.", "correct": true },
+      { "text": "600.000 lần, mỗi ảnh mỗi epoch một lần", "explanation": "Đó là khi batch size bằng 1." }
     ]
   },
   {
     "id": "loss-phang",
-    "prompt": "Loss đứng yên ở mức cao suốt 2.000 bước, norm của gradient rất nhỏ, rồi đột nhiên giảm mạnh. Giải thích nào hợp lý nhất?",
+    "prompt": "Loss đứng yên ở mức cao suốt 2.000 bước, độ lớn của gradient rất nhỏ, rồi đột nhiên loss giảm mạnh. Giải thích nào hợp lý nhất?",
     "options": [
-      { "text": "Mô hình đã tới cực tiểu toàn cục, sau đó tìm được cực tiểu tốt hơn", "explanation": "Không có gì tốt hơn cực tiểu toàn cục, nên hai vế mâu thuẫn nhau." },
-      { "text": "Learning rate quá lớn", "explanation": "Learning rate quá lớn gây dao động hoặc phân kỳ, và norm của gradient thường lớn chứ không nhỏ." },
-      { "text": "Mô hình đi qua vùng phẳng quanh một saddle point rồi thoát ra", "explanation": "Đúng. Quanh saddle, gradient gần 0 theo mọi hướng. Thành phần theo hướng đi xuống lớn dần theo cấp số nhân, nên mất nhiều bước mới lộ ra rồi giảm rất nhanh.", "correct": true },
-      { "text": "Dữ liệu bị xáo trộn sai thứ tự", "explanation": "Thứ tự dữ liệu có thể gây dao động theo chu kỳ epoch, nhưng không giải thích việc norm của gradient rất nhỏ trong hàng nghìn bước." }
-    ]
-  },
-  {
-    "id": "resume-checkpoint",
-    "prompt": "Mỗi lần huấn luyện tiếp từ checkpoint, loss vọt lên rồi mất khoảng 500 bước mới về mức cũ. Trọng số đã được nạp đúng. Kiểm tra gì trước?",
-    "options": [
-      { "text": "Trạng thái của optimizer và learning rate schedule có được lưu và nạp lại không", "explanation": "Đúng. Mất $\\mathbf{m}$, $\\mathbf{v}$ và $t$ khiến Adam khởi động lại từ đầu. Nếu mất cả schedule, learning rate còn quay về giá trị lớn ban đầu.", "correct": true },
-      { "text": "Mô hình có đang ở chế độ `eval()` không", "explanation": "Chế độ sai làm loss lệch suốt quá trình, chứ không tự hồi phục sau 500 bước." },
-      { "text": "Batch size có quá nhỏ không", "explanation": "Batch nhỏ gây nhiễu đều ở mọi lúc, không chỉ ngay sau khi nạp checkpoint." }
+      { "text": "Mô hình đã tới đáy thấp nhất, sau đó tìm được đáy còn thấp hơn", "explanation": "Không có gì thấp hơn đáy thấp nhất, nên hai vế mâu thuẫn nhau." },
+      { "text": "Learning rate quá lớn", "explanation": "Quá lớn thì loss dao động hoặc nổ, và gradient thường lớn chứ không nhỏ." },
+      { "text": "Mô hình đi qua vùng phẳng quanh một yên ngựa rồi thoát ra", "explanation": "Đúng. Quanh yên ngựa, gradient gần 0 theo mọi hướng. Phần đi theo hướng xuống lớn dần theo cấp số nhân, nên mất nhiều bước mới lộ ra rồi giảm rất nhanh.", "correct": true },
+      { "text": "Dữ liệu bị xáo trộn sai thứ tự", "explanation": "Thứ tự dữ liệu có thể gây dao động theo từng epoch, nhưng không làm gradient nhỏ suốt hàng nghìn bước." }
     ]
   }
 ]
@@ -480,14 +564,14 @@ Một batch có dữ liệu bất thường cho gradient lớn gấp nghìn lầ
 
 ### Bài tập
 
-Schedule phổ biến nhất khi huấn luyện Transformer là **warmup rồi cosine decay**. Learning rate tăng tuyến tính từ gần 0 lên $\eta_{\mathrm{max}}$ trong $W$ bước đầu, sau đó giảm theo nửa chu kỳ cosine về $\eta_{\mathrm{min}}$ ở bước cuối cùng:
+Lịch learning rate phổ biến nhất khi huấn luyện Transformer có hai đoạn. **Warmup** (khởi động): tăng đều từ gần 0 lên $\eta_{\mathrm{max}}$ trong $W$ bước đầu. **Cosine decay**: sau đó giảm theo nửa hình sóng cosine về $\eta_{\mathrm{min}}$ ở bước cuối:
 
 $$
 \eta_t = \eta_{\mathrm{min}} + \frac{1}{2}(\eta_{\mathrm{max}} - \eta_{\mathrm{min}})\left(1 + \cos\!\left(\pi\, \frac{t - W}{T - 1 - W}\right)\right),
 \qquad t \ge W
 $$
 
-- $T$: tổng số bước, đánh số $t = 0, \dots, T - 1$. Mọi đại lượng đều là vô hướng.
+- $T$: tổng số bước, đánh số từ $t = 0$ tới $T - 1$. Mọi đại lượng đều là một con số.
 
 Viết hàm `learning_rate(t, total, warmup, peak, floor)`. Yêu cầu: ở bước $t = 0$ learning rate phải **lớn hơn 0** (nếu không thì phí mất một bước), đạt đúng `peak` tại $t = W$, và đúng `floor` tại bước cuối.
 
@@ -514,7 +598,7 @@ settings = {"total": 101, "warmup": 10, "peak": 1e-3, "floor": 1e-5}
 for t in (0, 5, 10, 55, 100):
     value = learning_rate(t, **settings)
     bar = "#" * round(value / settings["peak"] * 30)  # vẽ nhanh bằng chữ
-    print(f"t = {t:3d}  eta = {value:.2e}  {bar}")
+    print(f"t = {t:3d}  eta = {value:.2e}  {bar}".rstrip())
 ```
 
 ```output
@@ -528,10 +612,9 @@ t = 100  eta = 1.00e-05
 Warmup cần thiết vì ở những bước đầu, $\mathbf{v}_t$ của Adam mới dựa trên vài gradient nên cỡ bước chưa đáng tin, trong khi trọng số ngẫu nhiên cho gradient lớn và thay đổi nhanh. Bước nhỏ ở giai đoạn này giúp tránh bị đẩy tới một vùng xấu.
 ````
 
-### Mang theo sang module sau
+Luyện thêm:
 
-- Learning rate bị chặn bởi hướng cong nhất, còn tốc độ hội tụ bị quyết định bởi hướng phẳng nhất.
-- Momentum cộng dồn hướng ổn định. RMSProp và Adam cân bằng cỡ bước giữa các tham số.
-- Khi huấn luyện trục trặc, xem lần lượt: learning rate, chuẩn hóa dữ liệu, norm của gradient.
+- [Bộ đề gradient descent](/problems/gradient-descent): đi từng bước bằng tay, tìm ngưỡng phân kỳ, bước đầu của Adam.
+- [Gradient descent cho hồi quy](/practice/gradient-descent-hoi-quy) và [một bước Adam](/practice/adam-mot-buoc): viết code, máy chấm.
 
-Bạn đã có đủ đại số tuyến tính, giải tích, xác suất và tối ưu. Module 2 ghép cả bốn lại, bắt đầu với [Hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
+Bạn đã có đại số tuyến tính, giải tích và tối ưu. Phần còn lại của Module 1 nói về sự không chắc chắn, bắt đầu từ thứ rất đời thường: [đếm và xác suất](/lesson/dem-va-xac-suat-co-ban).

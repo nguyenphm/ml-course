@@ -5,21 +5,39 @@
 - "Con mèo không ăn cá vì nó quá **no**."
 - "Con mèo không ăn cá vì nó quá **mặn**."
 
-Bạn hiểu ngay "nó" ở câu đầu là con mèo, ở câu sau là cá. Hai câu chỉ khác nhau đúng một từ, và từ đó đứng **sau** "nó". Muốn hiểu "nó", bạn phải nhìn sang các từ khác, và biết nên nhìn vào từ nào.
+Bạn hiểu ngay "nó" ở câu đầu là con mèo, ở câu sau là cá. Hai câu chỉ khác nhau đúng một từ, và từ đó đứng **sau** "nó". Muốn hiểu "nó", bạn phải liếc sang các từ khác, và biết nên liếc vào từ nào.
 
-LSTM ở [bài trước](/lesson/mo-hinh-chuoi-rnn-lstm) không nhìn được như vậy. Nó chỉ có bản tóm tắt của những gì đã đọc, và bản tóm tắt phai dần theo khoảng cách. **Attention** thay bản tóm tắt bằng quyền tra cứu: mỗi từ được nhìn thẳng vào mọi từ khác, rồi tự quyết định lấy bao nhiêu từ mỗi từ.
+LSTM ở [bài trước](/lesson/mo-hinh-chuoi-rnn-lstm) không liếc được. Nó chỉ có mẩu giấy tóm tắt những gì đã đọc, mà mẩu giấy ấy phai dần. **Attention** (cơ chế chú ý) bỏ mẩu giấy đi: mỗi từ được nhìn thẳng vào mọi từ khác, rồi tự quyết định nghe ai nhiều, nghe ai ít.
 
-Hãy hình dung một thư viện. Bạn mang tới một câu hỏi (**query**). Mỗi cuốn sách có nhãn trên gáy (**key**) và nội dung bên trong (**value**). Bạn so câu hỏi với từng nhãn, rồi mang về nội dung của những cuốn khớp nhất. Attention khác thư viện ở một điểm: thay vì chọn đúng một cuốn, nó lấy trung bình có trọng số của **mọi** cuốn, cuốn càng khớp thì trọng số càng lớn. Nhờ vậy phép chọn có đạo hàm, nên học được bằng gradient descent.
+Hãy hình dung một buổi gặp mặt đông người. Ai cũng có ba thứ:
 
-Trong **self-attention**, mỗi từ vừa là người hỏi, vừa là một cuốn sách cho từ khác tra. Từ "nó" hỏi: "danh từ nào đang được nhắc tới?". Từ "Con mèo" có nhãn: "tôi là một sinh vật".
+- Một **câu hỏi** đang muốn giải đáp, gọi là **query**. Từ "nó" hỏi: "Tôi đang nói về con vật nào vậy?"
+- Một **bảng tên** đeo trước ngực, gọi là **key**. "Con mèo" đeo bảng: "Tôi là một con vật".
+- Một **câu chuyện** để kể, gọi là **value**: nội dung thật mà người khác sẽ mang về.
 
-Mô hình thật làm việc với **token**, tức mảnh văn bản có thể là một từ hoặc một phần của từ. Bài 4.3 nói rõ về token. Ở đây cứ coi mỗi token là một từ.
+Bạn đi một vòng, so câu hỏi của mình với bảng tên từng người. Ai càng khớp thì bạn nghe càng kỹ. Cuối cùng bạn ra về với một câu chuyện pha trộn, trong đó người khớp nhất chiếm phần lớn. Cả phòng làm việc này cùng một lúc, nên không ai phải chờ ai.
+
+Vậy là đủ ý chính. Phần còn lại của bài chỉ là viết điều đó bằng ma trận.
+
+```video
+{
+  "title": "AI Talk Việt | Ep3 – Hành Trình 20 Năm: Vì Sao Attention ‘Đập Tan’ RNN & LSTM?",
+  "source": "AI Talk Việt",
+  "youtubeId": "NZY9mgjygPk",
+  "searchQuery": "AI Talk Việt AI Talk Việt Ep3 – Hành Trình 20 Năm: Vì Sao Attention ‘Đập Tan’ RNN & LSTM",
+  "length": "14:20",
+  "lang": "vi",
+  "note": "Vì sao attention thay thế RNN và LSTM, kể theo dòng lịch sử, 14 phút."
+}
+```
+
+Mô hình thật làm việc với **token**, tức mảnh văn bản có thể là một từ hoặc một phần của từ. [Bài về LLM](/lesson/llm-va-fine-tuning) sẽ nói kỹ. Ở đây cứ coi mỗi token là một từ.
 
 ## Nền tảng toán học
 
-### Query, key và value
+### Tạo câu hỏi, bảng tên và câu chuyện
 
-Xếp embedding của $T$ token thành các hàng của $\mathbf{X}$. Ba ma trận học được tạo ra ba vai trò:
+Mỗi từ ban đầu chỉ có một vector embedding. Ta nhân nó với ba ma trận học được để có ba vai trò. Xếp vector của $T$ từ thành các hàng của $\mathbf{X}$ thì làm một lần cho cả câu:
 
 $$
 \mathbf{Q} = \mathbf{X}\mathbf{W}_Q,
@@ -30,13 +48,38 @@ $$
 \tag{1}
 $$
 
-- $\mathbf{X}$: $(T \times d)$, với $d$ là số chiều của embedding.
+- $\mathbf{X}$: $(T \times d)$, $T$ từ, mỗi từ $d$ số.
 - $\mathbf{W}_Q, \mathbf{W}_K$: $(d \times d_k)$. $\mathbf{W}_V$: $(d \times d_v)$.
-- $\mathbf{Q}, \mathbf{K}$: $(T \times d_k)$. $\mathbf{V}$: $(T \times d_v)$. Hàng $i$ của mỗi ma trận thuộc về token $i$.
+- $\mathbf{Q}, \mathbf{K}$: $(T \times d_k)$. $\mathbf{V}$: $(T \times d_v)$. Hàng $i$ của mỗi ma trận thuộc về từ thứ $i$.
 
-Vì sao cần ba ma trận mà không dùng thẳng $\mathbf{X}$? Vì điều một từ **đang tìm** khác với điều nó **có**. "Nó" tìm danh từ, nhưng bản thân nó không phải danh từ. Nếu $\mathbf{Q} = \mathbf{K}$ thì điểm của cặp $(i, j)$ luôn bằng điểm của cặp $(j, i)$, trong khi "nó" cần "Con mèo" hơn nhiều so với chiều ngược lại.
+Vì sao không dùng thẳng $\mathbf{X}$ cho cả ba? Vì điều một từ **đang tìm** khác với điều nó **có**. "Nó" đi tìm một danh từ, nhưng bản thân nó không phải danh từ. Dùng chung thì "nó" cần "con mèo" bao nhiêu, "con mèo" cũng phải cần "nó" bấy nhiêu, nghe đã thấy vô lý.
 
-### Scaled dot-product attention
+### Chấm điểm, đổi thành phần trăm, rồi trộn
+
+Đo độ khớp giữa câu hỏi và bảng tên bằng [tích vô hướng](/lesson/vector-va-ma-tran): càng cùng hướng thì càng lớn. Sau đó softmax đổi điểm thành phần trăm, rồi lấy trung bình các câu chuyện theo phần trăm đó. Với từ thứ $i$:
+
+$$
+\mathbf{z}_i = \sum_{j=1}^{T} \alpha_{ij} \mathbf{v}_j,
+\qquad
+\alpha_{ij} = \frac{\exp\left(\mathbf{q}_i^\top \mathbf{k}_j / \sqrt{d_k}\right)}{\sum_{l=1}^{T} \exp\left(\mathbf{q}_i^\top \mathbf{k}_l / \sqrt{d_k}\right)}
+\tag{2}
+$$
+
+- $\mathbf{q}_i, \mathbf{k}_j$: $(d_k)$. $\mathbf{v}_j, \mathbf{z}_i$: $(d_v)$.
+- $\alpha_{ij}$ (đọc "an-pha i j"): một con số từ 0 tới 1, là phần chú ý từ $i$ dành cho từ $j$. Cộng theo $j$ bằng 1.
+
+Tính thử cho từ "nó" trong câu "quá no". Vector có 4 chiều nên $\sqrt{d_k} = 2$, và $\mathbf{q} = (2{,}6;\ 0{,}3;\ 0{,}9;\ 0{,}1)$:
+
+| Từ $j$ | Key $\mathbf{k}_j$ | $\mathbf{q}^\top\mathbf{k}_j$ | Chia 2 | $\exp$ | Phần chú ý |
+|---|---|---|---|---|---|
+| Con mèo | (2,6; 0,3; 0,2; 0,2) | 7,05 | 3,53 | 33,95 | 65% |
+| no | (0,7; 0; 2,1; 0,2) | 3,73 | 1,87 | 6,46 | 12% |
+| cá | (0,3; 2,6; 0,2; 0,2) | 1,76 | 0,88 | 2,41 | 5% |
+| năm từ còn lại | | | | 9,65 | 18% |
+
+"Con mèo" thắng áp đảo. Vector mới của "nó" vì thế mang phần lớn nội dung của "con mèo".
+
+Viết cho cả câu một lượt, đây là công thức nổi tiếng nhất của AI hiện đại:
 
 $$
 \mathbf{S} = \frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}},
@@ -44,28 +87,16 @@ $$
 \mathbf{A} = \operatorname{softmax}(\mathbf{S}),
 \qquad
 \mathbf{Z} = \mathbf{A}\mathbf{V}
-\tag{2}
-$$
-
-- $\mathbf{S}, \mathbf{A}$: $(T \times T)$. $\mathbf{Z}$: $(T \times d_v)$.
-- Softmax chạy **theo từng hàng**, nên mỗi hàng của $\mathbf{A}$ không âm và có tổng bằng 1.
-
-Viết cho riêng token $i$, công thức dễ đọc hơn:
-
-$$
-\mathbf{z}_i = \sum_{j=1}^{T} \alpha_{ij} \mathbf{v}_j,
-\qquad
-\alpha_{ij} = \frac{\exp\left(\mathbf{q}_i^\top \mathbf{k}_j / \sqrt{d_k}\right)}{\sum_{l=1}^{T} \exp\left(\mathbf{q}_i^\top \mathbf{k}_l / \sqrt{d_k}\right)}
 \tag{3}
 $$
 
-- $\mathbf{q}_i, \mathbf{k}_j$: $(d_k)$. $\mathbf{v}_j, \mathbf{z}_i$: $(d_v)$. $\alpha_{ij}$: vô hướng, là phần chú ý token $i$ dành cho token $j$.
+- $\mathbf{S}$, bảng điểm: $(T \times T)$. $\mathbf{A}$, bảng phần trăm: $(T \times T)$, softmax chạy **theo từng hàng**. $\mathbf{Z}$: $(T \times d_v)$.
 
-Mỗi hàng $\mathbf{q}_i$ chấm điểm mọi key bằng [tích vô hướng](/lesson/vector-va-ma-tran), softmax đổi điểm thành tỉ lệ, rồi tỉ lệ đó trộn các value. Toàn bộ là hai phép nhân ma trận, nên GPU tính mọi token cùng lúc, không phải đợi từng bước như RNN.
+Chỉ có hai phép nhân ma trận. GPU làm cho mọi từ cùng lúc, không phải đợi từng bước như RNN.
 
-### Vì sao chia cho căn bậc hai của số chiều key
+### Vì sao phải chia cho căn của số chiều?
 
-Giả sử các thành phần của $\mathbf{q}$ và $\mathbf{k}$ độc lập, trung bình 0 và phương sai 1. Mỗi tích $q_m k_m$ cũng có trung bình 0 và phương sai 1. Phương sai của tổng các biến độc lập bằng tổng phương sai:
+Tích vô hướng là tổng của $d_k$ số hạng. Cộng càng nhiều số thì tổng càng dao động mạnh. Nếu mọi thành phần độc lập, trung bình 0 và phương sai 1, thì phương sai cộng dồn lại:
 
 $$
 \operatorname{Var}\left(\mathbf{q}^\top \mathbf{k}\right)
@@ -73,20 +104,22 @@ $$
 \tag{4}
 $$
 
-Độ lệch chuẩn của điểm là $\sqrt{d_k}$. Với $d_k = 64$, các điểm thường cách nhau cỡ 8 đơn vị, mà $e^8 \approx 3000$. Softmax khi đó gần như dồn hết vào một token. Vấn đề không nằm ở việc chọn một token, mà ở đạo hàm của softmax:
+- Vế trái và vế phải đều là một con số. $q_m, k_m$: thành phần thứ $m$ của hai vector.
+
+Độ lệch chuẩn là $\sqrt{d_k}$. Với $d_k = 64$, các điểm chênh nhau cỡ 8, mà $e^8 \approx 3000$: người dẫn đầu ăn hết. Điều đó không xấu nếu mô hình đã học xong. Nhưng lúc *mới bắt đầu*, trọng số còn ngẫu nhiên, nó đã chọn bừa một từ. Tệ hơn, nó không sửa được, vì đạo hàm của softmax là:
 
 $$
 \frac{\partial \alpha_i}{\partial s_j} = \alpha_i \left(\delta_{ij} - \alpha_j\right)
 \tag{5}
 $$
 
-- $\delta_{ij}$ bằng 1 khi $i = j$, ngược lại bằng 0. Cả ma trận đạo hàm của một hàng có shape $(T \times T)$.
+- $\delta_{ij}$ (đọc "đen-ta i j") bằng 1 khi $i = j$, ngược lại bằng 0. Đạo hàm của cả một hàng: $(T \times T)$.
 
-Khi một $\alpha$ gần 1 và phần còn lại gần 0, mọi phần tử của (5) đều gần 0. Mô hình vừa khởi tạo đã chọn ngẫu nhiên một token và không nhận được gradient để đổi ý. Chia cho $\sqrt{d_k}$ đưa độ lệch chuẩn về 1 với mọi $d_k$.
+Khi một $\alpha$ gần 1 và số còn lại gần 0, mọi đạo hàm này đều gần 0. Không có gradient thì không học được. Chia cho $\sqrt{d_k}$ kéo độ lệch chuẩn về 1, dù vector dài bao nhiêu.
 
-### Causal mask
+### Không được nhìn trước đáp án
 
-Mô hình sinh văn bản đoán token kế tiếp từ các token đã có. Nếu lúc huấn luyện token 3 được nhìn token 4 thì nó chỉ việc chép đáp án. **Causal mask** chặn điều đó bằng cách cộng $-\infty$ vào điểm của mọi vị trí tương lai **trước** softmax:
+Mô hình viết văn bản, như ChatGPT, học bằng cách đoán từ kế tiếp. Nếu lúc học, từ thứ 3 được nhìn từ thứ 4 thì nó chỉ việc chép. **Causal mask** (mặt nạ nhân quả) che tương lai lại, bằng cách cộng $-\infty$ vào điểm của mọi từ phía sau, **trước** khi softmax:
 
 $$
 \mathbf{A} = \operatorname{softmax}(\mathbf{S} + \mathbf{M}),
@@ -99,35 +132,35 @@ M_{ij} =
 \tag{6}
 $$
 
-- $\mathbf{M}$: $(T \times T)$, phần trên đường chéo là $-\infty$.
+- $\mathbf{M}$: $(T \times T)$, phần phía trên đường chéo là $-\infty$.
 
-Vì $e^{-\infty} = 0$, các vị trí bị che nhận trọng số đúng bằng 0, và phần còn lại vẫn có tổng bằng 1. Một lượt xuôi trên $T$ token nhờ vậy cho ta $T$ bài tập đoán từ cùng lúc.
+Vì $e^{-\infty} = 0$, các từ bị che nhận đúng 0%, và phần còn lại vẫn cộng thành 100%. Một câu $T$ từ cho ta $T$ bài tập đoán từ trong một lượt tính.
 
-### Multi-head attention
+### Nhiều đầu, nhiều kiểu quan tâm
 
-Một token thường cần nhiều loại thông tin cùng lúc: chủ ngữ là ai, tính từ nào bổ nghĩa, từ đứng ngay trước là gì. Một hàng softmax chỉ có một bộ trọng số. **Multi-head attention** chạy $h$ phép attention song song trên các không gian nhỏ hơn, rồi nối kết quả:
+Trong một buổi gặp mặt, bạn có nhiều điều muốn hỏi: ai là chủ ngữ, tính từ nào nói về mình, từ ngay trước là gì. Một bảng phần trăm chỉ trả lời được một câu. **Multi-head attention** chạy $h$ phép attention song song, mỗi phép trên vector ngắn hơn, rồi nối kết quả:
 
 $$
 \operatorname{MHA}(\mathbf{X}) = \left[\mathbf{Z}^{(1)}; \dots; \mathbf{Z}^{(h)}\right] \mathbf{W}_O
 \tag{7}
 $$
 
-- Thường chọn $d_k = d_v = d / h$. Mỗi $\mathbf{Z}^{(r)}$: $(T \times d/h)$. Ma trận nối: $(T \times d)$. $\mathbf{W}_O$: $(d \times d)$. Kết quả: $(T \times d)$.
+- Thường chọn $d_k = d_v = d / h$. Mỗi $\mathbf{Z}^{(r)}$: $(T \times d/h)$. Nối lại: $(T \times d)$. $\mathbf{W}_O$: $(d \times d)$. Kết quả: $(T \times d)$.
 
-$\mathbf{W}_O$ trộn thông tin của các head với nhau. Tổng số tham số là $4d^2$ (không tính bias), không phụ thuộc $h$. Nhiều head hơn nghĩa là mỗi head hẹp hơn, không phải mô hình to hơn.
+$\mathbf{W}_O$ trộn thông tin giữa các đầu. Tổng tham số là $4d^2$ (không tính bias), không phụ thuộc $h$: nhiều đầu hơn nghĩa là mỗi đầu hẹp hơn, không phải mô hình to hơn.
 
-### Cross-attention, chi phí và một điều còn thiếu
-
-Khi $\mathbf{Q}$ đến từ một chuỗi còn $\mathbf{K}, \mathbf{V}$ đến từ chuỗi khác, ta có **cross-attention**. Đây chính là attention nguyên thủy của dịch máy: decoder hỏi, encoder trả lời. Nếu chuỗi hỏi dài $T'$ thì $\mathbf{A}$ có shape $(T' \times T)$.
+### Cái giá phải trả
 
 | | RNN | Self-attention |
 |---|---|---|
-| Số bước để hai token cách nhau $k$ vị trí gặp nhau | $k$ | 1 |
-| Tính song song theo thời gian | Không | Có |
+| Hai từ cách nhau $k$ vị trí cần mấy bước để gặp nhau | $k$ | 1 |
+| Tính song song mọi từ | Không | Có |
 | Khối lượng tính | $O(T d^2)$ | $O(T^2 d + T d^2)$ |
-| Biết thứ tự từ | Có sẵn | Không, khi không có mask |
+| Tự biết thứ tự từ | Có | Không, nếu không có mask |
 
-Dòng thứ ba là cái giá: chuỗi dài gấp đôi thì phần $\mathbf{Q}\mathbf{K}^\top$ đắt gấp bốn. Dòng cuối là điều còn thiếu. Công thức (3) là một tổng, đổi chỗ các số hạng thì tổng không đổi, nên không có mask thì attention coi câu là một túi từ. [Bài sau](/lesson/kien-truc-transformer) bù lại bằng positional encoding.
+Hai dòng cuối là nhược điểm. Ai cũng phải so với tất cả mọi người, nên câu dài gấp đôi thì phần chấm điểm đắt gấp **bốn**. Và công thức (2) là một phép cộng: đổi chỗ các số hạng thì tổng không đổi, nên attention coi câu là một túi từ. [Bài sau](/lesson/kien-truc-transformer) sẽ bù lại thứ tự.
+
+Còn một cái tên bạn sẽ gặp: khi câu hỏi đến từ chuỗi này còn bảng tên và câu chuyện đến từ chuỗi khác, ta gọi là **cross-attention**. Trong dịch máy, câu dịch hỏi, câu gốc trả lời. Chuỗi hỏi dài $T'$ thì $\mathbf{A}$: $(T' \times T)$.
 
 ## Trực quan hóa và video
 
@@ -135,24 +168,25 @@ Dòng thứ ba là cái giá: chuỗi dài gấp đôi thì phần $\mathbf{Q}\m
 self-attention
 ```
 
-Vector trong mô phỏng được thiết kế tay với $d_k = 4$, để bạn đọc được ý nghĩa từng chiều. Khối code đầu tiên bên dưới tính lại đúng các con số này.
+Các vector trong mô phỏng do mình tự đặt với $d_k = 4$, để bạn đọc được ý nghĩa từng chiều. Khối code đầu tiên bên dưới tính lại đúng các con số này.
 
-### Thử làm gì với visualizer này?
+**Thử làm gì với visualizer này?**
 
-1. Chọn câu "quá no", nhìn hàng "nó", rồi chuyển sang câu "quá mặn". Token nào được chú ý nhiều nhất ở mỗi câu? Chỉ một từ cuối câu khác nhau, nhưng query của "nó" đã đổi. Trong mô hình thật, các lớp phía dưới tạo ra khác biệt này.
-2. Bật **Causal mask của decoder** và so lại hai câu. Hàng "nó" bây giờ giống hệt nhau. Mô hình đọc từ trái sang phải chưa thể biết "nó" là ai, vì từ quyết định đứng ở phía sau.
-3. Kéo **Temperature** xuống 0,1 rồi lên 5, và theo dõi entropy. Temperature thấp giống như quên chia cho $\sqrt{d_k}$: softmax dồn hết vào một token. Temperature cao làm mọi token được trộn đều, tức không chọn gì cả.
+1. Chọn câu "quá no", nhìn hàng "nó", rồi chuyển sang câu "quá mặn". Từ nào được chú ý nhiều nhất ở mỗi câu? Chỉ một từ cuối khác nhau mà query của "nó" đã đổi. Trong mô hình thật, các lớp phía dưới tạo ra khác biệt này.
+2. Bật **Causal mask của decoder** rồi so lại hai câu. Hàng "nó" giờ giống hệt nhau. Đọc từ trái sang phải thì chưa thể biết "nó" là ai, vì từ quyết định nằm phía sau.
+3. Kéo **Temperature** xuống 0,1 rồi lên 5, và theo dõi entropy. Temperature thấp giống như quên chia cho $\sqrt{d_k}$: dồn hết vào một từ. Temperature cao thì trộn đều, tức chẳng chọn ai.
 
 ![Trái: ma trận trọng số attention năm hàng năm cột sau causal mask, phần trên đường chéo bằng 0 và mỗi hàng có tổng bằng 1. Phải: trọng số lớn nhất trong 16 token khi số chiều key tăng, không chia thì tiến dần tới 1, có chia cho căn bậc hai của số chiều thì gần như không đổi.](/images/causal-mask-va-scaling.svg)
-
-### Video tham khảo
 
 ```video
 {
   "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
   "source": "3Blue1Brown",
-  "searchQuery": "3Blue1Brown Attention in transformers step-by-step Deep Learning Chapter 6",
-  "youtubeId": "eMlx5fFNoYc"
+  "youtubeId": "eMlx5fFNoYc",
+  "searchQuery": "3Blue1Brown Attention in transformers, step-by-step Deep Learning Chapter 6",
+  "length": "26:10",
+  "lang": "en",
+  "note": "Nên xem. Hình động từng bước của query, key và value, đẹp nhất về chủ đề này."
 }
 ```
 
@@ -160,24 +194,30 @@ Vector trong mô phỏng được thiết kế tay với $d_k = 4$, để bạn 
 {
   "title": "Attention for Neural Networks, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
-  "searchQuery": "StatQuest Attention for Neural Networks clearly explained",
-  "youtubeId": "PSs6nxngL6k"
+  "youtubeId": "PSs6nxngL6k",
+  "searchQuery": "StatQuest with Josh Starmer Attention for Neural Networks, Clearly Explained",
+  "length": "15:51",
+  "lang": "en",
+  "note": "Attention trong dịch máy, tính tay với số nhỏ."
 }
 ```
 
 ```video
 {
-  "title": "CS224N: Self-Attention and Transformers",
-  "source": "Stanford University",
-  "searchQuery": "Stanford CS224N self-attention and transformers lecture"
+  "title": "Stanford CS224N NLP with Deep Learning | 2023 | Lecture 8 - Self-Attention and Transformers",
+  "source": "Stanford Online",
+  "searchQuery": "Stanford Online Stanford CS224N NLP with Deep Learning 2023 Lecture 8 - Self-Attention and Transformers",
+  "length": "1:17:04",
+  "lang": "en",
+  "note": "Bài giảng Stanford, đi từ RNN sang Transformer."
 }
 ```
 
 ## Code thực hành
 
-### Attention trong 10 dòng NumPy
+### Attention trong 10 dòng
 
-```python title="Công thức (2) với đúng các vector của visualizer"
+```python title="Công thức (3) với đúng các vector của visualizer"
 import numpy as np
 
 
@@ -224,9 +264,11 @@ no        12% #####
 tổng trọng số: 1.0 | z: [0.78 0.15 0.21 0.2 ]
 ```
 
-Vector $\mathbf{z}$ của "nó" giờ mang phần lớn nội dung của "Con mèo", pha một ít tính chất của "no". Đó là ý nghĩa của một lớp attention: vector của mỗi từ được viết lại theo ngữ cảnh.
+"Nó" giờ mang phần lớn nội dung của "Con mèo", pha một ít tính chất của "no". Một lớp attention làm đúng việc đó: viết lại vector của mỗi từ theo những từ xung quanh. Thử đổi `q` để "nó" đi tìm một đồ vật (chiều thứ hai) rồi chạy lại xem.
 
 ### Đo tác dụng của phép chia
+
+Lấy query và key ngẫu nhiên, tăng dần số chiều, xem softmax "dồn phiếu" tới đâu:
 
 ```python title="Softmax bão hòa khi số chiều tăng"
 import numpy as np
@@ -263,9 +305,9 @@ for d_k in (4, 64, 1024):
 1024       32.0 | 0.96      0.25   |  0.055    0.867
 ```
 
-Độ lệch chuẩn của điểm thô bám sát $\sqrt{d_k}$: 2, 8 và 32, đúng như (4). Ở $d_k = 1024$, softmax thô gần như chỉ còn một token và đạo hàm co lại nhiều lần. Cột có chia hầu như không đổi.
+Độ lệch chuẩn của điểm thô đúng bằng $\sqrt{d_k}$: 2, 8 và 32. Ở $d_k = 1024$, không chia thì một từ chiếm trung bình 96% dù mọi thứ đều ngẫu nhiên, và đạo hàm co lại hơn mười lần. Có chia thì gần như không đổi.
 
-### Causal mask và thứ tự từ
+### Kiểm tra: đổi tương lai không được làm đổi quá khứ
 
 ```python title="Đổi tương lai không được làm đổi quá khứ"
 import numpy as np
@@ -310,11 +352,11 @@ causal=True : vị trí bị đổi [3 4]
 xáo câu chỉ xáo đầu ra: True
 ```
 
-Phép thử đầu là cách kiểm tra mask đáng tin nhất, và bạn nên có nó trong bộ test của mọi mô hình sinh chuỗi. Phép thử sau xác nhận self-attention không có mask thì không biết thứ tự.
+Phép thử đầu là cách kiểm tra mask đáng tin nhất. Sửa một từ, rồi xem những vị trí nào bị đổi theo. Nếu một vị trí *phía trước* cũng đổi thì mask bị hở. Dòng cuối xác nhận: không có mask thì attention không biết thứ tự.
 
-### Multi-head, đối chiếu với PyTorch
+### Nhiều đầu, đối chiếu với PyTorch
 
-Mẹo cài đặt: không cần vòng lặp qua từng head. Nhân một lần với ma trận $(d \times d)$, rồi `reshape` thành $(h, T, d/h)$ để NumPy coi head như chiều batch.
+Không cần vòng lặp qua từng đầu. Nhân một lần với ma trận $(d \times d)$, rồi `reshape` thành $(h, T, d/h)$. NumPy sẽ coi "đầu" như chiều batch:
 
 ```python no-run title="Công thức (7) khớp với nn.MultiheadAttention"
 import numpy as np
@@ -369,7 +411,7 @@ khớp: True
 
 ### Chạy lại bài thử trí nhớ
 
-Bài trước có một phép thử: nhãn nằm ở token đầu tiên, mọi token sau là nhiễu. LSTM chỉ đúng 50% ở độ dài 60 và đoán bừa ở 120. Giữ nguyên dữ liệu, số bước và optimizer, chỉ thay lớp hồi quy bằng một lớp attention.
+Nhớ bài thử ở [bài trước](/lesson/mo-hinh-chuoi-rnn-lstm) chứ? Đáp án nằm ở phần tử đầu tiên, phía sau toàn nhiễu. LSTM bắt đầu đuối ở độ dài 60. Giữ nguyên dữ liệu, số bước và optimizer, chỉ thay lớp hồi quy bằng một lớp attention:
 
 ```python no-run title="Một lớp attention trên bài thử trí nhớ dài"
 import torch
@@ -420,13 +462,13 @@ for T in (5, 20, 60, 120):
 độ dài 120: 1.00  (964 tham số)
 ```
 
-Khoảng cách giữa câu hỏi và câu trả lời luôn là một bước, nên độ dài không còn là rào cản. Bài thử này cũng dễ cho attention ở một điểm: token nhãn khác hẳn token nhiễu, nên không cần biết vị trí. Nếu nhãn chỉ phân biệt được nhờ đứng **đầu câu**, mô hình trên sẽ thất bại vì thiếu thông tin thứ tự.
+Từ cuối và từ đầu luôn cách nhau một bước, nên câu dài bao nhiêu cũng vậy. Nói cho công bằng: bài thử này dễ với attention, vì phần tử mang đáp án trông khác hẳn phần nhiễu. Nếu nó chỉ khác ở chỗ đứng **đầu câu**, mô hình trên sẽ thua, vì không biết thứ tự.
 
 ## Bẫy thường gặp trong production
 
-### Hai API, hai quy ước mask ngược nhau
+### Hai hàm PyTorch hiểu mask ngược nhau
 
-Trong PyTorch, mask kiểu `bool` của `nn.MultiheadAttention` dùng `True` để **che**. Còn `F.scaled_dot_product_attention` dùng `True` để **cho phép**. Chuyển code từ hàm này sang hàm kia mà quên đảo mask thì shape vẫn đúng và không có lỗi nào.
+Với `nn.MultiheadAttention`, `True` nghĩa là **che**. Với `F.scaled_dot_product_attention`, `True` nghĩa là **cho phép nhìn**. Chuyển code từ hàm này sang hàm kia mà quên đảo thì shape vẫn đúng, không có lỗi nào:
 
 ```python no-run title="Cùng một mask, hai ý nghĩa"
 import torch
@@ -449,23 +491,23 @@ sai,  token 1 nhìn: [0.0, 0.0, 0.5, 0.5]
 sai,  token cuối:   [0.0, 0.0, 0.0, 0.0]
 ```
 
-Bản sai làm token 1 chỉ nhìn **tương lai**, và hàng cuối không được nhìn ai cả. Nếu chỉ cần causal mask, hãy dùng `is_causal=True` thay vì tự dựng. Dấu hiệu nhận biết mask hở: loss huấn luyện thấp bất thường trong khi văn bản sinh ra vô nghĩa.
+Bản sai làm từ số 1 chỉ nhìn thấy **tương lai**, còn từ cuối không nhìn thấy ai. Nếu chỉ cần causal mask, hãy dùng `is_causal=True` thay vì tự dựng. Dấu hiệu mask bị hở: loss lúc học thấp bất thường mà văn bản viết ra vô nghĩa.
 
-### Hàng bị che toàn bộ
+### Một hàng bị che hết
 
-Softmax của một hàng toàn $-\infty$ là $0/0$, tức `nan`. Chuyện này xảy ra khi một câu trong batch rỗng, hoặc khi đệm bên trái kết hợp với causal mask khiến token đệm đầu tiên không còn gì để nhìn. Một `nan` lan ra cả batch qua loss. Cách xử lý: luôn cho mỗi token nhìn chính nó, bỏ các vị trí đệm khỏi loss, và lọc mẫu rỗng từ khâu dữ liệu. Có phiên bản thư viện tự trả về 0 thay cho `nan`, nên đừng dựa vào `nan` để phát hiện lỗi mask.
+Softmax của một hàng toàn $-\infty$ là $0/0$, ra `nan`, rồi lan ra cả mẻ qua loss. Chuyện này xảy ra khi có câu rỗng, hoặc khi thêm phần đệm bên trái. Cách phòng: lọc câu rỗng từ khâu dữ liệu, luôn cho mỗi từ nhìn chính nó, và bỏ phần đệm khỏi loss. Có phiên bản thư viện tự trả về 0 thay cho `nan`, nên đừng chờ `nan` xuất hiện mới đi tìm lỗi.
 
 ### Che sau softmax
 
-Nhân $\mathbf{A}$ với mask 0/1 **sau** softmax trông có vẻ tương đương, nhưng sai hai chỗ. Trọng số không còn có tổng bằng 1. Và mẫu số của softmax đã chứa điểm của các token tương lai, nên thông tin vẫn rò rỉ. Phải cộng $-\infty$ trước softmax. Khi tính bằng `float16`, dùng `torch.finfo(dtype).min` thay cho hằng số viết cứng như `-1e9`, vì số đó vượt quá phạm vi của kiểu này.
+Tính softmax xong mới nhân với 0/1 thì trông có vẻ giống, nhưng sai hai chỗ: tổng không còn bằng 1, và mẫu số đã trót cộng điểm của tương lai, nên thông tin vẫn rò rỉ. Phải cộng $-\infty$ **trước** softmax. Khi dùng `float16`, thay số viết cứng như `-1e9` bằng `torch.finfo(dtype).min`, vì kiểu này không chứa nổi $-10^9$.
 
-### Bộ nhớ tăng theo bình phương độ dài
+### Bộ nhớ tăng theo bình phương
 
-Lưu $\mathbf{A}$ cho $T = 32\,000$ token, 32 head, kiểu `float16` cần $32\,000^2 \times 32 \times 2 \approx 65$ GB cho **một** lớp. Các cài đặt như FlashAttention tính theo từng khối và không bao giờ lưu cả ma trận, nên bộ nhớ chỉ tăng tuyến tính, dù khối lượng tính vẫn là bình phương. `F.scaled_dot_product_attention` tự chọn cài đặt phù hợp. Đòi trả về trọng số (`need_weights=True`) sẽ tắt đường nhanh đó, nên chỉ bật khi gỡ lỗi.
+Lưu cả bảng $\mathbf{A}$ cho 32.000 token, 32 đầu, `float16` cần $32\,000^2 \times 32 \times 2$ byte, khoảng 65 GB cho **một** lớp. Các bản cài đặt như FlashAttention tính theo từng khối và không bao giờ lưu cả bảng. `F.scaled_dot_product_attention` tự chọn bản phù hợp. Đòi trả về trọng số (`need_weights=True`) sẽ tắt đường nhanh đó, nên chỉ bật khi gỡ lỗi.
 
-### Coi trọng số attention là lời giải thích
+### Coi bảng chú ý là lời giải thích
 
-Bản đồ attention rất đẹp để đưa vào báo cáo, nhưng trọng số lớn chỉ nói rằng value đó được trộn nhiều ở **một head của một lớp**. Value ấy có thể gần bằng 0, và các lớp sau có thể bỏ qua nó. Nếu cần giải thích một quyết định cho khách hàng, hãy kiểm tra bằng can thiệp: xóa hoặc thay từ đó rồi xem dự đoán có đổi không.
+Bảng màu attention đưa vào báo cáo rất đẹp. Nhưng nó chỉ cho biết một đầu, ở một lớp, trộn từ nào nhiều. Các lớp sau có thể bỏ qua hoàn toàn. Muốn biết từ nào thật sự ảnh hưởng tới quyết định, hãy xóa hoặc thay từ đó rồi xem dự đoán có đổi không.
 
 ## Kiểm tra hiểu bài
 
@@ -473,40 +515,40 @@ Bản đồ attention rất đẹp để đưa vào báo cáo, nhưng trọng s�
 [
   {
     "id": "loss-qua-dep",
-    "prompt": "Mô hình sinh văn bản tự viết đạt loss huấn luyện 0,02 chỉ sau vài trăm bước, loss validation cũng 0,02. Nhưng khi sinh văn bản, nó lặp lại một ký tự vô nghĩa. Bạn nghi ngờ điều gì đầu tiên?",
+    "prompt": "Mô hình viết văn bản đạt loss 0,02 chỉ sau vài trăm bước, loss validation cũng 0,02. Nhưng khi cho viết thật, nó lặp lại một ký tự vô nghĩa. Bạn nghi điều gì đầu tiên?",
     "options": [
-      { "text": "Overfitting, cần thêm dropout", "explanation": "Overfitting làm loss validation cao hơn loss huấn luyện. Ở đây hai số bằng nhau." },
-      { "text": "Causal mask bị hở nên mỗi token nhìn thấy đáp án", "explanation": "Đúng. Mô hình chép token kế tiếp thay vì dự đoán nó, nên cả hai loss đều đẹp. Khi sinh văn bản không có tương lai để chép, nó không biết làm gì. Hãy sửa một token và kiểm tra các vị trí trước nó có đổi không.", "correct": true },
+      { "text": "Học vẹt, cần thêm dropout", "explanation": "Học vẹt thì loss validation phải cao hơn loss lúc học. Ở đây hai số bằng nhau." },
+      { "text": "Causal mask bị hở nên mỗi từ nhìn thấy đáp án", "explanation": "Đúng. Mô hình chép từ kế tiếp chứ không đoán, nên cả hai loss đều đẹp. Khi viết thật, không có tương lai để chép, nó không biết làm gì. Hãy sửa một từ rồi xem các vị trí phía trước có đổi không.", "correct": true },
       { "text": "Learning rate quá nhỏ", "explanation": "Learning rate nhỏ làm loss giảm chậm, không phải thấp bất thường." },
-      { "text": "Số head quá ít", "explanation": "Ít head có thể làm chất lượng kém đi, nhưng khi đó loss cũng cao." }
+      { "text": "Quá ít đầu attention", "explanation": "Ít đầu có thể làm chất lượng kém đi, nhưng khi đó loss cũng cao." }
     ]
   },
   {
     "id": "quen-chia-can",
-    "prompt": "Bạn quên chia cho $\\sqrt{d_k}$. Mô hình với $d_k = 8$ vẫn học được, nhưng khi tăng lên $d_k = 512$ thì loss gần như đứng yên từ đầu. Vì sao?",
+    "prompt": "Bạn quên chia cho $\\sqrt{d_k}$. Mô hình với $d_k = 8$ vẫn học được, nhưng với $d_k = 512$ thì loss gần như đứng yên ngay từ đầu. Vì sao?",
     "options": [
-      { "text": "Phép nhân ma trận lớn hơn gây tràn số", "explanation": "Điểm có độ lệch chuẩn khoảng 23, còn rất xa giới hạn của `float32`, và softmax đã trừ max." },
-      { "text": "Mô hình có nhiều tham số hơn nên cần nhiều dữ liệu hơn", "explanation": "Thiếu dữ liệu làm validation kém, không làm loss huấn luyện đứng yên ngay từ đầu." },
-      { "text": "Điểm có độ lệch chuẩn cỡ $\\sqrt{512} \\approx 23$, softmax bão hòa nên gradient gần 0", "explanation": "Đúng. Theo (4) độ lệch chuẩn tăng theo $\\sqrt{d_k}$, và theo (5) đạo hàm tắt khi một trọng số gần 1. Với $d_k = 8$ độ lệch chuẩn chỉ khoảng 2,8 nên vẫn học được.", "correct": true }
+      { "text": "Ma trận lớn hơn gây tràn số", "explanation": "Điểm có độ lệch chuẩn khoảng 23, còn rất xa giới hạn của `float32`." },
+      { "text": "Nhiều tham số hơn nên cần nhiều dữ liệu hơn", "explanation": "Thiếu dữ liệu làm validation kém, chứ không làm loss lúc học đứng yên ngay từ đầu." },
+      { "text": "Điểm có độ lệch chuẩn cỡ $\\sqrt{512} \\approx 23$, softmax dồn hết vào một từ nên gradient gần 0", "explanation": "Đúng. Theo (4) độ lệch chuẩn tăng theo $\\sqrt{d_k}$, và theo (5) đạo hàm tắt khi một phần chú ý gần 1. Với $d_k = 8$ thì chỉ khoảng 2,8 nên vẫn học được.", "correct": true }
     ]
   },
   {
     "id": "tui-tu",
-    "prompt": "Bộ phân loại cảm xúc gồm embedding, một lớp self-attention **không mask**, rồi lấy trung bình mọi token. Nó cho hai câu \"ngon chứ không dở\" và \"dở chứ không ngon\" cùng một điểm. Sửa thế nào?",
+    "prompt": "Bộ phân loại cảm xúc gồm embedding, một lớp self-attention **không mask**, rồi lấy trung bình mọi từ. Nó cho \"ngon chứ không dở\" và \"dở chứ không ngon\" cùng một điểm. Sửa thế nào?",
     "options": [
-      { "text": "Thêm thông tin vị trí vào embedding", "explanation": "Đúng. Attention không mask chỉ xáo đầu ra theo cách xáo đầu vào, và phép trung bình xóa nốt thứ tự. Thêm positional encoding làm cùng một từ ở hai vị trí có vector khác nhau.", "correct": true },
-      { "text": "Tăng số head", "explanation": "Mỗi head đều không biết thứ tự, nên nối nhiều head lại vẫn không biết." },
-      { "text": "Xếp thêm nhiều lớp self-attention không mask", "explanation": "Mọi lớp đều giữ nguyên tính chất: xáo đầu vào thì đầu ra xáo theo. Trung bình cuối cùng vẫn giống nhau." },
-      { "text": "Huấn luyện lâu hơn với nhiều câu phủ định", "explanation": "Hai câu cho đầu ra giống hệt nhau với **mọi** giá trị trọng số, nên không lượng dữ liệu nào tách được chúng." }
+      { "text": "Thêm thông tin vị trí vào embedding", "explanation": "Đúng. Xáo đầu vào thì đầu ra chỉ xáo theo, và phép trung bình xóa nốt thứ tự. Thêm vị trí thì cùng một từ ở hai chỗ có vector khác nhau.", "correct": true },
+      { "text": "Tăng số đầu", "explanation": "Đầu nào cũng không biết thứ tự, nên nối nhiều đầu lại vẫn không biết." },
+      { "text": "Xếp thêm nhiều lớp self-attention không mask", "explanation": "Lớp nào cũng có tính chất: xáo đầu vào thì đầu ra xáo theo. Trung bình cuối cùng vẫn giống nhau." },
+      { "text": "Huấn luyện lâu hơn với nhiều câu phủ định", "explanation": "Hai câu cho đầu ra giống hệt nhau với **mọi** giá trị trọng số, nên thêm bao nhiêu dữ liệu cũng không tách được." }
     ]
   },
   {
     "id": "gap-doi-context",
     "prompt": "Bạn tăng độ dài đầu vào từ 4.000 lên 16.000 token. Phần tính $\\mathbf{Q}\\mathbf{K}^\\top$ và số tham số của lớp attention thay đổi thế nào?",
     "options": [
-      { "text": "Khối lượng tính gấp 4, tham số gấp 4", "explanation": "Các ma trận $\\mathbf{W}$ chỉ phụ thuộc $d$, còn $\\mathbf{S}$ có $T^2$ phần tử." },
+      { "text": "Khối lượng tính gấp 4, tham số gấp 4", "explanation": "Các ma trận $\\mathbf{W}$ chỉ phụ thuộc $d$, còn bảng điểm $\\mathbf{S}$ có $T^2$ ô." },
       { "text": "Khối lượng tính gấp 16, tham số không đổi", "explanation": "Đúng. $T$ gấp 4 thì $T^2$ gấp 16. Bốn ma trận trọng số có tổng $4d^2$ tham số với mọi độ dài.", "correct": true },
-      { "text": "Khối lượng tính gấp 16, tham số gấp 16", "explanation": "Ma trận $\\mathbf{A}$ được tính ra từ dữ liệu, không phải tham số được học." }
+      { "text": "Khối lượng tính gấp 16, tham số gấp 16", "explanation": "Bảng $\\mathbf{A}$ được tính ra từ dữ liệu, không phải tham số học được." }
     ]
   }
 ]
@@ -514,15 +556,17 @@ Bản đồ attention rất đẹp để đưa vào báo cáo, nhưng trọng s�
 
 ### Bài tập
 
-Batch thật vừa có câu dài ngắn khác nhau, vừa cần causal mask. Viết `masked_attention(Q, K, V, lengths)` xử lý cả hai:
+Một mẻ thật vừa có câu dài ngắn khác nhau (cần che phần đệm), vừa cần che tương lai. Viết `masked_attention(Q, K, V, lengths)` lo cả hai. Từ $i$ của câu $b$ được nhìn từ $j$ khi cả hai điều sau đúng:
 
 $$
-\text{allowed}_{bij} = (j \le i) \wedge (j < \ell_b)
+j \le i
+\quad \text{and} \quad
+j < \ell_b
 $$
 
-- $\mathbf{Q}, \mathbf{K}, \mathbf{V}$: $(B \times T \times d_k)$. $\ell_b$ là độ dài thật của câu $b$; vector các độ dài: $(B)$. Mask: $(B \times T \times T)$. Chỉ số bắt đầu từ 0.
+- $\mathbf{Q}, \mathbf{K}, \mathbf{V}$: $(B \times T \times d_k)$. $\ell_b$: độ dài thật của câu $b$, vector các độ dài: $(B)$. Mask: $(B \times T \times T)$. Chỉ số đếm từ 0.
 
-Yêu cầu: trọng số tại vị trí bị che bằng đúng 0, đầu ra tại vị trí đệm bằng 0, không có `nan` kể cả với câu dài 0, và thay phần đệm bằng số bất kỳ không làm đổi kết quả.
+Yêu cầu: vị trí bị che nhận đúng 0%, đầu ra ở phần đệm bằng 0, không có `nan` kể cả với câu dài 0, và thay phần đệm bằng số bất kỳ không làm đổi kết quả.
 
 ````solution title="Lời giải"
 Hai mask kết hợp bằng phép `&` và broadcasting: causal có shape $(T \times T)$, mask độ dài có shape $(B \times 1 \times T)$. Hàng không có vị trí hợp lệ được thay điểm bằng 0 trước softmax để tránh $0/0$, rồi trọng số của nó bị đặt về 0.
@@ -575,10 +619,9 @@ không phụ thuộc phần đệm: True
 Để ý bước `S.max`: khi hàng còn ít nhất một vị trí hợp lệ, max là số hữu hạn nên `-inf` trừ đi vẫn là `-inf`, và `exp` cho đúng 0.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm:
 
-- Query hỏi, key được so khớp, value được mang về. Đầu ra là trung bình có trọng số của các value.
-- Chia cho $\sqrt{d_k}$ để softmax không bão hòa. Che bằng $-\infty$ trước softmax.
-- Attention nối hai token bất kỳ trong một bước, nhưng tốn $T^2$ và không biết thứ tự.
+- Viết code có máy chấm: [attention](/practice/attention), [tách đầu](/practice/tach-dau), [softmax không tràn số](/practice/softmax-on-dinh).
+- [Bộ đề attention và Transformer](/problems/attention-transformer): tính attention bằng tay, đếm shape của multi-head.
 
-Attention mới chỉ là một phép trộn. Bài [Kiến trúc Transformer](/lesson/kien-truc-transformer) thêm vị trí, feed-forward, residual và layer norm để biến nó thành một mô hình GPT hoàn chỉnh.
+Attention mới chỉ là một phép trộn. Bài [Kiến trúc Transformer](/lesson/kien-truc-transformer) thêm vị trí, vài lớp quen thuộc nữa, và bạn sẽ có một GPT thu nhỏ chạy được.

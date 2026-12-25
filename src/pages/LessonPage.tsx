@@ -1,17 +1,20 @@
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Clock } from 'lucide-react'
-import { Suspense, use, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ErrorBoundary } from '../components/ErrorBoundary'
+import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Clock, Dumbbell, ExternalLink, List, NotebookPen, Sigma, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ContentBoundary } from '../components/ContentBoundary'
+import { Dialog } from '../components/Dialog'
 import { LessonDot } from '../components/LessonDot'
+import { DoneMark, LevelTag } from '../components/Tag'
 import { TableOfContents } from '../components/layout/TableOfContents'
 import { LessonMarkdown } from '../components/lesson/LessonMarkdown'
 import { LessonNotes } from '../components/lesson/LessonNotes'
-import { VisualizerSlot } from '../components/lesson/VisualizerSlot'
+import { useContent } from '../hooks/useContent'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { useSections } from '../hooks/useSections'
-import { findLesson, lessonEntries, moduleColor, splitTitle, type Lesson, type LessonEntry } from '../lib/curriculum'
-import { hasContent, loadContent } from '../lib/lessonContent'
-import { setCompleted, useProgress } from '../lib/progress'
+import { useSections, type TocItem } from '../hooks/useSections'
+import { exercisesOf, problemSetsOf } from '../lib/catalog'
+import { findLesson, lessonEntries, moduleColor, splitTitle, type LessonEntry } from '../lib/curriculum'
+import { setCompleted, setPlace, useProgress } from '../lib/progress'
+import { colabUrl } from '../lib/site'
 import { NotFoundPage } from './NotFoundPage'
 
 export function LessonPage() {
@@ -30,6 +33,11 @@ function LessonView({ entry }: { entry: LessonEntry }) {
   const onRendered = useCallback(() => setRevision('content'), [])
   const { items, activeId } = useSections(article, revision)
   useDocumentTitle(`${lesson.id} ${main}`)
+
+  // Nhớ mục đang đọc, trừ khi đã học xong bài này.
+  useEffect(() => {
+    if (activeId !== undefined && !done) setPlace(lesson.slug, activeId)
+  }, [activeId, done, lesson.slug])
 
   return (
     <div className="mx-auto grid max-w-[68rem] px-4 sm:px-8 xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-14">
@@ -53,38 +61,35 @@ function LessonView({ entry }: { entry: LessonEntry }) {
               <Clock size={15} className="text-muted" aria-hidden /> Khoảng {lesson.estimatedMinutes} phút
             </p>
             {lesson.prerequisites.length > 0 && <Prerequisites slugs={lesson.prerequisites} />}
+            <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <Link to={`/notebook?bai=${lesson.slug}`} className="link inline-flex min-h-8 items-center gap-1.5">
+                <NotebookPen size={14} aria-hidden /> Mở bài này thành notebook
+              </Link>
+              <a href={colabUrl(lesson.slug)} target="_blank" rel="noreferrer" className="link inline-flex min-h-8 items-center gap-1.5">
+                Mở trong Google Colab <ExternalLink size={13} aria-hidden />
+              </a>
+            </p>
           </div>
         </header>
 
-        {items.length > 0 && (
-          <details className="mt-5 rounded-md border border-line xl:hidden">
-            <summary className="flex min-h-11 items-center gap-2 px-4 text-sm font-medium">
-              <ChevronRight size={16} className="chevron text-muted" aria-hidden /> Trong bài này
-            </summary>
-            <nav aria-label="Mục lục" className="px-4 pb-4">
-              <TableOfContents items={items} activeId={activeId} />
-            </nav>
-          </details>
-        )}
+        <ResumeLink slug={lesson.slug} items={items} />
 
         <div className="mt-10">
-          {hasContent(lesson.slug) ? (
-            <ErrorBoundary message="Không tải được nội dung bài học. Kiểm tra kết nối mạng rồi tải lại trang.">
-              <Suspense fallback={<p className="py-16 text-center text-sm text-muted">Đang tải bài học…</p>}>
-                <LessonContent slug={lesson.slug} onRendered={onRendered} />
-              </Suspense>
-            </ErrorBoundary>
-          ) : (
-            <LessonOutline lesson={lesson} />
-          )}
+          <ContentBoundary folder="lessons" id={lesson.slug}>
+            <LessonContent slug={lesson.slug} onRendered={onRendered} />
+          </ContentBoundary>
         </div>
 
         <div className="mt-14 space-y-12">
+          <Practice slug={lesson.slug} />
           <button
             type="button"
             aria-pressed={done}
             className={`btn min-h-12 w-full text-base ${done ? '' : 'btn-primary'}`}
-            onClick={() => setCompleted(lesson.slug, !done)}
+            onClick={() => {
+              setCompleted(lesson.slug, !done)
+              if (!done) setPlace(lesson.slug, undefined)
+            }}
           >
             {done ? (
               <>
@@ -107,48 +112,116 @@ function LessonView({ entry }: { entry: LessonEntry }) {
           </div>
         )}
       </nav>
+      {items.length > 0 && <SectionsButton items={items} activeId={activeId} />}
     </div>
   )
 }
 
+const parseLesson = (_id: string, text: string) => text
+
 function LessonContent({ slug, onRendered }: { slug: string; onRendered: () => void }) {
-  const markdown = use(loadContent(slug))
+  const markdown = useContent('lessons', slug, parseLesson)
   useEffect(onRendered, [onRendered])
   return <LessonMarkdown slug={slug} markdown={markdown} />
 }
 
-function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
+/** Mở lại bài đang đọc dở thì có link nhảy về đúng mục lần trước. */
+function ResumeLink({ slug, items }: { slug: string; items: TocItem[] }) {
+  const { places } = useProgress()
+  const linked = useSearchParams()[0].has('muc')
+  // Chỉ lấy chỗ đọc lúc mở trang, vì `places` thay đổi theo từng lần cuộn.
+  const [place] = useState(() => (linked ? undefined : places[slug]))
+  const position = items.findIndex(({ id }) => id === place)
+  if (position <= 0) return null
   return (
-    <h2 id={id} className="text-xl font-semibold outline-none">
-      {children}
-    </h2>
+    <p className="mt-5 flex items-center gap-2.5 rounded-md bg-surface px-4 py-3 text-[0.9375rem]">
+      <BookmarkCheck size={17} className="shrink-0 text-accent" aria-hidden />
+      <span>
+        Lần trước bạn đọc tới{' '}
+        <Link to={{ search: `?muc=${place}` }} className="link">
+          {items[position]!.text}
+        </Link>
+      </span>
+    </p>
   )
 }
 
-/** Bài chưa có nội dung vẫn cho biết sẽ học gì, thay vì một trang trống. */
-function LessonOutline({ lesson }: { lesson: Lesson }) {
+/** Màn hình hẹp không có cột mục lục, nên có nút nổi để nhảy giữa các mục ở bất cứ chỗ nào trong bài. */
+function SectionsButton({ items, activeId }: { items: TocItem[]; activeId: string | undefined }) {
+  const [open, setOpen] = useState(false)
   return (
-    <div className="space-y-10">
-      <p className="rounded-md bg-surface px-4 py-3 text-[0.9375rem]">
-        Bài này chưa có nội dung. Bạn vẫn xem trước được các khái niệm chính và ghi chú cho bài.
-      </p>
-      <section>
-        <SectionHeading id="khai-niem-chinh">Khái niệm chính</SectionHeading>
-        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 font-serif text-lg" lang="en">
-          {lesson.concepts.map((concept) => (
-            <li key={concept}>{concept}</li>
-          ))}
-        </ul>
-      </section>
-      {lesson.visualizerId && (
-        <section>
-          <SectionHeading id="mo-phong">Mô phỏng tương tác</SectionHeading>
-          <div className="mt-3">
-            <VisualizerSlot visualizerId={lesson.visualizerId} />
-          </div>
-        </section>
-      )}
+    <div className="xl:hidden">
+      <button
+        type="button"
+        className="btn fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 rounded-full bg-bg px-4 shadow-lg"
+        onClick={() => setOpen(true)}
+      >
+        <List size={16} aria-hidden /> Mục lục
+      </button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        label="Mục lục của bài"
+        className="mx-auto mt-auto mb-0 max-h-[75dvh] w-full max-w-[32rem] overflow-y-auto rounded-t-xl border border-line bg-bg shadow-2xl sm:mb-6 sm:rounded-xl"
+      >
+        <div className="sticky top-0 flex items-center justify-between bg-bg py-2 pr-2 pl-5">
+          <p className="font-medium">Trong bài này</p>
+          <button type="button" className="btn btn-icon" aria-label="Đóng mục lục" onClick={() => setOpen(false)}>
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+        {/* Bấm một mục là đóng hộp thoại, trang cuộn tới mục đó ngay phía sau. */}
+        <nav aria-label="Mục lục" className="px-5 pb-6" onClick={(event) => event.target instanceof HTMLAnchorElement && setOpen(false)}>
+          <TableOfContents items={items} activeId={activeId} />
+        </nav>
+      </Dialog>
     </div>
+  )
+}
+
+/** Bài tập gắn với bài học này, đặt ngay sau phần kiểm tra để làm luôn khi còn nhớ. */
+function Practice({ slug }: { slug: string }) {
+  const progress = useProgress()
+  const code = exercisesOf(slug)
+  const math = problemSetsOf(slug)
+  if (code.length + math.length === 0) return null
+  const row = 'flex items-center gap-3 rounded-md px-3 py-2.5 hover:bg-surface'
+  return (
+    <section aria-labelledby="luyen-tap">
+      <h2 id="luyen-tap" className="text-2xl font-semibold tracking-tight">
+        Luyện tập cho bài này
+      </h2>
+      <ul className="-mx-3 mt-3">
+        {math.map((set) => {
+          const solved = Object.keys(progress.problems).filter((key) => key.startsWith(`${set.id}/`)).length
+          return (
+            <li key={set.id}>
+              <Link to={`/problems/${set.id}`} className={row}>
+                <DoneMark done={solved >= set.count} />
+                <span className="min-w-0 flex-1 font-medium">{set.title}</span>
+                <span className="flex shrink-0 items-center gap-1.5 text-sm text-muted tabular-nums">
+                  <Sigma size={14} aria-hidden /> {solved}/{set.count} bài toán
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+        {code.map((exercise) => (
+          <li key={exercise.id}>
+            <Link to={`/practice/${exercise.id}`} className={row}>
+              <DoneMark done={progress.solved[exercise.id] !== undefined} />
+              <span className="min-w-0 flex-1 font-medium">{exercise.title}</span>
+              <span className="flex shrink-0 items-center gap-1.5 text-sm text-muted">
+                <Dumbbell size={14} aria-hidden /> code
+              </span>
+              <span className="w-8 text-right">
+                <LevelTag level={exercise.level} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -163,10 +236,7 @@ function Prerequisites({ slugs }: { slugs: string[] }) {
             entry && (
               <li key={entry.lesson.slug}>
                 <Link to={`/lesson/${entry.lesson.slug}`} className="group flex items-center gap-2 py-1">
-                  <LessonDot
-                    color={moduleColor(entry.module.id)}
-                    done={progress.completed[entry.lesson.slug] !== undefined}
-                  />
+                  <LessonDot color={moduleColor(entry.module.id)} done={progress.completed[entry.lesson.slug] !== undefined} />
                   <span className="link group-hover:decoration-current">
                     {entry.lesson.id} {splitTitle(entry.lesson.title).main}
                   </span>

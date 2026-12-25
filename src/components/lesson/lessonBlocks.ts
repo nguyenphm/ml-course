@@ -1,5 +1,6 @@
 import type { Code, Heading, Root } from 'mdast'
 import { SKIP, visit } from 'unist-util-visit'
+import { attribute } from '../../lib/content/markdown'
 import { slugify } from '../../lib/text'
 import type { QuizQuestion } from './InteractiveQuiz'
 
@@ -9,15 +10,12 @@ import type { QuizQuestion } from './InteractiveQuiz'
   để LessonMarkdown vẽ bằng component tương ứng. Mô tả đầy đủ: docs/content-format.md.
 */
 export type LessonBlock =
-  | { kind: 'code'; code: string; language: string; title?: string; expectedOutput?: string; runnable: boolean }
+  | { kind: 'code'; code: string; language: string; title?: string; expectedOutput?: string; runnable: boolean; stdin?: string }
   | { kind: 'math'; expression: string }
   | { kind: 'visualizer'; id: string }
   | { kind: 'video'; json: string }
   | { kind: 'quiz'; id: string; json: string }
   | { kind: 'solution'; title?: string; markdown: string }
-
-const attribute = (meta: string, name: string): string | undefined =>
-  new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(meta)?.[1]
 
 function toBlock(node: Code, expectedOutput: string | undefined): LessonBlock {
   const meta = node.meta ?? ''
@@ -39,6 +37,8 @@ function toBlock(node: Code, expectedOutput: string | undefined): LessonBlock {
         title,
         expectedOutput,
         runnable: !/(?:^|\s)no-run(?:\s|$)/.test(meta),
+        // Các dòng trả lời cho input() viết liền nhau, ngăn bằng dấu |.
+        stdin: attribute(meta, 'stdin')?.replaceAll('|', '\n'),
       }
   }
 }
@@ -109,19 +109,4 @@ export function parseQuiz(json: string): QuizQuestion[] {
     }
   }
   return questions as QuizQuestion[]
-}
-
-export interface VideoData {
-  title: string
-  source?: string
-  youtubeId?: string
-  searchQuery: string
-}
-
-export function parseVideo(json: string): VideoData {
-  const video: unknown = JSON.parse(json)
-  if (!isObject(video) || typeof video.title !== 'string' || typeof video.searchQuery !== 'string') {
-    throw new Error('Video cần "title" và "searchQuery".')
-  }
-  return video as unknown as VideoData
 }

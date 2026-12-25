@@ -1,15 +1,7 @@
-import { ExternalLink, Play } from 'lucide-react'
+import { Check, ExternalLink, Eye, Play } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
-
-interface VideoEmbedProps {
-  title: string
-  /** Kênh hoặc khóa học, ví dụ "3Blue1Brown". */
-  source?: string
-  /** Chỉ điền ID đã được oEmbed của YouTube xác nhận (xem CLAUDE.md). */
-  youtubeId?: string
-  /** Từ khóa cho link tìm kiếm, dùng khi chưa có ID hoặc khi offline. */
-  searchQuery: string
-}
+import type { VideoData } from '../../lib/content/video'
+import { setWatched, useProgress } from '../../lib/progress'
 
 const subscribeOnline = (notify: () => void) => {
   window.addEventListener('online', notify)
@@ -19,50 +11,97 @@ const subscribeOnline = (notify: () => void) => {
     window.removeEventListener('offline', notify)
   }
 }
+const useOnline = () => useSyncExternalStore(subscribeOnline, () => navigator.onLine)
 
-const searchUrl = (query: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
+export const youtubeUrl = ({ youtubeId, searchQuery }: Pick<VideoData, 'youtubeId' | 'searchQuery'>) =>
+  youtubeId
+    ? `https://www.youtube.com/watch?v=${youtubeId}`
+    : `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery)}`
 
-export function VideoEmbed({ title, source, youtubeId, searchQuery }: VideoEmbedProps) {
-  const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine)
+/** "3Blue1Brown, 9:52, tiếng Anh" */
+export const videoFacts = ({ source, length, lang }: VideoData): string =>
+  [source, length, lang === 'vi' ? 'tiếng Việt' : lang === 'en' ? 'tiếng Anh' : undefined].filter(Boolean).join(', ')
+
+/** Ảnh bìa của video. Ảnh không tải được thì để trống, nút phát vẫn nằm đúng chỗ. */
+export function VideoThumbnail({ youtubeId, className = '' }: { youtubeId: string; className?: string }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return null
+  return (
+    <img
+      src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      className={`absolute inset-0 size-full object-cover ${className}`}
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
+export function VideoPlayer({ youtubeId, title }: { youtubeId: string; title: string }) {
+  return (
+    <iframe
+      className="size-full"
+      src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&hl=vi&cc_load_policy=1&cc_lang_pref=vi`}
+      title={title}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+    />
+  )
+}
+
+export function WatchedButton({ youtubeId, className = '' }: { youtubeId: string; className?: string }) {
+  const watched = useProgress().watched[youtubeId] !== undefined
+  return (
+    <button type="button" className={`btn ${className}`} aria-pressed={watched} onClick={() => setWatched(youtubeId, !watched)}>
+      {watched ? <Check size={15} className="text-good" aria-hidden /> : <Eye size={15} aria-hidden />}
+      {watched ? 'Đã xem' : 'Đánh dấu đã xem'}
+    </button>
+  )
+}
+
+export function VideoEmbed(video: VideoData) {
+  const { title, youtubeId, note } = video
+  const online = useOnline()
   const [playing, setPlaying] = useState(false)
-  const validId = youtubeId !== undefined && /^[\w-]{11}$/.test(youtubeId)
 
   return (
     <figure className="widget overflow-hidden rounded-md border border-line bg-surface font-sans">
-      {validId && online && (
-        <div className="aspect-video">
+      {youtubeId !== undefined && online && (
+        <div className="relative aspect-video bg-raised">
           {playing ? (
-            <iframe
-              className="size-full"
-              src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1`}
-              title={title}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
+            <VideoPlayer youtubeId={youtubeId} title={title} />
           ) : (
-            // Chỉ tải trình phát của YouTube khi người học bấm xem.
+            // Trình phát của YouTube nặng, nên chỉ tải khi người học bấm xem.
             <button
               type="button"
-              className="group flex size-full items-center justify-center bg-raised"
+              className="group absolute inset-0 flex size-full items-center justify-center"
               onClick={() => setPlaying(true)}
               aria-label={`Phát video: ${title}`}
             >
-              <span className="flex size-16 items-center justify-center rounded-full bg-accent text-on-accent transition-transform duration-150 ease-out group-active:scale-95">
+              <VideoThumbnail youtubeId={youtubeId} />
+              <span className="relative flex size-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-lg transition-transform duration-150 ease-out group-active:scale-95 pointer-fine:group-hover:scale-105">
                 <Play size={26} className="ml-1 fill-current" aria-hidden />
               </span>
             </button>
           )}
         </div>
       )}
-      <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm">
-        <span className="min-w-0">
-          <span className="block font-medium">{title}</span>
-          {source && <span className="block text-muted">{source}</span>}
-          {validId && !online && <span className="block text-muted">Bạn đang offline nên chưa phát được video.</span>}
-        </span>
-        <a className="link inline-flex min-h-10 items-center gap-1.5" href={searchUrl(searchQuery)} target="_blank" rel="noreferrer">
-          Tìm trên YouTube <ExternalLink size={14} aria-hidden />
-        </a>
+      <figcaption className="space-y-3 px-4 py-3.5 text-sm">
+        <div>
+          <p className="text-base font-medium">{title}</p>
+          <p className="text-muted">{videoFacts(video)}</p>
+          {note && <p className="mt-1.5">{note}</p>}
+          {youtubeId !== undefined && !online && <p className="mt-1.5 text-muted">Bạn đang offline nên chưa phát được video.</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {youtubeId !== undefined && <WatchedButton youtubeId={youtubeId} />}
+          <a className="link inline-flex min-h-10 items-center gap-1.5" href={youtubeUrl(video)} target="_blank" rel="noreferrer">
+            {youtubeId ? 'Mở trên YouTube' : 'Tìm trên YouTube'} <ExternalLink size={14} aria-hidden />
+          </a>
+        </div>
       </figcaption>
     </figure>
   )

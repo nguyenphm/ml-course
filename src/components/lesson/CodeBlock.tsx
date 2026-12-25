@@ -1,8 +1,13 @@
-import { Check, Copy, Play, Square } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Check, Copy, Pencil, Play, RotateCcw, Square } from 'lucide-react'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { hash, useDraft } from '../../lib/drafts'
 import { highlight } from '../../lib/highlight'
-import { runPython, type RunEvent } from '../../lib/pyodide'
+import { runPython } from '../../lib/python'
 import { ScrollArea } from '../ScrollArea'
+import { CodeEditor } from '../code/CodeEditor'
+import { OutputPanel } from '../code/OutputPanel'
+import { StdinField, needsStdin } from '../code/StdinField'
+import { useRun } from '../code/useRun'
 
 interface CodeBlockProps {
   code: string
@@ -12,17 +17,10 @@ interface CodeBlockProps {
   expectedOutput?: string
   /** Tắt cho code cần gói không có trong Pyodide, ví dụ PyTorch. */
   runnable?: boolean
-}
-
-type Status = 'idle' | 'loading' | Exclude<RunEvent['type'], 'output'>
-
-const STATUS_TEXT: Record<Exclude<Status, 'idle'>, string> = {
-  loading: 'Đang tải Python, lần đầu có thể mất vài chục giây…',
-  running: 'Đang chạy…',
-  done: 'Kết quả chạy trong trình duyệt',
-  'python-error': 'Python báo lỗi',
-  stopped: 'Đã dừng',
-  unavailable: 'Không tải được Python. Kiểm tra kết nối mạng rồi bấm Chạy lại.',
+  /** Dữ liệu điền sẵn cho input(), mỗi dòng một lần gọi. */
+  stdin?: string
+  /** Phạm vi của bản nháp, thường là slug của bài. */
+  scope?: string
 }
 
 const LANGUAGE_NAME: Record<string, string> = {
@@ -32,29 +30,35 @@ const LANGUAGE_NAME: Record<string, string> = {
   yaml: 'YAML',
   sql: 'SQL',
   docker: 'Dockerfile',
+  text: 'Văn bản',
 }
 
-export function CodeBlock({ code, language = 'python', title, expectedOutput, runnable = true }: CodeBlockProps) {
-  const [html, setHtml] = useState<string | null>(null)
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
-  const [status, setStatus] = useState<Status>('idle')
-  const [output, setOutput] = useState('')
-  const stop = useRef<(() => void) | undefined>(undefined)
-
+/** Code đã tô màu, hoặc null trong lúc shiki đang tải. Tải lỗi thì code vẫn đọc và copy được. */
+export function useHighlighted(code: string, language: string): string | null {
+  const [result, setResult] = useState<{ code: string; html: string | null }>()
   useEffect(() => {
     let active = true
-    setHtml(null)
-    // Tô màu là phần thêm: nếu tải lỗi thì code vẫn đọc và copy được.
     highlight(code, language).then(
-      (result) => active && setHtml(result),
+      (html) => active && setResult({ code, html }),
       () => {},
     )
     return () => {
       active = false
     }
   }, [code, language])
+  return result?.code === code ? result.html : null
+}
 
-  useEffect(() => () => stop.current?.(), [])
+export function CodeBlock({ code, language = 'python', title, expectedOutput, runnable = true, stdin = '', scope = 'code' }: CodeBlockProps) {
+  const canRun = runnable && language === 'python'
+  // Bản nháp chỉ dành cho khối chạy được; khối khác luôn hiện đúng nội dung của bài.
+  const [draft, setText, edited] = useDraft(`${scope}:${hash(code)}`, code)
+  const [changed, text] = canRun ? [edited, draft] : [false, code]
+  const [editing, setEditing] = useState<false | true | { x: number; y: number }>(false)
+  const [typed, setTyped] = useState(stdin)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const { status, outputs, busy, start, stop } = useRun()
+  const html = useHighlighted(text, language)
 
   useEffect(() => {
     if (copyState === 'idle') return
@@ -63,73 +67,69 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
   }, [copyState])
 
   const copy = () =>
-    navigator.clipboard.writeText(code).then(
+    navigator.clipboard.writeText(text).then(
       () => setCopyState('copied'),
       () => setCopyState('failed'),
     )
-
-  const run = () => {
-    setOutput('')
-    setStatus('loading')
-    stop.current = runPython(code, (event) => {
-      if (event.type === 'output') setOutput((previous) => previous + event.text)
-      else {
-        if (event.type === 'python-error') setOutput((previous) => previous + event.message)
-        setStatus(event.type)
-      }
-    })
+  const run = () => start((onEvent) => runPython(text, needsStdin(text) ? typed : '', onEvent))
+  /** Bấm chuột vào code là sửa được ngay tại chỗ bấm. Kéo để bôi đen thì vẫn là chọn chữ như thường. */
+  const editHere = (event: MouseEvent) => {
+    if (window.matchMedia('(pointer: fine)').matches && window.getSelection()?.isCollapsed) setEditing({ x: event.clientX, y: event.clientY })
   }
-
-  const canRun = runnable && language === 'python'
-  const busy = status === 'loading' || status === 'running'
-  const showRunPanel = status !== 'idle'
-  const finishedSilently = status === 'done' && output === ''
 
   return (
     <figure className="widget overflow-hidden rounded-md border border-line bg-surface font-sans">
-      <figcaption className="flex min-h-12 items-center gap-1 border-b border-line py-1 pr-1.5 pl-4 text-sm">
-        <span className="min-w-0 flex-1 truncate text-muted">{title ?? LANGUAGE_NAME[language] ?? language}</span>
-        <button type="button" className="btn btn-icon w-auto px-2.5" onClick={copy}>
-          {copyState === 'copied' ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-          <span aria-live="polite" className="max-sm:sr-only">
-            {copyState === 'copied' ? 'Đã copy' : copyState === 'failed' ? 'Không copy được' : 'Copy'}
-          </span>
-        </button>
-        {canRun &&
-          (busy ? (
-            <button type="button" className="btn" onClick={() => stop.current?.()}>
-              <Square size={14} aria-hidden /> Dừng
+      <figcaption className="flex flex-wrap items-center gap-x-1 border-b border-line py-1 pr-1.5 pl-4 text-sm">
+        <span className="min-w-0 flex-1 basis-44 py-1.5 text-muted">
+          {title ?? LANGUAGE_NAME[language] ?? language}
+          {changed && <span className="text-accent"> (bạn đã sửa)</span>}
+        </span>
+        <span className="ml-auto flex items-center gap-1">
+          {changed && (
+            <button type="button" className="btn btn-icon w-auto px-2.5" onClick={() => setText(code)} title="Bỏ các thay đổi, quay về code của bài">
+              <RotateCcw size={15} aria-hidden /> <span className="max-sm:sr-only">Khôi phục</span>
             </button>
-          ) : (
-            <button type="button" className="btn" onClick={run} title="Chạy trong trình duyệt bằng Pyodide">
-              <Play size={14} aria-hidden /> {showRunPanel ? 'Chạy lại' : 'Chạy'}
+          )}
+          <button type="button" className="btn btn-icon w-auto px-2.5" onClick={copy}>
+            {copyState === 'copied' ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+            <span aria-live="polite" className="max-sm:sr-only">
+              {copyState === 'copied' ? 'Đã copy' : copyState === 'failed' ? 'Không copy được' : 'Copy'}
+            </span>
+          </button>
+          {canRun && (
+            <button type="button" className="btn btn-icon w-auto px-2.5" aria-pressed={editing !== false} onClick={() => setEditing(editing === false)}>
+              <Pencil size={15} aria-hidden /> {editing === false ? 'Sửa' : 'Xong'}
             </button>
-          ))}
+          )}
+          {canRun &&
+            (busy ? (
+              <button type="button" className="btn" onClick={stop}>
+                <Square size={14} aria-hidden /> Dừng
+              </button>
+            ) : (
+              <button type="button" className="btn" onClick={run} title="Chạy ngay trong trình duyệt, không cần cài gì">
+                <Play size={14} aria-hidden /> {status === 'idle' ? 'Chạy' : 'Chạy lại'}
+              </button>
+            ))}
+        </span>
       </figcaption>
 
-      <ScrollArea label="Code" className="code overflow-x-auto p-4">
-        {html === null ? (
-          <pre>
-            <code>{code}</code>
-          </pre>
-        ) : (
-          <div dangerouslySetInnerHTML={{ __html: html }} />
-        )}
-      </ScrollArea>
-
-      {showRunPanel && (
-        <div className="border-t border-line">
-          <p
-            aria-live="polite"
-            className={`px-4 pt-3 text-sm ${status === 'python-error' || status === 'unavailable' ? 'text-bad' : 'text-muted'}`}
-          >
-            {finishedSilently ? 'Đã chạy xong, đoạn code này không in gì ra.' : STATUS_TEXT[status]}
-          </p>
-          <ScrollArea label="Kết quả" className="code max-h-96 overflow-auto px-4 pt-2 pb-4">
-            <pre>{output}</pre>
-          </ScrollArea>
-        </div>
+      {editing !== false ? (
+        <CodeEditor value={text} onChange={setText} onRun={run} label={`Sửa code: ${title ?? 'Python'}`} autoFocus={editing} />
+      ) : (
+        <ScrollArea label="Code" className={`code overflow-x-auto p-4 ${canRun ? 'pointer-fine:cursor-text' : ''}`} onClick={canRun ? editHere : undefined}>
+          {html === null ? (
+            <pre>
+              <code>{text}</code>
+            </pre>
+          ) : (
+            <div dangerouslySetInnerHTML={{ __html: html }} />
+          )}
+        </ScrollArea>
       )}
+
+      {canRun && needsStdin(text) && <StdinField value={typed} onChange={setTyped} />}
+      <OutputPanel status={status} outputs={outputs} />
 
       {expectedOutput !== undefined && (
         <details
@@ -139,7 +139,7 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
           className="border-t border-line"
         >
           <summary className="flex min-h-11 items-center gap-2 px-4 text-sm text-muted hover:text-text">
-            <Play size={10} className="chevron fill-current" aria-hidden /> Kết quả mong đợi
+            <Play size={10} className="chevron fill-current" aria-hidden /> Kết quả mong đợi{changed && ' của code gốc'}
           </summary>
           <ScrollArea label="Kết quả mong đợi" className="code overflow-x-auto px-4 pb-4">
             <pre>{expectedOutput}</pre>

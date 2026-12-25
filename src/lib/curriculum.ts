@@ -8,6 +8,10 @@ export interface Lesson {
   estimatedMinutes: number
   prerequisites: string[]
   visualizerId?: string
+  /** Tên chặng trong module. Các bài liền nhau có cùng tên được xếp chung một nhóm. */
+  group?: string
+  /** Bài nhập môn và bài dự án không theo khuôn 6 phần của bài lý thuyết. */
+  kind?: 'intro' | 'project'
   tags: string[]
   concepts: string[]
 }
@@ -27,7 +31,7 @@ export interface LessonEntry {
 }
 
 export const courseTitle: string = raw.title
-export const modules: Module[] = raw.modules
+export const modules = raw.modules as Module[]
 
 export const lessonEntries: LessonEntry[] = modules
   .flatMap((module) => module.lessons.map((lesson) => ({ lesson, module })))
@@ -37,6 +41,22 @@ const bySlug = new Map(lessonEntries.map((entry) => [entry.lesson.slug, entry]))
 
 export const findLesson = (slug: string | undefined): LessonEntry | undefined =>
   slug === undefined ? undefined : bySlug.get(slug)
+
+export interface LessonGroup {
+  title: string | undefined
+  lessons: Lesson[]
+}
+
+/** Các chặng của một module, theo đúng thứ tự bài. */
+export function lessonGroups(module: Module): LessonGroup[] {
+  const groups: LessonGroup[] = []
+  for (const lesson of module.lessons) {
+    const last = groups.at(-1)
+    if (last && last.title === lesson.group) last.lessons.push(lesson)
+    else groups.push({ title: lesson.group, lessons: [lesson] })
+  }
+  return groups
+}
 
 export const totalMinutes = lessonEntries.reduce((sum, { lesson }) => sum + lesson.estimatedMinutes, 0)
 

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
+import { parseVideo } from '../../lib/content/video'
 import { ScrollArea } from '../ScrollArea'
 import { CodeBlock } from './CodeBlock'
 import { CollapsibleSolution } from './CollapsibleSolution'
@@ -11,7 +12,7 @@ import { InteractiveQuiz } from './InteractiveQuiz'
 import { MathBlock } from './MathBlock'
 import { VideoEmbed } from './VideoEmbed'
 import { VisualizerSlot } from './VisualizerSlot'
-import { parseQuiz, parseVideo, remarkLessonBlocks, type LessonBlock } from './lessonBlocks'
+import { parseQuiz, remarkLessonBlocks, type LessonBlock } from './lessonBlocks'
 
 interface LessonMarkdownProps {
   slug: string
@@ -31,7 +32,7 @@ function ContentError({ what, error }: { what: string; error: unknown }) {
 function Block({ slug, block }: { slug: string; block: LessonBlock }) {
   switch (block.kind) {
     case 'code':
-      return <CodeBlock {...block} />
+      return <CodeBlock {...block} scope={slug} />
     case 'math':
       return <MathBlock expression={block.expression} />
     case 'visualizer':

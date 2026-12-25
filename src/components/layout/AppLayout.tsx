@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { setTheme, useTheme } from '../../lib/theme'
 import { Dialog } from '../Dialog'
 import { ErrorBoundary } from '../ErrorBoundary'
+import { isWithin, pages } from './navigation'
 import { ProgressDialog } from './ProgressDialog'
 import { SearchDialog } from './SearchDialog'
 import { Sidebar } from './Sidebar'
@@ -19,6 +20,8 @@ export function AppLayout() {
   const [panel, setPanel] = useState<Panel | null>(null)
   const main = useRef<HTMLElement>(null)
   const lastPath = useRef(pathname)
+  // Lộ trình chỉ nằm cạnh trang chủ và bài học. Các trang luyện tập, notebook… cần cả bề ngang.
+  const reading = pathname === '/' || pathname.startsWith('/lesson/')
 
   // Sự kiện đóng của <dialog> đến trễ, lúc đó có thể một hộp thoại khác đã mở và không được đóng theo.
   const close = (closing: Panel) => setPanel((current) => (current === closing ? null : current))
@@ -65,29 +68,50 @@ export function AppLayout() {
 
       <header className="sticky top-0 z-30 border-b border-line bg-bg pt-[env(safe-area-inset-top)]">
         <div className="flex h-[calc(3.5rem-1px)] items-center gap-1 px-2 sm:px-4">
-          <button type="button" className="btn btn-icon lg:hidden" aria-label="Mở lộ trình khóa học" onClick={() => setPanel('menu')}>
+          <button
+            type="button"
+            className={`btn btn-icon ${reading ? 'lg:hidden' : ''}`}
+            aria-label="Mở lộ trình khóa học"
+            title="Lộ trình khóa học"
+            onClick={() => setPanel('menu')}
+          >
             <Menu size={20} aria-hidden />
           </button>
-          <Link to="/" className="mr-auto flex min-h-10 items-center gap-2.5 rounded-md px-2 font-semibold" translate="no">
+          <Link to="/" className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-md px-2 font-semibold" translate="no">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={24} height={24} />
             <span className="truncate">ML Engineering</span>
           </Link>
 
+          <nav aria-label="Các trang" className="mr-auto ml-2 hidden min-w-0 lg:block">
+            <ul className="flex">
+              <PageTab to="/" label="Bài học" active={reading} />
+              {pages.map((page) => (
+                <PageTab key={page.to} to={page.to} label={page.label} active={isWithin(pathname, page)} />
+              ))}
+            </ul>
+          </nav>
+
           <button
             type="button"
-            className="btn hidden w-72 justify-start font-normal text-muted sm:flex"
+            className="btn ml-auto hidden w-60 justify-start font-normal text-muted sm:flex lg:hidden 2xl:flex"
             aria-keyshortcuts="Control+K Meta+K"
             onClick={() => setPanel('search')}
           >
-            <Search size={16} aria-hidden /> Tìm bài học, khái niệm…
+            <Search size={16} aria-hidden /> Tìm trong khóa học…
             <kbd className="ml-auto font-sans text-xs whitespace-nowrap">{isApple ? '⌘\u00a0K' : 'Ctrl\u00a0K'}</kbd>
           </button>
-          <button type="button" className="btn btn-icon sm:hidden" aria-label="Tìm bài học" onClick={() => setPanel('search')}>
+          <button
+            type="button"
+            className="btn btn-icon ml-auto sm:hidden lg:flex 2xl:hidden"
+            aria-label="Tìm trong khóa học"
+            title={`Tìm trong khóa học (${isApple ? '⌘' : 'Ctrl'} K)`}
+            onClick={() => setPanel('search')}
+          >
             <Search size={20} aria-hidden />
           </button>
           <button
             type="button"
-            className="btn btn-icon sm:ml-2"
+            className="btn btn-icon"
             aria-label="Dữ liệu học tập: xuất hoặc nhập tiến độ"
             title="Xuất hoặc nhập tiến độ"
             onClick={() => setPanel('data')}
@@ -106,10 +130,12 @@ export function AppLayout() {
         </div>
       </header>
 
-      <div className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-r border-line lg:block">
-          <Sidebar />
-        </aside>
+      <div className={reading ? 'lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]' : undefined}>
+        {reading && (
+          <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-r border-line lg:block">
+            <Sidebar />
+          </aside>
+        )}
         <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
           <ErrorBoundary key={pathname} message="Trang này gặp lỗi khi hiển thị. Kiểm tra kết nối mạng rồi tải lại.">
             <Suspense fallback={<p className="p-10 text-center text-sm text-muted">Đang tải…</p>}>
@@ -120,15 +146,30 @@ export function AppLayout() {
       </div>
 
       <Dialog open={panel === 'menu'} onClose={() => close('menu')} label="Lộ trình khóa học" className="drawer border-r border-line bg-bg">
-        <div className="flex justify-end px-2 pt-2">
+        <div className="flex items-center justify-between pt-2 pr-2 pl-6">
+          <p className="font-semibold">Khóa học</p>
           <button type="button" className="btn btn-icon" aria-label="Đóng lộ trình" onClick={() => close('menu')}>
             <X size={20} aria-hidden />
           </button>
         </div>
-        <Sidebar shown={panel === 'menu'} />
+        <Sidebar shown={panel === 'menu'} withPages />
       </Dialog>
       <SearchDialog open={panel === 'search'} onClose={() => close('search')} />
       <ProgressDialog open={panel === 'data'} onClose={() => close('data')} />
     </>
+  )
+}
+
+function PageTab({ to, label, active }: { to: string; label: string; active: boolean }) {
+  return (
+    <li>
+      <Link
+        to={to}
+        aria-current={active ? 'page' : undefined}
+        className={`flex min-h-10 items-center rounded-md px-2.5 text-sm whitespace-nowrap ${active ? 'font-medium text-text' : 'text-muted hover:text-text'}`}
+      >
+        <span className={active ? 'border-b-2 border-accent pt-0.5' : ''}>{label}</span>
+      </Link>
+    </li>
   )
 }

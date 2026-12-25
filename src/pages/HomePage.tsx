@@ -1,10 +1,27 @@
-import { SlidersHorizontal } from 'lucide-react'
+import { Dumbbell, NotebookPen, Play, Sigma, SlidersHorizontal, SquarePen, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import counts from 'virtual:content-counts'
 import { DescentMap } from '../components/home/DescentMap'
 import { LessonDot } from '../components/LessonDot'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { lessonEntries, moduleColor, modules, splitTitle, totalMinutes, type Module } from '../lib/curriculum'
+import { findLesson, lessonEntries, lessonGroups, moduleColor, modules, splitTitle, totalMinutes, type Lesson, type Module } from '../lib/curriculum'
 import { countCompleted, nextLesson, quizScore, useProgress, type Progress } from '../lib/progress'
+
+/** Ba điểm xuất phát, để người đã biết một phần không phải học lại từ đầu. */
+const STARTS = [
+  { slug: 'machine-learning-la-gi', who: 'Mình chưa biết gì', advice: 'Chưa từng lập trình, chưa rõ ML là gì. Đi theo thứ tự từ bài đầu.' },
+  { slug: 'python-cho-ml', who: 'Mình biết Python cơ bản', advice: 'Viết được vòng lặp và hàm. Bỏ qua phần nhập môn lập trình.' },
+  { slug: 'hoi-quy-tuyen-tinh', who: 'Mình vững toán và NumPy', advice: 'Biết đạo hàm, ma trận, xác suất. Vào thẳng các thuật toán.' },
+]
+
+const TOOLS: { to: string; icon: LucideIcon; label: string; detail: string }[] = [
+  { to: '/practice', icon: Dumbbell, label: `${counts.exercises} bài tập code`, detail: 'Chấm tự động ngay trong trình duyệt' },
+  { to: '/practice?loai=toan', icon: SquarePen, label: `${counts.problems} bài tập toán`, detail: 'Có đáp án và lời giải từng bước' },
+  { to: '/notebook', icon: NotebookPen, label: 'Notebook', detail: 'Viết và chạy Python, không cần cài gì' },
+  { to: '/formulas', icon: Sigma, label: `${counts.formulas} công thức`, detail: 'Tra nhanh, kèm ý nghĩa bằng lời' },
+  { to: '/videos', icon: Play, label: `${counts.videos} video`, detail: 'Chọn sẵn cho từng bài, có tiếng Việt' },
+  { to: '/playground', icon: SlidersHorizontal, label: 'Mô phỏng tương tác', detail: 'Kéo, chỉnh và xem thuật toán chạy' },
+]
 
 export function HomePage() {
   useDocumentTitle()
@@ -35,6 +52,51 @@ export function HomePage() {
         <DescentMap progress={progress} next={next} />
       </div>
 
+      {!started && (
+        <section aria-labelledby="bat-dau" className="mt-12">
+          <h2 id="bat-dau" className="text-xl font-semibold">
+            Bắt đầu từ đâu?
+          </h2>
+          <ul className="mt-4 grid gap-3 md:grid-cols-3">
+            {STARTS.map(({ slug, who, advice }) => {
+              const start = findLesson(slug)
+              return (
+                start && (
+                  <li key={slug}>
+                    <Link to={`/lesson/${slug}`} className="flex h-full flex-col rounded-md border border-line px-4 py-3.5 hover:border-control hover:bg-surface">
+                      <span className="font-medium">{who}</span>
+                      <span className="mt-1 mb-3 text-[0.9375rem] text-muted">{advice}</span>
+                      <span className="link mt-auto text-sm">
+                        Bài {start.lesson.id} {splitTitle(start.lesson.title).main}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="cong-cu" className="mt-12">
+        <h2 id="cong-cu" className="text-xl font-semibold">
+          Học bằng cách làm
+        </h2>
+        <ul className="-mx-3 mt-3 grid gap-x-4 sm:grid-cols-2 xl:grid-cols-3">
+          {TOOLS.map(({ to, icon: Icon, label, detail }) => (
+            <li key={to}>
+              <Link to={to} className="flex gap-3 rounded-md px-3 py-2.5 hover:bg-surface">
+                <Icon size={18} className="mt-1 shrink-0 text-accent" aria-hidden />
+                <span>
+                  <span className="block font-medium">{label}</span>
+                  <span className="block text-sm text-muted">{detail}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <div className="mt-14 space-y-14">
         {modules.map((module) => (
           <ModuleSection key={module.id} module={module} progress={progress} />
@@ -61,44 +123,55 @@ function ModuleSection({ module, progress }: { module: Module; progress: Progres
           Đã học {countCompleted(progress, module)}/{module.lessons.length} bài
         </p>
       </div>
-      <ul className="-mx-3">
-        {module.lessons.map((lesson) => {
-          const { main, term } = splitTitle(lesson.title)
-          const score = quizScore(progress, lesson.slug)
-          return (
-            <li key={lesson.slug}>
-              <Link to={`/lesson/${lesson.slug}`} className="flex gap-3 rounded-md px-3 py-3 hover:bg-surface">
-                <span className="flex h-6 items-center">
-                  <LessonDot color={color} done={progress.completed[lesson.slug] !== undefined} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">
-                    {lesson.id} {main}
-                  </span>
-                  {term && (
-                    <span lang="en" className="block text-sm text-muted">
-                      {term}
-                    </span>
-                  )}
-                </span>
-                <span className="shrink-0 text-right text-sm leading-6 text-muted tabular-nums">
-                  {lesson.estimatedMinutes} phút
-                  {score && (
-                    <span className="block">
-                      Quiz {score.best}/{score.total}
-                    </span>
-                  )}
-                  {lesson.visualizerId && (
-                    <span className="flex items-center justify-end gap-1.5">
-                      <SlidersHorizontal size={13} aria-hidden /> Mô phỏng
-                    </span>
-                  )}
-                </span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
+      <div className="space-y-5">
+        {lessonGroups(module).map((group) => (
+          <div key={group.title ?? 'all'}>
+            {group.title && <h3 className="mb-1 text-sm font-medium text-muted">{group.title}</h3>}
+            <ul className="-mx-3">
+              {group.lessons.map((lesson) => (
+                <LessonRow key={lesson.slug} lesson={lesson} color={color} progress={progress} />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </section>
+  )
+}
+
+function LessonRow({ lesson, color, progress }: { lesson: Lesson; color: string; progress: Progress }) {
+  const { main, term } = splitTitle(lesson.title)
+  const score = quizScore(progress, lesson.slug)
+  return (
+    <li>
+      <Link to={`/lesson/${lesson.slug}`} className="flex gap-3 rounded-md px-3 py-3 hover:bg-surface">
+        <span className="flex h-6 items-center">
+          <LessonDot color={color} done={progress.completed[lesson.slug] !== undefined} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">
+            {lesson.id} {main}
+          </span>
+          {term && (
+            <span lang="en" className="block text-sm text-muted">
+              {term}
+            </span>
+          )}
+        </span>
+        <span className="shrink-0 text-right text-sm leading-6 text-muted tabular-nums">
+          {lesson.estimatedMinutes} phút
+          {score && (
+            <span className="block">
+              Quiz {score.best}/{score.total}
+            </span>
+          )}
+          {lesson.visualizerId && (
+            <span className="flex items-center justify-end gap-1.5">
+              <SlidersHorizontal size={13} aria-hidden /> Mô phỏng
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
   )
 }

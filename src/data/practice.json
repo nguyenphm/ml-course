@@ -1,0 +1,17 @@
+{
+  "tracks": [
+    {
+      "id": "python-co-ban",
+      "title": "Python cơ bản",
+      "description": "Tập viết hàm nhỏ với biến, điều kiện, vòng lặp, list, dict và class. Làm hết phần này trước khi sang các phần sau.",
+      "exercises": ["tinh-tien-ca-phe"]
+    },
+    {
+      "id": "thuat-toan",
+      "title": "Thuật toán kiểu LeetCode",
+      "description": "Các dạng bài hay gặp nhất khi phỏng vấn, mỗi bài có link tới bài gần giống trên LeetCode để nộp thử.",
+      "exercises": ["hai-so-co-tong-cho-truoc"]
+    }
+  ],
+  "formulas": ["xac-suat"]
+}

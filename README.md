@@ -99,4 +99,4 @@ Fork sang tài khoản khác thì đổi `REPO` và `SITE_URL` trong `src/lib/si
 
 Cách viết nội dung: [docs/content-format.md](docs/content-format.md). Quy ước chung: [CLAUDE.md](CLAUDE.md). Tiến độ: [PROGRESS.md](PROGRESS.md).
 
-Code Python chạy bằng [Pyodide](https://pyodide.org), chỉ tải từ CDN khi người học bấm Chạy lần đầu.
+Code Python chạy bằng [Pyodide](https://pyodide.org), chỉ tải từ CDN khi người học bấm Chạy hoặc bắt đầu sửa code lần đầu, và trang hiện số MB đã tải.

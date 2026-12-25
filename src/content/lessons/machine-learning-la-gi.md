@@ -46,40 +46,46 @@ Gói lại thành một câu: **machine learning là cách làm ra chương trì
 
 ### Thử ngay một bộ lọc tin rác
 
-Dưới đây là một mô hình thật, học từ đúng 8 tin nhắn. Bấm **Chạy** (lần đầu phải chờ tải Python, khoảng nửa phút). Chưa cần hiểu từng dòng, chỉ cần để ý: không có dòng nào nói "trúng thưởng nghĩa là rác". Máy tự suy ra điều đó.
+Dưới đây là một mô hình thật, học từ đúng 8 tin nhắn. Bấm **Chạy**. Chưa cần hiểu từng dòng, chỉ cần để ý: không có dòng nào nói "trúng thưởng nghĩa là rác". Máy tự suy ra điều đó.
+
+Lần chạy đầu tiên, trình duyệt phải tải Python về, khoảng 6 MB. Mạng nhanh thì mất vài giây, mạng chậm có thể hơn một phút, và trang luôn hiện đã tải tới đâu. Các lần sau thì có sẵn rồi, bấm là chạy.
 
 ```python title="Bộ lọc tin rác học từ 8 ví dụ"
-from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.pipeline import make_pipeline
+from collections import Counter
 
-tin_nhan = [
+tin_rac = [
     "chúc mừng bạn trúng thưởng xe máy nhấn link nhận ngay",
     "vay tiền nhanh không cần thế chấp giải ngân trong ngày",
     "khuyến mãi sốc nhấn link nhận thưởng hôm nay",
     "trúng thưởng điện thoại nạp thẻ để nhận quà",
+]
+tin_thuong = [
     "tối nay ăn cơm nhà không con",
     "mai họp nhóm lúc 9 giờ nhé",
     "con nhớ mang áo mưa chiều nay mưa to",
     "gửi mình bài tập toán hôm qua với",
 ]
-dap_an = ["rác", "rác", "rác", "rác",
-          "thường", "thường", "thường", "thường"]
 
-mo_hinh = make_pipeline(CountVectorizer(), MultinomialNB())
-mo_hinh.fit(tin_nhan, dap_an)      # máy học từ 8 ví dụ ở trên
+# Máy học: đếm xem mỗi từ xuất hiện bao nhiêu lần trong từng loại tin
+lan_rac = Counter(" ".join(tin_rac).split())
+lan_thuong = Counter(" ".join(tin_thuong).split())
 
+# Dùng: từ nào hay nằm trong tin rác thì cộng điểm, ngược lại thì trừ
 tin_moi = ["nhấn link nhận quà", "tối nay họp nhóm không"]
-for tin, ket_qua in zip(tin_moi, mo_hinh.predict(tin_moi)):
-    print(f"{tin}  ->  {ket_qua}")
+for tin in tin_moi:
+    diem = sum(lan_rac[tu] - lan_thuong[tu] for tu in tin.split())
+    ket_qua = "rác" if diem > 0 else "thường"
+    print(f"{tin}  ->  {ket_qua} ({diem:+d} điểm)")
 ```
 
 ```output
-nhấn link nhận quà  ->  rác
-tối nay họp nhóm không  ->  thường
+nhấn link nhận quà  ->  rác (+8 điểm)
+tối nay họp nhóm không  ->  thường (-4 điểm)
 ```
 
-Hai tin mới không có trong 8 ví dụ, vậy mà máy vẫn trả lời được. Giờ bấm **Sửa**, thay hai câu trong `tin_moi` bằng câu của bạn rồi chạy lại. Bạn sẽ sớm tìm ra câu làm nó đoán sai. Điều đó bình thường: 8 ví dụ thì học được bao nhiêu.
+Hai tin mới không có trong 8 ví dụ, vậy mà máy vẫn trả lời được. Nó làm được nhờ hai bảng đếm rút ra từ ví dụ: chữ "nhận" gặp ba lần trong tin rác và không lần nào trong tin thường, nên được cộng 3 điểm. Đổi 8 ví dụ thì bảng đếm đổi theo, câu trả lời cũng đổi, dù bạn không sửa quy tắc nào.
+
+Giờ bấm **Sửa**, thay hai câu trong `tin_moi` bằng câu của bạn rồi chạy lại. Bạn sẽ sớm tìm ra câu làm nó đoán sai. Điều đó bình thường: 8 ví dụ thì học được bao nhiêu.
 
 ## Bên trong chữ "học" có gì?
 

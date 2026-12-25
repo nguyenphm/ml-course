@@ -16,7 +16,7 @@ Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên Git
 | Toán | `katex` | Xem quy chuẩn KaTeX bên dưới |
 | Tô màu code | `shiki` | Đóng gói sẵn 6 ngôn ngữ trong `src/lib/highlight.ts`, tải khi có khối code đầu tiên |
 | Soạn code | CodeMirror 6 | Tải khi mở khung soạn code đầu tiên; trong lúc chờ dùng ô nhập chữ thường |
-| Chạy Python | Pyodide | Chạy trong Web Worker, chỉ tải khi người học bấm Chạy lần đầu; offline thì hiện `expectedOutput`. Bài tập được chấm bằng `src/lib/python/harness.py`, script kiểm tra dùng chung file này |
+| Chạy Python | Pyodide | Chạy trong Web Worker, chỉ tải khi người học bấm Chạy hoặc bắt đầu sửa code lần đầu, có hiện số MB đã tải; offline thì hiện `expectedOutput`. Bài tập được chấm bằng `src/lib/python/harness.py`, script kiểm tra dùng chung file này |
 | Lưu trữ | `localStorage` | Theme, tiến độ, điểm quiz, câu cần ôn, bài làm, notebook, ghi chú; có Export/Import JSON |
 | Deploy | GitHub Actions, `.github/workflows/deploy.yml` | Đặt `VITE_BASE_PATH=/<tên-repo>/` khi build |
 

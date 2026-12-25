@@ -219,7 +219,7 @@ Giải thích cách làm.
 | `inplace=True` | So tham số đầu tiên sau khi gọi, cho bài sửa thẳng vào list |
 | `kwargs={…}` | Tham số gọi theo tên |
 | `label="…"` | Tên của test, thay cho dòng gọi hàm |
-| `hidden=True` | Không bao giờ được lấy làm ví dụ của đề. Đạt thì danh sách chỉ ghi “test ẩn”; trượt thì hiện đủ dữ liệu, để người học biết mình sai ở đâu |
+| `hidden=True` | Khi đạt, danh sách test chỉ ghi “test ẩn”. Khi trượt thì vẫn hiện đủ dữ liệu, để người học biết mình sai ở đâu |
 
 ## Bộ đề toán
 

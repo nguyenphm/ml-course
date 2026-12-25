@@ -1,13 +1,14 @@
 import { Lightbulb } from 'lucide-react'
 import { explainError } from '../../lib/python/errorHelp'
 import type { CellOutput } from '../../lib/python/output'
-import type { TableData } from '../../lib/python/protocol'
+import type { DownloadProgress, TableData } from '../../lib/python/protocol'
 import { ScrollArea } from '../ScrollArea'
+import { DownloadBar, LOADING_TEXT } from './DownloadBar'
 import type { RunStatus } from './useRun'
 
 const STATUS_TEXT: Record<Exclude<RunStatus, 'idle'>, string> = {
   queued: 'Đang chờ khối khác chạy xong…',
-  loading: 'Đang tải Python, lần đầu có thể mất vài chục giây…',
+  loading: LOADING_TEXT,
   running: 'Đang chạy…',
   done: 'Kết quả',
   'python-error': 'Python báo lỗi',
@@ -16,8 +17,14 @@ const STATUS_TEXT: Record<Exclude<RunStatus, 'idle'>, string> = {
   unavailable: 'Không tải được Python hoặc gói cần thiết. Kiểm tra kết nối mạng rồi bấm Chạy lại.',
 }
 
+interface OutputPanelProps {
+  status: RunStatus
+  progress?: DownloadProgress
+  outputs: readonly CellOutput[]
+}
+
 /** Dòng trạng thái và mọi kết quả của một lần chạy: chữ, bảng, hình, lỗi kèm lời giải thích. */
-export function OutputPanel({ status, outputs }: { status: RunStatus; outputs: readonly CellOutput[] }) {
+export function OutputPanel({ status, progress, outputs }: OutputPanelProps) {
   if (status === 'idle' && outputs.length === 0) return null
   const failed = status === 'python-error' || status === 'unavailable' || status === 'timeout'
   const silent = status === 'done' && outputs.length === 0
@@ -28,6 +35,7 @@ export function OutputPanel({ status, outputs }: { status: RunStatus; outputs: r
           {silent ? 'Đã chạy xong, đoạn code này không in gì ra.' : STATUS_TEXT[status]}
         </p>
       )}
+      {status === 'loading' && progress && <DownloadBar {...progress} />}
       <div className="space-y-3 pt-2 pb-4">
         {outputs.map((output, index) => (
           <Output key={index} output={output} />

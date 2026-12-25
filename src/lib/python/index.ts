@@ -1,7 +1,7 @@
-import type { JobRequest, JudgeResult } from './protocol'
+import type { DownloadProgress, JobRequest, JudgeResult } from './protocol'
 import { PythonRunner, type RunEvent, type WorkerLike } from './runner'
 
-export type { CaseResult, JudgeResult, PythonError, TableData } from './protocol'
+export type { CaseResult, DownloadProgress, JudgeResult, PythonError, TableData } from './protocol'
 export type { RunEvent } from './runner'
 
 const createWorker = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }) as WorkerLike
@@ -26,7 +26,16 @@ function submit(runner: PythonRunner, request: JobRequest, onEvent: (event: RunE
   return runner.submit(request, onEvent, timeout)
 }
 
-/** Chạy một đoạn Python độc lập; Pyodide chỉ được tải ở lần gọi đầu tiên. Trả về hàm dừng. */
+/**
+ * Tải sẵn Python lúc người học bắt đầu gõ code, vì gần như chắc chắn họ sắp bấm chạy. Người chỉ đọc bài thì không tải gì.
+ * Hỏng cũng không sao: lần bấm chạy sẽ tự tải lại và báo lỗi nếu cần.
+ */
+export function warmUp(code: string) {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } }
+  if (navigator.onLine && !connection?.saveData) lessons.submit({ type: 'warm-up', code }, () => {})
+}
+
+/** Chạy một đoạn Python độc lập; Pyodide chỉ được tải khi có code cần chạy. Trả về hàm dừng. */
 export const runPython = (code: string, stdin: string, onEvent: (event: RunEvent) => void, prelude = ''): (() => void) =>
   submit(lessons, { type: 'run', code, stdin, prelude }, onEvent)
 
@@ -39,6 +48,7 @@ export function judge(
   code: string,
   tests: string,
   onStatus: (status: 'queued' | 'loading' | 'running') => void,
+  onProgress: (progress: DownloadProgress) => void,
   onOutcome: (outcome: JudgeOutcome) => void,
 ): () => void {
   return submit(
@@ -46,6 +56,7 @@ export function judge(
     { type: 'judge', code, tests },
     (event) => {
       if (event.type === 'queued' || event.type === 'loading' || event.type === 'running') onStatus(event.type)
+      else if (event.type === 'progress') onProgress(event)
       else if (event.type === 'judged') onOutcome({ type: 'result', result: event.result })
       else if (event.type === 'unavailable' || event.type === 'timeout' || event.type === 'stopped') onOutcome({ type: event.type })
     },

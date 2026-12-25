@@ -1,8 +1,8 @@
 import { Check, Copy, Pencil, Play, RotateCcw, Square } from 'lucide-react'
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { getDraft, hash, useDraft } from '../../lib/drafts'
 import { highlight } from '../../lib/highlight'
-import { runPython } from '../../lib/python'
+import { runPython, warmUp } from '../../lib/python'
 import { ScrollArea } from '../ScrollArea'
 import { CodeEditor } from '../code/CodeEditor'
 import { OutputPanel } from '../code/OutputPanel'
@@ -60,7 +60,8 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
   const [editing, setEditing] = useState<false | true | { x: number; y: number }>(false)
   const [typed, setTyped] = useState(stdin)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
-  const { status, outputs, busy, start, stop } = useRun()
+  const { status, progress, outputs, busy, start, stop } = useRun()
+  const warmed = useRef(false)
   const html = useHighlighted(text, language)
 
   useEffect(() => {
@@ -74,10 +75,14 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
       () => setCopyState('copied'),
       () => setCopyState('failed'),
     )
-  const run = () => {
-    // Người học đã sửa khối phía trên thì khối này chạy tiếp từ bản đã sửa.
-    const above = prelude.map((original) => getDraft(draftKey(original)) ?? original).join('\n\n')
-    start((onEvent) => runPython(text, needsStdin(text) ? typed : '', onEvent, above))
+  // Người học đã sửa khối phía trên thì khối này chạy tiếp từ bản đã sửa.
+  const above = () => prelude.map((original) => getDraft(draftKey(original)) ?? original).join('\n\n')
+  const run = () => start((onEvent) => runPython(text, needsStdin(text) ? typed : '', onEvent, above()))
+  const edit = (next: string) => {
+    setText(next)
+    if (warmed.current) return
+    warmed.current = true
+    warmUp(`${above()}\n${next}`)
   }
   /** Bấm chuột vào code là sửa được ngay tại chỗ bấm. Kéo để bôi đen thì vẫn là chọn chữ như thường. */
   const editHere = (event: MouseEvent) => {
@@ -123,7 +128,7 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
       </figcaption>
 
       {editing !== false ? (
-        <CodeEditor value={text} onChange={setText} onRun={run} label={`Sửa code: ${title ?? 'Python'}`} autoFocus={editing} />
+        <CodeEditor value={text} onChange={edit} onRun={run} label={`Sửa code: ${title ?? 'Python'}`} autoFocus={editing} />
       ) : (
         <ScrollArea label="Code" className={`code overflow-x-auto p-4 ${canRun ? 'pointer-fine:cursor-text' : ''}`} onClick={canRun ? editHere : undefined}>
           {html === null ? (
@@ -137,7 +142,7 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
       )}
 
       {canRun && needsStdin(text) && <StdinField value={typed} onChange={setTyped} />}
-      <OutputPanel status={status} outputs={outputs} />
+      <OutputPanel status={status} progress={progress} outputs={outputs} />
 
       {expectedOutput !== undefined && (
         <details

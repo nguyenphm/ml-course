@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { afterEach, test } from 'node:test'
+import { afterEach, mock, test } from 'node:test'
 import { explainError } from './errorHelp.ts'
 import type { WorkerRequest, WorkerResponse } from './protocol.ts'
 import { PythonRunner, type RunEvent, type WorkerLike } from './runner.ts'
@@ -91,6 +91,37 @@ test('quá thời gian tính từ lúc code bắt đầu chạy', async () => {
   await new Promise((done) => setTimeout(done, 40))
   assert.deepEqual(a.events, ['running', 'timeout'])
   assert.ok(workers[0]!.terminated)
+})
+
+test('mạng chậm mà vẫn còn nhận dữ liệu thì không bị coi là treo', () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    const { workers, run } = setup()
+    const a = run('import sklearn')
+    for (let loaded = 1; loaded <= 5; loaded++) {
+      mock.timers.tick(100_000)
+      workers[0]!.reply({ id: 0, type: 'progress', loaded, total: 5 })
+    }
+    assert.deepEqual(new Set(a.events), new Set(['progress']))
+    mock.timers.tick(180_000)
+    assert.equal(a.events.at(-1), 'unavailable')
+    assert.ok(workers[0]!.terminated)
+  } finally {
+    mock.timers.reset()
+  }
+})
+
+test('bấm chạy trong lúc đang tải sẵn: thấy tiến độ tải, rồi chạy ngay khi tải xong', () => {
+  const { runner, workers, run } = setup()
+  runner.submit({ type: 'warm-up', code: 'import numpy' }, () => {})
+  const a = run('a')
+  workers[0]!.reply({ id: 0, type: 'progress', loaded: 1, total: 2 })
+  assert.deepEqual(a.events, ['loading', 'progress'])
+  workers[0]!.reply({ id: 0, type: 'done' })
+  workers[0]!.reply({ id: 1, type: 'running' })
+  workers[0]!.reply({ id: 1, type: 'done' })
+  assert.deepEqual(a.events, ['loading', 'progress', 'running', 'done'])
+  assert.equal(workers.length, 1)
 })
 
 test('lỗi tải Python thì bỏ worker, lần sau dùng worker mới', () => {

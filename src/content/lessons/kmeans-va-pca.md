@@ -1,30 +1,42 @@
 ## Trực giác
 
-Một chuỗi cửa hàng có 50.000 khách và muốn gửi ưu đãi khác nhau cho từng kiểu khách. Không ai gán nhãn sẵn "khách săn khuyến mãi" hay "khách mua sỉ". Bạn chỉ có một bảng: số lần mua, giá trị đơn, tỉ lệ mua hàng giảm giá, và hàng trăm cột khác.
+Bạn quản lý một chuỗi cửa hàng có 50.000 khách và muốn gửi ưu đãi khác nhau cho từng kiểu khách. Nhưng không ai ghi sẵn "đây là khách săn khuyến mãi", "đây là khách mua sỉ". Bạn chỉ có một bảng: số lần mua, giá trị đơn, tỉ lệ mua hàng giảm giá, và hàng trăm cột khác.
 
-Đây là **unsupervised learning** (học không giám sát): có $\mathbf{X}$ nhưng không có $\mathbf{y}$. Bài này học hai câu hỏi thường gặp nhất và công cụ cơ bản nhất cho mỗi câu:
+Từ đầu Module 2, dữ liệu nào cũng có cột đáp án. Lần này thì không. Kiểu học này gọi là **unsupervised learning** (học không giám sát): chỉ có $\mathbf{X}$, không có $\mathbf{y}$. Bài này học hai câu hỏi hay gặp nhất:
 
-1. **Những ai giống nhau?** Hãy tưởng tượng phải đặt 5 trạm giao hàng cho một thành phố. Đặt thử 5 trạm, mỗi khách chọn trạm gần nhất, rồi dời từng trạm về giữa các khách của nó, và lặp lại. Đó đúng là thuật toán **K-Means**.
-2. **Có thể mô tả gọn hơn không?** Chiều cao tính bằng cm và chiều cao tính bằng inch là hai cột nhưng chỉ có một thông tin. Trong 200 cột thật cũng có rất nhiều sự lặp lại như thế, chỉ là khó thấy hơn. **PCA** (Principal Component Analysis, phân tích thành phần chính) tìm một số ít trục mới giữ được nhiều thông tin nhất, giống như chọn góc chụp để bức ảnh phẳng vẫn cho thấy rõ nhất hình dạng của vật thể.
+1. **Những ai giống nhau?** Hình dung bạn phải đặt 5 kho giao hàng trong thành phố. Đặt đại 5 kho. Mỗi khách chọn kho gần nhất. Dời từng kho về giữa đám khách của nó. Lặp lại tới khi không kho nào phải dời nữa. Xong, bạn vừa chạy **K-Means**.
+2. **Có thể tả gọn hơn không?** Chiều cao tính bằng cm và chiều cao tính bằng inch là hai cột nhưng chỉ có một thông tin. Trong 200 cột thật cũng đầy sự lặp lại như thế, chỉ là khó thấy hơn. **PCA** tìm một số ít cột mới giữ được nhiều thông tin nhất. Nó giống như chọn góc chụp: chụp cái ghế từ trên xuống thì chỉ thấy hình vuông, chụp chéo thì ai cũng nhận ra cái ghế.
 
-Khó khăn chung là không có đáp án để chấm điểm. K-Means luôn trả về đúng $K$ nhóm, kể cả khi dữ liệu không có nhóm nào. Vì vậy phần quan trọng không kém thuật toán là biết khi nào **không** nên tin nó.
+Cái khó chung là không có đáp án để chấm. K-Means luôn trả về đủ số nhóm bạn yêu cầu, kể cả khi dữ liệu chẳng có nhóm nào. Vì vậy, biết khi nào *không* nên tin nó cũng quan trọng như biết cách chạy nó.
+
+```video
+{
+  "title": "Machine Learning Cơ Bản: K-Means Clustering trong 10 PHÚT",
+  "source": "Học Lập Trình cùng Phát",
+  "youtubeId": "7cg9HYKYO1A",
+  "searchQuery": "Học Lập Trình cùng Phát Machine Learning Cơ Bản: K-Means Clustering trong 10 PHÚT",
+  "length": "9:32",
+  "lang": "vi",
+  "note": "K-Means trong 10 phút tiếng Việt, xem xong đọc phần toán rất nhẹ."
+}
+```
 
 ## Nền tảng toán học
 
-### Mục tiêu của K-Means
+### K-Means muốn làm nhỏ cái gì?
 
-Chia $n$ điểm thành $K$ cụm sao cho mỗi điểm gần tâm cụm của nó:
+Tổng bình phương khoảng cách từ mỗi điểm tới tâm nhóm của nó:
 
 $$
 J(\mathbf{c}, \mathbf{M}) = \sum_{i=1}^{n} \lVert \mathbf{x}_i - \boldsymbol{\mu}_{c_i} \rVert_2^2
 \tag{1}
 $$
 
-- $\mathbf{x}_i$: $(d)$, điểm thứ $i$. $\mathbf{M}$: $(K \times d)$, hàng $k$ là tâm $\boldsymbol{\mu}_k$ (**centroid**).
-- $\mathbf{c}$: $(n)$, với $c_i \in \{1, \dots, K\}$ là cụm của điểm $i$.
-- $J$: vô hướng, gọi là **inertia** hay tổng bình phương trong cụm.
+- $\mathbf{x}_i$: $(d)$, điểm thứ $i$. $\mathbf{c}$: $(n)$, với $c_i$ là số của nhóm mà điểm $i$ thuộc về.
+- $\boldsymbol{\mu}_k$ (đọc "muy"): $(d)$, tâm của nhóm $k$, còn gọi là **centroid**. Xếp $K$ tâm thành hàng ta được $\mathbf{M}$: $(K \times d)$.
+- $J$: một con số, scikit-learn gọi là **inertia**. Càng nhỏ thì các nhóm càng gọn.
 
-Tìm cực tiểu toàn cục của $J$ là bài toán NP-khó. **Thuật toán Lloyd** đi tới một cực tiểu địa phương bằng cách luân phiên hai bước:
+Tìm cách chia tốt nhất trong mọi cách là quá lâu. **Thuật toán Lloyd** đi tới một lời giải khá tốt bằng cách lặp hai bước:
 
 $$
 \text{(a)}\quad c_i \leftarrow \operatorname*{arg\,min}_{k}\, \lVert \mathbf{x}_i - \boldsymbol{\mu}_k \rVert_2^2,
@@ -33,57 +45,73 @@ $$
 \tag{2}
 $$
 
-- $S_k$: tập các điểm đang thuộc cụm $k$, $\lvert S_k \rvert$ là số phần tử.
+- (a) khách chọn kho gần nhất. $\operatorname*{arg\,min}_k$ là "$k$ nào cho giá trị nhỏ nhất".
+- (b) kho dời về trung bình các khách của nó. $S_k$ là tập các điểm thuộc nhóm $k$, $\lvert S_k \rvert$ là số điểm.
 
-Vì sao nó luôn dừng? Bước (a) chọn tâm gần nhất cho từng điểm nên $J$ không tăng. Bước (b) dời tâm về trung bình, mà trung bình chính là điểm có tổng bình phương khoảng cách nhỏ nhất (cùng lý do MLE của Gauss là trung bình, xem [bài 1.5](/lesson/uoc-luong-mle-va-map)), nên $J$ cũng không tăng. Số cách chia $n$ điểm là hữu hạn, nên quá trình phải kết thúc. Mỗi vòng tốn $O(nKd)$.
+Làm thử với sáu khách trên một con đường, ở vị trí 1, 2, 3, 10, 11, 12, và hai kho đặt rất dở ở 1 và 2:
 
-Ví dụ một chiều với các điểm 1, 2, 3, 10, 11, 12 và $K = 2$, bắt đầu từ hai tâm tệ là 1 và 2:
+| Vòng | Nhóm một | Nhóm hai | Hai kho dời về |
+|---|---|---|---|
+| 1 | 1 | 2, 3, 10, 11, 12 | 1 và 7,6 |
+| 2 | 1, 2, 3 | 10, 11, 12 | 2 và 11 |
+| 3 | không đổi | không đổi | dừng, $J = 2 + 2 = 4$ |
 
-1. Gán: $\{1\}$ và $\{2, 3, 10, 11, 12\}$. Dời tâm: 1 và 7,6.
-2. Gán lại (điểm giữa hai tâm là 4,3): $\{1, 2, 3\}$ và $\{10, 11, 12\}$. Dời tâm: 2 và 11.
-3. Không điểm nào đổi cụm nên dừng, với $J = 2 + 2 = 4$.
+Vì sao luôn dừng? Bước (a) chỉ làm $J$ giảm hoặc giữ nguyên. Bước (b) cũng vậy, vì trung bình chính là điểm có tổng bình phương khoảng cách nhỏ nhất, như đã thấy ở [bài MLE](/lesson/uoc-luong-mle-va-map). Số cách chia nhóm là hữu hạn, nên không thể giảm mãi.
 
-### Khởi tạo: K-Means++
+### Đặt kho ban đầu ở đâu?
 
-Lloyd chỉ tới cực tiểu địa phương, nên điểm bắt đầu quyết định kết quả. Nếu hai tâm rơi vào cùng một cụm thật, chúng thường mắc kẹt ở đó. **K-Means++** rải các tâm ra xa nhau: chọn tâm đầu ngẫu nhiên, rồi chọn mỗi tâm tiếp theo trong số các điểm dữ liệu với xác suất
+Lời giải phụ thuộc chỗ bắt đầu. Nếu hai kho cùng rơi vào một khu, chúng thường chia đôi khu đó và để một kho khác gánh hai khu. **K-Means++** rải kho ra xa nhau: kho đầu chọn bừa, mỗi kho sau chọn trong các điểm dữ liệu với xác suất
 
 $$
 P(\mathbf{x}_i) = \frac{D_i^2}{\sum_{j=1}^{n} D_j^2}
 \tag{3}
 $$
 
-- $D_i$: khoảng cách từ $\mathbf{x}_i$ tới tâm gần nhất đã chọn, vô hướng.
+- $D_i$: khoảng cách từ $\mathbf{x}_i$ tới kho gần nhất đã đặt, một con số.
 
-Điểm càng xa các tâm hiện có càng dễ được chọn, nhưng vẫn ngẫu nhiên để không luôn chộp lấy outlier. Ngoài ra nên chạy vài lần với seed khác nhau và giữ lần có $J$ nhỏ nhất.
+Càng xa các kho hiện có thì càng dễ được chọn. Vẫn có chút ngẫu nhiên để không phải lúc nào cũng chộp lấy một điểm lạc loài. Ngoài ra, hãy chạy vài lần rồi giữ lần có $J$ nhỏ nhất.
 
-### Chọn số cụm
+### Bao nhiêu nhóm là vừa?
 
-$J$ luôn giảm khi $K$ tăng, và bằng 0 khi $K = n$, nên không thể chọn $K$ bằng cách cực tiểu hóa $J$. Hai cách thường dùng:
+Không thể chọn $K$ bằng cách làm $J$ nhỏ nhất, vì mỗi khách một kho thì $J = 0$. Hai cách hay dùng:
 
-- **Elbow:** vẽ $J$ theo $K$, tìm chỗ đường cong chuyển từ dốc sang thoải. Nhanh nhưng thường mơ hồ.
-- **Silhouette score:** với mỗi điểm $i$, so độ gần với cụm của mình và với cụm lân cận:
+- **Elbow** (khuỷu tay): vẽ $J$ theo $K$, tìm chỗ đường cong đang dốc bỗng thoải ra. Nhanh, nhưng thường khó nhìn.
+- **Silhouette**: hỏi từng điểm "bạn gần nhóm mình hơn nhóm hàng xóm bao nhiêu?":
 
 $$
-s_i = \frac{b_i - a_i}{\max(a_i, b_i)} \in [-1, 1]
+s_i = \frac{b_i - a_i}{\max(a_i, b_i)}
 \tag{4}
 $$
 
-- $a_i$: khoảng cách trung bình từ điểm $i$ tới các điểm khác cùng cụm. $b_i$: khoảng cách trung bình tới các điểm của cụm gần nhất trong những cụm còn lại. Cả hai là vô hướng.
-
-Gần 1 là nằm gọn trong cụm, gần 0 là nằm ở ranh giới, âm là có lẽ đã vào nhầm cụm. Điểm silhouette của cả cách chia là trung bình các $s_i$.
+- $a_i$: khoảng cách trung bình từ điểm $i$ tới các bạn cùng nhóm. $b_i$: tới nhóm hàng xóm gần nhất. Mỗi cái là một con số.
+- $s_i$ nằm từ $-1$ tới 1. Gần 1 là nằm gọn trong nhóm, gần 0 là đứng ở ranh giới, âm là có lẽ vào nhầm nhóm.
 
 ### PCA: tìm hướng trải rộng nhất
 
-Trước hết trừ trung bình từng cột để được $\mathbf{X}_c$: $(n \times d)$. **Ma trận hiệp phương sai** (covariance matrix) là
+```video
+{
+  "title": "PCA là gì? Hiểu nhanh Principal Component Analysis",
+  "source": "Gà AI",
+  "youtubeId": "gtp6u8xjEls",
+  "searchQuery": "Gà AI PCA là gì Hiểu nhanh Principal Component Analysis",
+  "length": "10:13",
+  "lang": "vi",
+  "note": "PCA giải thích nhanh trong 10 phút."
+}
+```
+
+Ý tưởng: hướng nào dữ liệu trải rộng thì hướng đó nói được nhiều. Hướng nào mọi điểm gần như bằng nhau thì bỏ đi cũng chẳng mất gì. "Trải rộng" đo bằng phương sai.
+
+Trước hết trừ trung bình của từng cột để đám mây điểm nằm quanh gốc tọa độ, được $\mathbf{X}_c$: $(n \times d)$. Rồi tính **ma trận hiệp phương sai** (covariance matrix):
 
 $$
 \mathbf{C} = \frac{1}{n - 1}\,\mathbf{X}_c^\top \mathbf{X}_c
 \tag{5}
 $$
 
-- $\mathbf{C}$: $(d \times d)$, đối xứng. $C_{jj}$ là phương sai của cột $j$, $C_{jk}$ đo cột $j$ và cột $k$ biến thiên cùng nhau tới đâu.
+- $\mathbf{C}$: $(d \times d)$, đối xứng. Ô trên đường chéo là phương sai của từng cột. Ô $(j, k)$ cho biết cột $j$ và cột $k$ tăng giảm cùng nhau tới đâu.
 
-Chiếu dữ liệu lên hướng đơn vị $\mathbf{u}$: $(d)$ được $n$ con số $\mathbf{X}_c\mathbf{u}$, có phương sai $\mathbf{u}^\top\mathbf{C}\mathbf{u}$. PCA tìm hướng có phương sai lớn nhất, với ràng buộc $\lVert \mathbf{u} \rVert_2 = 1$. Dùng nhân tử Lagrange $\lambda$:
+Lấy một hướng $\mathbf{u}$: $(d)$, dài đúng 1. Chiếu dữ liệu lên hướng đó thì phương sai là $\mathbf{u}^\top\mathbf{C}\mathbf{u}$. Ta muốn số này lớn nhất mà vẫn giữ $\mathbf{u}$ dài 1. Đây đúng là kiểu bài "lớn nhất có điều kiện" của [bài Lagrange](/lesson/ham-loi-va-lagrange). Đạo hàm của $\mathbf{u}^\top\mathbf{C}\mathbf{u}$ là $2\mathbf{C}\mathbf{u}$ (có trong bảng ở [bài gradient](/lesson/dao-ham-gradient-chain-rule)), nên:
 
 $$
 \begin{aligned}
@@ -95,29 +123,32 @@ $$
 \tag{6}
 $$
 
-Hướng cần tìm là **eigenvector** của $\mathbf{C}$, đã học ở [bài 1.2](/lesson/bien-doi-tuyen-tinh-va-eigenvector). Phương sai theo hướng đó bằng $\mathbf{u}^\top\mathbf{C}\mathbf{u} = \lambda$, đúng bằng eigenvalue, nên ta chọn eigenvalue lớn nhất. Vì $\mathbf{C}$ đối xứng, các eigenvector vuông góc với nhau, và thành phần thứ hai, thứ ba là các eigenvector tiếp theo.
+- $\lambda$: nhân tử Lagrange, một con số.
 
-### Nén, khôi phục và explained variance
+Nhìn quen không? Đó là định nghĩa **vector riêng** ở [bài biến đổi tuyến tính](/lesson/bien-doi-tuyen-tinh-va-eigenvector). Phương sai theo hướng đó đúng bằng trị riêng: $\mathbf{u}^\top\mathbf{C}\mathbf{u} = \lambda\,\mathbf{u}^\top\mathbf{u} = \lambda$. Vậy chỉ cần lấy vector riêng có trị riêng lớn nhất. Đó là **thành phần chính thứ nhất**. Thành phần thứ hai là vector riêng kế tiếp, và nó vuông góc với hướng đầu vì $\mathbf{C}$ đối xứng.
 
-Ghép $k$ eigenvector đầu thành $\mathbf{V}_k$: $(d \times k)$. Khi đó
+### Nén, rồi khôi phục
+
+Ghép $k$ vector riêng đầu tiên thành $\mathbf{V}_k$: $(d \times k)$. Khi đó:
 
 $$
 \mathbf{Z} = \mathbf{X}_c\mathbf{V}_k,
 \qquad
 \hat{\mathbf{X}} = \mathbf{Z}\mathbf{V}_k^\top + \bar{\mathbf{x}}^\top,
 \qquad
-\text{EVR}_j = \frac{\lambda_j}{\sum_{m=1}^{d}\lambda_m}
+\mathrm{EVR}_j = \frac{\lambda_j}{\sum_{m=1}^{d}\lambda_m}
 \tag{7}
 $$
 
-- $\mathbf{Z}$: $(n \times k)$, dữ liệu đã nén. $\hat{\mathbf{X}}$: $(n \times d)$, bản khôi phục. $\bar{\mathbf{x}}$: $(d)$, trung bình các cột.
-- $\lambda_j$: eigenvalue thứ $j$, xếp giảm dần. $\text{EVR}_j$: **explained variance ratio**, tỉ lệ phương sai mà thành phần $j$ giữ được.
+- $\mathbf{Z}$: $(n \times k)$, dữ liệu đã nén. $\hat{\mathbf{X}}$: $(n \times d)$, bản khôi phục.
+- $\bar{\mathbf{x}}$: $(d)$, trung bình các cột, cộng trở lại vào mọi hàng.
+- $\mathrm{EVR}_j$ (**explained variance ratio**): thành phần $j$ giữ được bao nhiêu phần của tổng phương sai.
 
-Phần bị mất cũng có công thức: trung bình bình phương khoảng cách khôi phục, tính với mẫu số $n - 1$, đúng bằng tổng các eigenvalue bị bỏ. Giữ phương sai lớn nhất và khôi phục chính xác nhất là cùng một bài toán.
+Phần bị mất khi khôi phục đúng bằng tổng các trị riêng bị bỏ. Nói cách khác, giữ được nhiều phương sai nhất và khôi phục giống nhất là cùng một bài toán.
 
-### Tính bằng SVD
+### Máy tính bằng SVD
 
-Trong thực tế người ta không tạo $\mathbf{C}$ mà dùng SVD trực tiếp: $\mathbf{X}_c = \mathbf{U}\mathbf{S}\mathbf{V}^\top$, với $\mathbf{U}$: $(n \times r)$, $\mathbf{S}$: $(r \times r)$ chéo, $\mathbf{V}$: $(d \times r)$ và $r = \min(n, d)$. Thay vào (5):
+Trong thực tế người ta không lập $\mathbf{C}$ mà phân tích thẳng $\mathbf{X}_c = \mathbf{U}\mathbf{S}\mathbf{V}^\top$ bằng [SVD](/lesson/ma-tran-doi-xung-va-svd). Thay vào (5):
 
 $$
 \mathbf{C} = \mathbf{V}\,\frac{\mathbf{S}^2}{n - 1}\,\mathbf{V}^\top
@@ -126,32 +157,45 @@ $$
 \tag{8}
 $$
 
-- $s_j$: singular value thứ $j$, vô hướng.
+- $\mathbf{V}$: $(d \times r)$, các cột chính là các thành phần chính. $\mathbf{S}$: $(r \times r)$, đường chéo là các giá trị kỳ dị $s_j$. $r = \min(n, d)$.
 
-Các cột của $\mathbf{V}$ chính là các thành phần chính. Cách này chính xác hơn vì không bình phương condition number, cùng lý do nên dùng `lstsq` thay cho normal equation ở [bài 2.1](/lesson/hoi-quy-tuyen-tinh).
+Cách này chính xác hơn vì không phải nhân $\mathbf{X}_c$ với chính nó, cùng lý do nên dùng `lstsq` ở [bài hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
 
 ## Trực quan hóa và video
 
 ![K-Means trên ba nhóm điểm. Trái: ba tâm khởi tạo cùng nằm trong một nhóm. Giữa: thuật toán đã hội tụ nhưng mắc kẹt, hai tâm chia đôi một nhóm còn tâm thứ ba gánh hai nhóm. Phải: khởi tạo rải xa nhau, mỗi tâm nằm giữa một nhóm.](/images/kmeans-tung-buoc.svg)
 
-Dấu cộng là tâm cụm, đường mảnh là quãng đường tâm đã đi. Hình giữa đã hội tụ: không điểm nào muốn đổi cụm và không tâm nào muốn dời đi, nhưng $J$ lớn gấp nhiều lần hình bên phải. Đó là một cực tiểu địa phương. Khối code thứ hai ở dưới đếm xem chuyện này xảy ra thường xuyên tới đâu.
+Dấu cộng là tâm nhóm, đường mảnh là quãng đường tâm đã đi. Hình giữa đã dừng hẳn: không điểm nào muốn đổi nhóm, không tâm nào muốn dời, nhưng $J$ lớn gấp nhiều lần hình bên phải. Nó mắc kẹt ở một **cực tiểu địa phương**. Khối code thứ hai ở dưới đếm xem chuyện này hay xảy ra tới đâu.
 
 ![Hai biểu đồ PCA. Trái: đám mây điểm nghiêng với hai trục chính vuông góc, trục thứ nhất dọc theo chiều dài đám mây. Phải: tỉ lệ phương sai tích lũy theo số thành phần trên ảnh chữ số, đạt 90% ở 21 thành phần trong tổng số 64.](/images/pca-truc-chinh.svg)
 
-**Tự thử:** suy nghĩ trước, rồi kiểm tra bằng các khối code.
+**Tự thử:** nghĩ trước, rồi kiểm tra.
 
-1. Mở [Linear Transform Lab](/playground?id=linear-transform) và chọn **Đối xứng**. Ma trận hiệp phương sai luôn đối xứng. Hai eigenvector tạo với nhau góc bao nhiêu? Nếu ma trận đó là $\mathbf{C}$, thành phần chính thứ nhất là hướng nào?
-2. Dữ liệu có hai cột giống hệt nhau, đã chuẩn hóa. Không cần tính, hãy đoán eigenvalue thứ hai và hướng của thành phần thứ nhất.
-3. Vẽ hai vòng tròn đồng tâm. K-Means với $K = 2$ sẽ cắt chúng thế nào? Vì sao?
+1. Mở [Linear Transform Lab](/playground?id=linear-transform) và chọn **Đối xứng**. Ma trận hiệp phương sai luôn đối xứng. Hai vector riêng tạo với nhau góc bao nhiêu? Nếu ma trận đó là $\mathbf{C}$ thì thành phần chính thứ nhất là hướng nào?
+2. Dữ liệu có hai cột giống hệt nhau, đã chuẩn hóa. Không cần tính, hãy đoán trị riêng thứ hai và hướng của thành phần thứ nhất.
+3. Vẽ hai vòng tròn lồng nhau. K-Means với $K = 2$ sẽ cắt chúng thế nào? Vì sao?
 
-### Video tham khảo
+```video
+{
+  "title": "Phân tích thành phần chính (Principal Component Analysis - PCA)",
+  "source": "Chuc Nguyen Van",
+  "youtubeId": "DzIMPvoNM1M",
+  "searchQuery": "Chuc Nguyen Van Phân tích thành phần chính (Principal Component Analysis - PCA)",
+  "length": "20:29",
+  "lang": "vi",
+  "note": "PCA giảng kỹ hơn, có phần toán."
+}
+```
 
 ```video
 {
   "title": "StatQuest: K-means clustering",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "4b5d3muPQmA",
-  "searchQuery": "StatQuest K-means clustering"
+  "searchQuery": "StatQuest with Josh Starmer StatQuest: K-means clustering",
+  "length": "8:30",
+  "lang": "en",
+  "note": "K-Means của StatQuest, có cả cách chọn số nhóm."
 }
 ```
 
@@ -160,7 +204,10 @@ Dấu cộng là tâm cụm, đường mảnh là quãng đường tâm đã đi
   "title": "StatQuest: Principal Component Analysis (PCA), Step-by-Step",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "FgakZw6K1QQ",
-  "searchQuery": "StatQuest Principal Component Analysis PCA Step-by-Step"
+  "searchQuery": "StatQuest with Josh Starmer StatQuest: Principal Component Analysis (PCA), Step-by-Step",
+  "length": "21:58",
+  "lang": "en",
+  "note": "PCA từng bước trên một bảng nhỏ."
 }
 ```
 
@@ -169,7 +216,10 @@ Dấu cộng là tâm cụm, đường mảnh là quãng đường tâm đã đi
   "title": "Principal Component Analysis (PCA)",
   "source": "Steve Brunton",
   "youtubeId": "fkf4IBRSeEc",
-  "searchQuery": "Steve Brunton Principal Component Analysis PCA singular value decomposition"
+  "searchQuery": "Steve Brunton Principal Component Analysis (PCA)",
+  "length": "13:46",
+  "lang": "en",
+  "note": "PCA nhìn từ SVD, nối thẳng với công thức (8)."
 }
 ```
 
@@ -228,9 +278,9 @@ J giảm dần: [9054.6 1656.7 1205.4 1205.2]
 khớp sklearn: True True
 ```
 
-$J$ không bao giờ tăng giữa hai vòng. Nếu tự viết K-Means mà thấy $J$ tăng, chắc chắn có lỗi.
+$J$ không bao giờ tăng giữa hai vòng. Nếu tự viết K-Means mà thấy $J$ tăng thì chắc chắn có lỗi.
 
-### Khởi tạo quyết định kết quả
+### Chỗ bắt đầu quyết định kết quả
 
 ```python title="Khởi tạo ngẫu nhiên và K-Means++, 200 lần chạy"
 import numpy as np
@@ -274,9 +324,9 @@ ngẫu nhiên: tìm đúng 9 nhóm trong 22% số lần, J trung bình 2665 (t�
 K-Means++ : tìm đúng 9 nhóm trong 55% số lần, J trung bình 1913 (tốt nhất 1099)
 ```
 
-Chín nhóm này mắt thường nhìn ra ngay, vậy mà khởi tạo ngẫu nhiên thất bại gần 4 trên 5 lần. K-Means++ khá hơn nhiều nhưng vẫn trượt gần một nửa, nên cần đặt `n_init=10` để chạy nhiều lần và lấy kết quả tốt nhất.
+Chín nhóm này nhìn bằng mắt là ra ngay, vậy mà đặt kho ngẫu nhiên thất bại gần 4 trên 5 lần. K-Means++ khá hơn nhiều nhưng vẫn trượt gần một nửa. Vì vậy hãy đặt `n_init=10` để chạy 10 lần và lấy lần tốt nhất.
 
-### Chọn số cụm bằng silhouette
+### Chọn số nhóm bằng silhouette
 
 ```python title="Công thức (4) từ đầu"
 import numpy as np
@@ -325,9 +375,11 @@ for K in range(2, 8):
  7         559       0.433          0.403
 ```
 
-Trên dữ liệu có bốn nhóm, silhouette cao nhất ở $K = 4$. Trên nhiễu đều, K-Means vẫn trả về đủ $K$ cụm mà không hề cảnh báo, và silhouette quanh 0,4 dù chẳng có cấu trúc gì. Vì vậy đừng đọc một con số silhouette riêng lẻ, hãy so với kết quả trên dữ liệu nhiễu cùng kích thước.
+Trên dữ liệu có bốn nhóm thật, silhouette cao nhất ở $K = 4$. Còn trên những điểm rải đều hoàn toàn không có nhóm nào, K-Means vẫn chia đủ $K$ nhóm mà không hề cảnh báo, và silhouette vẫn quanh 0,4. Vậy đừng đọc một con số silhouette đứng một mình. Hãy so nó với dữ liệu rải đều cùng kích thước.
 
 ### PCA bằng hai cách
+
+Hàm `np.linalg.eigh` tìm trị riêng và vector riêng của ma trận đối xứng, xếp từ nhỏ tới lớn, nên phải lật ngược lại:
 
 ```python title="Công thức (5) tới (8), đối chiếu với scikit-learn"
 import numpy as np
@@ -407,11 +459,11 @@ for k in (2, 10, 21, 64):
 64 thành phần: ARI = 0.666
 ```
 
-Giữ 10 tới 21 thành phần cho kết quả ngang với dùng cả 64 cột, trong khi mỗi khoảng cách rẻ hơn 3 tới 6 lần. Hai thành phần thì vẽ được lên màn hình nhưng mất quá nhiều thông tin. Đừng phân cụm trên hình 2D chỉ vì nó dễ nhìn.
+Giữ 10 tới 21 thành phần cho kết quả ngang với dùng cả 64 cột, mà mỗi phép đo khoảng cách rẻ hơn 3 tới 6 lần. Hai thành phần thì vẽ được lên màn hình nhưng mất quá nhiều thông tin. Đừng chia nhóm trên hình 2D chỉ vì nó dễ nhìn.
 
 ## Bẫy thường gặp trong production
 
-### Quên chuẩn hóa: đơn vị quyết định tất cả
+### Quên chuẩn hóa thì đơn vị đo quyết định tất cả
 
 ```python title="Thu nhập tính bằng đồng lấn át mọi thứ"
 import numpy as np
@@ -439,23 +491,23 @@ gốc      : ARI = -0.00, thành phần 1 = [0. 1.]
 chuẩn hóa: ARI = 0.98, thành phần 1 = [0.71 0.71]
 ```
 
-Cả hai thuật toán đều dựa trên khoảng cách bình phương, nên cột có số lớn thống trị. Với dữ liệu gốc, thành phần chính thứ nhất chỉ là cột thu nhập. Chuẩn hóa là mặc định nên làm khi các cột khác đơn vị. Ngoại lệ là khi mọi cột cùng đơn vị và độ lớn có ý nghĩa, như điểm ảnh ở ví dụ trên.
+Cả hai thuật toán đều dựa vào khoảng cách bình phương, nên cột nào có số lớn thì cột đó cầm trịch. Với dữ liệu gốc, thành phần chính thứ nhất chỉ là cột thu nhập. Hãy chuẩn hóa khi các cột khác đơn vị. Ngoại lệ là khi mọi cột cùng đơn vị và độ lớn có ý nghĩa, như điểm ảnh ở ví dụ trên.
 
-### Số thứ tự cụm đổi sau mỗi lần huấn luyện
+### Số của nhóm đổi sau mỗi lần huấn luyện
 
-"Cụm 2" hôm nay có thể là "cụm 0" sau lần huấn luyện tối mai, vì số thứ tự chỉ phụ thuộc khởi tạo. Nếu chiến dịch marketing viết cứng `if cluster == 2`, ưu đãi sẽ tới nhầm người mà không có lỗi nào. Hãy khởi tạo lần sau bằng các tâm của lần trước, hoặc ghép cụm mới với cụm cũ theo tâm gần nhất rồi mới cập nhật. Đồng thời theo dõi tỉ lệ khách đổi cụm giữa hai lần.
+"Nhóm 2" hôm nay có thể là "nhóm 0" sau lần chạy tối mai, vì số thứ tự chỉ phụ thuộc chỗ bắt đầu. Nếu đội marketing viết cứng `if cluster == 2`, ưu đãi sẽ tới nhầm người mà không có lỗi nào hiện ra. Hãy bắt đầu lần sau từ các tâm của lần trước, hoặc ghép nhóm mới với nhóm cũ theo tâm gần nhất.
 
-### Coi cụm là sự thật
+### Coi nhóm là sự thật
 
-K-Means giả định cụm tròn, kích thước tương đương. Nó cắt đôi một cụm dài, và nhập một cụm nhỏ vào cụm lớn bên cạnh. Các cụm nó trả về là một **cách chia hữu ích hoặc không**, không phải phát hiện khoa học về "bốn loại khách hàng". Kiểm tra bằng ba câu: chạy lại trên một nửa dữ liệu có ra cụm tương tự không? Người làm nghiệp vụ có đặt tên được cho từng cụm không? Hành động theo cụm có tốt hơn không, khi đo bằng A/B test? Nếu cụm có hình dạng phức tạp, thử DBSCAN hoặc Gaussian mixture.
+K-Means ngầm giả định các nhóm tròn và to như nhau. Nó cắt đôi một nhóm dài, và nhập một nhóm nhỏ vào nhóm lớn bên cạnh. Kết quả là một **cách chia tiện dụng hoặc không**, chứ không phải phát hiện khoa học về "bốn loại khách hàng". Hãy tự hỏi ba câu: chạy lại trên một nửa dữ liệu có ra nhóm tương tự không? Người làm nghiệp vụ có đặt được tên cho từng nhóm không? Gửi ưu đãi theo nhóm có thật sự hiệu quả hơn không? Nếu nhóm có hình dạng ngoằn ngoèo, hãy thử DBSCAN.
 
-### Phương sai lớn không có nghĩa là hữu ích cho nhãn
+### Trải rộng không có nghĩa là có ích
 
-PCA không hề nhìn thấy $\mathbf{y}$. Nếu tín hiệu phân biệt gian lận nằm ở một hướng có phương sai nhỏ, PCA sẽ vứt nó đi đầu tiên mà vẫn báo "giữ 95% phương sai". Trong một pipeline có giám sát, hãy coi số thành phần là siêu tham số và chọn bằng [cross-validation](/lesson/overfitting-va-danh-gia-mo-hinh), luôn kèm phương án không dùng PCA. Với mô hình cây, PCA thường gây hại vì trộn các đặc trưng đang dễ chia thành tổ hợp khó đọc.
+PCA không hề nhìn thấy nhãn. Nếu dấu hiệu gian lận nằm ở một hướng ít trải rộng, PCA sẽ vứt nó đi đầu tiên mà vẫn báo "đã giữ 95% phương sai". Khi có nhãn, hãy coi số thành phần là một siêu tham số, chọn bằng [cross-validation](/lesson/overfitting-va-danh-gia-mo-hinh), và luôn so với phương án không dùng PCA.
 
-### Fit PCA trên toàn bộ dữ liệu, hoặc fit lại lúc phục vụ
+### Tính lại PCA trên dữ liệu mới
 
-Trung bình và $\mathbf{V}_k$ là tham số đã học, phải lấy từ tập train và lưu cùng mô hình. Fit lại PCA trên dữ liệu mới tạo ra hệ trục khác: thành phần có thể đổi dấu hoặc đổi thứ tự, và mô hình phía sau đọc nhầm từng cột. Nếu cập nhật PCA thì phải huấn luyện lại mọi mô hình dùng đầu ra của nó, và tính lại mọi embedding đã lưu.
+Trung bình và $\mathbf{V}_k$ là thứ **đã học**, phải lấy từ tập train và lưu cùng mô hình. Tính lại trên dữ liệu mới sẽ ra hệ trục khác: thành phần có thể đổi dấu hoặc đổi thứ tự, và mô hình phía sau đọc nhầm từng cột.
 
 ## Kiểm tra hiểu bài
 
@@ -463,40 +515,40 @@ Trung bình và $\mathbf{V}_k$ là tham số đã học, phải lấy từ tập
 [
   {
     "id": "elbow-khong-co",
-    "prompt": "Bạn vẽ inertia theo $K$ từ 2 tới 15: đường giảm đều, không có khuỷu. Silhouette nằm trong khoảng 0,36 tới 0,41 với mọi $K$, và nhiễu đều cùng kích thước cũng cho khoảng 0,4. Kết luận nào hợp lý nhất?",
+    "prompt": "Bạn vẽ inertia theo $K$ từ 2 tới 15: đường giảm đều, không có khuỷu. Silhouette nằm từ 0,36 tới 0,41 với mọi $K$, và dữ liệu rải đều cùng kích thước cũng cho khoảng 0,4. Kết luận nào hợp lý nhất?",
     "options": [
-      { "text": "Chọn $K$ có silhouette cao nhất là 0,41", "explanation": "Chênh lệch 0,05 không có ý nghĩa khi nhiễu không có cụm cũng đạt mức đó." },
-      { "text": "Dữ liệu có lẽ không có cụm tách biệt trên các đặc trưng này. Nếu vẫn cần chia nhóm thì chọn $K$ theo nhu cầu sử dụng", "explanation": "Đúng. Kết quả ngang với nhiễu đều nghĩa là không có bằng chứng về cấu trúc cụm. Chia khách thành nhóm vẫn có thể tiện cho vận hành, miễn là không trình bày chúng như các nhóm có thật.", "correct": true },
-      { "text": "Tăng $K$ tới khi inertia bằng 0", "explanation": "Inertia bằng 0 khi mỗi điểm là một cụm, tức không còn tóm tắt được gì." },
-      { "text": "K-Means bị lỗi vì inertia phải có khuỷu", "explanation": "Khuỷu chỉ xuất hiện khi dữ liệu có các nhóm tách rõ. Không có khuỷu là thông tin về dữ liệu, không phải lỗi." }
+      { "text": "Chọn $K$ có silhouette cao nhất là 0,41", "explanation": "Dữ liệu không có nhóm nào cũng đạt mức đó, nên chênh lệch này không có ý nghĩa." },
+      { "text": "Có lẽ không có nhóm tách biệt trên các cột này. Nếu vẫn cần chia thì chọn $K$ theo nhu cầu sử dụng", "explanation": "Đúng. Chia khách thành nhóm vẫn có thể tiện cho công việc, miễn là đừng trình bày như những nhóm có thật.", "correct": true },
+      { "text": "Tăng $K$ tới khi inertia bằng 0", "explanation": "Inertia bằng 0 khi mỗi điểm là một nhóm, tức là chẳng tóm tắt được gì." },
+      { "text": "K-Means bị lỗi vì inertia phải có khuỷu", "explanation": "Khuỷu chỉ xuất hiện khi các nhóm tách rõ. Không có khuỷu là thông tin về dữ liệu, không phải lỗi." }
     ]
   },
   {
     "id": "pca-mot-thanh-phan-99",
-    "prompt": "PCA trên 30 đặc trưng khách hàng báo thành phần đầu giữ 99,8% phương sai. Đồng nghiệp đề nghị thay cả 30 cột bằng một cột. Kiểm tra gì trước?",
+    "prompt": "PCA trên 30 cột khách hàng báo thành phần đầu giữ 99,8% phương sai. Đồng nghiệp đề nghị thay cả 30 cột bằng một cột. Kiểm tra gì trước?",
     "options": [
-      { "text": "Các cột đã được chuẩn hóa chưa, có cột nào mang đơn vị lớn như đồng hay mili giây không", "explanation": "Đúng. Một cột cỡ hàng triệu có phương sai lớn gấp nhiều tỉ lần các cột khác, nên thành phần đầu chỉ là chính cột đó. Chuẩn hóa rồi xem lại tỉ lệ.", "correct": true },
-      { "text": "Không cần kiểm tra, 99,8% là quá tốt", "explanation": "Con số này đo phần phương sai được giữ, mà phương sai phụ thuộc đơn vị. Tốt bất thường là lý do để nghi ngờ." },
+      { "text": "Đã chuẩn hóa chưa, có cột nào mang đơn vị lớn như đồng hay mili giây không", "explanation": "Đúng. Một cột cỡ hàng triệu có phương sai lớn gấp nhiều tỉ lần cột khác, nên thành phần đầu chỉ là chính cột đó.", "correct": true },
+      { "text": "Không cần, 99,8% là quá tốt", "explanation": "Phương sai phụ thuộc đơn vị đo. Tốt bất thường là lý do để nghi ngờ." },
       { "text": "Số mẫu có là bội số của 30 không", "explanation": "PCA không có yêu cầu nào như vậy." }
     ]
   },
   {
     "id": "kmeans-hai-lan-khac",
-    "prompt": "Chạy `KMeans(8, n_init=1)` hai lần với seed khác nhau: inertia lần đầu là 5.210, lần hai là 7.940, và các cụm khác hẳn. Giải thích và cách xử lý nào đúng?",
+    "prompt": "Chạy `KMeans(8, n_init=1)` hai lần với seed khác nhau: inertia lần đầu là 5.210, lần hai là 7.940, các nhóm khác hẳn. Giải thích và cách xử lý nào đúng?",
     "options": [
-      { "text": "Dữ liệu đã thay đổi giữa hai lần chạy", "explanation": "Chỉ riêng việc đổi seed đã đủ để ra kết quả khác, nên chưa có lý do nghi ngờ dữ liệu." },
-      { "text": "Thuật toán chưa hội tụ, cần tăng `max_iter`", "explanation": "Lloyd thường hội tụ sau vài chục vòng. Lần thứ hai rất có thể đã hội tụ, nhưng vào một cực tiểu địa phương kém." },
-      { "text": "Lần hai kẹt ở cực tiểu địa phương kém hơn. Tăng `n_init` và giữ lần có inertia nhỏ nhất", "explanation": "Đúng. Với cùng $K$ và cùng dữ liệu, inertia so sánh được trực tiếp. Nếu các lần chạy tốt nhất vẫn cho cụm khác nhau, hãy nghi ngờ rằng cấu trúc cụm không rõ ràng.", "correct": true }
+      { "text": "Dữ liệu đã thay đổi giữa hai lần chạy", "explanation": "Chỉ riêng việc đổi seed đã đủ cho kết quả khác, chưa có lý do nghi ngờ dữ liệu." },
+      { "text": "Thuật toán chưa chạy xong, cần tăng `max_iter`", "explanation": "Lloyd thường dừng sau vài chục vòng. Lần hai rất có thể đã dừng, nhưng ở một chỗ kém." },
+      { "text": "Lần hai mắc kẹt ở cực tiểu địa phương kém hơn. Tăng `n_init` và giữ lần có inertia nhỏ nhất", "explanation": "Đúng. Cùng $K$ và cùng dữ liệu thì so inertia trực tiếp được.", "correct": true }
     ]
   },
   {
     "id": "pca-lam-giam-auc",
-    "prompt": "Mô hình phân loại có AUC 0,86. Thêm PCA giữ 95% phương sai vào pipeline, AUC còn 0,74. Mọi bước đều fit đúng trên tập train. Giải thích nào khả dĩ nhất?",
+    "prompt": "Bộ phân loại có AUC 0,86. Thêm PCA giữ 95% phương sai, AUC còn 0,74. Mọi bước đều học đúng trên tập train. Vì sao?",
     "options": [
-      { "text": "PCA có lỗi, vì giữ 95% phương sai thì chỉ được mất tối đa 5% chất lượng", "explanation": "Phương sai của đầu vào và thông tin về nhãn là hai thứ khác nhau. Không có quan hệ tỉ lệ nào giữa chúng." },
-      { "text": "Tín hiệu phân biệt hai lớp nằm ở hướng có phương sai nhỏ nên đã bị bỏ đi", "explanation": "Đúng. PCA chọn hướng theo độ trải rộng của $\\mathbf{X}$ mà không biết tới $\\mathbf{y}$. Hãy bỏ PCA, giữ nhiều thành phần hơn, hoặc dùng regularization.", "correct": true },
-      { "text": "Cần thêm dữ liệu để PCA ổn định", "explanation": "Thêm dữ liệu giúp ước lượng hướng chính xác hơn, nhưng hướng có phương sai nhỏ vẫn bị bỏ." },
-      { "text": "Phải fit PCA trên cả tập test để các hướng khớp nhau", "explanation": "Đó là data leakage, và cũng không cứu được tín hiệu đã bị vứt bỏ." }
+      { "text": "PCA có lỗi, vì giữ 95% phương sai thì chỉ được mất tối đa 5% chất lượng", "explanation": "Độ trải rộng của đầu vào và thông tin về nhãn là hai thứ khác nhau." },
+      { "text": "Dấu hiệu phân biệt hai lớp nằm ở hướng ít trải rộng nên đã bị bỏ đi", "explanation": "Đúng. PCA không biết tới nhãn. Hãy bỏ PCA, giữ nhiều thành phần hơn, hoặc dùng regularization.", "correct": true },
+      { "text": "Cần thêm dữ liệu để PCA ổn định", "explanation": "Có thêm dữ liệu thì các hướng được ước lượng chính xác hơn, nhưng hướng ít trải rộng vẫn bị bỏ." },
+      { "text": "Phải cho PCA học cả tập test để các hướng khớp nhau", "explanation": "Đó là rò rỉ dữ liệu, và cũng không cứu được phần đã vứt đi." }
     ]
   }
 ]
@@ -504,18 +556,20 @@ Trung bình và $\mathbf{V}_k$ là tham số đã học, phải lấy từ tập
 
 ### Bài tập
 
-Một dây chuyền có 20 cảm biến, nhưng máy chạy bình thường chỉ thay đổi theo vài yếu tố ẩn (tải, nhiệt độ môi trường, tốc độ), nên các cảm biến liên quan chặt với nhau. Khi hỏng, từng cảm biến vẫn trong khoảng cho phép nhưng **quan hệ** giữa chúng bị phá vỡ. Dùng PCA để phát hiện: fit trên dữ liệu bình thường, rồi đo sai số khôi phục
+Một dây chuyền có 20 cảm biến. Khi máy chạy bình thường, chúng chỉ thay đổi theo vài yếu tố ẩn như tải và nhiệt độ môi trường, nên liên quan chặt với nhau. Khi hỏng, từng cảm biến vẫn trong khoảng cho phép nhưng **quan hệ** giữa chúng bị phá vỡ. Hãy dùng PCA để phát hiện.
+
+Trước hết chuẩn hóa từng cảm biến, $z_j = (x_j - \bar{x}_j)/s_j$, với $\bar{x}_j$ và $s_j$ là trung bình và độ lệch chuẩn trên dữ liệu bình thường. Rồi nén, khôi phục và đo sai số:
 
 $$
-e(\mathbf{x}) = \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_2^2,
+e(\mathbf{x}) = \lVert \mathbf{z} - \hat{\mathbf{z}} \rVert_2^2,
 \qquad
-\hat{\mathbf{x}} = \bar{\mathbf{x}} + \mathbf{V}_k\mathbf{V}_k^\top(\mathbf{x} - \bar{\mathbf{x}})
+\hat{\mathbf{z}} = \mathbf{V}_k\mathbf{V}_k^\top\mathbf{z}
 $$
 
-- $\mathbf{x}, \hat{\mathbf{x}}, \bar{\mathbf{x}}$: $(d)$. $\mathbf{V}_k$: $(d \times k)$. $e$: vô hướng.
+- $\mathbf{x}, \mathbf{z}, \hat{\mathbf{z}}$: $(d)$. $\mathbf{V}_k$: $(d \times k)$, học từ dữ liệu đã chuẩn hóa. $e$: một con số.
 
 1. Viết class `PCADetector` với `fit(X)` và `score(X)`. Tự chọn $k$ để giữ 95% phương sai, đặt ngưỡng báo động ở phân vị 99% của điểm trên dữ liệu bình thường **không dùng để fit**.
-2. So với cách đơn giản: báo động khi có cảm biến nào vượt ngưỡng riêng của nó. Chỉnh hai cách về cùng tỉ lệ báo động nhầm 1%.
+2. So với cách đơn giản: báo động khi có cảm biến nào vượt ngưỡng riêng của nó. Chỉnh hai cách về cùng tỉ lệ báo nhầm 1%.
 
 ````solution title="Lời giải"
 Dữ liệu bình thường nằm gần một mặt phẳng $k$ chiều. Điểm hỏng lệch khỏi mặt phẳng đó nên có sai số khôi phục lớn, dù từng tọa độ trông vẫn bình thường. Ngưỡng phải lấy từ dữ liệu không dùng để fit, vì PCA đã được chọn để làm sai số trên tập fit nhỏ nhất.
@@ -585,10 +639,6 @@ PCA          : báo nhầm 0.9%, bắt được 69.8%
 Giá trị của cảm biến 7 vẫn có phân phối y như cũ, nên cách nhìn từng cảm biến gần như mù. PCA nhìn vào quan hệ nên bắt được phần lớn. Những mẫu lọt lưới là khi giá trị sai tình cờ gần giá trị đúng.
 ````
 
-### Mang theo sang Module 3
+Luyện thêm có máy chấm: [K-Means](/practice/k-means), [PCA](/practice/pca), [khoảng cách từng cặp](/practice/khoang-cach-tung-cap), [luỹ thừa lặp tìm vector riêng](/practice/luy-thua-lap), [nén ảnh bằng hạng thấp](/practice/nen-hang-thap).
 
-- K-Means luân phiên gán và dời tâm, chỉ tới cực tiểu địa phương, và luôn trả về đủ $K$ cụm dù có hay không.
-- PCA chọn các eigenvector của ma trận hiệp phương sai có eigenvalue lớn nhất. Tính bằng SVD.
-- Cả hai nhạy với đơn vị đo, và không biết gì về nhãn.
-
-Hết Module 2, bạn đã tự viết hồi quy, phân loại, cây, boosting, phân cụm và giảm chiều. Các mô hình tuyến tính cần bạn tự nghĩ ra đặc trưng tốt. Module 3 để mô hình tự học đặc trưng, bắt đầu với [Mạng nơ-ron và backpropagation](/lesson/mang-neural-va-backpropagation): nhiều hồi quy logistic xếp chồng lên nhau.
+Bạn đã có đủ đồ nghề của machine learning cổ điển. Giờ là lúc dùng hết trong một việc trọn vẹn: [dự án dự đoán giá thuê nhà](/lesson/du-an-du-lieu-bang).

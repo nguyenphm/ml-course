@@ -1,40 +1,56 @@
 ## Trực giác
 
-Bạn đưa một mô hình 8 tỉ tham số lên GPU 24 GB. Một mình thử, nó trả lời mượt. Hôm ra mắt, 20 người dùng cùng lúc, và máy chủ báo `CUDA out of memory`. Bạn giới hạn mỗi lần một người thì hết lỗi, nhưng người thứ 20 phải chờ hơn một phút.
+Bạn đưa một mô hình 8 tỉ tham số lên GPU 24 GB. Thử một mình, nó trả lời mượt. Hôm ra mắt, 20 người dùng cùng lúc, và máy chủ báo `CUDA out of memory`. Bạn giới hạn mỗi lần một người thì hết lỗi, nhưng người thứ 20 phải chờ hơn một phút.
 
-Hãy nghĩ tới xe buýt. Chở mỗi chuyến một khách thì khách đó đi nhanh, nhưng bến sẽ dồn người. Chờ cho đầy xe mới chạy thì chở được nhiều, nhưng người lên đầu tiên sốt ruột. **Độ trễ** (latency) là thời gian một khách đi từ bến tới nơi. **Thông lượng** (throughput) là số khách chở được mỗi giờ. Phần lớn công việc serving là chọn điểm cân bằng giữa hai con số này, trong giới hạn của một thứ thứ ba: số ghế, tức bộ nhớ GPU.
+Hãy nghĩ tới xe buýt. Chở mỗi chuyến một khách thì khách đó đi nhanh, nhưng bến dồn đầy người. Chờ cho đầy xe mới chạy thì chở được nhiều, nhưng người lên đầu tiên sốt ruột.
 
-Bài này trả lời ba câu hỏi theo thứ tự: người dùng chờ bao lâu, bộ nhớ đi đâu, và làm sao phục vụ nhiều người hơn trên cùng một GPU.
+- **Độ trễ** (latency): một khách mất bao lâu từ bến tới nơi.
+- **Thông lượng** (throughput): mỗi giờ chở được bao nhiêu khách.
+- **Bộ nhớ GPU**: xe có bao nhiêu ghế.
+
+Đưa mô hình lên phục vụ (**serving**) là chọn điểm cân bằng giữa hai con số đầu, trong giới hạn của con số thứ ba. Còn **inference** là tên gọi của việc chạy mô hình đã học xong để lấy kết quả. Bài này trả lời ba câu theo thứ tự: khách chờ bao lâu, bộ nhớ đi đâu, và làm sao phục vụ nhiều người hơn trên cùng một GPU.
+
+```video
+{
+  "title": "Expose API từ LLM bằng vLLM, siêu nhanh và mạnh, x25 tốc độ - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "xSt-HLkZC2I",
+  "searchQuery": "Mì AI Expose API từ LLM bằng vLLM, siêu nhanh và mạnh, x25 tốc độ - Mì AI",
+  "length": "21:24",
+  "lang": "vi",
+  "note": "Tự dựng API cho một LLM bằng vLLM, làm theo được ngay."
+}
+```
 
 ## Nền tảng toán học
 
-### Đo độ trễ bằng phân vị
+### Đừng tin số trung bình
 
-Trung bình che giấu những người khổ nhất. Ta dùng phân vị: **p50** là mức mà một nửa số yêu cầu nhanh hơn, **p99** là mức mà 99% nhanh hơn. Phần chậm nhất gọi là **tail latency**, và nó lan rộng hơn bạn nghĩ. Nếu một trang gọi $k$ dịch vụ song song, mỗi dịch vụ chậm với xác suất $q$ một cách độc lập, thì trang bị chậm với xác suất:
+Trung bình che mất những người khổ nhất. Ta xếp mọi lần chờ từ nhanh tới chậm rồi đọc: **p50** là mức mà một nửa số khách nhanh hơn, **p99** là mức mà 99% khách nhanh hơn. Đoạn chậm nhất ở cuối gọi là **tail latency**, và nó ảnh hưởng nhiều người hơn bạn nghĩ. Một trang web gọi $k$ dịch vụ cùng lúc, mỗi dịch vụ chậm với xác suất $q$, thì cả trang bị chậm với xác suất:
 
 $$
-P(\text{slow}) = 1 - (1 - q)^k
+P(\mathrm{slow}) = 1 - (1 - q)^k
 \tag{1}
 $$
 
-- $q$: xác suất một lời gọi vượt mức p99, tức 0,01. $k$: số lời gọi. Cả hai là vô hướng.
+- $q$: xác suất một lời gọi bị chậm, ví dụ 0,01. $k$: số lời gọi. Kết quả là một con số.
 
-Với $k = 30$, có 26% số trang gặp ít nhất một lời gọi chậm. Hiện tượng "một trong một trăm" của từng dịch vụ thành chuyện của một phần tư người dùng.
+Với $k = 30$, có 26% số trang dính ít nhất một lời gọi chậm. Chuyện "một phần trăm" của từng dịch vụ thành chuyện của một phần tư khách.
 
-### Hàng đợi và định luật Little
+### Trong quán đang có bao nhiêu người?
 
-Trong một hệ thống ổn định, số yêu cầu đang nằm bên trong bằng tốc độ tới nhân thời gian ở lại:
+Quán cà phê có 10 khách vào mỗi giờ, mỗi người ngồi nửa tiếng, vậy lúc nào trong quán cũng có khoảng 5 người. Đó là **định luật Little**:
 
 $$
 L = \lambda W
 \tag{2}
 $$
 
-- $\lambda$: số yêu cầu tới mỗi giây. $W$: thời gian trung bình một yêu cầu ở trong hệ thống, tính bằng giây. $L$: số yêu cầu trung bình có mặt cùng lúc.
+- $\lambda$ (đọc "lam-đa"): số yêu cầu tới mỗi giây. $W$: mỗi yêu cầu ở lại bao nhiêu giây. $L$: số yêu cầu có mặt cùng lúc.
 
-Công thức này đúng gần như mọi lúc và rất tiện: 5 yêu cầu mỗi giây, mỗi yêu cầu mất 8 giây, thì phải chứa được trung bình 40 yêu cầu cùng lúc.
+Đơn giản mà đúng gần như mọi lúc. 5 yêu cầu mỗi giây, mỗi yêu cầu mất 8 giây, thì máy phải chứa được khoảng 40 yêu cầu cùng lúc.
 
-Thời gian $W$ không cố định mà tăng vọt khi máy gần đầy. Với mô hình hàng đợi đơn giản nhất (M/M/1: khách tới ngẫu nhiên, một máy phục vụ):
+Rắc rối là $W$ không cố định. Máy càng bận thì hàng đợi càng dài. Với mô hình hàng đợi đơn giản nhất (khách tới ngẫu nhiên, một máy phục vụ):
 
 $$
 W = \frac{1}{\mu - \lambda} = \frac{1}{\mu(1 - \rho)},
@@ -43,70 +59,81 @@ W = \frac{1}{\mu - \lambda} = \frac{1}{\mu(1 - \rho)},
 \tag{3}
 $$
 
-- $\mu$: số yêu cầu máy xử lý được mỗi giây, với $\lambda < \mu$. $\rho$: mức sử dụng, từ 0 tới 1.
+- $\mu$ (đọc "muy"): số yêu cầu máy làm được mỗi giây, $\lambda < \mu$. $\rho$ (đọc "rô"): mức bận, từ 0 tới 1.
 
-Ở $\rho = 0.5$, thời gian gấp 2 lần lúc vắng. Ở 0,9 là gấp 10. Ở 0,99 là gấp 100. Vì vậy không ai vận hành ở 100% công suất: hãy nhắm 60 tới 70% và để dành phần còn lại cho lúc đông.
+| Mức bận $\rho$ | Thời gian so với lúc vắng |
+|---|---|
+| 0,5 | gấp 2 |
+| 0,9 | gấp 10 |
+| 0,99 | gấp 100 |
 
-### Vì sao batching giúp nhiều đến thế
+Vì vậy không ai chạy máy ở 100% công suất. Hãy nhắm 60 tới 70% và để dành phần còn lại cho lúc đông.
 
-Một lượt chạy mô hình tốn phần cố định $a$ (khởi động phép tính, đọc trọng số) và phần tăng theo số mẫu $b$:
+### Gom khách lên cùng một chuyến
+
+Chạy mô hình một lượt tốn một phần cố định $a$ (nổ máy, đọc trọng số) và một phần tăng theo số mẫu $b$:
 
 $$
 S(B) = a + bB,
 \qquad
-\text{throughput}(B) = \frac{B}{a + bB}
+\mathrm{throughput}(B) = \frac{B}{a + bB}
 \tag{4}
 $$
 
-- $B$: batch size. $S(B)$: thời gian một lượt, tính bằng giây.
+- $B$: số mẫu trong một lượt. $S(B)$: thời gian một lượt, tính bằng giây.
 
-Khi $a$ lớn hơn $b$ nhiều, tức là trường hợp hay gặp trên GPU, chạy 32 mẫu chỉ lâu hơn chạy một mẫu một chút. **Dynamic batching** gom các yêu cầu tới gần nhau thành một batch, với hai tham số: batch tối đa và thời gian chờ tối đa.
+Trên GPU, $a$ thường lớn hơn $b$ nhiều, nên chạy 32 mẫu chỉ lâu hơn chạy một mẫu một chút. **Dynamic batching** gom các yêu cầu tới gần nhau thành một mẻ.
 
-### Bộ nhớ của một LLM
+### Bộ nhớ của một LLM đi đâu?
 
-Khi sinh văn bản, GPU giữ hai khối lớn. Khối thứ nhất là trọng số:
+Có hai khối lớn. Khối thứ nhất là trọng số:
 
 $$
-M_{\text{weights}} = N \cdot b_w
+M_{\mathrm{weights}} = N \cdot b_w
 \tag{5}
 $$
 
-Khối thứ hai là **KV-cache**: key và value của mọi token đã qua, để không phải tính lại ([bài Transformer](/lesson/kien-truc-transformer)):
+- $N$: số tham số. $b_w$: số byte mỗi trọng số, bằng 2 ở FP16, 1 ở INT8, 0,5 ở INT4.
+
+Khối thứ hai là **KV cache**: key và value của mọi token đã qua, giữ lại để khỏi tính lại, đã gặp ở [bài Transformer](/lesson/kien-truc-transformer):
 
 $$
-M_{\text{kv}} = 2 \cdot L \cdot h_{kv} \cdot d_h \cdot T \cdot B \cdot b_{kv}
+M_{\mathrm{kv}} = 2 \cdot L \cdot h_{\mathrm{kv}} \cdot d_h \cdot T \cdot B \cdot b_{\mathrm{kv}}
 \tag{6}
 $$
 
-- $N$: số tham số. $b_w$: số byte mỗi trọng số, bằng 2 ở FP16, 1 ở INT8, 0,5 ở INT4. Số 2 đứng đầu (6) là cho key và value.
-- $L$: số lớp (khác với $L$ trong (2)). $h_{kv}$: số head của key và value. $d_h$: số chiều mỗi head. $T$: số token mỗi yêu cầu. $B$: số yêu cầu cùng lúc. $b_{kv}$: số byte mỗi số trong cache, thường là 2.
-- Cache của một lớp gồm hai tensor $(B \times h_{kv} \times T \times d_h)$.
+- Số 2 đứng đầu: một cho key, một cho value. $L$: số lớp (khác với $L$ trong (2)).
+- $h_{\mathrm{kv}}$: số đầu của key và value. $d_h$: số chiều mỗi đầu.
+- $T$: số token mỗi yêu cầu. $B$: số yêu cầu cùng lúc. $b_{\mathrm{kv}}$: số byte mỗi số trong cache, thường là 2.
+- Cache của một lớp là hai tensor $(B \times h_{\mathrm{kv}} \times T \times d_h)$.
 
-Với Llama 3 8B ($L = 32$, $h_{kv} = 8$, $d_h = 128$), mỗi token chiếm $2 \times 32 \times 8 \times 128 \times 2 = 131072$ byte, tức 128 KiB. Một yêu cầu 8.192 token chiếm đúng 1 GiB. Trọng số là chi phí **cố định**, còn KV-cache là chi phí **cho mỗi người dùng**: chính nó quyết định bạn phục vụ được bao nhiêu người.
+Với Llama 3 8B, mỗi token chiếm $2 \times 32 \times 8 \times 128 \times 2 = 131072$ byte. Một yêu cầu 8.192 token chiếm đúng 1 GiB. Trọng số là tiền thuê nhà, trả một lần cho tất cả. KV cache là chỗ ngồi, **mỗi khách một chỗ**, và chính nó quyết định bạn phục vụ được bao nhiêu người.
 
-Mô hình này có 32 head cho query nhưng chỉ 8 head cho key và value. Kỹ thuật đó gọi là **grouped-query attention** (GQA), và nó giảm KV-cache 4 lần.
+*Lưu ý về đơn vị:* GB là $10^9$ byte, còn GiB là $2^{30}$ byte, to hơn khoảng 7%. GPU ghi "24 GB" thật ra có khoảng 24 GiB. Bài này dùng GiB khi nói về bộ nhớ, và GB/s khi nói về tốc độ, theo cách nhà sản xuất ghi.
 
-### Hai giai đoạn, hai điểm nghẽn
+Llama 3 8B có 32 đầu cho query nhưng chỉ 8 đầu cho key và value. Mẹo này tên là **grouped-query attention** (GQA), giúp KV cache nhỏ đi 4 lần.
 
-Sinh văn bản gồm hai giai đoạn khác hẳn nhau:
+### Đọc đề và viết bài
 
-- **Prefill:** xử lý cả prompt trong một lượt. Nhiều phép tính song song nên nghẽn ở tốc độ **tính toán**. Người dùng cảm nhận qua **TTFT** (time to first token).
-- **Decode:** sinh từng token. Mỗi bước phải đọc toàn bộ trọng số từ bộ nhớ mà chỉ làm rất ít phép tính, nên nghẽn ở **băng thông bộ nhớ**. Người dùng cảm nhận qua **TPOT** (time per output token).
+Trả lời một câu hỏi gồm hai giai đoạn rất khác nhau:
+
+- **Đọc đề** (prefill): xử lý cả câu hỏi trong một lượt. Nhiều phép tính làm song song, nên bị giới hạn bởi tốc độ **tính toán**. Khách cảm nhận qua **TTFT** (time to first token), tức chờ bao lâu mới thấy chữ đầu tiên.
+- **Viết bài** (decode): viết từng token. Mỗi token phải đọc lại toàn bộ trọng số từ bộ nhớ mà chỉ tính rất ít, nên bị giới hạn bởi **băng thông bộ nhớ**. Khách cảm nhận qua **TPOT** (time per output token), tức chữ chạy nhanh hay chậm.
 
 $$
-W = \text{TTFT} + (m - 1)\, \text{TPOT},
+W = \mathrm{TTFT} + (m - 1)\, \mathrm{TPOT},
 \quad
-\text{TPOT} \ge \frac{M_{\text{weights}} + M_{\text{kv}}}{\beta}
+\mathrm{TPOT} \ge \frac{M_{\mathrm{weights}} + M_{\mathrm{kv}}}{\beta}
 \tag{7}
 $$
 
-- $m$: số token sinh ra. $\beta$: băng thông bộ nhớ GPU, byte mỗi giây.
+- $m$: số token viết ra. $\beta$ (đọc "bê-ta"): băng thông bộ nhớ GPU, byte mỗi giây.
 
-RTX 4090 có $\beta \approx 1008$ GB/s. Llama 3 8B ở FP16 cộng cache 1 GiB là khoảng 17,1 GB, nên một người dùng không thể vượt khoảng 59 token/giây, dù GPU tính nhanh tới đâu. Nhưng một lần đọc trọng số dùng chung được cho cả batch, vì vậy batching gần như miễn phí khi decode.
+RTX 4090 có $\beta \approx 1008$ GB/s. Llama 3 8B ở FP16 nặng 16 GB, thêm cache 1 GiB (1,07 GB) là 17,1 GB. Vậy một khách không thể nhận quá $1008 / 17{,}1 \approx 59$ token mỗi giây, dù GPU tính nhanh tới đâu. Nhưng một lần đọc trọng số dùng chung được cho cả mẻ, nên gom khách gần như miễn phí ở giai đoạn này.
 
-### Quantization
+### Quantization: viết số ngắn lại
 
-**Quantization** lưu trọng số bằng ít bit hơn. Cách đối xứng với $k$ bit:
+**Quantization** (lượng tử hóa) lưu trọng số bằng ít bit hơn. Giống như làm tròn giá tới nghìn đồng: mất chút chính xác, nhưng ngắn gọn hơn nhiều. Với $k$ bit:
 
 $$
 \Delta = \frac{\max_j \lvert w_j \rvert}{2^{k-1} - 1},
@@ -117,9 +144,10 @@ q_j = \operatorname{round}\left(\frac{w_j}{\Delta}\right),
 \tag{8}
 $$
 
-- $\mathbf{w}$: $(m)$, nhóm trọng số dùng chung một thang. $\Delta$: vô hướng, bước nhảy. $q_j$: số nguyên $k$ bit. $\hat{\mathbf{w}}$: $(m)$, giá trị khôi phục.
+- $\mathbf{w}$: $(m)$, một nhóm trọng số dùng chung thang đo. $\Delta$ (đọc "đen-ta"): bước nhảy, một con số.
+- $q_j$: số nguyên $k$ bit, thứ thật sự được lưu. $\hat{\mathbf{w}}$: $(m)$, giá trị khôi phục lại.
 
-Sai số làm tròn nằm trong $[-\Delta/2, \Delta/2]$. Nếu xem nó phân bố đều, phương sai là $\Delta^2 / 12$. Bớt một bit thì $\Delta$ gấp đôi. Và vì $\Delta$ do phần tử **lớn nhất** quyết định, một giá trị ngoại lai làm hỏng cả nhóm. Cách chữa là chia nhóm nhỏ: mỗi hàng, hoặc mỗi 32 tới 128 phần tử, một $\Delta$ riêng.
+Sai số làm tròn không vượt quá nửa bước nhảy. Bớt một bit thì bước nhảy gấp đôi. Và vì $\Delta$ do phần tử **lớn nhất** quyết định, chỉ một giá trị cá biệt cũng làm hỏng cả nhóm. Cách chữa là chia nhóm nhỏ: mỗi hàng, hoặc mỗi 32 tới 128 phần tử, một $\Delta$ riêng.
 
 ## Trực quan hóa và video
 
@@ -127,48 +155,79 @@ Sai số làm tròn nằm trong $[-\Delta/2, \Delta/2]$. Nếu xem nó phân b�
 serving-memory
 ```
 
-### Thử làm gì với visualizer này?
+**Thử làm gì với visualizer này?**
 
-1. **Tìm ai ăn hết bộ nhớ.** Giữ **Llama 3 8B**, FP16, context 8.192 và batch 4: trọng số 14,9 GiB, KV-cache 4,0 GiB, vừa GPU 24 GiB. Kéo batch lên 16. KV-cache thành 16,0 GiB, vượt trọng số, và GPU 24 GiB báo OOM. Đây chính là sự cố ở đầu bài.
-2. **Quantize thì phục vụ thêm được bao nhiêu người?** Quay về batch 4 và đổi precision từ FP16 sang INT4. Batch tối đa trên RTX 4090 tăng từ 7 lên 18, nhờ phần trọng số nhường chỗ cho KV-cache. Rồi nhìn A100 80 GiB: chỉ từ 63 lên 74. Vì sao GPU lớn hưởng lợi ít hơn?
-3. **Tắt GQA.** Kéo **Số head của key và value** từ 8 lên 32. KV-cache gấp 4 lần, và batch tối đa trên GPU 24 GiB rơi từ 7 xuống 1.
+1. **Tìm ai ăn hết bộ nhớ.** Giữ **Llama 3 8B**, FP16, context 8.192 và batch 4: trọng số 14,9 GiB, KV cache 4,0 GiB, vừa GPU 24 GiB. Kéo batch lên 16. KV cache thành 16,0 GiB, vượt cả trọng số, và GPU báo OOM. Đây chính là sự cố ở đầu bài.
+2. **Quantize thì phục vụ thêm được mấy người?** Quay về batch 4 và đổi precision từ FP16 sang INT4. Batch tối đa trên RTX 4090 tăng từ 7 lên 18. Rồi nhìn A100 80 GiB: chỉ từ 63 lên 74. Vì sao GPU lớn hưởng lợi ít hơn?
+3. **Tắt GQA.** Kéo **Số head của key và value** từ 8 lên 32. KV cache gấp 4 lần, và batch tối đa trên GPU 24 GiB rơi từ 7 xuống 1.
 
 ![Trái: static batching và continuous batching với bốn chỗ. Static để trống chỗ của yêu cầu đã xong cho tới khi yêu cầu dài nhất kết thúc, continuous đưa yêu cầu mới vào ngay. Phải: thời gian chờ theo mức sử dụng, tăng chậm tới khoảng 70% rồi dựng đứng khi gần 100%.](/images/batching-va-hang-doi.svg)
 
-### Video tham khảo
+```video
+{
+  "title": "Tất tần tật về Docker trong 10 phút",
+  "source": "Việt Nguyễn AI",
+  "youtubeId": "xfBbLg6-4xY",
+  "searchQuery": "Việt Nguyễn AI Tất tần tật về Docker trong 10 phút",
+  "length": "14:24",
+  "lang": "vi",
+  "note": "Docker cho người mới, dùng để đóng gói dịch vụ ở phần code."
+}
+```
+
+```video
+{
+  "title": "Hướng dẫn nhanh Huấn luyện mô hình phát hiện Spam & Triển khai API với FastAPI",
+  "source": "Thanh Duong Huu",
+  "youtubeId": "dIQjRV8S_6Q",
+  "searchQuery": "Thanh Duong Huu Hướng dẫn nhanh Huấn luyện mô hình phát hiện Spam & Triển khai API với FastAPI",
+  "length": "26:02",
+  "lang": "vi",
+  "note": "Từ huấn luyện mô hình lọc spam tới API bằng FastAPI."
+}
+```
+
+```video
+{
+  "title": "The KV Cache: Memory Usage in Transformers",
+  "source": "Efficient NLP",
+  "youtubeId": "80bIUggRJf4",
+  "searchQuery": "Efficient NLP The KV Cache: Memory Usage in Transformers",
+  "length": "8:33",
+  "lang": "en",
+  "note": "KV cache tốn bao nhiêu bộ nhớ, tính từng bước."
+}
+```
+
+```video
+{
+  "title": "What Is Quantization? How AI Models Get Smaller & Faster",
+  "source": "IBM Technology",
+  "youtubeId": "mmns33BsBcY",
+  "searchQuery": "IBM Technology What Is Quantization How AI Models Get Smaller & Faster",
+  "length": "8:01",
+  "lang": "en",
+  "note": "Quantization là gì, trong 8 phút."
+}
+```
 
 ```video
 {
   "title": "Fast LLM Serving with vLLM and PagedAttention",
-  "source": "MLSys Singapore",
-  "youtubeId": "Oq2SN7uutbQ",
-  "searchQuery": "Fast LLM Serving with vLLM and PagedAttention"
-}
-```
-
-```video
-{
-  "title": "Let's reproduce GPT-2 (124M): phần precision và tốc độ trên GPU",
-  "source": "Andrej Karpathy",
-  "youtubeId": "l8pRSuU81PU",
-  "searchQuery": "Andrej Karpathy Let's reproduce GPT-2 124M"
-}
-```
-
-```video
-{
-  "title": "EfficientML.ai Lecture 5: Quantization (Part I)",
-  "source": "MIT 6.5940 TinyML, Song Han",
-  "youtubeId": "TSc_BibWRhM",
-  "searchQuery": "MIT 6.5940 TinyML Song Han quantization lecture"
+  "source": "Anyscale",
+  "youtubeId": "5ZlavKF_98U",
+  "searchQuery": "Anyscale Fast LLM Serving with vLLM and PagedAttention",
+  "length": "32:07",
+  "lang": "en",
+  "note": "Tác giả vLLM kể vì sao nó nhanh."
 }
 ```
 
 ## Code thực hành
 
-### Mô phỏng dynamic batching
+### Mô phỏng: gom khách hay đi từng người?
 
-Mỗi lượt chạy mất $20 + B$ mili giây, tức $a = 20$ và $b = 1$ trong (4). Yêu cầu tới ngẫu nhiên. Ta so ba cách phục vụ.
+Mỗi lượt chạy mất $20 + B$ mili giây, tức $a = 20$ và $b = 1$ trong (4). Khách tới ngẫu nhiên. So ba cách phục vụ:
 
 ```python title="Độ trễ và thông lượng khi tăng tải"
 import numpy as np
@@ -224,9 +283,9 @@ tải (req/s)  chính sách          p50     p99  batch TB
      400     gom, chờ 25 ms      51      78 ms   13.6
 ```
 
-Xử lý từng yêu cầu có trần $1000 / 21 \approx 48$ yêu cầu mỗi giây. Ở mức 40 (sử dụng 84%), p99 đã gấp hơn 12 lần thời gian xử lý, và quá 48 thì hàng đợi dài ra mãi. Có batching, cùng máy đó chịu được 400 yêu cầu mỗi giây.
+Làm từng người thì tối đa được $1000 / 21 \approx 48$ người mỗi giây. Ở mức 40 (bận 84%), p99 đã gấp hơn 12 lần thời gian xử lý, và quá 48 thì hàng dài ra mãi. Biết gom thì cùng máy đó chịu được 400 người mỗi giây.
 
-Kết quả bất ngờ nằm ở cột "chờ 25 ms": cố tình chờ gần như không giúp gì ở đây, chỉ làm p50 xấu đi khi vắng. Lý do là khi máy bận, yêu cầu **tự dồn lại** trong lúc lượt trước đang chạy. Hãy bắt đầu với thời gian chờ bằng 0, và chỉ tăng khi đo thấy thông lượng thật sự tốt lên.
+Bất ngờ nằm ở dòng "chờ 25 ms": cố tình chờ thêm gần như không giúp gì, chỉ làm khách chậm đi lúc vắng. Vì khi máy bận, khách **tự dồn lại** trong lúc chuyến trước đang chạy rồi. Hãy bắt đầu với thời gian chờ bằng 0, và chỉ tăng khi đo thấy có lợi thật.
 
 ### Bộ nhớ: khớp với visualizer
 
@@ -274,7 +333,7 @@ Llama 3 70B    8   65.8 GiB   2.5 GiB             0                  -
 Llama 3 70B    4   32.9 GiB   2.5 GiB             0                  -
 ```
 
-Các số trọng số, KV-cache và sức chứa trùng với visualizer. Llama 3 70B không vừa GPU 24 GiB ở bất kỳ precision nào trong bảng. Cột cuối là trần lý thuyết từ (7): quantize xuống INT4 vừa chứa thêm người, vừa giúp mỗi người nhận chữ nhanh hơn, vì có ít byte phải đọc hơn.
+Các số trọng số, KV cache và sức chứa trùng với visualizer. Llama 3 70B không vừa GPU 24 GiB ở bất kỳ mức nào trong bảng. Cột cuối là trần lý thuyết từ (7): xuống INT4 vừa chứa thêm người, vừa giúp mỗi người nhận chữ nhanh hơn, vì có ít byte phải đọc hơn.
 
 ### Quantization từ đầu
 
@@ -288,6 +347,7 @@ def quantize(W: np.ndarray, bits: int, group: str) -> np.ndarray:
     axis = None if group == "cả ma trận" else -1
     top = 2 ** (bits - 1) - 1  # 127 với INT8, 7 với INT4
     delta = np.abs(G).max(axis=axis, keepdims=True) / top
+    delta = np.where(delta == 0, 1.0, delta)  # nhóm toàn số 0
     q = np.clip(np.round(G / delta), -top, top).astype(np.int8)
     return (delta * q).reshape(W.shape)
 
@@ -322,11 +382,11 @@ mỗi hàng           0.8%    15.0%
 phương sai sai số / (Δ²/12) = 1.000
 ```
 
-Dùng một thang cho cả ma trận, vài giá trị ngoại lai đủ làm INT4 hỏng hoàn toàn: sai số gần bằng chính tín hiệu. Chia thang theo hàng rồi theo nhóm 32 phần tử giảm sai số nhiều lần, đổi lại phải lưu thêm các $\Delta$. Các phương pháp như GPTQ và AWQ còn dùng dữ liệu mẫu để chọn cách làm tròn sao cho sai số **đầu ra**, chứ không phải sai số trọng số, là nhỏ nhất.
+Dùng một thang cho cả ma trận, vài giá trị cá biệt đủ làm INT4 hỏng hoàn toàn: sai số gần bằng chính tín hiệu. Chia thang theo hàng, rồi theo nhóm 32 phần tử, giảm sai số nhiều lần. Các phương pháp như GPTQ và AWQ còn dùng dữ liệu mẫu để chọn cách làm tròn sao cho *đầu ra* của mô hình lệch ít nhất.
 
-### Static batching và continuous batching
+### Ai xong thì xuống xe ngay
 
-Yêu cầu LLM có độ dài rất khác nhau: một người hỏi "ok không?", người khác xin cả bài luận. **Static batching** giữ nguyên batch tới khi yêu cầu dài nhất xong. **Continuous batching** xét lại sau **mỗi token**: ai xong thì rời đi, người đang chờ vào ngay chỗ đó.
+Câu trả lời của LLM dài ngắn rất khác nhau: người hỏi "ok không?", người xin cả bài luận. **Static batching** giữ nguyên cả xe tới khi người đi xa nhất tới nơi. **Continuous batching** xét lại sau **mỗi token**: ai xong thì xuống, người đang chờ lên ngay chỗ đó.
 
 ```python title="16 chỗ trên GPU, 2.000 yêu cầu đang chờ"
 import heapq
@@ -372,11 +432,11 @@ static      77602 bước, chỗ có việc  28%, xong trung bình ở bước  
 continuous  22318 bước, chỗ có việc  98%, xong trung bình ở bước  10960
 ```
 
-Cùng phần cứng, continuous batching xong nhanh gấp khoảng 3,5 lần. Với static, 72% số chỗ ngồi không trong lúc chờ người dài nhất. Mô phỏng này bỏ qua thời gian prefill và coi mỗi bước dài như nhau, nên con số thật sẽ khác, nhưng nguyên nhân thì giống.
+Cùng một GPU, continuous batching xong nhanh gấp khoảng 3,5 lần. Với static, 72% số ghế ngồi không. Mô phỏng này bỏ qua giai đoạn đọc đề và coi mỗi bước dài như nhau, nên con số thật sẽ khác, nhưng lý do thì giống.
 
-### Xuất ONNX và đối chiếu với PyTorch
+### Xuất mô hình ra ONNX
 
-**ONNX** là định dạng mô tả đồ thị tính toán, không phụ thuộc vào framework huấn luyện. Máy phục vụ chỉ cần ONNX Runtime, nhẹ hơn nhiều so với cả PyTorch, và không cần code định nghĩa mô hình.
+**ONNX** là một định dạng file chỉ chứa mô hình, không phụ thuộc vào thư viện đã huấn luyện nó. Máy phục vụ chỉ cần ONNX Runtime, nhẹ hơn cả PyTorch rất nhiều. Chạy trên Colab thì cài thêm: `pip install onnx onnxruntime onnxscript`.
 
 ```python no-run title="export.py: xuất, quantize và kiểm tra"
 import os
@@ -406,28 +466,29 @@ class Classifier(nn.Module):
                                  nn.Linear(512, 10))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:  # (B, 64)
-        return self.net(x / 16).softmax(dim=-1)  # (B, 10)
+        return self.net(x / 16)  # logit, shape: (B, 10)
 
 
 model = Classifier()
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 for _ in range(300):
     batch = torch.randint(0, 1400, (64,))
-    loss = F.nll_loss(model(X[batch]).clamp_min(1e-9).log(), y[batch])
+    loss = F.cross_entropy(model(X[batch]), y[batch])  # học trên logit
     optimizer.zero_grad()
     loss.backward()
     optimizer.step()
 
-model.eval()
+# Chỉ gắn softmax khi xuất, để nơi gọi nhận thẳng xác suất
+served = nn.Sequential(model, nn.Softmax(dim=-1)).eval()
 torch.onnx.export(
-    model, (X[:2],), "model.onnx", input_names=["pixels"],
+    served, (X[:2],), "model.onnx", input_names=["pixels"],
     output_names=["probs"], external_data=False, verbose=False,
     dynamic_shapes=({0: torch.export.Dim("batch")},))  # batch tùy ý
 quantize_dynamic("model.onnx", "model.int8.onnx")  # trọng số INT8
 
 test, label = X[1400:], y[1400:].numpy()
 with torch.no_grad():
-    expected = model(test).numpy()
+    expected = served(test).numpy()
 for path in ("model.onnx", "model.int8.onnx"):
     session = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
     probs = session.run(None, {"pixels": test.numpy()})[0]
@@ -437,11 +498,11 @@ for path in ("model.onnx", "model.int8.onnx"):
 ```
 
 ```output
-model.onnx        1185 KiB, accuracy 0.977, lệch PyTorch nhiều nhất 4e-07
-model.int8.onnx    305 KiB, accuracy 0.977, lệch PyTorch nhiều nhất 2e-02
+model.onnx        1187 KiB, accuracy 0.977, lệch PyTorch nhiều nhất 4e-07
+model.int8.onnx    306 KiB, accuracy 0.977, lệch PyTorch nhiều nhất 2e-02
 ```
 
-Bản ONNX khớp PyTorch tới sai số làm tròn của `float32`. Bản INT8 nhỏ gần 4 lần, xác suất lệch tới 0,02 nhưng accuracy trên 397 ảnh test không đổi. Hai phép so này, lệch số và lệch chất lượng, phải chạy mỗi lần xuất mô hình.
+Để ý hai chỗ. Lúc học, mô hình trả về logit và dùng `F.cross_entropy`, như đã khuyên ở [bài PyTorch](/lesson/pytorch-va-training-loop). Softmax chỉ gắn vào lúc xuất, để nơi gọi nhận thẳng xác suất. Bản ONNX khớp PyTorch tới sai số làm tròn. Bản INT8 nhỏ gần 4 lần, xác suất lệch tới 0,02 nhưng số câu đúng trên 397 ảnh không đổi. Hãy chạy hai phép so này mỗi lần xuất mô hình.
 
 ### Đóng gói thành API
 
@@ -509,7 +570,7 @@ $ curl -s -o loi.json -w '%{http_code}\n' localhost:8000/predict \
 422
 ```
 
-Trong đó `digit.json` chứa ảnh đầu tiên của tập digits. **Docker** đóng gói code, thư viện và hệ điều hành thành một image chạy giống nhau ở mọi máy:
+Trong đó `digit.json` chứa ảnh đầu tiên của tập digits. **Docker** đóng gói code, thư viện và hệ điều hành thành một khối chạy giống nhau ở mọi máy:
 
 ```docker
 FROM python:3.13-slim
@@ -525,9 +586,9 @@ EXPOSE 8000
 CMD ["uvicorn", "serve:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-`requirements.txt` ghi đúng phiên bản: `fastapi`, `uvicorn`, `onnxruntime`, `numpy`. Không có PyTorch, nên image nhỏ và khởi động nhanh hơn.
+`requirements.txt` ghi đúng phiên bản của `fastapi`, `uvicorn`, `onnxruntime`, `numpy`. Không có PyTorch, nên khối đóng gói nhỏ và khởi động nhanh. Bạn sẽ tự làm trọn quy trình này trong [dự án tổng kết](/lesson/du-an-tong-ket).
 
-Với LLM, đừng tự viết vòng lặp sinh token. Các serving engine như vLLM hay SGLang đã có continuous batching, chia KV-cache thành trang nhỏ để không lãng phí chỗ, và API tương thích với OpenAI. Việc của bạn là chọn mô hình, precision, giới hạn context, rồi đo.
+Với LLM thì đừng tự viết vòng lặp sinh token. Các công cụ như vLLM hay SGLang đã có continuous batching, quản lý KV cache, và API giống của OpenAI. Việc của bạn là chọn mô hình, độ chính xác, giới hạn độ dài, rồi đo.
 
 ## Bẫy thường gặp trong production
 
@@ -557,23 +618,23 @@ giật          99 ms     60   2050         73 ms
 trang gặp ít nhất một lời gọi 2 giây: 45%, công thức (1): 45%
 ```
 
-Cùng trung bình 100 ms, một dịch vụ dùng tốt, một dịch vụ làm gần nửa số trang chờ 2 giây. Luôn theo dõi p50, p95 và p99. Và đừng lấy trung bình của các p99 từ nhiều máy: phân vị không cộng trừ được, phải gộp dữ liệu hoặc histogram rồi mới tính.
+Cùng trung bình 100 ms, mà một dịch vụ dùng tốt, một dịch vụ làm gần nửa số trang chờ 2 giây. Luôn theo dõi p50, p95 và p99. Và đừng lấy trung bình các p99 của nhiều máy: phân vị không cộng trừ được, phải gộp dữ liệu lại rồi mới tính.
 
 ### Không giới hạn độ dài đầu vào
 
-GPU vừa với 20 người dùng, mỗi người 2.000 token. Rồi một người dán cả cuốn sách 100.000 token. Theo (6), một mình họ chiếm 12,2 GiB KV-cache, và mọi người khác bị đẩy ra hoặc máy hết bộ nhớ. Đặt giới hạn cho độ dài prompt, số token sinh ra và số yêu cầu chờ. Khi quá tải, trả về lỗi 429 ngay tốt hơn là để mọi người cùng chờ vô hạn.
+GPU vừa đủ cho 20 người, mỗi người 2.000 token. Rồi một người dán cả cuốn sách 100.000 token. Theo (6), một mình họ chiếm 12,2 GiB, và mọi người khác bị đẩy ra. Hãy đặt giới hạn cho độ dài câu hỏi, số token trả lời, và số người chờ. Khi quá tải, báo lỗi 429 ngay còn tốt hơn để mọi người cùng chờ vô hạn.
 
-### Chặn event loop
+### Một người chặn cả hàng
 
-Viết `async def predict` rồi gọi mô hình trực tiếp bên trong. Trong lúc mô hình tính, event loop đứng yên: không yêu cầu nào khác được nhận, kể cả `/healthz`. Bộ điều phối tưởng máy đã chết và khởi động lại nó đúng lúc đông nhất. Với việc nặng CPU hoặc GPU, dùng `def` thường để FastAPI chuyển sang thread pool như ở trên, hoặc đẩy vào một hàng đợi có worker riêng.
+Viết `async def predict` rồi gọi thẳng mô hình bên trong. Trong lúc mô hình tính, cả server đứng yên: không nhận thêm ai, kể cả `/healthz`. Hệ thống trông coi tưởng máy đã chết nên khởi động lại, đúng lúc đông nhất. Với việc tính toán nặng, dùng `def` thường để FastAPI chuyển sang luồng riêng như ở trên.
 
-### Tiền xử lý nằm ngoài mô hình
+### Bước chuẩn bị dữ liệu nằm ngoài mô hình
 
-Lúc huấn luyện ảnh được chia cho 16, còn đội mobile gửi lên ảnh đã chia sẵn cho 255. API vẫn trả lời, chỉ là sai. Hãy đặt bước chuẩn hóa **bên trong** file mô hình như lớp `Classifier`, kiểm tra khoảng giá trị ở cửa vào, và giữ vài mẫu có đáp án biết trước để chạy thử sau mỗi lần triển khai.
+Lúc học, ảnh được chia cho 16, còn ứng dụng di động gửi lên ảnh đã chia sẵn cho 255. API vẫn trả lời, chỉ là sai. Hãy đặt bước chuẩn hóa **bên trong** file mô hình như lớp `Classifier`, kiểm tra khoảng giá trị ở cửa vào, và giữ vài mẫu đã biết đáp án để chạy thử sau mỗi lần đưa lên.
 
-### Quantize rồi chỉ nhìn vào perplexity
+### Quantize rồi chỉ nhìn perplexity
 
-Perplexity có thể gần như đứng yên sau khi xuống INT4, trong khi tỉ lệ sinh JSON hợp lệ hay gọi đúng tham số tụt thấy rõ. Trung bình trên mọi token che mất những token hiếm mà quyết định. Hãy đánh giá bản đã quantize trên **đúng tác vụ** của sản phẩm, gồm cả tiếng Việt và các đầu vào dài.
+Perplexity có thể gần như đứng yên khi xuống INT4, trong khi tỉ lệ viết JSON đúng khuôn hay gọi đúng tham số tụt thấy rõ. Trung bình trên mọi token che mất vài token hiếm mà quyết định. Hãy đánh giá bản đã quantize trên **đúng công việc** của sản phẩm, có cả tiếng Việt và các đầu vào dài.
 
 ## Kiểm tra hiểu bài
 
@@ -581,39 +642,39 @@ Perplexity có thể gần như đứng yên sau khi xuống INT4, trong khi t�
 [
   {
     "id": "oom-khi-dong",
-    "prompt": "Llama 3 8B ở FP16 chạy ổn trên GPU 24 GiB với 5 người dùng, nhưng OOM khi có 12 người, mỗi người khoảng 8.000 token. Thay đổi nào giúp nhiều nhất mà không cần thêm GPU?",
+    "prompt": "Llama 3 8B ở FP16 chạy ổn trên GPU 24 GiB với 5 người, nhưng hết bộ nhớ khi có 12 người, mỗi người khoảng 8.000 token. Thay đổi nào giúp nhiều nhất mà không cần thêm GPU?",
     "options": [
       { "text": "Quantize trọng số xuống INT4", "explanation": "Đúng. Trọng số giảm từ 14,9 xuống 3,7 GiB. Phần 11,2 GiB dôi ra chứa thêm khoảng 11 người ở mức 1 GiB mỗi người. Nhớ đánh giá lại chất lượng.", "correct": true },
       { "text": "Giảm temperature", "explanation": "Temperature chỉ đổi cách chọn token, không ảnh hưởng tới bộ nhớ." },
-      { "text": "Tắt KV-cache để tiết kiệm bộ nhớ", "explanation": "Bộ nhớ giảm thật, nhưng mỗi token mới phải tính lại cả chuỗi 8.000 token, chậm đi hàng nghìn lần về lượng tính toán." },
-      { "text": "Bật dynamic batching với batch lớn hơn", "explanation": "Batch lớn hơn cần **nhiều** KV-cache hơn, làm OOM tới sớm hơn." }
+      { "text": "Tắt KV cache để tiết kiệm bộ nhớ", "explanation": "Bộ nhớ giảm thật, nhưng mỗi token mới phải tính lại cả chuỗi 8.000 token, lượng tính toán tăng hàng nghìn lần." },
+      { "text": "Gom mẻ lớn hơn", "explanation": "Mẻ lớn hơn cần **nhiều** KV cache hơn, làm hết bộ nhớ sớm hơn." }
     ]
   },
   {
     "id": "gpu-manh-hon",
-    "prompt": "Bạn thay RTX 3090 (936 GB/s) bằng RTX 4090 (1008 GB/s, tính nhanh hơn 2,3 lần) để chatbot một người dùng sinh chữ nhanh hơn. Tốc độ sinh chữ chỉ tăng khoảng 8%. Vì sao?",
+    "prompt": "Bạn thay RTX 3090 (936 GB/s) bằng RTX 4090 (1008 GB/s, tính nhanh hơn 2,3 lần) để chatbot một người dùng viết chữ nhanh hơn. Tốc độ chỉ tăng khoảng 8%. Vì sao?",
     "options": [
       { "text": "Driver chưa được tối ưu cho GPU mới", "explanation": "Có thể ảnh hưởng chút ít, nhưng 8% khớp gần như hoàn hảo với một nguyên nhân khác." },
-      { "text": "Decode nghẽn ở băng thông bộ nhớ, và băng thông chỉ tăng 8%", "explanation": "Đúng. $1008 / 936 \\approx 1.08$. Theo (7), mỗi token phải đọc hết trọng số một lần. Muốn nhanh hơn thì giảm số byte phải đọc bằng quantization. Phần được lợi từ GPU mới là prefill, tức TTFT.", "correct": true },
+      { "text": "Giai đoạn viết nghẽn ở băng thông bộ nhớ, và băng thông chỉ tăng 8%", "explanation": "Đúng. $1008 / 936 \\approx 1{,}08$. Theo (7), mỗi token phải đọc hết trọng số một lần. Muốn nhanh hơn thì giảm số byte phải đọc bằng quantization. Phần được lợi từ GPU mới là giai đoạn đọc đề, tức TTFT.", "correct": true },
       { "text": "Mô hình quá nhỏ nên GPU không có việc để làm", "explanation": "GPU đang bận chờ bộ nhớ. Mô hình lớn hơn chỉ làm nó chậm hơn." }
     ]
   },
   {
     "id": "muc-su-dung",
-    "prompt": "Dịch vụ chạy ở mức sử dụng 90%, độ trễ trung bình 500 ms. Quản lý muốn tắt bớt máy để đạt 95% cho tiết kiệm. Theo công thức (3), điều gì xảy ra?",
+    "prompt": "Dịch vụ chạy ở mức bận 90%, độ trễ trung bình 500 ms. Quản lý muốn tắt bớt máy để đạt 95% cho tiết kiệm. Theo công thức (3), điều gì xảy ra?",
     "options": [
-      { "text": "Độ trễ tăng khoảng 5%", "explanation": "Quan hệ không tuyến tính. Độ trễ tỉ lệ với $1 / (1 - \\rho)$, không tỉ lệ với $\\rho$." },
-      { "text": "Độ trễ tăng khoảng gấp đôi, lên cỡ 1 giây", "explanation": "Đúng. $1 - \\rho$ giảm từ 0,10 xuống 0,05, nên $W$ gấp đôi. Đỉnh tải ngắn cũng dễ đẩy $\\rho$ vượt 1, và khi đó hàng đợi dài ra không ngừng.", "correct": true },
-      { "text": "Không đổi, miễn là chưa tới 100%", "explanation": "Hàng đợi hình thành từ lâu trước mức 100%, vì yêu cầu tới không đều." }
+      { "text": "Độ trễ tăng khoảng 5%", "explanation": "Quan hệ không phải đường thẳng. Độ trễ tỉ lệ với $1 / (1 - \\rho)$, không tỉ lệ với $\\rho$." },
+      { "text": "Độ trễ tăng khoảng gấp đôi, lên cỡ 1 giây", "explanation": "Đúng. $1 - \\rho$ giảm từ 0,10 xuống 0,05, nên $W$ gấp đôi. Chỉ cần đông lên một chút là $\\rho$ vượt 1, và khi đó hàng dài ra không ngừng.", "correct": true },
+      { "text": "Không đổi, miễn là chưa tới 100%", "explanation": "Hàng đợi hình thành từ lâu trước mức 100%, vì khách tới không đều." }
     ]
   },
   {
     "id": "chon-batching",
-    "prompt": "Chatbot dùng static batching với 16 chỗ. GPU báo bận 100%, nhưng số token mỗi giây chỉ bằng một phần ba mức kỳ vọng. Độ dài câu trả lời dao động từ 5 tới 2.000 token. Nên làm gì?",
+    "prompt": "Chatbot dùng static batching với 16 chỗ. GPU báo bận 100%, nhưng số token mỗi giây chỉ bằng một phần ba mức kỳ vọng. Câu trả lời dài từ 5 tới 2.000 token. Nên làm gì?",
     "options": [
-      { "text": "Tăng lên 32 chỗ", "explanation": "Batch càng lớn thì người dài nhất càng dài, nên tỉ lệ chỗ trống còn tăng. Bộ nhớ cũng tăng theo." },
+      { "text": "Tăng lên 32 chỗ", "explanation": "Xe càng đông thì người đi xa nhất càng xa, nên tỉ lệ ghế trống còn tăng. Bộ nhớ cũng tăng theo." },
       { "text": "Sắp xếp để mọi câu trả lời dài bằng nhau", "explanation": "Không biết trước câu trả lời dài bao nhiêu, vì mô hình tự quyết định khi nào dừng." },
-      { "text": "Chuyển sang continuous batching", "explanation": "Đúng. Phần lớn thời gian các chỗ đã xong vẫn phải chờ người dài nhất. Đưa yêu cầu mới vào ngay khi có chỗ trống sẽ lấp phần lãng phí đó. GPU \"bận\" chỉ nói rằng có phép tính đang chạy, không nói phép tính đó có ích.", "correct": true }
+      { "text": "Chuyển sang continuous batching", "explanation": "Đúng. Phần lớn thời gian các ghế đã trống vẫn phải chờ người đi xa nhất. Cho khách mới lên ngay khi có ghế trống sẽ lấp phần lãng phí đó. GPU \"bận\" chỉ nói rằng có phép tính đang chạy, không nói phép tính đó có ích.", "correct": true }
     ]
   }
 ]
@@ -621,13 +682,13 @@ Perplexity có thể gần như đứng yên sau khi xuống INT4, trong khi t�
 
 ### Bài tập
 
-Bạn cần phục vụ Llama 3 8B cho $\lambda = 6$ yêu cầu mỗi giây lúc cao điểm. Mỗi yêu cầu có trung bình 1.500 token prompt và 400 token trả lời, TTFT 0,5 giây, TPOT 25 ms. GPU có 24 GiB, trong đó 1,5 GiB dành cho activation và runtime. Viết `gpus_needed(...)`:
+Bạn cần phục vụ Llama 3 8B cho $\lambda = 6$ yêu cầu mỗi giây lúc cao điểm. Mỗi yêu cầu có trung bình 1.500 token câu hỏi và 400 token trả lời, TTFT 0,5 giây, TPOT 25 ms. GPU có 24 GiB, trong đó 1,5 GiB dành cho việc khác. Viết `gpus_needed(...)`:
 
 1. Tính $W$ theo (7) rồi số yêu cầu cùng lúc $L$ theo (2).
-2. Tính số yêu cầu mỗi GPU chứa được theo (5) và (6).
-3. Chia, với mức sử dụng mục tiêu 70%, rồi làm tròn lên.
+2. Tính mỗi GPU chứa được bao nhiêu yêu cầu theo (5) và (6).
+3. Chia, với mức bận mục tiêu 70%, rồi làm tròn lên.
 
-So sánh FP16, INT8 và INT4. Coi TPOT không đổi để đơn giản.
+So sánh FP16, INT8 và INT4. Coi TPOT không đổi cho đơn giản.
 
 ````solution title="Lời giải"
 Định luật Little biến câu hỏi "bao nhiêu yêu cầu mỗi giây" thành "bao nhiêu yêu cầu **cùng lúc**", và bộ nhớ trả lời câu hỏi thứ hai.
@@ -668,11 +729,9 @@ INT4: 63 yêu cầu cùng lúc, 80 mỗi GPU -> 2 GPU
 Đây là ước lượng để biết nên thuê 2 hay 20 máy, không thay được load test. Thực tế độ dài dao động mạnh quanh trung bình, và TPOT tăng khi batch lớn lên. Hãy bắn tải thử với độ dài lấy từ log thật, không phải mọi yêu cầu dài bằng nhau.
 ````
 
-### Mang theo sang bài cuối
+Luyện thêm:
 
-- Đo p50 và p99, không đo trung bình. Giữ mức sử dụng quanh 60 tới 70%.
-- Trọng số là chi phí cố định, KV-cache là chi phí cho mỗi người dùng.
-- Decode nghẽn ở băng thông bộ nhớ, nên batching và quantization giúp nhiều hơn GPU tính nhanh.
-- Kiểm tra bản xuất ONNX và bản quantize cả về số lẫn về chất lượng trên tác vụ thật.
+- Viết code có máy chấm: [VRAM cho LLM](/practice/vram-cho-llm), [quantize INT8](/practice/luong-tu-hoa-int8), [gom lô động](/practice/gom-lo-dong), [phân vị độ trễ](/practice/phan-vi-do-tre), [giới hạn tốc độ](/practice/gioi-han-toc-do).
+- [Bộ đề ước lượng hệ thống](/problems/uoc-luong-he-thong): định luật Little, KV cache, số GPU.
 
-API đã chạy và trả lời mã 200. Nhưng mã 200 không nói câu trả lời có **đúng** không. [Giám sát, drift và vận hành](/lesson/giam-sat-va-drift) lo phần đó.
+API đã chạy và trả lời mã 200. Nhưng mã 200 không nói câu trả lời có **đúng** không. Bài [giám sát và drift](/lesson/giam-sat-va-drift) lo phần đó.

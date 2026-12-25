@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b1a2b" />
+    <meta name="description" content="Khóa học Machine Learning Engineering bằng tiếng Việt: 28 bài học từ lập trình Python, toán nền tảng tới Transformer và MLOps." />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <title>Machine Learning Engineering from Zero to Production</title>
+    <script>
+      // Đặt theme trước lần vẽ đầu tiên để không nháy màu. Giá trị khớp với src/lib/theme.ts.
+      try {
+        if (localStorage.getItem('ml-course:theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#fbfbfd'
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

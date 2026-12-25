@@ -1,0 +1,334 @@
+{
+  "title": "Machine Learning Engineering from Zero to Production",
+  "modules": [
+    {
+      "id": 0,
+      "title": "Nền tảng Lập trình & Hệ sinh thái MLE",
+      "description": "Viết Python gọn gàng, xử lý mảng và bảng dữ liệu, dựng một dự án mà người khác chạy lại được.",
+      "lessons": [
+        {
+          "id": "0.1",
+          "slug": "python-cho-ml",
+          "title": "Python cho Machine Learning (Python Essentials)",
+          "description": "Kiểu dữ liệu, hàm, class, generator và type hint: phần Python bạn dùng hằng ngày khi viết code ML.",
+          "estimatedMinutes": 60,
+          "prerequisites": [],
+          "tags": ["python", "type-hint"],
+          "concepts": ["type hint", "dataclass", "generator", "list comprehension", "module"]
+        },
+        {
+          "id": "0.2",
+          "slug": "numpy-va-vectorization",
+          "title": "NumPy và tính toán vector hóa (Vectorization)",
+          "description": "Làm việc với ndarray, shape, broadcasting và thay vòng lặp Python bằng phép toán trên cả mảng.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["python-cho-ml"],
+          "tags": ["numpy", "python"],
+          "concepts": ["ndarray", "shape", "broadcasting", "vectorization", "axis", "dtype"]
+        },
+        {
+          "id": "0.3",
+          "slug": "du-lieu-voi-pandas",
+          "title": "Xử lý và khám phá dữ liệu (pandas & EDA)",
+          "description": "Đọc, làm sạch, gộp và vẽ dữ liệu để hiểu tập dữ liệu trước khi huấn luyện bất cứ thứ gì.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["numpy-va-vectorization"],
+          "tags": ["pandas", "eda", "du-lieu"],
+          "concepts": ["DataFrame", "groupby", "missing values", "outlier", "exploratory data analysis", "matplotlib"]
+        },
+        {
+          "id": "0.4",
+          "slug": "he-sinh-thai-mle",
+          "title": "Hệ sinh thái MLE và dự án tái lập được (Reproducible Project)",
+          "description": "Vòng đời một dự án ML, công việc của ML Engineer, Git, môi trường ảo, seed và cấu trúc thư mục.",
+          "estimatedMinutes": 55,
+          "prerequisites": ["python-cho-ml"],
+          "tags": ["git", "mlops", "tooling"],
+          "concepts": ["ML lifecycle", "virtual environment", "random seed", "reproducibility", "Git"]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "Toán học cốt lõi cho ML từ con số 0",
+      "description": "Học đúng phần đại số tuyến tính, giải tích, xác suất và tối ưu mà các mô hình phía sau cần tới.",
+      "lessons": [
+        {
+          "id": "1.1",
+          "slug": "vector-va-ma-tran",
+          "title": "Vector, ma trận và tích vô hướng (Vectors & Matrices)",
+          "description": "Biểu diễn dữ liệu bằng vector, đo độ giống nhau bằng tích vô hướng và đọc phép nhân ma trận theo shape.",
+          "estimatedMinutes": 65,
+          "prerequisites": ["numpy-va-vectorization"],
+          "tags": ["dai-so-tuyen-tinh", "toan"],
+          "concepts": ["dot product", "norm", "cosine similarity", "matrix multiplication", "transpose"]
+        },
+        {
+          "id": "1.2",
+          "slug": "bien-doi-tuyen-tinh-va-eigenvector",
+          "title": "Biến đổi tuyến tính, định thức và eigenvector (Linear Transformations)",
+          "description": "Nhìn ma trận như một phép biến đổi không gian, rồi tìm những hướng không đổi phương khi biến đổi.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["vector-va-ma-tran"],
+          "visualizerId": "linear-transform",
+          "tags": ["dai-so-tuyen-tinh", "toan"],
+          "concepts": ["determinant", "eigenvalue", "eigenvector", "basis", "rank", "SVD"]
+        },
+        {
+          "id": "1.3",
+          "slug": "dao-ham-gradient-chain-rule",
+          "title": "Đạo hàm, gradient và chain rule (Calculus for ML)",
+          "description": "Từ độ dốc của một đường cong tới gradient nhiều biến, Jacobian và quy tắc đạo hàm hàm hợp.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["vector-va-ma-tran"],
+          "tags": ["giai-tich", "toan"],
+          "concepts": ["derivative", "partial derivative", "gradient", "Jacobian", "chain rule"]
+        },
+        {
+          "id": "1.4",
+          "slug": "xac-suat-va-bayes",
+          "title": "Xác suất và định lý Bayes (Probability & Bayes)",
+          "description": "Biến ngẫu nhiên, kỳ vọng, phương sai, xác suất có điều kiện và cách cập nhật niềm tin khi có dữ liệu.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["numpy-va-vectorization"],
+          "tags": ["xac-suat", "toan"],
+          "concepts": ["random variable", "expectation", "variance", "conditional probability", "Bayes theorem", "Gaussian"]
+        },
+        {
+          "id": "1.5",
+          "slug": "uoc-luong-mle-va-map",
+          "title": "Ước lượng tham số bằng MLE và MAP (Parameter Estimation)",
+          "description": "Chọn tham số giải thích dữ liệu tốt nhất, và thêm prior khi dữ liệu còn ít.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["xac-suat-va-bayes", "dao-ham-gradient-chain-rule"],
+          "visualizerId": "probability-mle-map",
+          "tags": ["xac-suat", "thong-ke", "toan"],
+          "concepts": ["likelihood", "log-likelihood", "maximum likelihood", "prior", "posterior", "maximum a posteriori"]
+        },
+        {
+          "id": "1.6",
+          "slug": "toi-uu-voi-gradient-descent",
+          "title": "Tối ưu với Gradient Descent và Adam (Optimization)",
+          "description": "So sánh SGD, Momentum, RMSProp và Adam trên các bề mặt loss, và chọn learning rate có cơ sở.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["dao-ham-gradient-chain-rule"],
+          "visualizerId": "optimizer-arena",
+          "tags": ["toi-uu", "toan"],
+          "concepts": ["gradient descent", "learning rate", "momentum", "RMSProp", "Adam", "saddle point", "convexity"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Machine Learning Cổ điển – Code from Scratch",
+      "description": "Tự cài đặt từng thuật toán bằng NumPy, đối chiếu với scikit-learn và học cách đánh giá cho đúng.",
+      "lessons": [
+        {
+          "id": "2.1",
+          "slug": "hoi-quy-tuyen-tinh",
+          "title": "Hồi quy tuyến tính (Linear Regression)",
+          "description": "Mô hình đầu tiên trọn vẹn: hàm dự đoán, MSE, nghiệm normal equation và nghiệm bằng gradient descent.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["toi-uu-voi-gradient-descent", "uoc-luong-mle-va-map"],
+          "tags": ["hoi-quy", "supervised"],
+          "concepts": ["mean squared error", "normal equation", "residual", "feature scaling"]
+        },
+        {
+          "id": "2.2",
+          "slug": "hoi-quy-logistic-va-cross-entropy",
+          "title": "Hồi quy logistic, softmax và cross-entropy (Logistic Regression)",
+          "description": "Chuyển điểm số thành xác suất, suy ra cross-entropy từ likelihood và tính toán ổn định số học.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["hoi-quy-tuyen-tinh"],
+          "tags": ["phan-lop", "supervised"],
+          "concepts": ["sigmoid", "softmax", "cross-entropy", "log-sum-exp", "decision boundary"]
+        },
+        {
+          "id": "2.3",
+          "slug": "overfitting-va-danh-gia-mo-hinh",
+          "title": "Overfitting, regularization và đánh giá mô hình (Model Evaluation)",
+          "description": "Chia dữ liệu, cross-validation, L1/L2 và các chỉ số precision, recall, ROC-AUC khi dữ liệu mất cân bằng.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["hoi-quy-logistic-va-cross-entropy"],
+          "visualizerId": "decision-boundary",
+          "tags": ["danh-gia", "regularization"],
+          "concepts": ["bias-variance tradeoff", "regularization", "cross-validation", "data leakage", "precision", "recall", "ROC-AUC"]
+        },
+        {
+          "id": "2.4",
+          "slug": "cay-quyet-dinh-va-ensemble",
+          "title": "Cây quyết định, Random Forest và Gradient Boosting (Tree Ensembles)",
+          "description": "Tự xây một cây quyết định rồi ghép nhiều cây thành những mô hình rất mạnh trên dữ liệu bảng.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh"],
+          "tags": ["cay-quyet-dinh", "ensemble", "supervised"],
+          "concepts": ["Gini impurity", "entropy", "information gain", "bagging", "random forest", "gradient boosting", "XGBoost"]
+        },
+        {
+          "id": "2.5",
+          "slug": "kmeans-va-pca",
+          "title": "Phân cụm K-Means và giảm chiều PCA (Unsupervised Learning)",
+          "description": "Tìm cấu trúc trong dữ liệu không nhãn: gom nhóm bằng K-Means, nén số chiều bằng PCA.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["bien-doi-tuyen-tinh-va-eigenvector", "overfitting-va-danh-gia-mo-hinh"],
+          "tags": ["unsupervised", "giam-chieu"],
+          "concepts": ["K-Means", "clustering", "PCA", "explained variance", "covariance matrix", "silhouette score"]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Deep Learning & PyTorch",
+      "description": "Mở từng lớp của mạng nơ-ron, tự viết backpropagation rồi chuyển sang PyTorch.",
+      "lessons": [
+        {
+          "id": "3.1",
+          "slug": "mang-neural-va-backpropagation",
+          "title": "Mạng nơ-ron và backpropagation (Neural Networks)",
+          "description": "Xây MLP từ các phép nhân ma trận và lần theo gradient chảy ngược qua đồ thị tính toán.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["hoi-quy-logistic-va-cross-entropy", "dao-ham-gradient-chain-rule"],
+          "visualizerId": "backprop-stepper",
+          "tags": ["deep-learning", "neural-network"],
+          "concepts": ["multilayer perceptron", "activation function", "computational graph", "backpropagation", "ReLU"]
+        },
+        {
+          "id": "3.2",
+          "slug": "pytorch-va-training-loop",
+          "title": "PyTorch: tensor, autograd và training loop (PyTorch Basics)",
+          "description": "Tensor, autograd, Dataset, DataLoader và một vòng lặp huấn luyện viết đúng từ đầu.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["mang-neural-va-backpropagation"],
+          "tags": ["deep-learning", "pytorch"],
+          "concepts": ["tensor", "autograd", "nn.Module", "DataLoader", "training loop", "checkpoint"]
+        },
+        {
+          "id": "3.3",
+          "slug": "huan-luyen-mang-sau",
+          "title": "Huấn luyện mạng sâu ổn định (Training Deep Networks)",
+          "description": "Khởi tạo trọng số, normalization, dropout, lịch learning rate và cách chẩn đoán khi loss không giảm.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["pytorch-va-training-loop"],
+          "tags": ["deep-learning", "regularization"],
+          "concepts": ["weight initialization", "batch normalization", "layer normalization", "dropout", "vanishing gradient", "learning rate schedule", "mixed precision"]
+        },
+        {
+          "id": "3.4",
+          "slug": "mang-tich-chap-cnn",
+          "title": "Mạng tích chập cho ảnh (Convolutional Networks)",
+          "description": "Convolution, pooling, receptive field, ResNet và transfer learning với dữ liệu ảnh nhỏ.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["huan-luyen-mang-sau"],
+          "tags": ["deep-learning", "computer-vision"],
+          "concepts": ["convolution", "pooling", "receptive field", "residual connection", "transfer learning"]
+        },
+        {
+          "id": "3.5",
+          "slug": "mo-hinh-chuoi-rnn-lstm",
+          "title": "Mô hình chuỗi: RNN, LSTM và embedding (Sequence Models)",
+          "description": "Xử lý dữ liệu có thứ tự, hiểu giới hạn của trạng thái ẩn và vì sao attention ra đời.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["huan-luyen-mang-sau"],
+          "tags": ["deep-learning", "nlp"],
+          "concepts": ["recurrent neural network", "LSTM", "GRU", "word embedding", "hidden state", "sequence-to-sequence"]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Modern AI & Transformers",
+      "description": "Đi từ self-attention tới LLM, fine-tuning và các ứng dụng RAG, agent.",
+      "lessons": [
+        {
+          "id": "4.1",
+          "slug": "self-attention",
+          "title": "Self-attention và Query, Key, Value (Attention Mechanism)",
+          "description": "Mỗi token chọn thông tin từ các token khác như thế nào, vì sao chia cho căn bậc hai của số chiều key.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["mo-hinh-chuoi-rnn-lstm"],
+          "visualizerId": "self-attention",
+          "tags": ["transformer", "nlp"],
+          "concepts": ["query", "key", "value", "scaled dot-product attention", "causal mask", "multi-head attention"]
+        },
+        {
+          "id": "4.2",
+          "slug": "kien-truc-transformer",
+          "title": "Kiến trúc Transformer từ đầu (Transformer Architecture)",
+          "description": "Ghép attention, feed-forward, residual và positional encoding thành một mô hình GPT nhỏ chạy được.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["self-attention"],
+          "tags": ["transformer", "nlp"],
+          "concepts": ["positional encoding", "RoPE", "feed-forward network", "residual connection", "encoder-decoder", "GPT", "BERT"]
+        },
+        {
+          "id": "4.3",
+          "slug": "llm-va-fine-tuning",
+          "title": "LLM: tokenization, pre-training và fine-tuning (Large Language Models)",
+          "description": "Cách một LLM được huấn luyện, điều chỉnh bằng LoRA, căn chỉnh theo phản hồi và sinh văn bản.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["kien-truc-transformer"],
+          "tags": ["llm", "fine-tuning"],
+          "concepts": ["tokenization", "BPE", "pre-training", "LoRA", "RLHF", "DPO", "sampling", "perplexity"]
+        },
+        {
+          "id": "4.4",
+          "slug": "rag-va-ai-agent",
+          "title": "RAG, AI agent và đánh giá ứng dụng LLM (LLM Applications)",
+          "description": "Cho mô hình truy cập tài liệu và công cụ, rồi đo chất lượng câu trả lời một cách có hệ thống.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["llm-va-fine-tuning"],
+          "tags": ["llm", "rag", "agent"],
+          "concepts": ["embedding", "vector database", "chunking", "retrieval-augmented generation", "tool use", "hallucination", "LLM evaluation"]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "ML Engineering, MLOps & System Design",
+      "description": "Đưa mô hình vào sản phẩm: thiết kế hệ thống, pipeline, serving và theo dõi sau khi triển khai.",
+      "lessons": [
+        {
+          "id": "5.1",
+          "slug": "thiet-ke-he-thong-ml",
+          "title": "Thiết kế hệ thống ML (ML System Design)",
+          "description": "Biến yêu cầu kinh doanh thành bài toán ML, chọn metric, dữ liệu, kiến trúc batch hay online.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "he-sinh-thai-mle"],
+          "tags": ["system-design", "mlops"],
+          "concepts": ["offline metric", "online metric", "A/B testing", "feature store", "batch inference", "online inference"]
+        },
+        {
+          "id": "5.2",
+          "slug": "pipeline-va-experiment-tracking",
+          "title": "Pipeline dữ liệu và theo dõi thí nghiệm (ML Pipelines)",
+          "description": "Phiên bản hóa dữ liệu, ghi lại thí nghiệm, quản lý model registry và tự động hóa huấn luyện.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["thiet-ke-he-thong-ml"],
+          "tags": ["mlops", "pipeline"],
+          "concepts": ["experiment tracking", "data versioning", "model registry", "MLflow", "DVC", "orchestration", "CI/CD"]
+        },
+        {
+          "id": "5.3",
+          "slug": "serving-va-toi-uu-inference",
+          "title": "Serving mô hình và tối ưu inference (Model Serving)",
+          "description": "Đóng gói API, ước lượng VRAM và KV-cache, dùng batching và quantization để giảm độ trễ và chi phí.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["pipeline-va-experiment-tracking", "kien-truc-transformer"],
+          "visualizerId": "serving-memory",
+          "tags": ["serving", "mlops", "llm"],
+          "concepts": ["latency", "throughput", "KV-cache", "quantization", "dynamic batching", "ONNX", "Docker"]
+        },
+        {
+          "id": "5.4",
+          "slug": "giam-sat-va-drift",
+          "title": "Giám sát, drift và vận hành sau triển khai (Monitoring)",
+          "description": "Phát hiện dữ liệu thay đổi, đặt cảnh báo, triển khai an toàn và quyết định khi nào huấn luyện lại.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["serving-va-toi-uu-inference"],
+          "tags": ["mlops", "monitoring"],
+          "concepts": ["data drift", "concept drift", "canary release", "shadow deployment", "SLO", "retraining", "rollback"]
+        }
+      ]
+    }
+  ]
+}

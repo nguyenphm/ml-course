@@ -1,121 +1,162 @@
 ## Trực giác
 
-Bạn nhận một file log 50 GB để huấn luyện mô hình dự đoán click. Laptop có 16 GB RAM. Đoạn code đầu tiên bạn viết thường là thế này:
+Bốn bài trước dạy phần Python dùng được cho mọi việc. Bài này chọn ra vài món mà code ML nào cũng dùng tới, và hiểu chúng rồi thì bạn đọc được code trên mạng mà không bị khớp.
 
-```python no-run title="Cách viết làm sập máy"
-rows = [parse(line) for line in open("clicks.csv")]  # nạp cả 50 GB vào RAM
-for epoch in range(3):
-    for row in rows:
-        train_step(row)
+Bắt đầu bằng một chuyện hay gặp. Một trang bán hàng đưa bạn file `clicks.csv` nặng 50 GB, mỗi dòng ghi một lượt khách xem sản phẩm. Laptop của bạn có 16 GB RAM. Đoạn code đầu tiên ai cũng viết là thế này:
+
+```python no-run title="Cách viết làm đứng máy"
+with open("clicks.csv", encoding="utf-8") as f:
+    rows = [line.split(",") for line in f]   # ôm cả 50 GB vào RAM
+
+for row in rows:
+    xu_ly(row)
 ```
 
-Chạy được vài phút, máy đứng, rồi hệ điều hành tắt tiến trình. Bạn không cần máy mạnh hơn. Thuật toán huấn luyện mỗi lúc chỉ nhìn một nhóm nhỏ vài trăm dòng, nên chương trình cũng chỉ cần giữ từng ấy dòng trong bộ nhớ. Python có sẵn công cụ cho việc này, gọi là **generator**: một hàm trả ra từng giá trị khi được hỏi, thay vì tính hết rồi trả về một lần.
+Vài phút sau máy đứng. Nhiều người kết luận là phải mua máy mạnh hơn. Thật ra không cần. Ăn phở thì bạn múc từng bát, chẳng ai bưng cả nồi ra bàn. Chương trình cũng vậy: mỗi lúc nó chỉ cần vài trăm dòng, xử lý xong thì bỏ đi, rồi lấy tiếp.
 
-Đó là tinh thần của bài này. Code ML dùng một phần khá nhỏ của Python, nhưng dùng nó liên tục:
+Cái muôi múc phở của Python tên là **generator**: một hàm đưa ra từng phần khi được hỏi, chứ không làm hết rồi trả về một cục. Đây là món quan trọng nhất của bài. Ba món còn lại nhỏ hơn:
 
 | Bạn cần | Python có |
 |---|---|
-| Gom dữ liệu và biến đổi nhanh | `list`, `dict`, list comprehension |
-| Đóng gói một bước tính toán | Hàm có type hint |
-| Giữ cấu hình thí nghiệm (learning rate, batch size) | `dataclass` |
 | Đọc dữ liệu lớn hơn RAM | Generator |
-| Tách code thành phần dùng lại được | Module |
+| Người khác nhìn là biết hàm nhận gì, trả gì | Type hint |
+| Gom các con số cài đặt của một thí nghiệm vào một chỗ | `dataclass` |
+| Tách code thành nhiều file để dùng lại | Module |
 
-Nếu bạn chưa từng viết Python, hãy bấm **Chạy** ở từng khối code, sửa một con số rồi chạy lại. Đó là cách học nhanh hơn đọc.
+```video
+{
+  "title": "LẬP TRÌNH PYTHON CƠ BẢN #22: GENERATOR LÀ GÌ ? (YIELD)",
+  "source": "THANH IT",
+  "youtubeId": "Dl5QXFAzpbk",
+  "searchQuery": "THANH IT LẬP TRÌNH PYTHON CƠ BẢN 22: GENERATOR LÀ GÌ (YIELD)",
+  "length": "9:46",
+  "lang": "vi",
+  "note": "Generator và `yield` bằng tiếng Việt, từng bước một."
+}
+```
 
-### Tên biến là nhãn dán, không phải chiếc hộp
-
-Có một mô hình tư duy bạn nên nắm trước mọi cú pháp. Trong Python, phép gán `b = a` **không sao chép** dữ liệu. Nó dán thêm nhãn `b` lên đúng đối tượng mà `a` đang chỉ tới. Với đối tượng sửa được (mutable) như `list`, `dict` hay mảng NumPy, sửa qua nhãn này thì nhãn kia cũng thấy.
-
-Với đối tượng không sửa được (immutable) như `int`, `float`, `str`, `tuple`, bạn không bao giờ gặp hiện tượng này, vì mọi phép "sửa" đều tạo ra đối tượng mới. Rất nhiều bug khó hiểu trong pipeline dữ liệu bắt nguồn từ việc quên khác biệt đó.
+Nếu có đoạn nào thấy lạ, quay lại [bài về hàm, file và class](/lesson/python-ham-file-va-class). Còn nhớ chuyện hai cái tên cùng chỉ vào một danh sách ở [bài list và dict](/lesson/python-list-dict-chuoi) không? Nó sẽ quay lại ở đây.
 
 ## Nền tảng toán học
 
-Bài này chưa có mô hình nào, nhưng đã có ba phép tính mà bạn sẽ dùng trong mọi dự án.
+Chưa có mô hình nào trong bài này, nhưng có ba phép tính bạn sẽ dùng trong mọi dự án. Cả ba chỉ cần cộng trừ nhân chia.
 
-### Số batch và số bước huấn luyện
+### Chia dữ liệu thành từng mẻ
 
-**Batch** là một nhóm mẫu được xử lý cùng lúc. **Epoch** là một lượt đi qua toàn bộ dữ liệu. Với $n$ mẫu và batch size $b$, số batch trong một epoch là
+Có 10 quả trứng, mỗi vỉ đựng 4 quả. Cần 3 vỉ, và vỉ cuối chỉ có 2 quả. Huấn luyện mô hình cũng chia dữ liệu theo vỉ như thế:
+
+- **Batch** (mẻ) là một nhóm mẫu được xử lý cùng lúc.
+- **Epoch** là một lượt đi hết toàn bộ dữ liệu. Thường phải đi nhiều lượt mô hình mới học xong.
+
+Có $n$ mẫu, mỗi batch $b$ mẫu, thì số batch trong một epoch là
 
 $$
 B = \left\lceil \frac{n}{b} \right\rceil
 \tag{1}
 $$
 
-Dấu $\lceil \cdot \rceil$ nghĩa là làm tròn lên: batch cuối có thể thiếu mẫu nhưng vẫn là một batch. Batch cuối có $n - (B - 1)b$ mẫu. Sau $E$ epoch, mô hình được cập nhật $T = E \cdot B$ lần. Ví dụ $n = 10$, $b = 4$ cho $B = 3$ với các batch cỡ 4, 4, 2.
+Hai dấu móc $\lceil \cdot \rceil$ nghĩa là làm tròn lên. Với 10 mẫu và batch 4: $10 / 4 = 2{,}5$, làm tròn lên được 3. Mỗi batch, mô hình được chỉnh một lần, nên sau $E$ epoch nó được chỉnh $T = E \cdot B$ lần. Tất cả các chữ ở đây đều là số nguyên dương.
 
-- $n, b, B, E, T$: số nguyên dương, đều là vô hướng.
+### Ôm hết thì tốn bao nhiêu bộ nhớ?
 
-### Bộ nhớ: list so với generator
-
-Giả sử mỗi mẫu là một vector $\mathbf{x}_i \in \mathbb{R}^{d}$, mỗi số chiếm $s$ byte. Giữ toàn bộ dữ liệu cần
-
-$$
-M_{\text{list}} = n \cdot d \cdot s,
-\qquad
-M_{\text{batch}} = b \cdot d \cdot s
-\tag{2}
-$$
-
-- Toàn bộ dữ liệu $\mathbf{X}$: $(n \times d)$.
-- Một batch $\mathbf{X}_{\text{batch}}$: $(b \times d)$.
-
-Lấy $n = 10^7$, $d = 100$, $s = 4$ (số thực 32 bit) và $b = 256$. Khi đó $M_{\text{list}} = 4 \times 10^9$ byte, tức 4 GB, còn $M_{\text{batch}} = 102\,400$ byte, khoảng 0,1 MB. Quan trọng hơn con số là hình dạng của công thức: $M_{\text{batch}}$ không chứa $n$. Dữ liệu tăng gấp mười thì generator vẫn dùng chừng ấy bộ nhớ.
-
-Đây là số byte của dữ liệu thuần. Một `list` các số `float` của Python tốn gấp nhiều lần, vì mỗi số là một đối tượng riêng. Bài [NumPy và tính toán vector hóa](/lesson/numpy-va-vectorization) giải thích kỹ chuyện này.
-
-### Trung bình và phương sai khi dữ liệu chảy qua
-
-Trước khi huấn luyện, ta thường cần trung bình và phương sai của từng đặc trưng. Nếu dữ liệu chỉ đi qua một lần và không được giữ lại thì tính thế nào?
-
-Gọi $\boldsymbol{\mu}_k$ là trung bình của $k$ mẫu đầu. Từ định nghĩa, $k \boldsymbol{\mu}_k = (k-1)\boldsymbol{\mu}_{k-1} + \mathbf{x}_k$. Chia hai vế cho $k$ rồi sắp xếp lại, ta được công thức cập nhật. Công thức cho tổng bình phương độ lệch $\mathbf{s}_k$ được suy ra tương tự, và cả cặp có tên là **thuật toán Welford**:
+Mỗi mẫu có $d$ con số, mỗi con số chiếm $s$ byte. Vậy:
 
 $$
 \begin{aligned}
-\boldsymbol{\mu}_k &= \boldsymbol{\mu}_{k-1} + \frac{\mathbf{x}_k - \boldsymbol{\mu}_{k-1}}{k} \\
-\mathbf{s}_k &= \mathbf{s}_{k-1} + (\mathbf{x}_k - \boldsymbol{\mu}_{k-1}) \odot (\mathbf{x}_k - \boldsymbol{\mu}_k) \\
-\boldsymbol{\sigma}^2 &= \frac{\mathbf{s}_n}{n}
+M_{\text{all}} &= n \cdot d \cdot s \\
+M_{\text{batch}} &= b \cdot d \cdot s
 \end{aligned}
+\tag{2}
+$$
+
+Thử với 10 triệu mẫu, mỗi mẫu 100 con số, mỗi số 4 byte, batch 256:
+
+- Giữ tất cả: $10^7 \times 100 \times 4 = 4 \times 10^9$ byte, tức 4 GB.
+- Giữ một batch: $256 \times 100 \times 4 = 102\,400$ byte, khoảng 0,1 MB.
+
+Điều đáng chú ý là công thức thứ hai không có chữ $n$. Dữ liệu tăng gấp mười, gấp trăm, generator vẫn dùng chừng ấy bộ nhớ.
+
+### Tính trung bình mà không cần nhớ lại từ đầu
+
+Bốn bài kiểm tra đầu của bạn trung bình 7 điểm. Bài thứ năm được 9. Trung bình mới là bao nhiêu? Cách thường làm là cộng lại cả năm bài rồi chia 5. Có cách nhanh hơn: bài mới cao hơn trung bình cũ 2 điểm, 2 điểm đó chia đều cho 5 bài, nên trung bình nhích lên $2 / 5 = 0{,}4$ thành 7,4. Không cần nhớ bốn điểm cũ.
+
+Viết thành công thức, gọi $x_k$ là số thứ $k$ và $\mu_k$ (đọc là "muy") là trung bình của $k$ số đầu:
+
+$$
+\mu_k = \mu_{k-1} + \frac{x_k - \mu_{k-1}}{k}
 \tag{3}
 $$
 
-- $\mathbf{x}_k, \boldsymbol{\mu}_k, \mathbf{s}_k, \boldsymbol{\sigma}^2$: $(d)$, mỗi đặc trưng một giá trị. Khởi đầu $\boldsymbol{\mu}_0 = \mathbf{0}$, $\mathbf{s}_0 = \mathbf{0}$.
-- $\odot$ là phép nhân từng phần tử, kết quả vẫn có shape $(d)$.
-- $k$: vô hướng, số mẫu đã thấy.
+Đọc bằng lời: trung bình mới bằng trung bình cũ, cộng một phần của "độ bất ngờ" $x_k - \mu_{k-1}$. Càng thấy nhiều số thì $k$ càng lớn, một số mới càng khó làm trung bình xê dịch.
 
-Đọc dòng đầu bằng lời: trung bình mới bằng trung bình cũ, cộng một phần của "mức ngạc nhiên" $\mathbf{x}_k - \boldsymbol{\mu}_{k-1}$. Phần đó nhỏ dần theo $1/k$, vì càng thấy nhiều mẫu thì một mẫu mới càng ít sức nặng. Bạn sẽ gặp lại dạng "giá trị cũ cộng một bước nhỏ" này trong [gradient descent](/lesson/toi-uu-voi-gradient-descent).
+**Phương sai** đo dữ liệu tản mát tới đâu: lấy từng số trừ trung bình, bình phương lên, rồi lấy trung bình của các bình phương đó. Nó cũng tính được theo kiểu cập nhật. Gọi $s_k$ là tổng các bình phương độ lệch của $k$ số đầu:
 
-Trong code, $n$ mẫu và $d$ đặc trưng chỉ cần hai vector shape $(d)$ và một biến đếm.
+$$
+\begin{aligned}
+s_k &= s_{k-1} + (x_k - \mu_{k-1})(x_k - \mu_k) \\
+\sigma^2 &= \frac{s_n}{n}
+\end{aligned}
+\tag{4}
+$$
+
+Khởi đầu $\mu_0 = 0$ và $s_0 = 0$. Mọi thứ trong (3) và (4) đều là một con số. Khi mỗi mẫu có $d$ con số thì làm y như vậy cho từng cột. Cặp công thức này tên là **thuật toán Welford**, và chỉ cần nhớ đúng ba thứ: đã đếm bao nhiêu số, trung bình hiện tại, tổng bình phương hiện tại.
+
+**Vì sao (4) đúng?** Phần này đọc sau cũng được. Đặt $\delta = x_k - \mu_{k-1}$. Theo (3), trung bình dịch đi $\delta / k$. Khi trung bình dịch đi một đoạn $\delta / k$, tổng bình phương của $k - 1$ số cũ tăng thêm $(k-1)\,\delta^2 / k^2$, vì tổng các độ lệch so với trung bình cũ bằng 0 nên phần chéo biến mất. Số mới góp thêm $(x_k - \mu_k)^2 = (k-1)^2 \delta^2 / k^2$. Cộng hai phần:
+
+$$
+\frac{(k-1)\,\delta^2}{k^2} + \frac{(k-1)^2\,\delta^2}{k^2}
+= \frac{k-1}{k}\,\delta^2
+= \delta \cdot (x_k - \mu_k)
+$$
+
+Đó chính là phần được cộng thêm trong (4).
 
 ## Trực quan hóa và video
 
 ### Generator chạy lúc nào?
 
-Điều dễ nhầm nhất: gọi hàm generator **chưa chạy dòng nào bên trong**. Code chỉ chạy khi vòng `for` hỏi giá trị tiếp theo, tới `yield` thì tạm dừng và nhớ nguyên trạng thái. Bảng dưới theo dõi `batches([10, 20, 30], 2)`, hàm mà bạn sẽ viết ở phần code:
+Chỗ dễ nhầm nhất: gọi một hàm generator thì **chưa có dòng nào bên trong được chạy**. Code chỉ chạy khi vòng `for` hỏi xin giá trị tiếp theo. Gặp `yield` thì nó đưa giá trị ra, dừng lại, và nhớ nguyên chỗ đang đứng.
 
-| Bước | Vòng `for` làm gì | Generator làm gì | Đang giữ trong RAM |
+Bảng dưới theo dõi `batches([10, 20, 30], 2)`, hàm bạn sẽ viết ở phần code:
+
+| Bước | Vòng `for` | Generator | Đang giữ |
 |---|---|---|---|
-| 1 | Gọi hàm | Chưa chạy, chỉ tạo đối tượng generator | rỗng |
-| 2 | Hỏi giá trị thứ nhất | Đọc 10, 20, gặp `yield`, tạm dừng | `[10, 20]` |
-| 3 | Dùng xong, hỏi tiếp | Chạy tiếp ngay sau `yield`, đọc 30, hết dữ liệu, `yield` phần dư | `[30]` |
-| 4 | Hỏi tiếp | Hàm kết thúc, báo hết | rỗng |
-| 5 | Chạy vòng `for` thứ hai trên cùng đối tượng | Đã kết thúc nên báo hết ngay | rỗng |
+| 1 | Gọi hàm | Chưa chạy gì, mới chỉ được tạo ra | rỗng |
+| 2 | "Cho xin mẻ đầu" | Lấy 10, lấy 20, đủ mẻ, `yield`, dừng | `[10, 20]` |
+| 3 | "Cho xin mẻ nữa" | Chạy tiếp ngay sau `yield`, lấy 30, hết hàng, đưa phần lẻ | `[30]` |
+| 4 | "Còn không?" | Hết. Hàm kết thúc | rỗng |
+| 5 | Chạy vòng `for` thứ hai trên chính nó | Đã kết thúc nên báo hết ngay | rỗng |
 
-Dòng 5 là nguồn của một lỗi production mà ta sẽ gặp ở phần bẫy.
+Dòng 5 là nguồn của một lỗi rất khó chịu, ta sẽ gặp lại ở phần bẫy.
 
-**Tự thử:** mở [Python Tutor](https://pythontutor.com), dán đoạn code trong bài và bấm qua từng bước.
+**Tự xem tận mắt:** mở [Python Tutor](https://pythontutor.com), dán đoạn code vào rồi bấm qua từng bước.
 
-1. Dán `a = [1, 2]; b = a; b.append(3)`. Quan sát hai mũi tên cùng chỉ vào một list. Sau đó đổi `b = a` thành `b = a.copy()` và so sánh.
-2. Dán hàm `batches` rồi đếm số lần luồng chạy nhảy ra khỏi hàm và quay lại.
+1. Dán `a = [1, 2]; b = a; b.append(3)`. Hai mũi tên cùng chỉ vào một danh sách. Đổi `b = a` thành `b = a.copy()` rồi xem lại.
+2. Dán hàm `batches` và đếm xem chương trình nhảy ra khỏi hàm rồi quay lại mấy lần.
 
-### Video tham khảo
+### Video
 
 ```video
 {
-  "title": "Python Tutorial: Generators",
+  "title": "Python Tutorial: Generators - How to use them and the benefits you receive",
   "source": "Corey Schafer",
   "youtubeId": "bD05uGo_sVI",
-  "searchQuery": "Corey Schafer Python Tutorial Generators how to use them and the benefits you receive"
+  "searchQuery": "Corey Schafer Python Tutorial: Generators - How to use them and the benefits you receive",
+  "length": "11:14",
+  "lang": "en",
+  "note": "So sánh trực tiếp list với generator, có đo bộ nhớ trước và sau."
+}
+```
+
+```video
+{
+  "title": "Python dataclasses will save you HOURS, also featuring attrs",
+  "source": "mCoding",
+  "youtubeId": "vBH6GRJ1REM",
+  "searchQuery": "mCoding Python dataclasses will save you HOURS, also featuring attrs",
+  "length": "8:50",
+  "lang": "en",
+  "note": "Dataclass trong 9 phút: viết ít hơn, ít lỗi hơn."
 }
 ```
 
@@ -123,59 +164,28 @@ Dòng 5 là nguồn của một lỗi production mà ta sẽ gặp ở phần b�
 {
   "title": "Facts and Myths about Python names and values",
   "source": "Ned Batchelder, PyCon 2015",
-  "searchQuery": "Ned Batchelder Facts and Myths about Python names and values PyCon 2015"
+  "searchQuery": "Ned Batchelder PyCon 2015 Facts and Myths about Python names and values",
+  "length": "25:20",
+  "lang": "en",
+  "note": "Bài nói kinh điển về tên và giá trị trong Python. Xem xong là hết sợ chuyện \"sửa cái này, cái kia đổi theo\"."
 }
 ```
 
 ## Code thực hành
 
-### Kiểu dữ liệu và list comprehension
+### Type hint: ghi rõ hàm nhận gì, trả gì
 
-`list` giữ thứ tự, `dict` tra cứu theo khóa. **List comprehension** là cách viết gọn cho "duyệt, lọc, biến đổi, gom lại".
+**Type hint** là phần `: float` và `-> list[float]` trong khai báo hàm. Python **không** kiểm tra chúng lúc chạy. Chúng dành cho người đọc, và cho trình soạn thảo để nó gạch đỏ khi bạn truyền nhầm.
 
-```python title="Lọc và biến đổi dữ liệu"
-# Mỗi căn nhà là một dict: tên đặc trưng -> giá trị
-houses: list[dict[str, float]] = [
-    {"area": 50.0, "price": 2.5},
-    {"area": 80.0, "price": 4.4},
-    {"area": 0.0, "price": 3.0},  # dữ liệu lỗi: diện tích bằng 0
-]
-
-# Cách dài: vòng lặp for với điều kiện if
-unit_prices: list[float] = []
-for house in houses:
-    if house["area"] > 0:  # bỏ dòng lỗi để không chia cho 0
-        unit_prices.append(house["price"] / house["area"] * 1000)
-
-# Cách gọn: list comprehension, đọc là "lấy ... với mỗi ... nếu ..."
-short = [h["price"] / h["area"] * 1000 for h in houses if h["area"] > 0]
-
-print(unit_prices == short)  # hai cách cho cùng kết quả
-for index, value in enumerate(short):  # enumerate cho cả chỉ số
-    print(f"Nhà {index}: {value:.1f} triệu/m2")  # .1f: một chữ số lẻ
-```
-
-```output
-True
-Nhà 0: 50.0 triệu/m2
-Nhà 1: 55.0 triệu/m2
-```
-
-Khi biểu thức cần nhiều hơn một điều kiện hoặc một vòng lặp lồng, hãy quay về vòng `for`. Gọn mà khó đọc thì không đáng.
-
-### Hàm, type hint và đối tượng dùng chung
-
-**Type hint** ghi kiểu mong đợi của tham số và giá trị trả về. Python không kiểm tra chúng khi chạy; chúng dành cho người đọc, trình soạn thảo và công cụ như `mypy`.
-
-```python title="Hai nhãn trên cùng một đối tượng"
+```python title="Đọc khai báo là biết hàm làm gì"
 def scale_in_place(values: list[float], factor: float) -> None:
-    """Sửa trực tiếp list của người gọi, không trả về gì."""
+    """-> None: không trả về gì, sửa thẳng list đưa vào."""
     for i in range(len(values)):  # i chạy 0, 1, ..., len - 1
         values[i] *= factor  # ghi đè phần tử trong list gốc
 
 
 def scaled(values: list[float], factor: float) -> list[float]:
-    """Trả về list mới, giữ nguyên list của người gọi."""
+    """-> list[float]: trả về list mới, list cũ còn nguyên."""
     return [value * factor for value in values]
 
 
@@ -192,20 +202,22 @@ list mới: [10.0, 20.0, 30.0] | gốc: [1.0, 2.0, 3.0]
 alias cũng đổi: [10.0, 20.0, 30.0] | cùng đối tượng: True
 ```
 
-Quy ước nên theo: hàm biến đổi dữ liệu trả về kết quả mới như `scaled`. Nếu buộc phải sửa tại chỗ để tiết kiệm bộ nhớ, đặt tên hàm cho thấy điều đó.
+Nhìn hai dòng khai báo là đoán được cách dùng. `scale_in_place` trả về `None`, nên việc của nó hẳn là sửa thứ bạn đưa vào. `scaled` trả về một `list` mới. Trong code xử lý dữ liệu, nên viết kiểu thứ hai. Sửa tại chỗ chỉ đáng khi dữ liệu quá lớn, và khi đó hãy đặt tên hàm cho người gọi biết trước.
 
-### Class và dataclass cho cấu hình
+### dataclass: một chỗ cho mọi con số cài đặt
 
-**Class** gom dữ liệu với các hàm làm việc trên dữ liệu đó; hàm nằm trong class gọi là **method**, và `self` là đối tượng đang được dùng. **Dataclass** là class chuyên giữ dữ liệu, Python tự viết giúp phần khởi tạo và phần in ra.
+Mỗi lần huấn luyện có hàng chục con số phải chọn: batch bao nhiêu, học mấy lượt, bước đi dài hay ngắn (con số này tên là **learning rate**, sẽ gặp ở Module 1). Để rải rác trong code thì tuần sau bạn không nhớ nổi mình đã chạy với số nào. Hãy gom hết vào một class.
 
-```python title="Cấu hình huấn luyện có kiểm tra"
+`@dataclass` là cách viết class nhanh: bạn liệt kê các trường, Python tự viết `__init__` và cách in ra.
+
+```python title="Cấu hình có tự kiểm tra"
 import math
 from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)  # frozen: tạo xong thì không sửa được nữa
 class TrainConfig:
-    """Mọi siêu tham số của một lần huấn luyện."""
+    """Mọi con số cài đặt của một lần huấn luyện."""
 
     n_samples: int
     batch_size: int = 32  # giá trị mặc định
@@ -214,7 +226,7 @@ class TrainConfig:
 
     def __post_init__(self) -> None:
         """Python gọi hàm này ngay sau khi gán các trường."""
-        if self.batch_size <= 0:  # chặn lỗi sớm, trước khi tốn giờ GPU
+        if self.batch_size <= 0:  # chặn lỗi sớm, trước khi chạy cả đêm
             raise ValueError(f"batch_size phải dương: {self.batch_size}")
 
     @property  # dùng như thuộc tính: config.total_steps
@@ -243,11 +255,15 @@ Số bước khi batch 256: 12
 Bị chặn: batch_size phải dương: 0
 ```
 
-`frozen=True` rất đáng dùng: không hàm nào giữa chừng lặng lẽ đổi learning rate được, nên cấu hình bạn ghi vào log chắc chắn là cấu hình đã chạy.
+Ba thứ mới trong khối này:
 
-### Generator chia batch
+- Dòng bắt đầu bằng `@` đặt ngay trên class hay hàm gọi là **decorator**: nó bọc thêm tính năng cho thứ ở bên dưới. `@property` cho phép viết `base.total_steps` không cần ngoặc, như thể đó là một con số có sẵn.
+- `__post_init__` chạy ngay sau khi tạo xong, là chỗ hợp lý để kiểm tra dữ liệu vào.
+- `frozen=True` khóa lại, không cho sửa. Rất đáng dùng: không hàm nào giữa chừng lén đổi được learning rate, nên con số ghi trong báo cáo chắc chắn là con số đã chạy.
 
-```python title="Batch chỉ tồn tại khi được hỏi tới"
+### Generator chia mẻ
+
+```python title="Mẻ nào được hỏi tới mới tồn tại"
 from collections.abc import Iterable, Iterator
 
 
@@ -286,9 +302,11 @@ batch: [10.0, 20.0]
 batch: [30.0]
 ```
 
-Nhìn thứ tự các dòng in ra: việc đọc và việc dùng xen kẽ nhau. Với file thật, thay `file_like` bằng `open("data.txt")`, vì đối tượng file cũng trả ra từng dòng một.
+`Iterable[str]` nghĩa là "thứ gì đó duyệt được bằng `for`, cho ra chuỗi": list cũng được, file cũng được. `Iterator[float]` là kiểu trả về của một generator cho ra số.
 
-### Welford từ đầu, đối chiếu với NumPy
+Nhìn thứ tự các dòng in ra: đọc hai số, dùng, rồi mới đọc tiếp. Với file thật, thay `file_like` bằng một file mở bằng `with open(...)`, vì duyệt một file cũng cho ra từng dòng.
+
+### Trung bình và phương sai trong một lượt đọc
 
 ```python title="Trung bình và phương sai trong một lượt đọc"
 from collections.abc import Iterable
@@ -314,18 +332,20 @@ class RunningStats:
     @property
     def variance(self) -> float:
         """Phương sai, chia cho n."""
+        if self.count == 0:
+            raise ValueError("Chưa có số nào để tính phương sai")
         return self.sum_sq / self.count
 
 
 def naive_variance(values: Iterable[float]) -> float:
-    """E[x^2] - E[x]^2: đúng trên giấy, mất chính xác trên máy."""
+    """Trung bình của bình phương trừ bình phương trung bình."""
     count, total, total_sq = 0, 0.0, 0.0
     for x in values:
         count, total, total_sq = count + 1, total + x, total_sq + x * x
     return total_sq / count - (total / count) ** 2
 
 
-# Dạng số hay gặp ở timestamp: rất lớn nhưng chênh nhau rất ít
+# Mốc thời gian hay có dạng này: rất lớn nhưng chênh nhau rất ít
 data = [1e9 + offset for offset in (4.0, 7.0, 13.0, 16.0)]
 
 stats = RunningStats()
@@ -343,11 +363,11 @@ NumPy:   1000000010.0 22.5
 Ngây thơ: -128.0
 ```
 
-Welford khớp với NumPy. Công thức "ngây thơ" trừ hai số cỡ $10^{18}$ cho nhau trong khi `float` 64 bit chỉ giữ khoảng 16 chữ số có nghĩa, nên phần chênh lệch cần tìm bị mất sạch, và kết quả là một phương sai **âm**, điều không thể xảy ra về mặt toán học. Hiện tượng này tên là **catastrophic cancellation**.
+Welford khớp với NumPy. Còn cách thứ ba, đúng trên giấy, lại ra phương sai **âm**, chuyện không thể xảy ra vì phương sai là trung bình của các bình phương. Lý do: máy chỉ giữ được khoảng 16 chữ số có nghĩa cho mỗi số. Trừ hai số cỡ $10^{18}$ cho nhau thì phần chênh lệch nhỏ xíu cần tìm đã bị làm tròn mất từ trước. Chuyện này tên là **catastrophic cancellation**, và là lý do nên dùng hàm có sẵn của thư viện hơn là tự gõ công thức trong sách.
 
-### Module: tách file để dùng lại
+### Module: tách ra file riêng
 
-Mỗi file `.py` là một **module**. Khi `RunningStats` đã ổn, bạn lưu nó vào `stats.py` rồi viết `from stats import RunningStats` ở nơi khác. Phần chạy thử đặt dưới điều kiện sau, để nó chỉ chạy khi bạn gọi trực tiếp file đó, không chạy khi file khác import:
+Mỗi file `.py` là một **module**. Khi `RunningStats` đã chạy ổn, cất nó vào `stats.py`, rồi ở nơi khác chỉ cần `from stats import RunningStats`. Phần chạy thử thì đặt dưới dòng `if` sau đây:
 
 ```python title="stats.py"
 def mean(values: list[float]) -> float:
@@ -363,11 +383,13 @@ if __name__ == "__main__":  # đúng khi chạy: python stats.py
 3.0
 ```
 
+Nghe hơi lạ nhưng ý nghĩa đơn giản: "chỉ chạy đoạn này khi tôi gọi thẳng `python stats.py`, còn khi file khác import thì đừng chạy".
+
 ## Bẫy thường gặp trong production
 
-### Generator cạn sau epoch đầu tiên
+### Generator cạn sau lượt đầu tiên
 
-```python title="Epoch thứ hai không có dữ liệu"
+```python title="Lượt thứ hai không có gì"
 stream = (x * 2 for x in [1, 2, 3])  # generator expression
 for epoch in range(2):
     print(f"epoch {epoch}: {sum(1 for _ in stream)} mẫu")
@@ -378,43 +400,19 @@ epoch 0: 3 mẫu
 epoch 1: 0 mẫu
 ```
 
-Không có exception nào. Mô hình đơn giản là ngừng học từ epoch 1, và nếu bạn chỉ xem log loss của epoch cuối thì thấy số 0 hoặc lỗi chia cho 0 ở một chỗ không liên quan. Cách sửa: tạo generator mới ở đầu mỗi epoch, hoặc dùng một class có `__iter__` như bài tập cuối bài. Đồng thời ghi số mẫu đã xử lý của mỗi epoch vào log.
+Không có lỗi nào hiện ra. Mô hình chỉ lặng lẽ ngừng học từ lượt thứ hai. Cách sửa: tạo generator mới ở đầu mỗi lượt, hoặc viết một class như bài tập cuối bài. Và luôn in ra số mẫu đã xử lý trong mỗi lượt, nhìn số 0 là thấy ngay.
 
-### Giá trị mặc định sửa được
+### Tin rằng type hint kiểm tra giúp mình
 
-```python title="Hai lần gọi dùng chung một list"
-def log_loss(value: float, history: list[float] = []) -> list[float]:
-    history.append(value)  # sửa đúng cái list mặc định
-    return history
+Hàm khai báo `age: int` vẫn nhận `"35"` từ một yêu cầu gửi qua mạng mà không phàn nàn. Tệ hơn, `"35" * 2` ra `"3535"` chứ không báo lỗi. Ở những chỗ dữ liệu từ bên ngoài đi vào (file, mạng, biến môi trường), hãy tự đổi kiểu và kiểm tra, hoặc dùng thư viện Pydantic. Bên trong chương trình thì chạy thêm công cụ `mypy` hay `pyright` để type hint thật sự có tác dụng.
 
+### Bắt lỗi rồi lờ đi
 
-def log_loss_fixed(
-    value: float, history: list[float] | None = None
-) -> list[float]:
-    history = [] if history is None else history  # list mới mỗi lần gọi
-    return [*history, value]
+Viết `except Exception: pass` quanh bước đọc dữ liệu thì chương trình không bao giờ sập, và 30% dữ liệu biến mất cũng không ai biết. Hãy bắt đúng loại lỗi bạn đã lường trước, đếm số dòng bỏ qua, và dừng hẳn khi tỉ lệ đó vượt một mức như 1%.
 
+### Để file mở mãi
 
-log_loss(0.9)
-print("Lỗi:", log_loss(0.5))  # 0.9 của lần gọi trước vẫn còn
-log_loss_fixed(0.9)
-print("Đã sửa:", log_loss_fixed(0.5))
-```
-
-```output
-Lỗi: [0.9, 0.5]
-Đã sửa: [0.5]
-```
-
-Python tính giá trị mặc định **một lần duy nhất**, lúc định nghĩa hàm. Trong một API phục vụ nhiều người dùng, lỗi này làm dữ liệu của người trước lẫn vào kết quả của người sau. `dataclass` chặn sẵn trường hợp này: trường có mặc định là `list` sẽ báo lỗi và yêu cầu bạn dùng `field(default_factory=list)`.
-
-### Tin rằng type hint kiểm tra dữ liệu giúp mình
-
-`def predict(age: int)` vẫn nhận `"35"` từ một request JSON mà không phàn nàn. Tệ hơn, `"35" * 2` cho ra `"3535"` chứ không báo lỗi. Ở ranh giới hệ thống (file, API, biến môi trường), hãy kiểm tra tường minh trong `__post_init__` hoặc dùng thư viện như Pydantic. Bên trong hệ thống, chạy `mypy` hoặc `pyright` trong CI để type hint thật sự có tác dụng.
-
-### Nuốt mọi exception
-
-`except Exception: pass` quanh bước đọc dữ liệu giúp job không chết, và cũng giúp 30% dữ liệu biến mất mà không ai biết. Hãy bắt đúng loại lỗi, đếm số dòng bỏ qua, và dừng hẳn khi tỉ lệ đó vượt một ngưỡng như 1%.
+Viết `for line in open("a.csv")` cho gọn thì không ai đóng file. Trên máy cá nhân chẳng sao. Trong một dịch vụ mở hàng nghìn file mỗi ngày, tới lúc nào đó hệ điều hành từ chối mở thêm. Dùng `with open(...) as f` để file luôn được đóng, kể cả khi giữa chừng có lỗi.
 
 ## Kiểm tra hiểu bài
 
@@ -422,40 +420,40 @@ Python tính giá trị mặc định **một lần duy nhất**, lúc định n
 [
   {
     "id": "epoch-rong",
-    "prompt": "Epoch 0 chạy 40 phút với loss giảm đều. Epoch 1 đến 9 xong trong chưa đầy một giây và trọng số không đổi. Code tạo `data = batches(open(path), 256)` một lần ở đầu chương trình. Nguyên nhân hợp lý nhất?",
+    "prompt": "Bạn đọc file để đếm khách theo từng ngày, chạy hai lượt trên cùng một generator. Lượt đầu mất 40 giây và ra đúng kết quả. Lượt hai xong trong chưa đầy một giây, kết quả toàn số 0. Nguyên nhân hợp lý nhất?",
     "options": [
-      { "text": "Learning rate quá nhỏ nên trọng số gần như không đổi", "explanation": "Learning rate nhỏ vẫn phải tốn đủ 40 phút để duyệt dữ liệu. Thời gian chạy gần bằng 0 cho thấy không có batch nào được xử lý." },
-      { "text": "Hệ điều hành đã cache file nên các epoch sau đọc nhanh hơn", "explanation": "Cache giảm thời gian đọc đĩa, nhưng phần tính toán vẫn còn và trọng số vẫn phải thay đổi." },
-      { "text": "Generator đã cạn sau epoch 0", "explanation": "Đúng. Generator chỉ đi được một lượt. Từ epoch 1, vòng lặp nhận tín hiệu hết dữ liệu ngay lập tức nên không có bước cập nhật nào. Cần tạo generator mới cho mỗi epoch.", "correct": true },
-      { "text": "Mô hình đã hội tụ ngay sau epoch 0", "explanation": "Mô hình đã hội tụ vẫn phải tính gradient trên từng batch, nên thời gian mỗi epoch không đổi." }
+      { "text": "Hệ điều hành đã giữ sẵn file trong bộ nhớ nên lượt hai đọc nhanh hơn", "explanation": "Đọc nhanh hơn thì vẫn phải ra cùng kết quả. Ở đây kết quả là số 0, tức là không có dòng nào được xử lý." },
+      { "text": "File bị xóa sau lượt đầu", "explanation": "Đọc file không xóa file. Và nếu file mất thì bạn sẽ thấy lỗi, không phải số 0." },
+      { "text": "Generator đã cạn sau lượt đầu", "explanation": "Đúng. Generator chỉ đi được một lượt. Lượt hai vừa hỏi đã nhận \"hết rồi\", nên không đếm được gì. Cần tạo generator mới cho mỗi lượt.", "correct": true },
+      { "text": "Vòng lặp thứ hai chạy song song với vòng thứ nhất", "explanation": "Hai vòng `for` viết nối nhau thì chạy lần lượt." }
     ]
   },
   {
     "id": "ram-day",
-    "prompt": "`rows = [parse(line) for line in open(path)]` làm tràn RAM với file 50 GB. Thay đổi nào thật sự giải quyết vấn đề, biết rằng code phía sau chỉ duyệt `rows` đúng một lần?",
+    "prompt": "`rows = [doc(line) for line in f]` làm tràn RAM với file 50 GB. Biết code phía sau chỉ duyệt `rows` đúng một lần, thay đổi nào giải quyết được?",
     "options": [
-      { "text": "Đổi ngoặc vuông thành ngoặc tròn: `(parse(line) for line in open(path))`", "explanation": "Đúng. Đây là generator expression, mỗi lúc chỉ có một dòng được phân tích. Bộ nhớ không còn phụ thuộc vào số dòng.", "correct": true },
-      { "text": "Viết generator rồi gọi `rows = list(generator)`", "explanation": "`list(...)` kéo toàn bộ giá trị ra và giữ lại hết, nên bộ nhớ quay về đúng như ban đầu." },
-      { "text": "Thêm type hint `rows: list[Row]`", "explanation": "Type hint không thay đổi cách chương trình chạy hay lượng bộ nhớ dùng." },
-      { "text": "Gọi `del rows` sau khi huấn luyện xong", "explanation": "RAM đã tràn ngay trong lúc tạo list, trước khi chạy tới dòng `del`." }
+      { "text": "Đổi ngoặc vuông thành ngoặc tròn: `(doc(line) for line in f)`", "explanation": "Đúng. Đây là cách viết generator trên một dòng. Mỗi lúc chỉ có một dòng nằm trong RAM.", "correct": true },
+      { "text": "Viết một generator rồi gọi `rows = list(generator)`", "explanation": "`list(...)` múc hết ra và giữ lại tất cả, nên quay về đúng như ban đầu." },
+      { "text": "Thêm type hint `rows: list[Row]`", "explanation": "Type hint không thay đổi cách chương trình chạy." },
+      { "text": "Gọi `del rows` sau khi dùng xong", "explanation": "RAM đã tràn ngay lúc tạo danh sách, chưa kịp chạy tới dòng đó." }
     ]
   },
   {
     "id": "kieu-chuoi",
-    "prompt": "Hàm `def schedule(lr: float, steps: int) -> list[float]: return [lr] * steps` được gọi là `schedule(\"0.01\", 3)` vì `lr` đọc từ biến môi trường. Điều gì xảy ra?",
+    "prompt": "Hàm `def lich(lr: float, n: int) -> list[float]: return [lr] * n` được gọi là `lich(\"0.01\", 3)` vì `lr` đọc từ một file cấu hình. Chuyện gì xảy ra?",
     "options": [
-      { "text": "Python báo `TypeError` ngay khi gọi hàm vì `lr` không phải `float`", "explanation": "Python không kiểm tra type hint lúc chạy. Chỉ công cụ như `mypy` mới phát hiện, và chỉ khi bạn chạy nó." },
-      { "text": "Python tự đổi `\"0.01\"` thành `0.01` vì có type hint", "explanation": "Type hint không chuyển kiểu. Muốn có số, bạn phải viết `float(...)`." },
-      { "text": "Hàm trả về `['0.01', '0.01', '0.01']`, lỗi chỉ lộ ra ở nơi khác khi làm phép tính", "explanation": "Đúng. Lặp list hoạt động với mọi kiểu, nên lỗi đi xa khỏi nơi gây ra nó. Vì vậy cần kiểm tra và đổi kiểu ngay tại nơi đọc cấu hình.", "correct": true }
+      { "text": "Python báo `TypeError` ngay khi gọi vì `lr` không phải `float`", "explanation": "Python không kiểm tra type hint lúc chạy. Chỉ công cụ như `mypy` mới phát hiện, và chỉ khi bạn chạy nó." },
+      { "text": "Python tự đổi `\"0.01\"` thành `0.01`", "explanation": "Type hint không đổi kiểu giúp. Muốn có số thì phải viết `float(...)`." },
+      { "text": "Hàm trả về `['0.01', '0.01', '0.01']`, và lỗi chỉ lộ ra ở một nơi khác khi làm phép tính", "explanation": "Đúng. Nhân danh sách với 3 thì kiểu gì cũng chạy. Vì vậy phải đổi kiểu và kiểm tra ngay chỗ đọc file.", "correct": true }
     ]
   },
   {
     "id": "alias-thong-ke",
-    "prompt": "Bạn viết `clean = raw`, rồi `clean.sort()`, sau đó phát hiện `raw` cũng đã bị sắp xếp. Cách sửa nào đúng?",
+    "prompt": "Bạn viết `clean = raw`, rồi `clean.sort()`, sau đó phát hiện `raw` cũng bị sắp xếp. Sửa thế nào?",
     "options": [
-      { "text": "Khai báo `raw` là hằng số bằng cách viết hoa thành `RAW`", "explanation": "Viết hoa chỉ là quy ước đặt tên. Đối tượng list vẫn sửa được như thường." },
-      { "text": "Viết `clean = sorted(raw)`", "explanation": "Đúng. `sorted` tạo một list mới, nên `clean` và `raw` là hai đối tượng khác nhau.", "correct": true },
-      { "text": "Viết `clean = raw.sort()`", "explanation": "`list.sort()` sắp xếp tại chỗ và trả về `None`. Kết quả là `raw` vẫn bị đổi, còn `clean` là `None`." }
+      { "text": "Đổi tên `raw` thành `RAW` để đánh dấu là hằng số", "explanation": "Viết hoa chỉ là quy ước đặt tên. Danh sách vẫn sửa được như thường." },
+      { "text": "Viết `clean = sorted(raw)`", "explanation": "Đúng. `sorted` tạo danh sách mới, nên `clean` và `raw` là hai thứ khác nhau.", "correct": true },
+      { "text": "Viết `clean = raw.sort()`", "explanation": "`raw.sort()` sắp xếp tại chỗ và trả về `None`. Kết quả là `raw` vẫn bị đổi, còn `clean` là `None`." }
     ]
   }
 ]
@@ -463,13 +461,13 @@ Python tính giá trị mặc định **một lần duy nhất**, lúc định n
 
 ### Bài tập
 
-Viết class `BatchLoader` nhận một `list` dữ liệu, `batch_size` và cờ `drop_last`. Yêu cầu:
+Viết class `BatchLoader` nhận một `list` dữ liệu, cỡ batch và cờ `drop_last`. Yêu cầu:
 
 1. Duyệt được **nhiều lần**: mỗi vòng `for` bắt đầu lại từ đầu.
-2. `len(loader)` trả về số batch theo công thức (1). Khi `drop_last=True`, batch cuối bị bỏ nếu không đủ mẫu.
-3. Báo `ValueError` nếu `batch_size` không dương.
+2. `len(loader)` trả về số batch theo công thức (1). Khi `drop_last=True`, bỏ batch cuối nếu nó không đủ mẫu.
+3. Báo `ValueError` nếu cỡ batch không dương.
 
-Gợi ý: `for x in obj` gọi `obj.__iter__()`. Nếu `__iter__` là một generator thì mỗi vòng `for` nhận một generator mới.
+Gợi ý: khi bạn viết `for x in obj`, Python gọi `obj.__iter__()`. Nếu trong `__iter__` có `yield` thì mỗi vòng `for` nhận một generator mới tinh.
 
 ````solution title="Lời giải"
 `__iter__` chứa `yield` nên mỗi lần gọi tạo ra một generator mới, đó là lý do loader dùng lại được. `DataLoader` của PyTorch cũng theo đúng ý tưởng này.
@@ -521,10 +519,4 @@ số batch: 3
 Slice vượt quá cuối list không báo lỗi mà chỉ trả về phần còn lại, nên batch cuối không cần xử lý riêng.
 ````
 
-### Mang theo sang bài sau
-
-- Gán không sao chép. Muốn bản riêng thì phải tạo bản riêng.
-- Generator đổi khả năng duyệt nhiều lần lấy bộ nhớ không phụ thuộc số mẫu.
-- Cấu hình nằm trong `dataclass` đóng băng, được kiểm tra ngay khi tạo.
-
-Bài tiếp theo, [NumPy và tính toán vector hóa](/lesson/numpy-va-vectorization), thay các vòng `for` trên từng con số bằng phép toán trên cả mảng.
+Luyện thêm với nhóm bài [Python cơ bản](/practice). Bài tiếp theo, [NumPy và tính toán vector hóa](/lesson/numpy-va-vectorization), thay các vòng `for` chạy trên từng con số bằng một phép tính trên cả mảng, nhanh hơn hàng chục lần.

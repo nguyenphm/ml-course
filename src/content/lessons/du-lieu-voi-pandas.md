@@ -1,127 +1,171 @@
 ## Trực giác
 
-Hãy hình dung một nhóm xây mô hình dự đoán giá thuê căn hộ. Trên tập kiểm tra, sai số trung bình là 40 triệu đồng mỗi tháng, trong khi phần lớn căn hộ có giá thuê dưới 30 triệu. Họ thử ba kiến trúc mô hình trong hai tuần, sai số không giảm. Cuối cùng có người vẽ biểu đồ diện tích và thấy vài căn hộ rộng 8.500 m². Người nhập liệu đã gõ `8500` thay vì `85.00`.
+Một nhóm xây mô hình đoán giá thuê căn hộ. Mô hình đoán lệch trung bình 40 triệu mỗi tháng, trong khi phần lớn căn có giá thuê dưới 30 triệu. Họ thử ba loại mô hình trong hai tuần, kết quả vẫn vậy. Cuối cùng có người vẽ thử biểu đồ diện tích, và thấy vài căn hộ rộng 8.500 m². Người nhập liệu đã gõ `8500` thay vì `85.00`.
 
-Không mô hình nào sửa được dữ liệu sai giúp bạn. Vì vậy trước khi huấn luyện, ML Engineer luôn làm **EDA** (exploratory data analysis, khám phá dữ liệu): đặt câu hỏi cho dữ liệu bằng thống kê và biểu đồ. Bốn câu hỏi đầu tiên hầu như không đổi giữa các dự án:
+Hai tuần làm việc, sửa trong năm phút. Không mô hình nào sửa được dữ liệu sai giúp bạn, nên trước khi huấn luyện bất cứ thứ gì, hãy ngồi xuống nhìn dữ liệu. Việc này có tên riêng là **EDA** (exploratory data analysis, khám phá dữ liệu). Bốn câu hỏi đầu tiên gần như dự án nào cũng giống nhau:
 
-1. **Một hàng là gì?** Một căn hộ, một lần đăng tin, hay một lần xem nhà? Có hàng nào trùng không?
+1. **Một hàng là gì?** Một căn hộ, một tin đăng, hay một lượt xem? Có hàng nào bị trùng không?
 2. **Cột nào thiếu dữ liệu, và vì sao thiếu?**
-3. **Giá trị nào vô lý?** Diện tích âm, tuổi 999, ngày sinh ở tương lai.
-4. **Các cột liên hệ với nhau và với nhãn ra sao?** Có cột nào biết trước đáp án không?
+3. **Giá trị nào vô lý?** Diện tích âm, 999 tuổi, ngày sinh ở tương lai.
+4. **Các cột liên hệ với nhau ra sao?** Có cột nào biết trước đáp án không?
 
-Công cụ để trả lời là **pandas**. Đối tượng chính của nó, **DataFrame**, là một bảng có tên cột, mỗi cột có kiểu dữ liệu riêng. Có thể xem nó như nhiều mảng NumPy một chiều cùng độ dài, chung một bộ nhãn hàng gọi là **index**. Một cột đơn lẻ gọi là **Series**.
+Công cụ để trả lời là **pandas**. Nếu bạn từng dùng Excel thì đã quen với thứ chính của nó: **DataFrame**, một cái bảng có tên cột. Khác Excel ở chỗ mọi thao tác đều là code, nên tháng sau có file mới chỉ cần chạy lại, và ai cũng xem lại được bạn đã làm gì. Lấy riêng một cột ra thì được một **Series**. Nhãn của các hàng gọi là **index**. Bên dưới, mỗi cột là một mảng NumPy như ở [bài trước](/lesson/numpy-va-vectorization).
+
+```video
+{
+  "title": "Làm Quen với Pandas và DataFrame | Tự Học Data Science #1",
+  "source": "CodeXplore",
+  "youtubeId": "HPGYTWYM13s",
+  "searchQuery": "CodeXplore Làm Quen với Pandas và DataFrame Tự Học Data Science 1",
+  "length": "42:45",
+  "lang": "vi",
+  "note": "Làm quen với pandas và DataFrame từ đầu, bằng tiếng Việt."
+}
+```
 
 ## Nền tảng toán học
 
 ### Trung bình dễ bị kéo lệch, trung vị thì không
 
-Cho cột $\mathbf{x} \in \mathbb{R}^{n}$. Trung bình và độ lệch chuẩn mẫu là
+Năm căn hộ rộng 45, 60, 70, 80, 85 m². **Trung bình** là cộng hết rồi chia đều: 68. **Trung vị** (median) là căn đứng giữa sau khi xếp từ nhỏ tới lớn: 70. Hai con số gần nhau, cái nào cũng dùng được.
+
+Giờ gõ nhầm 85 thành 8500. Trung bình nhảy lên 1.751. Trung vị vẫn là 70. Một người gõ sai là đủ làm hỏng trung bình, còn muốn làm hỏng trung vị thì phải sai gần một nửa số căn. Vì vậy khi nói về thu nhập hay giá nhà, báo chí nghiêm túc dùng trung vị.
+
+Còn để đo dữ liệu tản mát tới đâu, ta dùng **độ lệch chuẩn**, đã gặp ở hai bài trước:
 
 $$
-\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i,
-\qquad
-s = \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2}
+\begin{aligned}
+\bar{x} &= \frac{1}{n} \sum_{i=1}^{n} x_i \\
+s &= \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2}
+\end{aligned}
 \tag{1}
 $$
 
-- $\mathbf{x}$: $(n)$; $\bar{x}, s$: vô hướng. pandas chia cho $n - 1$, khác với mặc định của NumPy.
+- $x_1, \dots, x_n$: các giá trị trong cột, $n$ là số hàng.
+- $\bar{x}$ (đọc "x gạch") là trung bình, $s$ là độ lệch chuẩn. Cả hai là một con số. pandas chia cho $n - 1$, NumPy mặc định chia cho $n$.
 
-**Trung vị** (median) là giá trị đứng giữa sau khi sắp xếp. Với năm căn hộ rộng 45, 60, 70, 80, 85 m², cả trung bình (68) lẫn trung vị (70) đều hợp lý. Đổi 85 thành 8500 thì trung bình nhảy lên 1751, còn trung vị vẫn là 70. Cần làm hỏng gần một nửa số dữ liệu mới kéo được trung vị đi tùy ý; với trung bình, một giá trị là đủ.
+### Tìm giá trị bất thường
 
-### Tìm outlier bằng IQR, và vì sao luật 3 sigma hay thất bại
+**Outlier** là giá trị nằm xa hẳn phần còn lại. Cách hay được dạy là **luật 3 sigma**: tính $z_i = (x_i - \bar{x}) / s$, tức là xem điểm đó cách trung bình mấy độ lệch chuẩn, rồi nghi ngờ điểm nào có $\lvert z_i \rvert > 3$.
 
-**Outlier** là giá trị nằm xa hẳn phần còn lại. Cách quen thuộc là tính z-score $z_i = (x_i - \bar{x})/s$ rồi loại điểm có $\lvert z_i \rvert > 3$. Cách này có một điểm yếu: outlier làm tăng chính $\bar{x}$ và $s$ dùng để phát hiện nó. Có thể chứng minh rằng với mọi bộ dữ liệu $n$ điểm,
+Nghe hợp lý, nhưng nó có một lỗ hổng: chính cái outlier khổng lồ làm $s$ phình to, nên chia cho $s$ xong thì nó trông lại bình thường. Người ta chứng minh được rằng với mọi bộ dữ liệu có $n$ điểm:
 
 $$
 \max_i \lvert z_i \rvert \le \frac{n - 1}{\sqrt{n}}
 \tag{2}
 $$
 
-Vì sao? Đặt $e$ là độ lệch của điểm xa nhất so với $\bar{x}$. Tổng mọi độ lệch bằng 0, nên $n - 1$ điểm còn lại có tổng độ lệch là $-e$. Theo bất đẳng thức Cauchy-Schwarz, tổng bình phương của chúng ít nhất là $e^2/(n-1)$. Do đó $(n-1)s^2 \ge e^2 + e^2/(n-1) = e^2 n/(n-1)$, và rút $\lvert e \rvert / s$ ra được (2).
+Với $n = 10$, vế phải khoảng 2,85. Nghĩa là trong 10 điểm, **không điểm nào** vượt nổi mức 3, dù nó lớn tới một tỉ. Cái chuông báo động này không bao giờ kêu.
 
-Với $n = 10$, vế phải bằng khoảng 2,85. Nghĩa là trong 10 điểm, **không điểm nào** vượt được ngưỡng 3, dù nó lớn tới một tỉ. Quy tắc dựa trên tứ phân vị ổn định hơn. Gọi $Q_1$, $Q_3$ là các mốc 25% và 75%. Một điểm bị nghi là outlier khi nó nằm ngoài khoảng sau:
+**Vì sao có (2)?** Phần này đọc sau cũng được. Gọi $e$ là độ lệch của điểm xa nhất so với trung bình. Tổng mọi độ lệch luôn bằng 0, nên $n - 1$ điểm còn lại phải có tổng độ lệch là $-e$. Muốn tổng bình phương của chúng nhỏ nhất thì phải chia đều, mỗi điểm nhận $-e/(n-1)$, và tổng bình phương khi đó là $e^2/(n-1)$. Vậy:
 
 $$
-\operatorname{IQR} = Q_3 - Q_1,
-\qquad
-x_i \notin \big[\, Q_1 - 1.5 \operatorname{IQR}, \; Q_3 + 1.5 \operatorname{IQR} \,\big]
+(n-1)\,s^2 \;\ge\; e^2 + \frac{e^2}{n-1} = \frac{n}{n-1}\,e^2
+$$
+
+Chuyển vế để có $\lvert e \rvert / s$, ta được đúng (2).
+
+Cách ổn định hơn dùng **tứ phân vị**. Xếp dữ liệu từ nhỏ tới lớn: $Q_1$ là mốc mà 25% số điểm nằm dưới, $Q_3$ là mốc mà 75% số điểm nằm dưới. Khoảng giữa hai mốc là chỗ ở của một nửa dữ liệu. Điểm nào văng ra xa hơn 1,5 lần bề rộng đó thì đáng nghi. Tức là nằm ngoài đoạn từ $L$ tới $H$:
+
+$$
+\begin{aligned}
+\operatorname{IQR} &= Q_3 - Q_1 \\
+L &= Q_1 - 1.5 \operatorname{IQR} \\
+H &= Q_3 + 1.5 \operatorname{IQR}
+\end{aligned}
 \tag{3}
 $$
 
-- $Q_1, Q_3, \operatorname{IQR}$: vô hướng, tính riêng cho từng cột.
+- $Q_1$, $Q_3$, $\operatorname{IQR}$, $L$, $H$: mỗi cột có một bộ riêng, đều là một con số.
 
-Quy tắc (3) chỉ **đánh dấu** điểm cần xem lại. Một căn penthouse giá 200 triệu là dữ liệu thật, và xóa nó đi là dạy mô hình rằng penthouse không tồn tại.
+Đáng nghi chưa phải là sai. Căn penthouse giá 200 triệu là dữ liệu thật. Xóa nó đi là dạy mô hình rằng penthouse không tồn tại.
 
-### Group by là chia tập chỉ số
+### Gộp theo nhóm
 
-Một cột phân loại chia các hàng thành những nhóm rời nhau. Gọi $I_g$ là tập chỉ số hàng thuộc nhóm $g$, trung bình của nhóm và trung bình chung liên hệ với nhau qua
+"Giá trung bình của từng quận" là câu hỏi bạn sẽ viết hàng trăm lần. Ý tưởng: chia các hàng thành từng nhóm, tính trong từng nhóm, rồi ghép kết quả lại. pandas gọi việc này là `groupby`.
+
+Có một cái bẫy số học hay gặp. Quận A có 1 căn giá 10 triệu, quận B có 9 căn giá 20 triệu. Trung bình của hai quận là $(10 + 20)/2 = 15$, nhưng trung bình của 10 căn là $(10 + 180)/10 = 19$. Muốn đi từ trung bình nhóm về trung bình chung thì phải nhân với cỡ nhóm:
 
 $$
-\bar{x}_g = \frac{1}{\lvert I_g \rvert} \sum_{i \in I_g} x_i,
-\qquad
-\bar{x} = \sum_{g} \frac{\lvert I_g \rvert}{n} \, \bar{x}_g
+\bar{x} = \sum_{g} \frac{n_g}{n} \, \bar{x}_g
 \tag{4}
 $$
 
-- $\bar{x}_g$: vô hướng cho mỗi nhóm. Gom cả $G$ nhóm lại được vector shape $(G)$.
+- $n_g$: số hàng của nhóm $g$. $\bar{x}_g$: trung bình của nhóm $g$. Gom cả $G$ nhóm lại thì được danh sách $(G)$ số.
 
-Trung bình chung là trung bình **có trọng số** của các nhóm. Lấy trung bình cộng đơn giản của các $\bar{x}_g$ chỉ đúng khi mọi nhóm to bằng nhau. Đây là lỗi thường gặp khi tổng hợp báo cáo hai lần.
+### Tương quan
 
-### Tương quan chỉ đo quan hệ đường thẳng
+Diện tích tăng thì giá có tăng theo không? **Hệ số tương quan** $r$ trả lời bằng một số từ $-1$ tới $1$: gần 1 là cùng tăng cùng giảm, gần $-1$ là ngược chiều, gần 0 là không thấy quan hệ dạng đường thẳng.
 
 $$
-r = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n} (x_i - \bar{x})^2} \, \sqrt{\sum_{i=1}^{n} (y_i - \bar{y})^2}} \in [-1, 1]
+r = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n} (x_i - \bar{x})^2} \, \sqrt{\sum_{i=1}^{n} (y_i - \bar{y})^2}}
 \tag{5}
 $$
 
-- $\mathbf{x}, \mathbf{y}$: $(n)$; $r$: vô hướng.
+Đọc phần tử số: với mỗi căn, lấy độ lệch của diện tích nhân độ lệch của giá. Căn rộng hơn trung bình *và* đắt hơn trung bình thì tích dương. Cộng lại mà dương lớn thì hai cột đi cùng nhau. Mẫu số chỉ để ép kết quả về đoạn từ $-1$ tới $1$.
 
-$r = 0$ không có nghĩa là hai biến không liên quan: với $x$ đối xứng quanh 0 và $y = x^2$, $r$ bằng 0 dù $y$ được quyết định hoàn toàn bởi $x$. Luôn vẽ biểu đồ phân tán trước khi tin vào một con số tương quan.
+Để ý chữ "đường thẳng". Nếu $y = x^2$ và $x$ trải đều hai bên số 0, $r$ bằng đúng 0 dù biết $x$ là biết chắc $y$. Vì vậy luôn vẽ ra nhìn trước khi tin một con số tương quan.
 
 ## Trực quan hóa và video
 
 ![Bốn biểu đồ EDA. Giá thuê lệch phải với đuôi dài; log của giá thuê gần đối xứng; diện tích và giá tăng cùng nhau nhưng có vài điểm diện tích lớn gấp 100 lần; tỉ lệ thiếu diện tích cao nhất ở nhóm giá rẻ.](/images/eda-thue-nha.svg)
 
-Bốn biểu đồ này được vẽ bằng đoạn code ở mục [Bốn biểu đồ nên vẽ đầu tiên](#bon-bieu-do-nen-ve-dau-tien), trên dữ liệu mô phỏng 400 căn hộ. Đọc theo thứ tự trái sang phải, trên xuống dưới:
+Bốn biểu đồ này vẽ từ 400 căn hộ mô phỏng, bằng đoạn code ở cuối phần Code thực hành. Đọc lần lượt:
 
-- **Giá thuê** lệch phải: đa số rẻ, một ít rất đắt. Trung bình cao hơn trung vị.
-- **Log của giá thuê** gần đối xứng. Nhiều mô hình học nhãn dạng này dễ hơn, và sai số trên thang log có nghĩa là sai số theo phần trăm.
-- **Diện tích và giá:** một cụm chính, cùng vài điểm nằm rất xa bên phải. Trục hoành dùng thang log; trên thang thường, các điểm đó ép cả cụm chính thành một vạch.
-- **Tỉ lệ thiếu diện tích** không đều giữa các mức giá. Căn càng rẻ, người đăng càng hay bỏ trống. Dữ liệu thiếu kiểu này mang thông tin, nên xóa hết các hàng thiếu sẽ làm mẫu lệch về phía căn đắt.
+- **Giá thuê.** Đa số rẻ, một ít rất đắt, nên biểu đồ kéo một cái đuôi dài sang phải. Trung bình cao hơn trung vị.
+- **Log của giá thuê.** Lấy logarit thì cái đuôi thu lại, biểu đồ gần đối xứng. Nhiều mô hình học dạng này dễ hơn, và sai số trên thang log đọc được như sai số theo phần trăm.
+- **Diện tích và giá.** Một đám chính, cùng vài điểm văng rất xa bên phải: chính là những căn bị gõ nhầm.
+- **Tỉ lệ thiếu diện tích.** Căn càng rẻ thì người đăng càng hay bỏ trống. Bỏ trống ở đây cũng là một thông tin. Xóa hết các hàng thiếu thì dữ liệu còn lại nghiêng về phía căn đắt.
 
-**Tự thử:** copy đoạn code đó về máy và chạy với các thay đổi sau.
+**Tự thử:** chép đoạn code đó về máy và đổi từng thứ một.
 
-1. Bỏ `set_xscale("log")` ở biểu đồ thứ ba. Bạn còn thấy quan hệ giữa diện tích và giá không?
-2. Đổi `bins=30` thành 5, rồi thành 200. Kết luận nào về hình dạng phân phối thay đổi theo?
-3. Xóa mọi hàng thiếu diện tích rồi so sánh trung vị giá trước và sau.
-
-### Video tham khảo
+1. Bỏ `set_xscale("log")` ở biểu đồ thứ ba. Còn thấy quan hệ giữa diện tích và giá không?
+2. Đổi `bins=30` thành 5, rồi thành 200. Hình dạng thay đổi theo ra sao?
+3. Xóa mọi hàng thiếu diện tích, rồi so trung vị giá trước và sau.
 
 ```video
 {
-  "title": "Pandas Tutorial (Part 1): Getting Started with Data Analysis",
-  "source": "Corey Schafer",
-  "youtubeId": "ZyhVh-qRZPA",
-  "searchQuery": "Corey Schafer Python Pandas Tutorial Part 1 getting started with data analysis"
+  "title": "Ứng dụng Python Siêu dễ: Làm Báo cáo & Phân tích Doanh số Bán hàng với Python, Pandas, và Matplotlib",
+  "source": "BoringPPL - Xây dựng portfolio Data và Product",
+  "youtubeId": "VH2JgqlN2so",
+  "searchQuery": "BoringPPL - Xây dựng portfolio Data và Product Ứng dụng Python Siêu dễ: Làm Báo cáo & Phân tích Doanh số Bán hàng với Python, Pandas, và Matplotlib",
+  "length": "38:50",
+  "lang": "vi",
+  "note": "Phân tích doanh số bán hàng với pandas và Matplotlib, một ví dụ sát với việc đi làm."
 }
 ```
 
 ```video
 {
-  "title": "Quantiles and Percentiles, Clearly Explained",
-  "source": "StatQuest",
+  "title": "Python Pandas Tutorial (Part 1): Getting Started with Data Analysis - Installation and Loading Data",
+  "source": "Corey Schafer",
+  "youtubeId": "ZyhVh-qRZPA",
+  "searchQuery": "Corey Schafer Python Pandas Tutorial (Part 1): Getting Started with Data Analysis - Installation and Loading Data",
+  "length": "23:01",
+  "lang": "en",
+  "note": "Bài đầu trong loạt pandas nổi tiếng nhất trên YouTube, đi từ cài đặt tới đọc dữ liệu."
+}
+```
+
+```video
+{
+  "title": "Quantiles and Percentiles, Clearly Explained!!!",
+  "source": "StatQuest with Josh Starmer",
   "youtubeId": "IFKQLDmRK0Y",
-  "searchQuery": "StatQuest Quantiles and Percentiles Clearly Explained"
+  "searchQuery": "StatQuest with Josh Starmer Quantiles and Percentiles, Clearly Explained",
+  "length": "6:30",
+  "lang": "en",
+  "note": "Phân vị là gì, giải thích trong 6 phút."
 }
 ```
 
 ## Code thực hành
 
-### Đọc và kiểm tra trước khi tin
+### Nhìn trước khi tin
 
-File thật nằm trên đĩa và đọc bằng `pd.read_csv("rent.csv")`. Ở đây ta nhúng nội dung vào chuỗi để chạy được ngay.
+File thật thì đọc bằng `pd.read_csv("ten-file.csv")`. Ở đây ta để sẵn nội dung trong code cho bạn thấy dữ liệu gốc bẩn thế nào.
 
-```python title="Bốn câu hỏi đầu tiên cho một bảng"
+```python title="Bốn câu hỏi đầu tiên cho một cái bảng lạ"
 import io
 
 import pandas as pd
@@ -163,11 +207,11 @@ min        45.0
 max      8500.0
 ```
 
-Chỉ vài dòng đã lộ ra năm vấn đề: một hàng trùng, hai ô thiếu, cột giá bị đọc thành chữ vì có ô ghi "20 triệu", "Q1" và "q1 " bị coi là hai quận, và `max` của diện tích lớn gấp hơn 100 lần trung vị.
+Chỉ vài dòng mà lộ ra năm vấn đề: một hàng trùng, hai ô thiếu, cột giá bị đọc thành chữ vì có ô ghi "20 triệu", `Q1` với `q1 ` (thừa dấu cách) bị coi là hai quận, và diện tích lớn nhất gấp hơn 100 lần trung vị. Bạn có thấy đủ cả năm trước khi đọc câu này không?
 
-### Làm sạch bằng một hàm có đếm
+### Dọn dẹp, và đếm xem đã sửa bao nhiêu
 
-```python title="Mỗi bước làm sạch đều báo cáo nó đã sửa gì"
+```python title="Mỗi bước dọn đều báo cáo nó đã sửa gì"
 import io
 
 import pandas as pd
@@ -223,11 +267,13 @@ diện tích vô lý: 1
   8 Không rõ  65.0      2   14.0
 ```
 
-Ngưỡng 1000 m² đến từ hiểu biết về căn hộ cho thuê, không phải từ thống kê. Kiến thức nghiệp vụ như vậy thường đáng tin hơn mọi quy tắc tự động.
+Đoạn `r"(\d+(?:\.\d+)?)"` là **regex** (biểu thức chính quy), một thứ tiếng nhỏ để mô tả mẫu chữ cần tìm. Đọc từ trái sang: `\d+` là một hay nhiều chữ số, `(?:\.\d+)?` là "có thể kèm thêm dấu chấm và phần lẻ". Nó nhặt được `11.5` trong "11.5" và `20` trong "20 triệu". Bạn chưa cần thuộc, biết có công cụ này để tra khi cần là đủ.
 
-### Group by từ đầu, đối chiếu với pandas
+Ngưỡng 1.000 m² đến từ hiểu biết về căn hộ cho thuê, không phải từ công thức nào. Kiến thức kiểu đó thường đáng tin hơn mọi luật tự động, nên hãy nói chuyện với người trong nghề.
 
-```python title="Công thức (4) bằng NumPy và bằng groupby"
+### groupby làm gì bên trong
+
+```python title="Tự gộp nhóm, rồi so với groupby"
 import numpy as np
 import pandas as pd
 
@@ -269,9 +315,9 @@ có trọng số: 19.833
 không trọng số (sai): 17.667
 ```
 
-### Outlier: z-score so với IQR
+### Luật 3 sigma và IQR, thử trên 10 căn
 
-```python title="Công thức (2) và (3) trên 10 điểm"
+```python title="Chuông nào kêu?"
 import numpy as np
 import pandas as pd
 
@@ -295,9 +341,11 @@ chặn trên: 2.846
 IQR bắt được: [8500.0]
 ```
 
-### Điền giá trị thiếu mà không nhìn trộm tập kiểm tra
+`z` lớn nhất chạm đúng cái trần trong (2), không cao hơn được nữa. Căn 8.500 m² nằm sờ sờ ở đó mà luật 3 sigma không thấy.
 
-Giá trị dùng để điền là một **tham số học từ dữ liệu**, giống như trọng số của mô hình. Nó chỉ được tính từ tập train.
+### Điền ô trống mà không nhìn trộm đề thi
+
+Khi xây mô hình, ta chia dữ liệu làm hai: **tập train** để mô hình học, **tập test** cất đi để thi. Con số dùng để điền ô trống cũng là thứ *học từ dữ liệu*, nên chỉ được tính từ tập train.
 
 ```python title="Học trung vị trên train, dùng cho cả hai tập"
 import numpy as np
@@ -329,11 +377,11 @@ trung vị của train: 60.0
 khớp sklearn: True
 ```
 
-Cột `area_missing` cho mô hình biết giá trị nào là thật, giá trị nào được điền. Khi việc thiếu mang thông tin, như ở biểu đồ thứ tư, cột này thường hữu ích.
+Cột `area_missing` cho mô hình biết ô nào là số thật, ô nào do ta điền. Khi bỏ trống cũng là một thông tin, như ở biểu đồ thứ tư, cột này thường rất có ích.
 
-### Gộp bảng có kiểm tra
+### Ghép hai bảng
 
-```python title="validate chặn việc nhân bản hàng"
+```python title="validate chặn chuyện đẻ thêm hàng"
 import pandas as pd
 
 rent = pd.DataFrame({"id": [1, 2, 3], "district": ["Q1", "Q7", "Q1"]})
@@ -360,9 +408,11 @@ Bị chặn: MergeError
 sau khi sửa: 3 hàng
 ```
 
+`merge` ghép hai bảng theo một cột chung. Bảng tra cứu có hai dòng Q1, nên mỗi căn ở Q1 bị ghép hai lần, và 3 hàng thành 5. Thêm `validate="many_to_one"` là nói với pandas: "bảng bên phải mỗi quận chỉ được có một dòng, không đúng thì báo lỗi".
+
 ### Bốn biểu đồ nên vẽ đầu tiên
 
-**matplotlib** là thư viện vẽ nền tảng. `plt.subplots(2, 2)` tạo một hình gồm bốn khung, mỗi khung là một đối tượng `ax` với các hàm vẽ riêng.
+**Matplotlib** là thư viện vẽ hình cơ bản nhất của Python. `plt.subplots(2, 2)` mở một tờ giấy chia bốn khung, mỗi khung là một `ax` để vẽ vào. Chữ `lambda column: ...` là cách viết nhanh một hàm không cần đặt tên: nhận `column`, trả về biểu thức phía sau dấu hai chấm.
 
 ```python no-run title="EDA cho dữ liệu thuê nhà mô phỏng"
 import matplotlib.pyplot as plt
@@ -405,13 +455,13 @@ fig.savefig("eda.svg")
 
 ## Bẫy thường gặp trong production
 
-### Data leakage khi tiền xử lý trên toàn bộ dữ liệu
+### Nhìn trộm đề thi khi dọn dữ liệu
 
-Gọi `df["area"].fillna(df["area"].median())` rồi mới chia train/test nghĩa là tập test đã góp phần tạo ra dữ liệu train. **Data leakage** là khi mô hình được thấy thông tin mà lúc dự đoán thật nó không có. Với trung vị thì mức rò rỉ thường nhỏ, nhưng cùng thói quen đó với **target encoding** (thay tên quận bằng giá trung bình của quận) thì điểm đánh giá có thể đẹp hơn hẳn thực tế. Quy tắc: chia tập trước, `fit` trên train, `transform` ở mọi nơi khác.
+Viết `df["area"].fillna(df["area"].median())` rồi mới chia train/test, thế là tập test đã góp phần tạo ra dữ liệu train. Lỗi này gọi là **data leakage** (rò rỉ dữ liệu): mô hình được thấy thứ mà lúc chạy thật nó không có. Với trung vị thì rò rỉ ít. Nhưng cùng thói quen đó, thay tên quận bằng giá trung bình của quận, thì điểm thi có thể đẹp hơn hẳn thực tế. Quy tắc: chia tập trước, học con số trên train, rồi áp dụng cho mọi nơi khác. [Bài về đặc trưng](/lesson/dac-trung-va-du-lieu-bang) sẽ nói kỹ.
 
-### Hai chuỗi tiếng Việt trông giống hệt mà khác nhau
+### Hai chữ "Thủ Đức" trông giống hệt mà khác nhau
 
-```python title="NFC và NFD"
+```python title="Cùng một chữ, hai cách mã hóa"
 import unicodedata
 
 import pandas as pd
@@ -431,16 +481,16 @@ Thủ Đức Thủ Đức | bằng nhau: False
 số nhóm: 2 -> 1
 ```
 
-Tên file trên một số máy macOS và văn bản trích từ PDF là những nguồn hay có dạng NFD. Hậu quả là `groupby` tách một quận thành hai và `merge` mất hàng. Chuẩn hóa về NFC ngay khi đọc dữ liệu.
+Máy tính có hai cách lưu chữ có dấu: gộp chữ và dấu thành một ký tự (**NFC**), hoặc tách dấu ra riêng (**NFD**). Tên file trên một số máy Mac và chữ chép từ PDF hay ở dạng tách rời. Hậu quả là `groupby` chia một quận thành hai, và `merge` mất hàng mà không báo gì. Hãy đưa hết về NFC ngay khi đọc dữ liệu vào.
 
-### Hàng biến mất trong groupby và phép gán không có tác dụng
+### Hàng biến mất, và phép gán không có tác dụng
 
-- `df.groupby("district")` mặc định **bỏ hẳn** các hàng có `district` bị thiếu. Tổng theo nhóm khi đó nhỏ hơn tổng chung mà không có cảnh báo. Dùng `dropna=False`, hoặc gắn nhãn "Không rõ" như hàm `clean` ở trên.
-- `df[df["area"] > 1000]["area"] = 0` không sửa `df`. Từ pandas 3, phép chọn đầu tiên luôn cho ra một bảng tách biệt, nên bạn chỉ sửa bảng tạm. Viết `df.loc[df["area"] > 1000, "area"] = 0`.
+- `df.groupby("district")` mặc định **bỏ hẳn** những hàng có `district` bị trống. Tổng theo nhóm nhỏ hơn tổng chung mà không có cảnh báo. Dùng `dropna=False`, hoặc điền "Không rõ" như hàm `clean` ở trên.
+- `df[df["area"] > 1000]["area"] = 0` không sửa được `df`. Dấu ngoặc đầu tiên đã tạo ra một bảng tạm, và bạn chỉ sửa bảng tạm đó. Viết `df.loc[df["area"] > 1000, "area"] = 0`.
 
-### Ép kiểu lỗi thành NaN rồi quên đếm
+### Ép kiểu lỗi thành ô trống rồi quên đếm
 
-`pd.to_numeric(col, errors="coerce")` biến mọi ô không đọc được thành NaN. Một ngày đẹp trời, hệ thống nguồn đổi dấu thập phân từ `12.5` sang `12,5`, toàn bộ cột thành NaN, bước điền trung vị lấp đầy bằng một hằng số cũ, và mô hình vẫn chạy bình thường với một đặc trưng đã chết. Luôn so số NaN trước và sau khi ép kiểu, dừng pipeline nếu tăng quá ngưỡng.
+`pd.to_numeric(col, errors="coerce")` biến mọi ô không đọc được thành ô trống. Một ngày đẹp trời, hệ thống nguồn đổi dấu thập phân từ `12.5` sang `12,5`. Cả cột thành ô trống, bước điền trung vị lấp đầy bằng một con số cũ, và mô hình vẫn chạy như không có gì, với một đặc trưng đã chết. Luôn đếm số ô trống trước và sau khi ép kiểu, tăng đột ngột thì dừng lại.
 
 ## Kiểm tra hiểu bài
 
@@ -469,19 +519,19 @@ Tên file trên một số máy macOS và văn bản trích từ PDF là những
     "id": "luong-thieu",
     "prompt": "Cột `income` thiếu 25%. Khách thiếu `income` có tỉ lệ vỡ nợ cao gấp đôi. Cách xử lý nào hợp lý nhất cho mô hình dự đoán vỡ nợ?",
     "options": [
-      { "text": "Xóa mọi hàng thiếu `income`", "explanation": "Mất 25% dữ liệu, lại đúng vào nhóm rủi ro cao. Khi chạy thật, khách thiếu `income` vẫn tới và mô hình chưa từng thấy ai như họ." },
+      { "text": "Xóa mọi hàng thiếu `income`", "explanation": "Mất 25% dữ liệu, lại đúng vào nhóm rủi ro cao. Khi chạy thật, những khách như vậy vẫn tới, và mô hình chưa từng thấy ai giống họ." },
       { "text": "Điền trung vị của tập train và thêm cột đánh dấu đã thiếu", "explanation": "Đúng. Mô hình giữ được mọi hàng, và cột đánh dấu cho nó học rằng việc bỏ trống `income` là một tín hiệu rủi ro.", "correct": true },
       { "text": "Điền trung bình của toàn bộ dữ liệu, gồm cả tập test", "explanation": "Có hai vấn đề: thông tin tập test rò rỉ vào train, và dấu vết của việc thiếu bị xóa mất." },
-      { "text": "Điền 0", "explanation": "Số 0 là một mức thu nhập có nghĩa. Mô hình tuyến tính sẽ coi các khách này là người không có thu nhập, và không phân biệt được với người thật sự có thu nhập bằng 0." }
+      { "text": "Điền 0", "explanation": "Số 0 là một mức thu nhập có nghĩa. Mô hình sẽ tưởng những khách này không có thu nhập, và không phân biệt được với người thật sự thu nhập bằng 0." }
     ]
   },
   {
     "id": "ba-sigma",
     "prompt": "Một hệ thống giám sát kiểm tra từng nhóm 8 cảm biến, báo động khi có cảm biến với $\\lvert z \\rvert > 3$ (độ lệch chuẩn mẫu, tính trong chính nhóm đó). Suốt một năm không có báo động nào, kể cả khi một cảm biến hỏng trả về 99999. Vì sao?",
     "options": [
-      { "text": "Với $n = 8$, $\\lvert z \\rvert$ không thể vượt $7/\\sqrt{8} \\approx 2.47$", "explanation": "Đúng, theo bất đẳng thức (2). Báo động này về mặt toán học không bao giờ kêu. Dùng quy tắc IQR, hoặc tính trung bình và độ lệch chuẩn từ dữ liệu lịch sử bình thường.", "correct": true },
+      { "text": "Với $n = 8$, $\\lvert z \\rvert$ không thể vượt $7/\\sqrt{8} \\approx 2.47$", "explanation": "Đúng, theo (2). Cái chuông này không bao giờ kêu được. Dùng quy tắc IQR, hoặc tính trung bình và độ lệch chuẩn từ dữ liệu lịch sử bình thường.", "correct": true },
       { "text": "99999 vượt quá giới hạn của `float64`", "explanation": "`float64` biểu diễn được tới khoảng $10^{308}$." },
-      { "text": "z-score chỉ dùng được cho dữ liệu phân phối chuẩn", "explanation": "z-score tính được cho mọi dữ liệu. Phân phối chuẩn chỉ cần khi muốn diễn giải ngưỡng 3 thành xác suất 0,3%." }
+      { "text": "z-score chỉ dùng được cho dữ liệu phân phối chuẩn", "explanation": "Tính $z$ được cho mọi loại dữ liệu. Vấn đề ở đây là con số đó có trần, không phải dữ liệu có hình dạng gì." }
     ]
   }
 ]
@@ -489,12 +539,12 @@ Tên file trên một số máy macOS và văn bản trích từ PDF là những
 
 ### Bài tập
 
-Căn hộ ở các quận khác nhau có diện tích điển hình khác nhau, nên điền một trung vị chung là khá thô. Viết hai hàm:
+Căn hộ ở mỗi quận có diện tích điển hình khác nhau, nên điền cùng một trung vị cho cả thành phố là hơi thô. Viết hai hàm:
 
 - `fit_medians(train, group, column)`: học trung vị của từng nhóm và trung vị chung, chỉ từ `train`.
-- `fill(df, medians, overall, group, column)`: trả về bảng mới, điền ô thiếu bằng trung vị của nhóm. Nhóm chưa từng thấy trong `train` thì dùng trung vị chung.
+- `fill(df, medians, overall, group, column)`: trả về bảng mới, điền ô trống bằng trung vị của nhóm. Nhóm chưa từng thấy trong `train` thì dùng trung vị chung.
 
-Kiểm tra rằng `df` gốc không bị sửa.
+Kiểm tra rằng bảng `df` gốc không bị sửa.
 
 ````solution title="Lời giải"
 `Series.map` tra từng tên nhóm trong bảng trung vị. Nhóm lạ cho kết quả NaN, nên một lần `fillna` nữa với trung vị chung sẽ xử lý nốt.
@@ -547,10 +597,6 @@ test gốc còn thiếu: 3
 Trong thực tế nên đặt thêm ngưỡng số mẫu tối thiểu: nhóm chỉ có một hai căn hộ thì trung vị của nó không đáng tin, và trung vị chung là lựa chọn an toàn hơn.
 ````
 
-### Mang theo sang bài sau
+**Làm với dữ liệu to hơn.** Mở trang [Notebook](/notebook), chọn mẫu "Khám phá một file CSV". Trong đó có sẵn một bảng 1.245 tin cho thuê phòng (dữ liệu mô phỏng) với đủ loại lỗi như trong bài. Hãy trả lời bốn câu hỏi ở đầu bài cho bảng đó trước khi học tiếp. Ngoài ra còn các bài có chấm tự động: [điền ô trống theo nhóm](/practice/dien-theo-nhom), [doanh thu theo tháng](/practice/doanh-thu-thang), [ghép bảng](/practice/ghep-bang).
 
-- Nhìn dữ liệu trước khi nhìn mô hình. Bốn biểu đồ đầu tiên thường đáng giá hơn một tuần tinh chỉnh.
-- Mọi con số tính ra từ dữ liệu (trung vị, trung bình, độ lệch chuẩn) chỉ được học từ tập train.
-- Mỗi bước làm sạch phải đếm được nó đã thay đổi bao nhiêu hàng.
-
-Bài tiếp theo, [Hệ sinh thái MLE và dự án tái lập được](/lesson/he-sinh-thai-mle), đưa những đoạn code này vào một dự án mà người khác chạy lại được.
+Bài tiếp theo, [hệ sinh thái MLE](/lesson/he-sinh-thai-mle), nói về cách sắp xếp một dự án để người khác, và chính bạn sau ba tháng, chạy lại được.

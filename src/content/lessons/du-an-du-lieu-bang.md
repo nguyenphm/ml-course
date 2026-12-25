@@ -1,6 +1,6 @@
 Bài này khác các bài trước. Không có khái niệm mới nào cần học thuộc. Bạn sẽ đi trọn một dự án nhỏ, theo đúng thứ tự một ML engineer làm ngoài đời, và ở mỗi bước ta dừng lại hỏi: vì sao làm vậy, làm khác đi thì hỏng chỗ nào.
 
-Mỗi khối code có ghi "chạy tiếp từ khối phía trên" dùng lại biến của những khối trước nó, nên bạn cứ sửa ở trên rồi chạy ở dưới. Muốn làm thoải mái hơn, bấm **Mở trong Notebook** ở đầu bài để có cả bài dưới dạng các ô code.
+Mỗi khối code có ghi "chạy tiếp từ khối phía trên" dùng lại biến của những khối trước nó, nên bạn cứ sửa ở trên rồi chạy ở dưới. Muốn làm thoải mái hơn, bấm **Mở bài này thành notebook** ở đầu bài để có cả bài dưới dạng các ô code.
 
 ```video
 {

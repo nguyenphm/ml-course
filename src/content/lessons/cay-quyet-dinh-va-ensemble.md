@@ -1,63 +1,87 @@
 ## Trực giác
 
-Một nhân viên tín dụng giàu kinh nghiệm duyệt hồ sơ vay bằng một chuỗi câu hỏi. Thu nhập trên 15 triệu không? Nếu có, đã từng trễ hạn chưa? Nếu chưa, duyệt. Mỗi câu trả lời dẫn tới câu hỏi tiếp theo, cho tới khi đủ chắc chắn để quyết định. Đó là một **cây quyết định** (decision tree).
+Một nhân viên ngân hàng nhiều kinh nghiệm duyệt hồ sơ vay bằng một chuỗi câu hỏi. Thu nhập trên 15 triệu không? Có. Từng trễ hạn chưa? Chưa. Duyệt. Mỗi câu trả lời dẫn tới câu hỏi tiếp theo, cho tới khi đủ chắc để quyết định. Vẽ chuỗi câu hỏi đó ra giấy, bạn có một **cây quyết định** (decision tree).
 
-Cách suy nghĩ này có những điểm mà các mô hình tuyến tính không có:
+Bạn đã chơi trò này rồi: "Đoán xem mình đang nghĩ tới con gì?", rồi hỏi "Có bốn chân không? Có biết bay không?". Hỏi khéo thì chỉ vài câu là ra. Máy học cây quyết định chính là học cách **hỏi khéo**.
 
-- Không cần chuẩn hóa: "thu nhập trên 15 triệu" và "thu nhập trên 15.000 nghìn" là cùng một câu hỏi.
-- Tự nhiên diễn tả được luật kết hợp, ví dụ "nợ cao chỉ nguy hiểm khi thu nhập thấp".
-- Đọc được, giải thích được cho người không biết ML.
+Cây có ba điểm rất dễ thương:
 
-Nhưng một người duyệt hồ sơ có thể có thành kiến kỳ lạ. Nếu từng gặp ba khách mặc áo đỏ quỵt nợ, họ có thể thêm luật "áo đỏ thì từ chối". Cây quyết định cũng thế: để tự do, nó hỏi tới khi mỗi mẫu nằm riêng một ô, và học thuộc cả nhiễu.
+- **Đọc được.** Đưa cho sếp xem, sếp hiểu ngay vì sao hồ sơ bị từ chối.
+- **Không cần chuẩn hóa.** "Thu nhập trên 15 triệu" và "trên 15.000 nghìn" là cùng một câu hỏi.
+- **Tự biết kết hợp điều kiện**, như "nợ nhiều chỉ đáng lo khi thu nhập thấp".
 
-Có hai cách sửa, đều dùng **nhiều cây**:
+Nhưng một người duyệt hồ sơ cũng có thể có thành kiến kỳ cục. Từng gặp ba khách mặc áo đỏ quỵt nợ, họ thêm luật "áo đỏ thì từ chối". Cây cũng vậy: cứ để hỏi thoải mái, nó sẽ hỏi tới khi mỗi khách nằm riêng một ô, và học vẹt hết.
 
-1. **Hỏi ý kiến một hội đồng.** Cho 200 nhân viên, mỗi người học từ một bộ hồ sơ hơi khác nhau, rồi lấy biểu quyết. Thành kiến riêng của từng người triệt tiêu lẫn nhau. Đó là **random forest**.
-2. **Chuyền tay nhau sửa lỗi.** Người thứ hai chỉ học cách sửa những chỗ người thứ nhất làm sai, người thứ ba sửa tiếp phần còn lại. Đó là **gradient boosting**, nền tảng của XGBoost, LightGBM và CatBoost.
+Có hai cách chữa, đều dùng **nhiều cây** cùng lúc (gọi chung là **ensemble**):
 
-Trên dữ liệu dạng bảng (khách hàng, giao dịch, cảm biến), hai họ mô hình này vẫn là lựa chọn mặc định rất khó đánh bại.
+1. **Lập hội đồng.** 200 người, mỗi người học từ một chồng hồ sơ hơi khác nhau, rồi bỏ phiếu. Thành kiến riêng của từng người triệt tiêu lẫn nhau. Đó là **random forest** (rừng ngẫu nhiên).
+2. **Chuyền tay sửa lỗi.** Người thứ hai chỉ học cách sửa những chỗ người thứ nhất làm sai, người thứ ba sửa tiếp phần còn lại. Đó là **gradient boosting**, nền của XGBoost, LightGBM và CatBoost.
+
+Với dữ liệu dạng bảng như khách hàng, giao dịch, cảm biến, hai cách này tới nay vẫn rất khó đánh bại.
+
+```video
+{
+  "title": "Machine Learning cơ bản: Thuật toán Decision Tree (Cây Quyết Định)",
+  "source": "Học Lập Trình cùng Phát",
+  "youtubeId": "qbeewz1Z6ls",
+  "searchQuery": "Học Lập Trình cùng Phát Machine Learning cơ bản: Thuật toán Decision Tree (Cây Quyết Định)",
+  "length": "10:46",
+  "lang": "vi",
+  "note": "Cây quyết định trong 11 phút tiếng Việt."
+}
+```
 
 ## Nền tảng toán học
 
-### Đo độ lẫn lộn của một nhóm
+### Thế nào là một câu hỏi hay?
 
-Một câu hỏi tốt chia dữ liệu thành các nhóm "thuần" hơn. Với một nút có tỉ lệ các lớp là $p_1, \dots, p_K$, hai thước đo độ lẫn lộn (**impurity**) phổ biến là
+Câu hỏi hay chia đám đông lẫn lộn thành các nhóm "thuần" hơn. Trước hết phải đo được độ lẫn lộn, gọi là **impurity**. Hai thước đo phổ biến:
 
 $$
-\text{Gini} = 1 - \sum_{k=1}^{K} p_k^2,
+\mathrm{Gini} = 1 - \sum_{k=1}^{K} p_k^2,
 \qquad
 H = -\sum_{k=1}^{K} p_k \log_2 p_k
 \tag{1}
 $$
 
-- $p_k$: vô hướng, tỉ lệ mẫu lớp $k$ trong nút, có tổng bằng 1. Quy ước $0 \log_2 0 = 0$.
-- **Gini impurity** là xác suất đoán sai nếu đoán ngẫu nhiên theo đúng tỉ lệ của nút.
-- **Entropy** $H$ đo số bit trung bình để mô tả nhãn của một mẫu.
+- $p_k$: tỉ lệ mẫu lớp $k$ trong nhóm, một con số. Cộng lại bằng 1.
+- **Gini**: nếu bốc một mẫu rồi đoán bừa theo đúng tỉ lệ của nhóm, thì xác suất đoán sai là bao nhiêu.
+- **Entropy** $H$: số câu hỏi có/không trung bình cần để biết nhãn, xem [bài lý thuyết thông tin](/lesson/ly-thuyet-thong-tin).
 
-Cả hai bằng 0 khi nút chỉ có một lớp, và lớn nhất khi các lớp chia đều: với hai lớp, Gini tối đa là 0,5 và entropy tối đa là 1.
+| Nhóm có 10 hồ sơ | Gini | Entropy |
+|---|---|---|
+| 10 tốt, 0 xấu (thuần) | 0 | 0 |
+| 9 tốt, 1 xấu | 0,18 | 0,47 |
+| 5 tốt, 5 xấu (lẫn lộn nhất) | 0,5 | 1 |
 
-### Chọn câu hỏi tốt nhất
+### Chấm điểm một câu hỏi
 
-Mỗi câu hỏi có dạng "đặc trưng $j$ có nhỏ hơn hoặc bằng ngưỡng $t$ không", chia $n$ mẫu của nút thành nhóm trái $n_L$ mẫu và nhóm phải $n_R$ mẫu. Chất lượng là mức giảm impurity:
+Mỗi câu hỏi có dạng "cột $j$ có nhỏ hơn hoặc bằng $t$ không?", chia $n$ mẫu thành nhóm trái $n_L$ mẫu và nhóm phải $n_R$ mẫu. Điểm của câu hỏi là độ lẫn lộn giảm được bao nhiêu:
 
 $$
 \Delta = I - \frac{n_L}{n}\, I_L - \frac{n_R}{n}\, I_R
 \tag{2}
 $$
 
-- $I, I_L, I_R$: Gini hoặc entropy của nút cha, nhóm trái và nhóm phải, vô hướng. Khi dùng entropy, $\Delta$ được gọi là **information gain**.
+- $I, I_L, I_R$: Gini hoặc entropy của nhóm ban đầu, nhóm trái và nhóm phải. Nhóm đông hơn thì tính nặng hơn.
+- $\Delta$ (đọc "đen-ta") là một con số. Khi dùng entropy, nó có tên **information gain**.
 
-Ví dụ: một nút có 10 hồ sơ, 5 trả đủ và 5 vỡ nợ, nên Gini bằng $1 - 0.25 - 0.25 = 0.5$. Câu hỏi "thu nhập trên 15 triệu" cho một nhóm 4 hồ sơ đều trả đủ (Gini 0) và một nhóm 6 hồ sơ gồm 1 trả đủ, 5 vỡ nợ, với Gini $1 - (1/6)^2 - (5/6)^2 \approx 0.278$. Vậy $\Delta = 0.5 - 0.4 \cdot 0 - 0.6 \cdot 0.278 \approx 0.333$.
+Ví dụ có 10 hồ sơ, 5 người trả đủ và 5 người quỵt nợ, nên Gini là 0,5. Hỏi "thu nhập trên 15 triệu không?":
 
-Thuật toán **CART** thử mọi đặc trưng và mọi ngưỡng, chọn $\Delta$ lớn nhất, rồi lặp lại với từng nhóm con. Nếu sắp xếp mẫu theo đặc trưng trước, số đếm của mọi ngưỡng chỉ là tổng tích lũy, nên một nút tốn $O(d\, n \log n)$ với $d$ là số đặc trưng.
+- Nhóm "có": 4 người, đều trả đủ. Gini bằng 0.
+- Nhóm "không": 6 người, 1 trả đủ và 5 quỵt. Gini bằng $1 - (1/6)^2 - (5/6)^2 \approx 0{,}278$.
 
-Đây là thuật toán **tham lam** (greedy): mỗi bước chọn điều tốt nhất trước mắt, không bảo đảm cây tốt nhất toàn cục. Việc chia dừng lại khi nút thuần, hoặc khi chạm giới hạn như `max_depth`, `min_samples_leaf`. Lá trả về tỉ lệ các lớp trong đó.
+Vậy $\Delta = 0{,}5 - 0{,}4 \cdot 0 - 0{,}6 \cdot 0{,}278 \approx 0{,}333$. Một câu hỏi tốt.
 
-Với hồi quy, thay impurity bằng phương sai của nhãn trong nút, và lá trả về trung bình. Hệ quả: dự đoán của cây là hàm **bậc thang**, không bao giờ vượt ra ngoài khoảng giá trị đã thấy.
+Máy thử **mọi** cột và **mọi** ngưỡng, lấy câu có $\Delta$ lớn nhất, rồi làm lại y như vậy với từng nhóm con. Thuật toán này tên là **CART**. Nó thuộc loại **tham lam** (greedy): mỗi bước chọn cái tốt nhất trước mắt, nên không chắc ra cây tốt nhất nói chung.
 
-### Vì sao lấy trung bình lại tốt lên
+Cây dừng hỏi khi nhóm đã thuần, hoặc khi chạm giới hạn bạn đặt, như `max_depth` (số tầng) hay `min_samples_leaf` (số mẫu tối thiểu ở mỗi lá). **Lá** là ô cuối cùng, nơi không hỏi nữa.
 
-Cây sâu có bias nhỏ nhưng variance rất lớn: đổi vài mẫu là câu hỏi đầu tiên có thể khác, kéo theo cả cây khác. Lấy trung bình $B$ mô hình, mỗi mô hình có phương sai $\sigma^2$ và từng cặp có tương quan $\rho$:
+Muốn đoán một con số như giá nhà thì thay độ lẫn lộn bằng phương sai, và lá trả về trung bình các nhãn trong đó.
+
+### Vì sao hội đồng giỏi hơn một người?
+
+Cây sâu có variance rất lớn: đổi vài hồ sơ là câu hỏi đầu tiên có thể khác, kéo theo cả cây khác. Lấy trung bình $B$ cây, mỗi cây có phương sai $\sigma^2$ và hai cây bất kỳ có tương quan $\rho$ (đọc "rô"), ta được:
 
 $$
 \operatorname{Var}\!\left(\frac{1}{B}\sum_{b=1}^{B} \hat{f}_b\right)
@@ -65,18 +89,30 @@ $$
 \tag{3}
 $$
 
-- $\hat{f}_b$: dự đoán của cây thứ $b$ tại một điểm, vô hướng. $\rho \in [0, 1]$.
+- $\hat{f}_b$: dự đoán của cây thứ $b$, một con số. $\rho$ nằm từ 0 tới 1.
 
-Số hạng thứ hai biến mất khi $B$ lớn. Số hạng đầu thì không: **các cây càng giống nhau, lấy trung bình càng ít tác dụng**. Vì vậy random forest tìm mọi cách làm các cây khác nhau:
+Phần sau biến mất khi có nhiều cây. Phần trước thì không: nếu cả hội đồng nghĩ giống hệt nhau thì hỏi 200 người cũng như hỏi một người. Vì vậy random forest cố tình làm cho các cây **khác nhau**, bằng hai mẹo:
 
-1. **Bagging** (bootstrap aggregating): mỗi cây học từ một mẫu **bootstrap**, tức rút $n$ mẫu **có hoàn lại** từ tập train.
-2. **Chọn ngẫu nhiên đặc trưng**: tại mỗi nút, chỉ được xét một nhóm nhỏ đặc trưng, thường là $\sqrt{d}$. Nhờ vậy đặc trưng mạnh nhất không chiếm nút gốc ở mọi cây.
+1. **Bagging**: mỗi cây học từ $n$ mẫu bốc ngẫu nhiên *có bỏ lại*, nên có mẫu được bốc hai ba lần, có mẫu không được bốc.
+2. **Che bớt cột**: ở mỗi câu hỏi, cây chỉ được chọn trong một nhóm cột ngẫu nhiên, thường là $\sqrt{d}$ cột. Nhờ vậy cột mạnh nhất không chiếm câu hỏi đầu của mọi cây.
 
-Xác suất một mẫu **không** được rút vào bootstrap của một cây là $(1 - 1/n)^n \approx e^{-1} \approx 0.37$. Khoảng 37% mẫu còn lại đó, gọi là **out-of-bag** (OOB), là tập đánh giá miễn phí cho cây ấy.
+Mỗi cây bỏ sót khoảng $(1 - 1/n)^n \approx e^{-1} \approx 37\%$ số mẫu. Những mẫu đó gọi là **out-of-bag** (OOB), và chúng là đề thi miễn phí cho chính cây ấy.
 
-### Gradient boosting: mỗi cây sửa lỗi của tổng trước đó
+```video
+{
+  "title": "Random Forest là gì? | Tóm tắt bằng Mindmap cho Beginner",
+  "source": "Gà AI",
+  "youtubeId": "vZ2Qw7c75S0",
+  "searchQuery": "Gà AI Random Forest là gì Tóm tắt bằng Mindmap cho Beginner",
+  "length": "7:00",
+  "lang": "vi",
+  "note": "Random forest tóm tắt bằng sơ đồ tư duy, 7 phút."
+}
+```
 
-Boosting xây mô hình dạng tổng, thêm dần từng cây nhỏ:
+### Gradient boosting: người sau sửa lỗi người trước
+
+Bắt đầu bằng một dự đoán đơn giản, ví dụ giá trung bình. Rồi thêm dần từng cây nhỏ, mỗi cây học phần **còn sai**:
 
 $$
 F_0(\mathbf{x}) = \text{const},
@@ -85,92 +121,138 @@ F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \nu\, h_m(\mathbf{x})
 \tag{4}
 $$
 
-- $\mathbf{x}$: $(d)$. $F_m(\mathbf{x})$, $h_m(\mathbf{x})$: vô hướng. $\nu \in (0, 1]$: **learning rate** (còn gọi là shrinkage).
+- $\mathbf{x}$: $(d)$. $F_m$, $h_m$: dự đoán hiện tại và cây mới, mỗi cái cho ra một con số.
+- $\nu$ (đọc "nuy"): learning rate, từ 0 tới 1. Mỗi cây chỉ được sửa một phần nhỏ cho chắc.
 
-Cây $h_m$ cần học gì? Hãy coi vector dự đoán $(F(\mathbf{x}_1), \dots, F(\mathbf{x}_n))$ như một bộ $n$ tham số và làm [gradient descent](/lesson/toi-uu-voi-gradient-descent) trên nó. Hướng giảm nhanh nhất là âm gradient:
+Thử một căn nhà giá thật 5 tỷ. Dự đoán ban đầu là 3 tỷ, còn thiếu 2. Cây thứ nhất học được "nhà này thiếu khoảng 2". Với $\nu = 0{,}5$, dự đoán lên 4, còn thiếu 1. Cây thứ hai sửa tiếp lên 4,5. Cứ thế.
+
+"Phần còn sai" tổng quát là âm gradient của loss theo dự đoán:
 
 $$
 r_{i} = -\left.\frac{\partial \ell(y_i, F)}{\partial F}\right|_{F = F_{m-1}(\mathbf{x}_i)}
 \tag{5}
 $$
 
-- $\ell$: loss của một mẫu. $r_i$: vô hướng, gọi là **pseudo-residual**; cả bộ dữ liệu cho vector $\mathbf{r}$: $(n)$.
+- $\ell$: loss của một mẫu. $r_i$: phần cần sửa của mẫu $i$, một con số. Cả bộ dữ liệu cho vector $\mathbf{r}$: $(n)$.
 
-Vector đó chỉ có giá trị tại các mẫu train, nên ta huấn luyện cây $h_m$ dự đoán $\mathbf{r}$ từ $\mathbf{X}$, để hướng đi áp dụng được cho cả mẫu mới. Hai trường hợp quen thuộc:
+Nói cách khác, đây là [gradient descent](/lesson/toi-uu-voi-gradient-descent), chỉ khác là mỗi bước đi được ghi lại bằng một cái cây. Hai trường hợp quen thuộc:
 
-- Loss $\frac{1}{2}(y - F)^2$: $r_i = y_i - F(\mathbf{x}_i)$, đúng là phần dư của [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
-- Cross-entropy với $F$ là logit: $r_i = y_i - p_i$, như ở [hồi quy logistic](/lesson/hoi-quy-logistic-va-cross-entropy).
+- Loss $\frac{1}{2}(y - F)^2$ cho $r_i = y_i - F(\mathbf{x}_i)$: đúng là phần dư của [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
+- Cross-entropy cho $r_i = y_i - p_i$: sự thật trừ dự đoán, như ở [hồi quy logistic](/lesson/hoi-quy-logistic-va-cross-entropy).
 
-Khác biệt với random forest rất căn bản:
+So hai cách ghép cây:
 
 | | Random forest | Gradient boosting |
 |---|---|---|
-| Các cây | Độc lập, huấn luyện song song | Nối tiếp nhau |
-| Mỗi cây | Sâu, bias thấp | Nông (độ sâu 3 tới 8), bias cao |
-| Ghép lại để giảm | Variance | Chủ yếu bias |
-| Thêm nhiều cây | Không gây overfitting thêm, chỉ tốn thời gian | **Có** gây overfitting, cần early stopping |
-| Công sức tinh chỉnh | Ít | Nhiều hơn, thường chính xác hơn |
+| Các cây | độc lập, huấn luyện song song được | nối tiếp nhau |
+| Mỗi cây | sâu, một mình đã khá giỏi | nông (3 tới 8 tầng), một mình thì yếu |
+| Ghép lại để giảm | variance | chủ yếu là bias |
+| Thêm nhiều cây | không học vẹt thêm, chỉ tốn giờ | **có** học vẹt thêm, phải biết dừng |
+| Công chỉnh | ít | nhiều hơn, bù lại thường chính xác hơn |
 
-### XGBoost: dùng cả đạo hàm bậc hai
+### XGBoost thêm gì?
 
-XGBoost xấp xỉ loss bằng khai triển Taylor bậc hai và phạt trực tiếp giá trị của lá. Với một lá chứa tập mẫu $S$, đặt $G = \sum_{i \in S} g_i$ và $H = \sum_{i \in S} h_i$, trong đó $g_i, h_i$ là đạo hàm bậc nhất và bậc hai của loss theo $F$. Phần loss phụ thuộc giá trị $w$ của lá là $Gw + \frac{1}{2}(H + \lambda)w^2$, một parabol có đáy tại
+XGBoost dùng cả đạo hàm bậc hai (độ cong của loss) và phạt những lá có giá trị lớn. Xét một lá, gọi $G$ là tổng đạo hàm bậc nhất và $H$ là tổng đạo hàm bậc hai của các mẫu trong lá. Loss theo giá trị $w$ của lá là parabol $Gw + \frac{1}{2}(H + \lambda)w^2$, có đáy tại $w^*$:
 
 $$
 \begin{aligned}
 w^{*} &= -\frac{G}{H + \lambda} \\
-\text{gain} &= \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{G^2}{H + \lambda}\right] - \gamma
+\mathrm{gain} &= \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{G^2}{H + \lambda}\right] - \gamma
 \end{aligned}
 \tag{6}
 $$
 
-- Mọi đại lượng đều là vô hướng. $\lambda$: phạt L2 trên giá trị lá. $\gamma$: giá phải trả cho mỗi lần chia.
-- Chỉ số $L, R$ chỉ nhóm trái và nhóm phải, với $G = G_L + G_R$ và $H = H_L + H_R$.
+- Mọi đại lượng đều là một con số. Chỉ số $L, R$ chỉ nhóm trái và nhóm phải.
+- $\lambda$: mức phạt L2. $\gamma$ (đọc "gam-ma"): "giá vé" phải trả cho mỗi câu hỏi thêm vào.
 
-Gain đóng vai trò của (2), nhưng dùng được cho mọi loss có đạo hàm bậc hai. Nếu gain âm, phép chia không đáng làm. Với loss $\frac{1}{2}(y - F)^2$ thì $h_i = 1$ và $H$ chính là số mẫu, nên $w^*$ là trung bình phần dư bị kéo nhẹ về 0.
+$\mathrm{gain}$ đóng vai $\Delta$ trong (2). Nếu nó âm, câu hỏi đó không đáng hỏi. Với loss bình phương thì $H$ chính là số mẫu trong lá, nên $w^*$ là trung bình phần dư, bị kéo nhẹ về 0.
 
 ## Trực quan hóa và video
 
 ![Ba bản đồ quyết định trên cùng một bộ dữ liệu hai vầng trăng. Trái: một cây sâu cho ranh giới vuông góc, có các ô nhỏ bao quanh từng điểm nhiễu. Giữa: random forest cho ranh giới mềm hơn. Phải: gradient boosting cho ranh giới gọn, ít ô lẻ.](/images/ranh-gioi-cay-va-ensemble.svg)
 
-Mọi ranh giới đều ghép từ các đoạn ngang và dọc, vì mỗi câu hỏi chỉ nhìn một đặc trưng. Cây đơn lẻ dựng riêng những ô hẹp để chiều theo vài điểm nhiễu. Ở hai hình còn lại, vùng tối ở giữa là nơi xác suất gần 0,5, tức mô hình biết mình không chắc.
+Mọi ranh giới đều ghép từ các đoạn ngang và dọc, vì mỗi câu hỏi chỉ nhìn một cột. Cây đơn lẻ dựng riêng những ô hẹp để chiều theo vài điểm nhiễu. Ở hai hình còn lại, vùng tối ở giữa là nơi xác suất gần 0,5, tức là mô hình biết mình không chắc.
 
 **Tự thử:** trả lời trước khi chạy code.
 
-1. Nút có 8 mẫu lớp A và 2 mẫu lớp B. Tính Gini. Một câu hỏi chia thành (8 A, 0 B) và (0 A, 2 B) có $\Delta$ bằng bao nhiêu?
-2. Hai lớp ngăn cách bởi đường chéo $x_1 = x_2$. Hồi quy logistic cần 3 tham số. Cây quyết định cần gì? Bạn sẽ thêm đặc trưng nào để cây chỉ cần một câu hỏi?
-3. Trong (3), đặt $\rho = 0.5$. Tăng từ 100 lên 1.000 cây thì phương sai giảm được bao nhiêu phần trăm?
+1. Nhóm có 8 mẫu A và 2 mẫu B. Tính Gini. Một câu hỏi chia thành (8 A, 0 B) và (0 A, 2 B) thì $\Delta$ bằng bao nhiêu?
+2. Hai lớp ngăn cách bởi đường chéo $x_1 = x_2$. Hồi quy logistic cần 3 tham số. Cây thì sao? Bạn thêm cột nào để cây chỉ cần một câu hỏi?
+3. Trong (3), đặt $\rho = 0{,}5$. Tăng từ 100 lên 1.000 cây thì phương sai giảm được bao nhiêu phần trăm?
 
-### Video tham khảo
+```video
+{
+  "title": "Gradient Boosting là gì? | Giải thích dễ hiểu [PODCAST]",
+  "source": "Gà AI",
+  "youtubeId": "fKjouFxdXmo",
+  "searchQuery": "Gà AI Gradient Boosting là gì Giải thích dễ hiểu [PODCAST]",
+  "length": "11:34",
+  "lang": "vi",
+  "note": "Gradient boosting kể như podcast, nghe trên đường đi cũng được."
+}
+```
+
+```video
+{
+  "title": "Cơ bản về XGBoost - thuật toán thường chiến thắng trong các cuộc thi - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "a4jzMCXkQ0U",
+  "searchQuery": "Mì AI Cơ bản về XGBoost - thuật toán thường chiến thắng trong các cuộc thi - Mì AI",
+  "length": "46:10",
+  "lang": "vi",
+  "note": "XGBoost từ lý thuyết tới code, 46 phút."
+}
+```
+
+```video
+{
+  "title": "Tìm hiểu và code Cây quyết định - Decision Tree - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "88rhJ3ow3Us",
+  "searchQuery": "Mì AI Tìm hiểu và code Cây quyết định - Decision Tree - Mì AI",
+  "length": "59:30",
+  "lang": "vi",
+  "note": "Vừa giải thích vừa viết code cây quyết định, gần một giờ."
+}
+```
 
 ```video
 {
   "title": "Decision and Classification Trees, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "_L39rN6gz7Y",
-  "searchQuery": "StatQuest Decision and Classification Trees Clearly Explained"
+  "searchQuery": "StatQuest with Josh Starmer Decision and Classification Trees, Clearly Explained",
+  "length": "18:08",
+  "lang": "en",
+  "note": "Dựng cây phân loại từng bước với bảng tính tay."
 }
 ```
 
 ```video
 {
-  "title": "Gradient Boost Part 1: Regression Main Ideas",
+  "title": "Gradient Boost Part 1 (of 4): Regression Main Ideas",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "3CC4N4z3GJc",
-  "searchQuery": "StatQuest Gradient Boost Part 1 Regression Main Ideas"
+  "searchQuery": "StatQuest with Josh Starmer Gradient Boost Part 1 (of 4): Regression Main Ideas",
+  "length": "15:52",
+  "lang": "en",
+  "note": "Phần 1 trong loạt 4 phần về gradient boosting của StatQuest."
 }
 ```
 
 ```video
 {
-  "title": "CS229 Lecture 10: Decision Trees and Ensemble Methods",
-  "source": "Stanford University",
-  "searchQuery": "Stanford CS229 Lecture 10 Decision Trees and Ensemble Methods"
+  "title": "Lecture 9 - Decision Trees and Ensemble Methods | Stanford CS229: Machine Learning",
+  "source": "Stanford Online",
+  "searchQuery": "Stanford Online Lecture 9 - Decision Trees and Ensemble Methods Stanford CS229 Machine Learning",
+  "length": "1:20:41",
+  "lang": "en",
+  "note": "Bài giảng đại học đầy đủ, xem khi muốn đi sâu."
 }
 ```
 
 ## Code thực hành
 
-### Tìm phép chia tốt nhất
+### Tìm câu hỏi hay nhất
 
 ```python title="Công thức (1), (2) trên 10 hồ sơ vay"
 import numpy as np
@@ -216,9 +298,11 @@ trễ hạn  gini   : ngưỡng  0.5, giảm 0.083
 trễ hạn  entropy: ngưỡng  0.5, giảm 0.125
 ```
 
-Hai thước đo chọn cùng một câu hỏi, và trong thực tế chúng hiếm khi cho kết quả khác nhau đáng kể. Gini nhanh hơn vì không cần tính log.
+Hai thước đo chọn cùng một câu hỏi. Trong thực tế chúng hiếm khi cho kết quả khác nhau đáng kể.
 
 ### Cây quyết định từ đầu
+
+Mỗi **nút** là một câu hỏi, có hai nút con. Hàm `grow` tự gọi lại chính nó cho từng nhóm con, đó là đệ quy mà bạn đã gặp ở [bài tư duy thuật toán](/lesson/tu-duy-thuat-toan):
 
 ```python title="CART cho hai lớp, đối chiếu với scikit-learn"
 from __future__ import annotations
@@ -311,9 +395,11 @@ print(f"câu hỏi gốc: {data.feature_names[root.feature]}"
 câu hỏi gốc: worst concave points <= 0.14
 ```
 
-Cây sâu 10 tầng đúng 100% trên train nhưng kém cây 3 tầng trên test: overfitting. Không có dòng chuẩn hóa nào, vì cây chỉ quan tâm thứ tự. Hai cài đặt có thể lệch nhau vài mẫu khi có nhiều phép chia tốt ngang nhau, và mỗi bên phân xử theo cách riêng.
+Không có dòng chuẩn hóa nào, vì cây chỉ quan tâm số nào lớn hơn số nào. Cây 10 tầng thuộc lòng toàn bộ tập train (đúng 100%) mà lên tập test lại không hơn cây 3 tầng.
 
-### Random forest: tương quan giữa các cây
+Đừng vội tin vào khoảng cách ở một lần chia. Thử 30 cách chia khác nhau, cây 3 tầng được trung bình 0,929 và cây 10 tầng 0,925, dao động cỡ 0,02. Nói đúng ra là: *hỏi thêm 7 tầng nữa chẳng được lợi gì*.
+
+### Random forest: hội đồng phải khác nhau
 
 ```python title="Bagging, chọn đặc trưng ngẫu nhiên và điểm out-of-bag"
 import numpy as np
@@ -362,7 +448,7 @@ max_features = sqrt: một cây 0.726, rừng 0.856, OOB 0.842, tương quan 0.4
 sklearn RandomForest: 0.862
 ```
 
-Giới hạn đặc trưng làm từng cây **kém đi** gần 3 điểm phần trăm, nhưng cả rừng không kém theo, vì các cây bớt giống nhau. Trong cả hai trường hợp, biểu quyết hơn một cây đơn lẻ khoảng 10 điểm phần trăm trở lên. Điểm OOB gần với điểm test dù không tốn mẫu nào để đánh giá.
+Che bớt cột làm từng cây **kém đi** gần 3 điểm phần trăm, nhưng cả rừng không kém theo, vì các cây bớt giống nhau. Bỏ phiếu hơn một cây đơn lẻ khoảng 10 điểm phần trăm trở lên. Điểm OOB gần với điểm test dù không tốn mẫu nào để chấm.
 
 ### Gradient boosting từ đầu
 
@@ -425,9 +511,11 @@ nu = 0.1
 khớp sklearn (100 cây): True
 ```
 
-Với $\nu = 1$, test loss chạm đáy sau vài cây rồi tăng, vì các cây sau chỉ học nhiễu. Với $\nu = 0.1$ cần nhiều cây hơn, nhưng sai số thấp hơn hẳn và đường cong gần như phẳng quanh đáy. Khi hai cách chia tốt ngang nhau, sai số làm tròn quyết định cây chọn cách nào, nên chạy trong trình duyệt có thể ra số hơi khác ở những dòng nhiều cây. Nhiễu có phương sai 1, nên không mô hình nào xuống dưới 1 trên tập test một cách bền vững.
+Với $\nu = 1$, sai số trên test chạm đáy sau vài cây rồi tăng, vì các cây sau chỉ học nhiễu. Với $\nu = 0{,}1$ thì cần nhiều cây hơn, nhưng sai số thấp hơn hẳn. Số của bạn có thể lệch chút ít ở những dòng nhiều cây: khi hai câu hỏi hay ngang nhau, sai số làm tròn quyết định cây chọn câu nào.
 
-### XGBoost và công thức của lá
+### XGBoost thật
+
+Thư viện này chưa chạy được trong trình duyệt. Trên máy bạn, cài bằng `pip install xgboost`:
 
 ```python no-run title="Kiểm chứng công thức (6), rồi dùng early stopping"
 import numpy as np
@@ -458,16 +546,17 @@ model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
 mse = np.mean((y_test - model.predict(X_test)) ** 2)
 print(f"tốt nhất ở {model.best_iteration + 1} cây, MSE test = {mse:.3f}")
 ```
-
 ```output
 lá 196 mẫu: -G/(H + lambda) = 11.0263, XGBoost = 11.0263
 lá 204 mẫu: -G/(H + lambda) = 16.4078, XGBoost = 16.4078
 tốt nhất ở 873 cây, MSE test = 2.308
 ```
 
+Giá trị ở lá khớp đúng công thức (6). **Early stopping** là dừng khi 50 cây liên tiếp không cải thiện điểm validation. Số cây dừng lại còn tùy phiên bản và máy (có máy dừng ở 547 cây với MSE 2,425), nên đừng ngạc nhiên nếu bạn ra số khác.
+
 ## Bẫy thường gặp trong production
 
-### Cây không biết ngoại suy
+### Cây không biết nhìn ra ngoài vùng đã thấy
 
 ```python title="Doanh thu tăng đều, dự đoán cho năm sau"
 import numpy as np
@@ -494,7 +583,7 @@ tuyến tính:     [353. 399.]
 lớn nhất đã thấy: 345.0
 ```
 
-Mỗi lá trả về trung bình của những nhãn đã thấy, nên mọi tháng tương lai nhận cùng một con số, thấp hơn cả mức cao nhất từng có. Với dữ liệu có xu hướng, hãy dự đoán **mức thay đổi** hoặc tỉ lệ so với kỳ trước, hoặc cho mô hình tuyến tính học xu hướng rồi để cây học phần dư.
+Mỗi lá trả về trung bình những nhãn đã thấy, nên mọi tháng trong tương lai đều nhận cùng một con số. Với dữ liệu có xu hướng, hãy dự đoán **mức thay đổi** so với kỳ trước, hoặc để mô hình tuyến tính học xu hướng rồi cho cây học phần dư.
 
 ### Tin vào feature importance mặc định
 
@@ -524,19 +613,19 @@ has_debt     mặc định 0.20, hoán vị trên test 0.08
 customer_id  mặc định 0.80, hoán vị trên test -0.03
 ```
 
-`feature_importances_` cộng dồn mức giảm impurity trên tập **train**. Cột có nhiều giá trị khác nhau cho cây vô số chỗ để chia và học thuộc nhiễu, nên được cộng rất nhiều điểm. **Permutation importance** trên dữ liệu chưa thấy hỏi đúng câu hơn: xáo trộn cột này thì chất lượng giảm bao nhiêu? Cũng nên bỏ các cột định danh ngay từ đầu.
+Mã khách hàng hoàn toàn vô nghĩa mà được chấm quan trọng gấp bốn lần cột có ích. Lý do: `feature_importances_` cộng dồn điểm trên tập **train**, và cột có nhiều giá trị khác nhau cho cây vô số chỗ để học vẹt. **Permutation importance** hỏi đúng câu hơn: trên dữ liệu chưa thấy, xáo trộn cột này thì kết quả tệ đi bao nhiêu? Và hãy bỏ các cột mã số ngay từ đầu.
 
 ### Dừng sớm bằng tập test
 
-Early stopping chọn số cây có sai số thấp nhất trên một tập. Tập đó đã tham gia chọn mô hình, nên không còn trung thực để báo cáo. Khối XGBoost ở trên tách ba phần vì lý do này. Khi huấn luyện lại trên toàn bộ dữ liệu cho lần triển khai cuối, hãy cố định số cây đã tìm được thay vì để nó dừng tùy ý.
+Early stopping chọn số cây theo điểm trên một tập. Tập đó đã tham gia chọn mô hình nên không còn là đề thi thật. Khối XGBoost ở trên chia làm ba phần chính vì lý do này.
 
-### Mã hóa category khác nhau giữa huấn luyện và phục vụ
+### Đánh số nhóm khác nhau giữa lúc học và lúc dùng
 
-Cây nhận mọi con số mà không phàn nàn. Nếu lúc huấn luyện `Hà Nội` là 0 và `Đà Nẵng` là 1, nhưng dịch vụ phục vụ tự đánh số lại theo thứ tự gặp, mô hình vẫn chạy và trả lời sai. Lưu bảng mã cùng mô hình, quy định rõ mã cho giá trị chưa từng thấy, và viết test so dự đoán của hai phía trên cùng vài trăm mẫu.
+Lúc huấn luyện `Hà Nội` là 0 và `Đà Nẵng` là 1, nhưng dịch vụ chạy thật lại tự đánh số theo thứ tự gặp. Cây nhận mọi con số mà không phàn nàn, nên nó vẫn chạy và trả lời sai. Hãy lưu bảng mã cùng mô hình, và viết test so dự đoán của hai phía trên cùng vài trăm mẫu.
 
-### Rừng quá lớn để phục vụ
+### Rừng quá to
 
-Random forest mặc định trong scikit-learn không giới hạn độ sâu. Với vài triệu mẫu, mỗi cây có thể có hàng trăm nghìn nút, và file mô hình lên tới nhiều GB, nạp chậm và tốn RAM ở mỗi tiến trình phục vụ. Đặt `min_samples_leaf` hoặc `max_leaf_nodes`, đo lại chất lượng (thường gần như không đổi), hoặc chuyển sang boosting với cây nông.
+Mặc định random forest không giới hạn độ sâu. Với vài triệu mẫu, file mô hình có thể lên tới nhiều GB, nạp chậm và tốn RAM. Đặt `min_samples_leaf` hoặc `max_leaf_nodes` rồi đo lại: chất lượng thường gần như không đổi.
 
 ## Kiểm tra hiểu bài
 
@@ -544,40 +633,40 @@ Random forest mặc định trong scikit-learn không giới hạn độ sâu. V
 [
   {
     "id": "them-cay-khong-giup",
-    "prompt": "Random forest của bạn có 300 cây, tương quan trung bình giữa các cây là $0.7$. Tăng lên 3.000 cây, điểm validation không nhúc nhích. Hướng nào có cơ sở nhất?",
+    "prompt": "Random forest của bạn có 300 cây, tương quan trung bình giữa các cây là 0,7. Tăng lên 3.000 cây mà điểm validation không nhúc nhích. Hướng nào có cơ sở nhất?",
     "options": [
-      { "text": "Tăng tiếp lên 30.000 cây", "explanation": "Theo (3), phần giảm được theo $B$ khi có 300 cây chỉ còn $0.3/300 = 0.001\\sigma^2$. Thêm cây nữa chỉ tốn thời gian." },
-      { "text": "Giảm `max_features` để các cây khác nhau hơn", "explanation": "Đúng. Phương sai còn lại bị chặn dưới bởi $\\rho\\sigma^2 = 0.7\\sigma^2$. Muốn giảm tiếp phải giảm $\\rho$. Cần thử vài giá trị, vì `max_features` quá nhỏ làm từng cây yếu đi.", "correct": true },
-      { "text": "Giảm learning rate", "explanation": "Random forest không có learning rate. Đó là tham số của boosting." },
-      { "text": "Chuẩn hóa đặc trưng", "explanation": "Cây chỉ dùng thứ tự của giá trị, nên chuẩn hóa không thay đổi các phép chia." }
+      { "text": "Tăng tiếp lên 30.000 cây", "explanation": "Theo (3), phần giảm được nhờ thêm cây chỉ còn $0{,}3/300 = 0{,}001\\sigma^2$. Thêm nữa chỉ tốn giờ." },
+      { "text": "Giảm `max_features` để các cây khác nhau hơn", "explanation": "Đúng. Phần còn lại là $\\rho\\sigma^2 = 0{,}7\\sigma^2$, muốn giảm phải giảm $\\rho$. Hãy thử vài giá trị, vì che quá nhiều cột thì từng cây lại quá yếu.", "correct": true },
+      { "text": "Giảm learning rate", "explanation": "Random forest không có learning rate. Đó là của boosting." },
+      { "text": "Chuẩn hóa các cột", "explanation": "Cây chỉ dùng thứ tự lớn nhỏ, nên chuẩn hóa không đổi gì." }
     ]
   },
   {
     "id": "boosting-test-tang",
-    "prompt": "Gradient boosting với $\\nu = 0.1$: sau 200 cây, validation loss là 0,31. Sau 2.000 cây, train loss gần 0 còn validation loss là 0,38. Nên làm gì?",
+    "prompt": "Gradient boosting với $\\nu = 0{,}1$: sau 200 cây, validation loss là 0,31. Sau 2.000 cây, train loss gần 0 còn validation loss là 0,38. Nên làm gì?",
     "options": [
-      { "text": "Bật early stopping theo validation loss, sau đó có thể thử $\\nu$ nhỏ hơn với nhiều cây hơn", "explanation": "Đúng. Boosting tiếp tục sửa phần dư ngay cả khi phần dư chỉ còn là nhiễu. Dừng ở đáy của validation loss, rồi thử bước nhỏ hơn để có đáy thấp hơn.", "correct": true },
-      { "text": "Giữ 2.000 cây, vì thêm cây không bao giờ gây overfitting", "explanation": "Điều đó đúng với random forest, nơi các cây độc lập và được lấy trung bình. Trong boosting mỗi cây làm mô hình phức tạp thêm." },
-      { "text": "Tăng độ sâu của mỗi cây", "explanation": "Cây sâu hơn khớp nhiễu còn nhanh hơn. Train loss đã gần 0, nên thiếu sức mạnh không phải là vấn đề." }
+      { "text": "Bật early stopping theo validation loss, sau đó có thể thử $\\nu$ nhỏ hơn với nhiều cây hơn", "explanation": "Đúng. Boosting cứ tiếp tục sửa \"phần còn sai\" ngay cả khi phần đó chỉ là nhiễu. Hãy dừng ở đáy.", "correct": true },
+      { "text": "Giữ 2.000 cây, vì thêm cây không bao giờ gây học vẹt", "explanation": "Điều đó đúng với random forest. Trong boosting, mỗi cây làm mô hình phức tạp thêm." },
+      { "text": "Tăng độ sâu của mỗi cây", "explanation": "Cây sâu hơn học nhiễu còn nhanh hơn. Train loss đã gần 0 rồi, thiếu sức mạnh không phải là vấn đề." }
     ]
   },
   {
     "id": "gia-nha-tang",
-    "prompt": "Mô hình random forest dự đoán giá nhà, huấn luyện năm 2023. Năm 2025 mặt bằng giá tăng 40% và mô hình đoán thấp có hệ thống, nhất là ở nhà đắt nhất. Đội đề xuất thêm cột `nam_ban` rồi giữ nguyên dữ liệu cũ. Vì sao không hiệu quả?",
+    "prompt": "Random forest đoán giá nhà, học từ dữ liệu tới năm 2023. Năm 2025 giá tăng 40% và mô hình luôn đoán thấp. Cả nhóm đề xuất thêm cột `nam_ban` mà giữ nguyên dữ liệu cũ. Vì sao không ăn thua?",
     "options": [
-      { "text": "Vì cây không xử lý được số nguyên", "explanation": "Cây xử lý số nguyên bình thường. Vấn đề là nó làm gì với giá trị chưa từng thấy." },
-      { "text": "Vì cần chuẩn hóa cột năm trước", "explanation": "Chuẩn hóa không đổi thứ tự nên không đổi cây." },
-      { "text": "Vì năm 2025 lớn hơn mọi ngưỡng đã học, nên rơi vào cùng lá với năm gần nhất trong dữ liệu", "explanation": "Đúng. Cây không ngoại suy: mọi giá trị ngoài vùng đã thấy nhận dự đoán của lá ngoài cùng. Cần dữ liệu mới, hoặc dự đoán tỉ lệ giữa giá nhà và chỉ số giá khu vực.", "correct": true },
-      { "text": "Vì random forest cần nhiều cây hơn cho đặc trưng mới", "explanation": "Mọi cây đều có cùng giới hạn, nên trung bình của chúng cũng vậy." }
+      { "text": "Vì cây không xử lý được số nguyên", "explanation": "Cây xử lý số nguyên bình thường. Vấn đề là nó làm gì với giá trị chưa thấy bao giờ." },
+      { "text": "Vì phải chuẩn hóa cột năm trước", "explanation": "Chuẩn hóa không đổi thứ tự nên không đổi cây." },
+      { "text": "Vì 2025 lớn hơn mọi ngưỡng đã học, nên rơi vào cùng một lá với năm gần nhất trong dữ liệu", "explanation": "Đúng. Cây không nhìn ra ngoài vùng đã thấy. Cần dữ liệu mới, hoặc dự đoán tỉ lệ giữa giá nhà và chỉ số giá của khu vực.", "correct": true },
+      { "text": "Vì cột mới cần nhiều cây hơn", "explanation": "Cây nào cũng có cùng giới hạn này, nên trung bình của chúng cũng vậy." }
     ]
   },
   {
     "id": "phan-du-boosting",
-    "prompt": "Bạn viết boosting cho phân loại hai lớp với cross-entropy và để mỗi cây học $y - F$, trong đó $F$ là tổng đầu ra các cây (logit). Mô hình học kém, và logit bị giữ quanh khoảng từ 0 tới 1. Lỗi ở đâu?",
+    "prompt": "Bạn viết boosting cho bài toán có/không với cross-entropy, và để mỗi cây học $y - F$, trong đó $F$ là tổng đầu ra các cây (logit). Mô hình học kém, logit cứ quanh quẩn từ 0 tới 1. Lỗi ở đâu?",
     "options": [
-      { "text": "Cần nhiều cây hơn để logit lớn lên", "explanation": "Với mục tiêu $y - F$, khi $F$ tới 1 cho mẫu dương thì phần dư bằng 0 và việc học dừng lại. Thêm cây không giúp." },
-      { "text": "Pseudo-residual phải là $y - \\sigma(F)$, vì đó mới là âm gradient của cross-entropy", "explanation": "Đúng. $y - F$ là âm gradient của loss bình phương, nên bạn đang làm hồi quy trên nhãn 0/1. Với cross-entropy, sai số được đo sau khi đưa logit qua sigmoid.", "correct": true },
-      { "text": "Phải dùng cây phân loại thay cho cây hồi quy", "explanation": "Pseudo-residual là số thực, nên cây hồi quy là đúng, kể cả khi bài toán gốc là phân loại." }
+      { "text": "Cần nhiều cây hơn để logit lớn lên", "explanation": "Với mục tiêu $y - F$, khi $F$ tới 1 thì phần dư của mẫu dương bằng 0 và việc học dừng lại. Thêm cây không giúp." },
+      { "text": "Phần còn sai phải là $y - \\sigma(F)$, vì đó mới là âm gradient của cross-entropy", "explanation": "Đúng. $y - F$ là của loss bình phương. Với cross-entropy, phải đưa logit qua sigmoid rồi mới so với nhãn.", "correct": true },
+      { "text": "Phải dùng cây phân loại thay cho cây hồi quy", "explanation": "Phần còn sai là số thực, nên dùng cây hồi quy là đúng, kể cả khi bài toán gốc là phân loại." }
     ]
   }
 ]
@@ -585,11 +674,11 @@ Random forest mặc định trong scikit-learn không giới hạn độ sâu. V
 
 ### Bài tập
 
-Viết phần cốt lõi của XGBoost cho một đặc trưng:
+Viết phần cốt lõi của XGBoost cho một cột:
 
-1. Hàm `leaf_weight(g, h, lam)` theo công thức (6), rồi kiểm chứng bằng cách quét lưới hàm $Gw + \frac{1}{2}(H + \lambda)w^2$.
-2. Hàm `best_split(x, g, h, lam, gamma)` trả về gain và ngưỡng tốt nhất, hoặc `None` nếu không phép chia nào có gain dương.
-3. Áp dụng cho loss cross-entropy tại $F = 0$. Quan sát kết quả khi tăng $\gamma$.
+1. Hàm `leaf_weight(g, h, lam)` theo công thức (6), rồi kiểm chứng bằng cách thử hết trên lưới hàm $Gw + \frac{1}{2}(H + \lambda)w^2$.
+2. Hàm `best_split(x, g, h, lam, gamma)` trả về gain và ngưỡng tốt nhất, hoặc `None` nếu không câu hỏi nào có gain dương.
+3. Áp dụng cho cross-entropy tại $F = 0$. Quan sát kết quả khi tăng $\gamma$.
 
 Biết rằng với cross-entropy, $g_i = p_i - y_i$ và $h_i = p_i(1 - p_i)$. Các vector $\mathbf{x}, \mathbf{g}, \mathbf{h}$ đều có shape $(n)$.
 
@@ -648,10 +737,9 @@ gamma = 2.0: None
 Giá trị lá âm nghĩa là logit vỡ nợ giảm với nhóm thu nhập cao, đúng chiều mong đợi. Khi $\gamma$ vượt quá phần loss giảm được, phép chia bị bỏ: đây là cách XGBoost cắt tỉa cây bằng một mức giá rõ ràng thay vì chỉ bằng giới hạn độ sâu.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm:
 
-- Cây chọn câu hỏi làm giảm impurity nhiều nhất. Để tự do, nó học thuộc.
-- Random forest giảm variance bằng các cây **khác nhau**. Boosting giảm bias bằng các cây **nối tiếp**, và cần early stopping.
-- Cây không cần chuẩn hóa nhưng không ngoại suy được.
+- Viết code có máy chấm: [chia nút tốt nhất](/practice/chia-nut-tot-nhat), [boosting với gốc cây](/practice/boosting-goc-cay).
+- [Bộ đề học có giám sát](/problems/hoc-co-giam-sat): tính tay Gini, information gain và một vòng boosting.
 
-Tới đây mọi mô hình đều học từ nhãn. Bài cuối của module, [K-Means và PCA](/lesson/kmeans-va-pca), bỏ nhãn đi và hỏi: chỉ nhìn dữ liệu thì tìm được cấu trúc gì?
+Tới đây mọi mô hình đều học từ nhãn. Bài [K-Means và PCA](/lesson/kmeans-va-pca) bỏ nhãn đi và hỏi: chỉ nhìn dữ liệu thôi thì thấy được gì?

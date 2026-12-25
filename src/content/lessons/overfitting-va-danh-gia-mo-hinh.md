@@ -240,9 +240,9 @@ Hai đường trong hình đến từ cùng một mô hình, chỉ đổi tỉ l
 
 ```video
 {
-  "title": "CS229 Lecture 8: Data Splits, Models & Cross-Validation",
+  "title": "Lecture 8 - Data Splits, Models & Cross-Validation | Stanford CS229: Machine Learning",
   "source": "Stanford Online",
-  "searchQuery": "Stanford Online CS229 Lecture 8 Data Splits Models & Cross-Validation",
+  "searchQuery": "Stanford Online Lecture 8 - Data Splits Models & Cross-Validation Stanford CS229 Machine Learning",
   "length": "1:23:26",
   "lang": "en",
   "note": "Bài giảng của Andrew Ng, xem khi muốn đi sâu hơn."

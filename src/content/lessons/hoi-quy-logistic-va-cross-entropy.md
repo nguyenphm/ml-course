@@ -221,9 +221,9 @@ Biểu đồ bên phải trả lời câu hỏi "sao không dùng bình phương
 
 ```video
 {
-  "title": "CS229 Lecture 3: Weighted Least Squares, Logistic Regression, Newton's Method",
+  "title": "Locally Weighted & Logistic Regression | Stanford CS229: Machine Learning - Lecture 3",
   "source": "Stanford Online",
-  "searchQuery": "Stanford Online CS229 Lecture 3 Weighted Least Squares Logistic Regression Newton's Method",
+  "searchQuery": "Stanford Online Locally Weighted & Logistic Regression Stanford CS229 Machine Learning - Lecture 3",
   "length": "1:19:34",
   "lang": "en",
   "note": "Bài giảng của Andrew Ng, xem khi muốn nghe phần chứng minh."

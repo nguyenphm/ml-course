@@ -12,6 +12,25 @@ Xem mọi khối hoạt động thế nào: chạy `npm run dev` rồi mở `htt
 - Link nội bộ: `[tên](/lesson/<slug>)`, `[tên](/playground)`. Link tới một mục trong cùng bài: `[tên](#id-muc)`, với id là tiêu đề bỏ dấu, viết thường, nối bằng gạch ngang. Ví dụ `## Câu hỏi kiểm tra` có id `cau-hoi-kiem-tra`.
 - Ảnh đặt trong `public/images/` và viết `![mô tả](/images/ten-anh.png)`. Base path của GitHub Pages được thêm tự động.
 
+## Viết và kiểm tra một bài
+
+Mọi bài dùng đúng 6 tiêu đề `##` theo thứ tự: `Trực giác`, `Nền tảng toán học`, `Trực quan hóa và video`, `Code thực hành`, `Bẫy thường gặp trong production`, `Kiểm tra hiểu bài`. Chia nhỏ hơn bằng `###`.
+
+`scripts/check-lessons.mjs` kiểm tra tiêu đề, số từ, quiz, KaTeX, link, ảnh, độ dài dòng code và chạy từng khối Python. Đặt mỗi khối `python` cạnh một khối `output` rỗng rồi dùng `--write` để điền output từ lần chạy thật. Khối `no-run` bị bỏ qua, phải tự chạy.
+
+```bash
+uv venv --python 3.14 /tmp/lesson-env
+uv pip install -p /tmp/lesson-env numpy==2.4.6 pandas==3.0.2 \
+  scikit-learn==1.8.0 scipy==1.18.0 matplotlib==3.10.8
+export PYTHON=/tmp/lesson-env/bin/python
+node scripts/check-lessons.mjs --write <slug>   # điền output
+npm run check:lessons                           # kiểm tra mọi bài
+```
+
+Pyodide là bản 32 bit, nên `dtype` nguyên mặc định là `int32` thay vì `int64`. Ghi rõ `dtype` nếu bài có in nó ra.
+
+Hình minh họa tạo bằng `scripts/figures/*.py` và lưu vào `public/images/`.
+
 ## Các khối
 
 ### Công thức riêng dòng

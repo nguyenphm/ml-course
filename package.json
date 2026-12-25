@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "check:lessons": "node scripts/check-lessons.mjs"
   },
   "overrides": {
     "rehype-katex": {
@@ -44,8 +45,10 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "remark-parse": "^11.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
+    "unified": "^11.0.5",
     "vite": "^8.4.6"
   }
 }

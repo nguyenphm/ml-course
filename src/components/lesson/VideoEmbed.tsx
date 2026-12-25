@@ -58,7 +58,7 @@ export function VideoPlayer({ title, ...target }: PlayerProps) {
 }
 
 export function WatchedButton({ youtubeId, className = '' }: { youtubeId: string; className?: string }) {
-  const watched = useProgress().watched[youtubeId] !== undefined
+  const watched = useProgress(({ watched }) => watched[youtubeId]) !== undefined
   return (
     <button type="button" className={`btn ${className}`} aria-pressed={watched} onClick={() => setWatched(youtubeId, !watched)}>
       {watched ? <Check size={15} className="text-good" aria-hidden /> : <Eye size={15} aria-hidden />}

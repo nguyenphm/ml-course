@@ -12,7 +12,7 @@ interface InteractiveQuizProps {
 }
 
 export function InteractiveQuiz({ storageKey, questions }: InteractiveQuizProps) {
-  const record = useProgress().quizzes[storageKey]
+  const record = useProgress(({ quizzes }) => quizzes[storageKey])
   const [round, setRound] = useState(0)
   // Bỏ qua đáp án đã lưu của câu hỏi hoặc lựa chọn không còn tồn tại sau khi nội dung được sửa.
   const answers = Object.fromEntries(

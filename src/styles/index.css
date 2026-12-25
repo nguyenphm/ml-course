@@ -385,6 +385,13 @@
       font-size: 1.08em;
     }
   }
+  /*
+    Mỗi công thức có thêm một bản MathML thu vào ô 1px cho trình đọc màn hình. Bản ở xa màn hình thì khỏi tính bố cục:
+    trang nhiều công thức mở nhanh hơn hẳn, và ô 1px không làm đổi chiều cao trang.
+  */
+  .katex-mathml {
+    content-visibility: auto;
+  }
   .table-scroll {
     overflow-x: auto;
     font-family: var(--font-sans);

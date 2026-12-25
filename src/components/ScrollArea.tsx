@@ -21,11 +21,12 @@ export function ScrollArea({ label, className = '', children, ...props }: Scroll
     if (!element) return
     const measure = () =>
       setScrollable(element.scrollWidth > element.clientWidth + TOLERANCE || element.scrollHeight > element.clientHeight + TOLERANCE)
+    // ResizeObserver tự báo lần đầu, sau khi trình duyệt đã tính xong bố cục. Đo ngay tại đây thì trình duyệt phải tính
+    // bố cục thêm một lần, rất chậm ở bài dài.
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     // Font tải xong làm chữ rộng ra mà không đổi kích thước khung, nên ResizeObserver không báo.
     document.fonts.addEventListener('loadingdone', measure)
-    measure()
     return () => {
       observer.disconnect()
       document.fonts.removeEventListener('loadingdone', measure)

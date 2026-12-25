@@ -59,7 +59,7 @@ function summarize(verdicts: readonly Verdict[], attempts: number): string {
 export function ProblemCard({ setId, problem, number }: { setId: string; problem: Problem; number: number }) {
   const key = `${setId}/${problem.id}`
   const draftKey = `answer:${key}`
-  const done = useProgress().problems[key] !== undefined
+  const done = useProgress(({ problems }) => problems[key]) !== undefined
   const [typed, setTyped] = useState(() => readTyped(draftKey, problem.answers))
   const [verdicts, setVerdicts] = useState<Verdict[]>()
   const [attempts, setAttempts] = useState(0)

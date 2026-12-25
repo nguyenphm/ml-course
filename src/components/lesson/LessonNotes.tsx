@@ -2,7 +2,7 @@ import { setNote, useProgress } from '../../lib/progress'
 import { useSaveFailed } from '../../lib/store'
 
 export function LessonNotes({ slug }: { slug: string }) {
-  const note = useProgress().notes[slug] ?? ''
+  const note = useProgress(({ notes }) => notes[slug]) ?? ''
   const saveFailed = useSaveFailed()
   return (
     <section>

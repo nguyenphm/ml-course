@@ -20,7 +20,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ shown = true, withPages = false, onNavigate }: SidebarProps) {
-  const progress = useProgress()
+  // Chỉ theo dõi bài đã học xong. Theo dõi cả kho thì danh sách dựng lại mỗi khi người học cuộn sang mục mới.
+  const progress = { completed: useProgress(({ completed }) => completed) }
   const { pathname } = useLocation()
   const { slug } = useParams()
   const currentModule = findLesson(slug)?.module.id

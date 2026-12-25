@@ -109,13 +109,13 @@ export function setPlace(slug: string, section: string | undefined) {
   store.set({ ...state, places: section === undefined ? without(state.places, slug) : { ...state.places, [slug]: section } })
 }
 
-export function countCompleted(progress: Progress, module?: Module): number {
+export function countCompleted(progress: Pick<Progress, 'completed'>, module?: Module): number {
   const lessons = module ? module.lessons : lessonEntries.map((entry) => entry.lesson)
   return lessons.filter((lesson) => progress.completed[lesson.slug] !== undefined).length
 }
 
 /** Bài học tiếp theo nên mở: bài chưa xong đầu tiên theo thứ tự khóa học. */
-export const nextLesson = (progress: Progress): LessonEntry | undefined =>
+export const nextLesson = (progress: Pick<Progress, 'completed'>): LessonEntry | undefined =>
   lessonEntries.find((entry) => progress.completed[entry.lesson.slug] === undefined)
 
 /** Tổng điểm cao nhất của các quiz đã làm xong trong một bài. */

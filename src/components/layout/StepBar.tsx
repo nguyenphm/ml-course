@@ -2,7 +2,7 @@ import { lessonEntries, modules, moduleColor } from '../../lib/curriculum'
 import { countCompleted, type Progress } from '../../lib/progress'
 
 /** Mỗi vạch một bài, nhóm theo module; vạch có màu là bài đã học xong. */
-export function StepBar({ progress }: { progress: Progress }) {
+export function StepBar({ progress }: { progress: Pick<Progress, 'completed'> }) {
   const done = countCompleted(progress)
   return (
     <div role="img" aria-label={`Đã học xong ${done} trên ${lessonEntries.length} bài`} className="flex h-2 gap-1">

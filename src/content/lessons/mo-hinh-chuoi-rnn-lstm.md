@@ -1,36 +1,60 @@
 ## Trực giác
 
-Một cửa hàng muốn tự động đọc đánh giá của khách. Hai câu sau dùng đúng cùng một tập từ:
+Một quán ăn muốn máy tự đọc đánh giá của khách. Hai câu sau dùng đúng cùng một tập từ:
 
 - "Đồ ăn **ngon** chứ không **dở**."
 - "Đồ ăn **dở** chứ không **ngon**."
 
-Mô hình đếm từ cho hai câu này hai vector giống hệt nhau, nên phải trả về cùng một dự đoán. Thứ tự đã bị vứt bỏ ngay từ bước tạo đặc trưng.
+Mô hình chỉ biết đếm từ sẽ thấy hai câu giống hệt nhau, nên trả lời giống hệt nhau. Thứ tự đã bị vứt đi ngay từ đầu.
 
-Có thể nối vector của từng từ thành một vector dài rồi đưa vào MLP. Nhưng câu có thể có 5 từ hoặc 500 từ, còn MLP cần đầu vào cố định. Và giống như ảnh ở [bài trước](/lesson/mang-tich-chap-cnn), từ "ngon" ở vị trí 3 và "ngon" ở vị trí 30 sẽ rơi vào hai bộ trọng số không liên quan.
+Nối vector của từng từ thành một hàng dài rồi đưa vào MLP cũng không ổn. Câu có khi 5 từ, có khi 500 từ, mà MLP cần đầu vào dài cố định. Rồi cũng như chuyện ảnh ở [bài trước](/lesson/mang-tich-chap-cnn), từ "ngon" ở vị trí 3 và ở vị trí 30 rơi vào hai bộ trọng số chẳng liên quan gì nhau.
 
-Hãy nghĩ cách bạn đọc một câu: từ trái sang phải, và sau mỗi từ, bạn cập nhật điều mình đang hiểu. **Recurrent neural network** (RNN, mạng hồi quy) làm đúng vậy. Nó giữ một vector gọi là **hidden state** (trạng thái ẩn), đóng vai trò bản tóm tắt của mọi thứ đã đọc. Ở mỗi bước, cùng một bộ trọng số trộn bản tóm tắt cũ với từ mới thành bản tóm tắt mới. Chuỗi dài bao nhiêu cũng chạy được.
+Bạn thì đọc câu thế nào? Từ trái sang phải, và sau mỗi từ, bạn cập nhật điều mình đang hiểu trong đầu. **Recurrent neural network** (RNN, mạng hồi quy) làm đúng vậy. Nó giữ một vector gọi là **hidden state** (trạng thái ẩn), như một mẩu giấy nhớ. Đọc thêm một từ thì viết lại mẩu giấy. Lúc nào cũng dùng cùng một cách viết, nên câu dài bao nhiêu cũng đọc được.
 
-Cái giá nằm ngay trong ý tưởng: một bản tóm tắt kích thước cố định, bị viết lại sau mỗi từ. Tới từ thứ 200, còn lại gì của từ đầu tiên? Câu hỏi này dẫn tới LSTM, rồi tới attention ở Module 4.
+Rắc rối nằm ngay ở mẩu giấy: nó có kích thước cố định, và bị viết lại sau *mỗi* từ. Đọc tới từ thứ 200 thì từ đầu tiên còn lại gì? Câu hỏi này dẫn tới **LSTM**, rồi dẫn tới attention và ChatGPT ở Module 4.
+
+```video
+{
+  "title": "RNN là gì? | Hiểu Nhanh Mạng Nơ-ron Hồi Quy [PODCAST]",
+  "source": "Gà AI",
+  "youtubeId": "a4G3UaDaMwQ",
+  "searchQuery": "Gà AI RNN là gì Hiểu Nhanh Mạng Nơ-ron Hồi Quy [PODCAST]",
+  "length": "10:41",
+  "lang": "vi",
+  "note": "RNN giải thích trong 11 phút, tiếng Việt, kiểu podcast."
+}
+```
 
 ## Nền tảng toán học
 
-### Embedding: từ số thứ tự tới vector
+### Embedding: mỗi từ một vector
 
-Đánh số từng từ trong từ vựng từ 0 tới $V - 1$. Con số này chỉ là nhãn: từ số 7 không "lớn hơn" từ số 3. **Word embedding** gán cho mỗi từ một vector được học, xếp thành các hàng của một ma trận:
+Máy chỉ hiểu số, nên trước hết đánh số mọi từ từ 0 tới $V - 1$. Nhưng con số này chỉ là số thứ tự: từ số 7 không "lớn hơn" từ số 3. Vì vậy ta gán cho mỗi từ một vector học được, gọi là **embedding**. Cất chúng thành một cái bảng, mỗi hàng một từ, cần từ nào thì tra hàng đó:
 
 $$
 \mathbf{x}_t = \mathbf{E}^\top \mathbf{o}_t = \mathbf{E}[w_t]
 \tag{1}
 $$
 
-- $\mathbf{E}$: $(V \times d)$. $w_t$: số thứ tự của từ tại vị trí $t$. $\mathbf{o}_t$: $(V)$ là vector one-hot có số 1 tại $w_t$. $\mathbf{x}_t$: $(d)$.
+- $\mathbf{E}$: $(V \times d)$, bảng embedding. $V$ là số từ, $d$ là độ dài mỗi vector.
+- $w_t$: số thứ tự của từ ở vị trí $t$. $\mathbf{o}_t$: $(V)$, vector one-hot của từ đó.
+- $\mathbf{x}_t$: $(d)$, vector của từ.
 
-Hai vế bằng nhau, nhưng tra hàng $w_t$ rẻ hơn nhân ma trận rất nhiều. Trong lượt ngược, chỉ những hàng có mặt trong batch nhận gradient.
+Hai vế cho cùng kết quả, nhưng tra bảng thì nhanh hơn nhân ma trận nhiều.
 
-Embedding có thể học cùng mô hình, hoặc học trước từ văn bản không nhãn. Ý tưởng chung của các phương pháp như **word2vec** là: từ xuất hiện trong ngữ cảnh giống nhau thì nên có vector gần nhau. Độ gần đo bằng cosine như ở [bài 1.1](/lesson/vector-va-ma-tran).
+### "Hãy cho tôi biết bạn chơi với ai"
 
-### RNN
+Làm sao để "phở" và "cơm" có vector gần nhau mà không cần ai dạy? Nhìn xem từ nào hay đứng cạnh từ nào. Từ nào cũng đi cùng những "người bạn" giống nhau thì nghĩa thường gần nhau. Đo mức thân nhau của hai từ bằng **PPMI**:
+
+$$
+\mathrm{PPMI}(a, b) = \max\left(0,\ \log \frac{P(a, b)}{P(a)\,P(b)}\right)
+$$
+
+- $P(a, b)$: tỉ lệ số lần $a$ và $b$ đứng gần nhau. $P(a)$, $P(b)$: tỉ lệ xuất hiện của từng từ. Mỗi cái là một con số.
+
+Nếu hai từ chẳng liên quan thì $P(a, b) = P(a)P(b)$, tỉ số bằng 1 và log bằng 0. Gặp nhau nhiều hơn mức tình cờ thì số này dương. Những lần gặp *ít* hơn mức tình cờ thì bỏ qua, cho bằng 0. Mỗi từ có một hàng PPMI rất dài, nén nó lại bằng [SVD](/lesson/ma-tran-doi-xung-va-svd) là ra vector ngắn. **Word2vec** và embedding trong các mô hình lớn học theo cách khác, nhưng cùng ý tưởng.
+
+### RNN: mẩu giấy nhớ được viết lại sau mỗi từ
 
 $$
 \mathbf{h}_t = \tanh\left(\mathbf{W}_x \mathbf{x}_t + \mathbf{W}_h \mathbf{h}_{t-1} + \mathbf{b}\right),
@@ -39,15 +63,15 @@ $$
 \tag{2}
 $$
 
-- $\mathbf{x}_t$: $(d)$, $\mathbf{h}_t$: $(m)$, với $\mathbf{h}_0 = \mathbf{0}$. $\mathbf{z}_t$: $(K)$ là logit.
-- $\mathbf{W}_x$: $(m \times d)$, $\mathbf{W}_h$: $(m \times m)$, $\mathbf{W}_y$: $(K \times m)$, $\mathbf{b}$: $(m)$, $\mathbf{c}$: $(K)$.
-- Cả batch có shape $(B \times T \times d)$, với $T$ là số bước.
+- $\mathbf{x}_t$: $(d)$, từ mới. $\mathbf{h}_{t-1}$: $(m)$, mẩu giấy cũ. $\mathbf{h}_t$: $(m)$, mẩu giấy mới. Bắt đầu với $\mathbf{h}_0 = \mathbf{0}$.
+- $\mathbf{W}_x$: $(m \times d)$, $\mathbf{W}_h$: $(m \times m)$, $\mathbf{b}$: $(m)$.
+- $\mathbf{z}_t$: $(K)$, điểm số đầu ra. $\mathbf{W}_y$: $(K \times m)$, $\mathbf{c}$: $(K)$.
 
-Cùng ba ma trận được dùng ở mọi bước, nên số tham số không phụ thuộc $T$. Tùy bài toán, ta lấy đầu ra ở bước cuối (phân loại câu) hoặc ở mọi bước (gán nhãn từng từ, đoán từ kế tiếp).
+Đọc: "mẩu giấy mới = trộn từ mới với mẩu giấy cũ, rồi ép về khoảng từ $-1$ tới 1". Muốn phân loại cả câu thì dùng $\mathbf{z}_t$ ở từ cuối. Muốn đoán từ kế tiếp thì dùng ở mọi từ. Cả mẻ câu có shape $(B \times T \times d)$, với $T$ là số từ.
 
-### Backpropagation through time
+### Vì sao RNN hay quên?
 
-Trải RNN theo thời gian, ta được một mạng sâu $T$ lớp dùng chung trọng số. Backpropagation trên mạng đó gọi là **backpropagation through time** (BPTT). Gradient của một trọng số là tổng đóng góp của mọi bước. Ảnh hưởng của $\mathbf{h}_t$ tới $\mathbf{h}_T$ là một tích dài:
+Huấn luyện RNN thì phải lan truyền ngược qua từng từ, về tới đầu câu. Cách làm này tên là **backpropagation through time** (BPTT). Ảnh hưởng của mẩu giấy ở bước $t$ lên mẩu giấy cuối cùng là một tích dài:
 
 $$
 \frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_t}
@@ -55,13 +79,27 @@ $$
 \tag{3}
 $$
 
-- Mỗi thừa số và cả tích: $(m \times m)$. $k$ giảm dần từ trái sang phải. $\mathbf{h}_k^2$ là bình phương từng phần tử.
+- Mỗi thừa số và cả tích: $(m \times m)$. $\operatorname{diag}(\cdot)$ là ma trận chéo. $\mathbf{h}_k^2$ là bình phương từng ô.
 
-**Cùng một** ma trận $\mathbf{W}_h$ được nhân lặp lại $T - t$ lần. Như với [eigenvector](/lesson/bien-doi-tuyen-tinh-va-eigenvector), nhân lặp lại thì eigenvalue quyết định tất cả. Thừa số của tanh không vượt quá 1, nên nếu giá trị kỳ dị lớn nhất của $\mathbf{W}_h$ nhỏ hơn 1 thì tích chắc chắn tắt dần theo cấp số nhân. Nếu $\mathbf{W}_h$ lớn, tích có thể bùng nổ. Gradient bùng nổ chữa được bằng [gradient clipping](/lesson/huan-luyen-mang-sau). Gradient tiêu biến thì không: mô hình đơn giản là không biết rằng từ đầu câu có liên quan tới loss ở cuối câu.
+**Cùng một** ma trận $\mathbf{W}_h$ bị nhân đi nhân lại. Giống trò truyền tin ở [bài huấn luyện mạng sâu](/lesson/huan-luyen-mang-sau), nhưng lần này mọi người trong hàng nói cùng một kiểu. Nếu giá trị kỳ dị lớn nhất của $\mathbf{W}_h$ nhỏ hơn 1, tín hiệu chắc chắn tắt dần: qua 20 bước với hệ số 0,5 chỉ còn khoảng một phần triệu.
 
-### LSTM
+Gradient bùng nổ thì cắt bằng clipping là xong. Gradient tiêu biến thì không chữa kiểu đó được: mô hình đơn giản là không hề biết rằng từ đầu câu có liên quan gì tới lỗi ở cuối câu.
 
-**Long short-term memory** (LSTM) thêm một vector thứ hai, **cell state** $\mathbf{c}_t$, đóng vai trò cuốn sổ ghi nhớ. Ba **cổng** (gate) có giá trị từ 0 tới 1 quyết định xóa gì, ghi gì và đọc gì. Đặt $\mathbf{u}_t = [\mathbf{h}_{t-1}; \mathbf{x}_t]$ là hai vector nối lại:
+### LSTM: thêm một cuốn sổ
+
+```video
+{
+  "title": "LSTM là gì? | Hiểu Nhanh LSTM [PODCAST]",
+  "source": "Gà AI",
+  "youtubeId": "hcKsSOQolWc",
+  "searchQuery": "Gà AI LSTM là gì Hiểu Nhanh LSTM [PODCAST]",
+  "length": "11:05",
+  "lang": "vi",
+  "note": "LSTM trong 11 phút, nghe trước rồi đọc công thức sẽ dễ hơn nhiều."
+}
+```
+
+**Long short-term memory** (LSTM) giữ thêm một cuốn sổ, gọi là **cell state** $\mathbf{c}_t$. Khác mẩu giấy ở chỗ: sổ không bị viết lại toàn bộ, mà chỉ gạch bớt và ghi thêm. Ba **cổng** (gate) có giá trị từ 0 tới 1 điều khiển việc đó. Đặt $\mathbf{u}_t$ là $\mathbf{h}_{t-1}$ và $\mathbf{x}_t$ nối lại:
 
 $$
 \begin{aligned}
@@ -75,25 +113,25 @@ $$
 \tag{4}
 $$
 
-- $\mathbf{u}_t$: $(m + d)$. Bốn ma trận $\mathbf{W}$: $(m \times (m + d))$. Bốn bias và mọi vector còn lại: $(m)$.
-- $\mathbf{f}_t$: cổng quên. $\mathbf{i}_t$: cổng ghi. $\mathbf{o}_t$: cổng đọc. $\mathbf{g}_t$: nội dung đề nghị ghi vào.
+- $\mathbf{u}_t$: $(m + d)$. Bốn ma trận $\mathbf{W}$: $(m \times (m + d))$. Mọi vector còn lại: $(m)$.
+- $\mathbf{f}_t$, **cổng quên**: giữ lại bao nhiêu phần của sổ cũ. Bằng 1 là giữ hết, bằng 0 là xóa.
+- $\mathbf{g}_t$: nội dung định ghi thêm. $\mathbf{i}_t$, **cổng ghi**: ghi vào bao nhiêu phần.
+- $\mathbf{o}_t$, **cổng đọc**: mang bao nhiêu phần của sổ ra dùng ngay lúc này.
 
-Chìa khóa là dấu cộng ở dòng thứ ba. Cell state được **sửa thêm** chứ không bị viết lại, nên theo đường đi thẳng qua $\mathbf{c}$:
+Trông nhiều chữ, nhưng chỉ dòng cuối là quan trọng: sổ mới = phần giữ lại + phần ghi thêm. Nhờ **dấu cộng** đó, gradient đi thẳng qua cuốn sổ gần như nguyên vẹn khi cổng quên gần 1:
 
 $$
 \frac{\partial \mathbf{c}_t}{\partial \mathbf{c}_{t-1}} \approx \operatorname{diag}(\mathbf{f}_t)
 \tag{5}
 $$
 
-- Ma trận chéo $(m \times m)$. Dấu xấp xỉ vì ta bỏ qua các đường gián tiếp qua $\mathbf{h}_{t-1}$.
+- Ma trận chéo $(m \times m)$. Dấu xấp xỉ vì ta bỏ qua các đường vòng qua $\mathbf{h}_{t-1}$.
 
-Khi cổng quên gần 1, gradient đi qua gần như nguyên vẹn. Đây là cùng ý tưởng với residual connection của bài trước: để một đường cộng cho tín hiệu đi. LSTM kéo dài trí nhớ rất nhiều, nhưng $0.95^{100} \approx 0.006$, nên nó vẫn có giới hạn.
+Lại là ý tưởng residual connection: mở cho tín hiệu một đường cộng. LSTM nhớ lâu hơn RNN rất nhiều, nhưng $0{,}95^{100} \approx 0{,}006$, nên vẫn có giới hạn. **GRU** là bản gọn hơn, gộp sổ với giấy nhớ và chỉ dùng hai cổng, thường tốt ngang LSTM.
 
-**GRU** là bản gọn hơn: gộp cell state với hidden state và chỉ dùng hai cổng. Nó có ba khối trọng số thay vì bốn, tức ít hơn một phần tư số tham số, và chất lượng thường tương đương.
+### Dịch máy và cái phễu
 
-### Sequence-to-sequence và nút cổ chai
-
-Dịch máy nhận một chuỗi và trả về một chuỗi khác, độ dài khác. Mô hình **sequence-to-sequence** (seq2seq) dùng hai RNN: **encoder** đọc câu nguồn, và trạng thái cuối của nó khởi động **decoder**, mạng sinh ra từng từ của câu đích:
+Dịch máy nhận một câu và trả về một câu khác, dài ngắn khác nhau. Mô hình **sequence-to-sequence** (seq2seq) dùng hai RNN: **encoder** đọc câu gốc, rồi đưa mẩu giấy cuối cùng cho **decoder** viết câu dịch:
 
 $$
 \mathbf{s}_0 = \mathbf{h}_T,
@@ -102,11 +140,11 @@ $$
 \tag{6}
 $$
 
-- $\mathbf{h}_T, \mathbf{s}_j$: $(m)$. $\mathbf{y}_{j-1}$: $(d)$ là embedding của từ đích liền trước.
+- $\mathbf{h}_T, \mathbf{s}_j$: $(m)$. $\mathbf{y}_{j-1}$: $(d)$, embedding của từ vừa viết trước đó.
 
-Lúc huấn luyện, decoder thường nhận từ đúng trong đáp án làm $\mathbf{y}_{j-1}$, gọi là **teacher forcing**. Lúc sử dụng, nó phải dùng từ do chính mình vừa sinh ra.
+Hãy tưởng tượng bạn phải nghe hết một đoạn văn, tóm tắt vào đúng một mẩu giấy nhỏ, rồi người khác chỉ nhìn mẩu giấy đó mà dịch. Câu 5 từ thì ổn, câu 50 từ thì chịu. Đây là **nút cổ chai**.
 
-Toàn bộ câu nguồn, dài 5 hay 50 từ, phải chui qua một vector $m$ chiều. Đó là **nút cổ chai**. **Attention** bỏ nút này: ở mỗi bước, decoder nhìn lại **mọi** trạng thái $\mathbf{h}_1, \dots, \mathbf{h}_T$ và lấy trung bình có trọng số, với trọng số tùy vào điều nó đang cần. Transformer đi thêm một bước, bỏ luôn phần hồi quy. Module 4 bắt đầu từ đó.
+**Attention** gỡ nút này: trong lúc dịch, decoder được phép nhìn lại **toàn bộ** câu gốc, cần từ nào nhìn từ đó. Transformer đi thêm một bước nữa: bỏ luôn RNN. Module 4 bắt đầu từ đây.
 
 ## Trực quan hóa và video
 
@@ -114,18 +152,19 @@ Toàn bộ câu nguồn, dài 5 hay 50 từ, phải chui qua một vector $m$ ch
 
 **Tự thử:**
 
-1. Ở hình trái, đường RNN tắt nhanh nhất còn khoảng bao nhiêu phần ảnh hưởng sau 20 bước? Với cổng quên 0,98, tính $0.98^{20}$ và so hai con số.
-2. RNN cần học quy tắc "động từ tiếng Anh chia theo chủ ngữ cách đó 3 từ". Còn "đóng ngoặc đã mở cách đó 200 ký tự" thì sao? Kiểu nào cần LSTM?
-3. Xem trước Module 4: mở [Playground](/playground?id=self-attention) và chọn một câu mẫu. Từ đầu câu và từ cuối câu cách nhau bao nhiêu bước trong attention?
-
-### Video tham khảo
+1. Ở hình trái, đường RNN tắt nhanh nhất còn khoảng bao nhiêu phần ảnh hưởng sau 20 bước? Với cổng quên 0,98, tính $0{,}98^{20}$ rồi so hai con số.
+2. "Đóng ngoặc đã mở cách đó 3 ký tự" và "đóng ngoặc đã mở cách đó 200 ký tự": kiểu nào RNN thường học được, kiểu nào cần LSTM?
+3. Xem trước Module 4: mở [Playground](/playground?id=self-attention) và chọn một câu mẫu. Trong attention, từ đầu câu và từ cuối câu cách nhau bao nhiêu bước?
 
 ```video
 {
   "title": "Recurrent Neural Networks (RNNs), Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "AsNTP8Kwu80",
-  "searchQuery": "StatQuest Recurrent Neural Networks RNNs clearly explained"
+  "searchQuery": "StatQuest with Josh Starmer Recurrent Neural Networks (RNNs), Clearly Explained",
+  "length": "16:37",
+  "lang": "en",
+  "note": "RNN tính tay từng bước, dễ thấy vì sao gradient tiêu biến."
 }
 ```
 
@@ -134,21 +173,27 @@ Toàn bộ câu nguồn, dài 5 hay 50 từ, phải chui qua một vector $m$ ch
   "title": "Long Short-Term Memory (LSTM), Clearly Explained",
   "source": "StatQuest with Josh Starmer",
   "youtubeId": "YCzL96nL7j0",
-  "searchQuery": "StatQuest Long Short-Term Memory LSTM clearly explained"
+  "searchQuery": "StatQuest with Josh Starmer Long Short-Term Memory (LSTM), Clearly Explained",
+  "length": "20:45",
+  "lang": "en",
+  "note": "LSTM với từng cổng một, có ví dụ số."
 }
 ```
 
 ```video
 {
-  "title": "CS224N: Recurrent Neural Networks and Language Models",
-  "source": "Stanford University, Christopher Manning",
-  "searchQuery": "Stanford CS224N recurrent neural networks language models Christopher Manning lecture"
+  "title": "CS224N: NLP with Deep Learning | Spring 2024 | Lecture 5 - Recurrent Neural Networks",
+  "source": "Stanford Online",
+  "searchQuery": "Stanford Online CS224N NLP with Deep Learning Spring 2024 Lecture 5 - Recurrent Neural Networks",
+  "length": "1:18:52",
+  "lang": "en",
+  "note": "Bài giảng của Stanford, nối từ mô hình ngôn ngữ tới RNN."
 }
 ```
 
 ## Code thực hành
 
-### Embedding và thứ tự từ
+### Tra bảng, và chuyện thứ tự từ
 
 ```python title="Tra bảng bằng nhân one-hot, và túi từ mất thứ tự"
 import numpy as np
@@ -186,9 +231,11 @@ trung bình từ giống nhau:   True
 trạng thái RNN giống nhau:  False
 ```
 
-### Embedding học từ ngữ cảnh
+Cộng trung bình các từ thì hai câu trái nghĩa cho ra cùng một vector. RNN đọc theo thứ tự nên phân biệt được.
 
-Không cần nhãn, chỉ cần đếm xem từ nào hay đứng cạnh từ nào. Ma trận đếm được chuẩn hóa thành **PPMI** (mức độ hai từ đi cùng nhau nhiều hơn ngẫu nhiên), rồi nén bằng SVD như ở [bài PCA](/lesson/kmeans-va-pca).
+### Học nghĩa của từ mà không cần nhãn
+
+Ta đếm xem từ nào hay đứng cạnh từ nào trong 9.000 câu mô phỏng, tính PPMI, rồi nén bằng SVD:
 
 ```python title="Vector từ bằng đồng xuất hiện và SVD"
 import numpy as np
@@ -215,7 +262,7 @@ for sentence in sentences:
 
 p = counts / counts.sum()
 expected = p.sum(1, keepdims=True) * p.sum(0, keepdims=True)
-ppmi = np.log(np.maximum(p / expected, 1))  # giữ phần dương
+ppmi = np.log(np.maximum(p / expected, 1))  # công thức PPMI
 U, s, _ = np.linalg.svd(ppmi)
 E = U[:, :8] * np.sqrt(s[:8])  # vector 8 chiều, shape: (V, 8)
 E /= np.linalg.norm(E, axis=1, keepdims=True)  # để tích là cosine
@@ -237,9 +284,11 @@ phở và huế   : 0.10
 trà và cà_phê: 1.00
 ```
 
-"Phở" và "cơm" chưa từng đứng cùng câu, nhưng có ngữ cảnh giống nhau nên vector gần trùng nhau. "Phở" và "trà" giống nhau một phần, vì cả hai cùng đi với "rất ngon" nhưng khác động từ. Đây là văn bản mô phỏng rất sạch. Với văn bản thật, bạn cần hàng triệu câu và kết quả nhiễu hơn.
+"Phở" và "cơm" chưa bao giờ đứng cùng câu, nhưng có chung những người bạn "ăn", "rất ngon", nên vector gần trùng nhau. "Phở" và "trà" giống nhau một phần. Đây là văn bản mô phỏng rất sạch. Với văn bản thật, bạn cần hàng triệu câu và kết quả nhiễu hơn.
 
-### RNN và BPTT từ đầu
+### RNN và lan truyền ngược qua thời gian
+
+Trong khối dưới, `np.linalg.qr` được dùng để tạo một ma trận trực giao $\mathbf{Q}$, xem [bài trực giao](/lesson/truc-giao-va-hinh-chieu). Ma trận này chỉ xoay, không kéo dài hay làm ngắn vector, nên mọi giá trị kỳ dị của nó bằng 1. Nhân nó với 0,5 thì mọi giá trị kỳ dị bằng 0,5: ta chỉnh được chính xác "mỗi bước giữ lại bao nhiêu".
 
 ```python title="Công thức (2), (3) và gradient check"
 import numpy as np
@@ -305,7 +354,7 @@ gradient check, lệch dưới 1e-7: True
      1.0   3.2e+00   1.0e+00   7.5e-02
 ```
 
-Ngay cả khi mọi giá trị kỳ dị của $\mathbf{W}_h$ bằng đúng 1, đạo hàm của tanh vẫn làm gradient co lại dần.
+Với 0,5, gradient về tới từ đầu tiên chỉ còn cỡ $10^{-12}$. Ngay cả khi hệ số đúng bằng 1, đạo hàm của tanh vẫn làm nó co lại dần.
 
 ### LSTM từ đầu, đối chiếu với PyTorch
 
@@ -358,7 +407,7 @@ LSTM: 117760 tham số
 
 ### Ai nhớ được từ đầu tiên?
 
-Bài thử tối giản cho trí nhớ dài: phần tử đầu tiên của chuỗi là nhãn (một trong bốn loại), mọi phần tử sau chỉ là nhiễu. Đoán bừa đúng 25%.
+Một bài thử trí nhớ đơn giản: phần tử đầu tiên là đáp án (một trong bốn loại), mọi thứ phía sau chỉ là nhiễu. Đoán bừa thì đúng 25%:
 
 ```python no-run title="RNN và LSTM khi khoảng cách tăng dần"
 import torch
@@ -417,13 +466,13 @@ RNN      1.00   0.23   0.26   0.25
 LSTM     1.00   1.00   0.50   0.24
 ```
 
-RNN thường đã đoán bừa từ độ dài 20. LSTM nhớ hoàn hảo ở độ dài 20, chỉ còn đúng một nửa ở 60, và cũng đoán bừa ở 120. Nó đẩy giới hạn ra xa chứ không xóa bỏ. Học lâu hơn sẽ cải thiện con số ở 60, nhưng tín hiệu ban đầu càng yếu thì càng cần nhiều bước để mô hình phát hiện ra quy luật.
+Từ độ dài 20, RNN thường đã đoán bừa. LSTM nhớ hoàn hảo ở độ dài 20, bắt đầu đuối ở 60, và cũng đoán bừa ở 120. Nó đẩy giới hạn ra xa chứ không xóa bỏ.
 
 ## Bẫy thường gặp trong production
 
-### Trạng thái cuối bị padding làm bẩn
+### Phần đệm làm bẩn mẩu giấy cuối
 
-Để gom câu dài ngắn khác nhau vào một batch, ta thêm token đệm (padding) vào cuối câu ngắn. RNN không biết đó là phần đệm, nên cứ tiếp tục cập nhật trạng thái.
+Để gom câu dài ngắn vào chung một mẻ, ta thêm số 0 vào cuối câu ngắn, gọi là **padding**. RNN không biết đó là phần đệm, nên cứ tiếp tục viết lại mẩu giấy:
 
 ```python no-run title="Cùng một câu, kết quả phụ thuộc câu đi kèm"
 import torch
@@ -451,19 +500,19 @@ lấy bước cuối, khớp: False
 dùng packed, khớp:   True
 ```
 
-Lỗi này khiến dự đoán của một câu đổi theo câu dài nhất trong cùng batch, và batch size 1 trên server cho kết quả khác lúc đánh giá. Nó cũng có ở Transformer, nơi cách sửa là attention mask.
+Lỗi này làm dự đoán của một câu thay đổi theo câu dài nhất trong cùng mẻ. Trên server, mỗi lần chỉ có một câu, nên kết quả khác hẳn lúc đánh giá. Transformer cũng có lỗi này, cách sửa ở đó là attention mask.
 
 ### Quên cắt đồ thị giữa các đoạn
 
-Với chuỗi rất dài, ta chia thành đoạn và mang trạng thái từ đoạn này sang đoạn sau, gọi là **truncated BPTT**. Nếu mang nguyên trạng thái, PyTorch cố lan gradient về đoạn trước, nơi đồ thị đã bị giải phóng, và báo lỗi "Trying to backward through the graph a second time". Thêm `retain_graph=True` theo gợi ý của thông báo thì hết lỗi, nhưng bộ nhớ và thời gian mỗi bước tăng mãi. Cách đúng là cắt đồ thị nhưng giữ giá trị: `h = h.detach()` ở đầu mỗi đoạn. Và nhớ đặt trạng thái về 0 khi sang tài liệu mới, nếu không nội dung của khách hàng này sẽ ảnh hưởng tới dự đoán cho khách hàng khác.
+Với chuỗi rất dài, ta chia thành đoạn và mang trạng thái từ đoạn này sang đoạn sau. Mang nguyên xi thì PyTorch cố lan gradient về đoạn trước và báo lỗi "Trying to backward through the graph a second time". Thêm `retain_graph=True` theo gợi ý thì hết báo lỗi, nhưng bộ nhớ tăng mãi. Cách đúng là giữ giá trị nhưng cắt đồ thị: `h = h.detach()` ở đầu mỗi đoạn. Và nhớ đặt trạng thái về 0 khi sang tài liệu mới, nếu không chuyện của khách này sẽ lẫn vào dự đoán cho khách khác.
 
 ### Từ mới và từ vựng lệch phiên bản
 
-Từ vựng được xây từ tập train. Trên thực tế luôn có từ chưa gặp: tên sản phẩm mới, lỗi gõ, chữ viết tắt. Cần một token `<unk>` dành cho chúng, và mô hình phải thấy `<unk>` lúc học, ví dụ bằng cách thay các từ hiếm. Nguy hiểm hơn là xây lại từ vựng khi triển khai: thứ tự đổi thì số 7 không còn là từ cũ, embedding bị tra nhầm hàng, và không có lỗi nào được báo. Hãy lưu từ vựng **cùng file** với trọng số. Tokenizer ở Module 4 giải quyết từ mới bằng cách chia từ thành mảnh nhỏ.
+Ngoài đời luôn có từ chưa gặp: tên món mới, gõ sai, viết tắt. Cần dành một chỗ gọi là `<unk>` cho chúng. Nguy hiểm hơn là dựng lại từ vựng lúc triển khai: thứ tự đổi thì số 7 không còn là từ cũ, embedding bị tra nhầm hàng mà không có lỗi nào. Hãy lưu từ vựng **cùng file** với trọng số.
 
-### Teacher forcing che giấu lỗi tích lũy
+### Lúc học thì có người nhắc bài
 
-Lúc huấn luyện, decoder luôn nhận từ đúng ở bước trước. Lúc sử dụng, nó nhận từ do mình sinh ra. Một từ sai đưa nó vào tình huống chưa từng gặp, và lỗi chồng lên lỗi. Dấu hiệu là loss trên validation rất đẹp nhưng câu sinh ra lặp hoặc lạc đề. Dự báo chuỗi thời gian nhiều bước gặp đúng vấn đề này. Hãy đánh giá bằng cách cho mô hình **tự chạy** như lúc sử dụng, đừng chỉ nhìn loss của teacher forcing.
+Lúc huấn luyện, decoder luôn được đưa từ *đúng* ở bước trước, gọi là **teacher forcing**. Lúc dùng thật, nó phải dùng từ do chính mình viết ra. Sai một từ là rơi vào tình huống lạ, rồi sai tiếp. Dấu hiệu: loss trên validation rất đẹp mà câu viết ra thì lặp hoặc lạc đề. Hãy đánh giá bằng cách cho mô hình **tự chạy** như lúc dùng thật.
 
 ## Kiểm tra hiểu bài
 
@@ -474,36 +523,36 @@ Lúc huấn luyện, decoder luôn nhận từ đúng ở bước trước. Lúc
     "prompt": "RNN dự báo lượng điện theo giờ học tốt ảnh hưởng của 3 giờ gần nhất, nhưng bỏ qua quy luật lặp lại sau 168 giờ (một tuần). Gradient không hề bùng nổ. Cách nào nhắm đúng nguyên nhân?",
     "options": [
       { "text": "Thêm gradient clipping", "explanation": "Clipping chỉ xử lý gradient quá lớn. Ở đây gradient từ 168 bước trước đã tắt gần hết." },
-      { "text": "Đưa thẳng giá trị cách đây 168 giờ vào làm đặc trưng, hoặc dùng LSTM", "explanation": "Đúng. Theo (3), ảnh hưởng giảm theo cấp số nhân của khoảng cách. Đặc trưng trễ rút khoảng cách từ 168 bước xuống 0. LSTM giúp thêm, nhưng 168 bước vẫn là xa. Khi đã biết chu kỳ, đặc trưng trễ là cách đơn giản và chắc chắn hơn.", "correct": true },
+      { "text": "Đưa thẳng giá trị cách đây 168 giờ vào làm một cột đầu vào", "explanation": "Đúng. Theo (3), ảnh hưởng tắt rất nhanh theo khoảng cách. Thêm cột đó thì khoảng cách từ 168 bước còn 0. LSTM cũng giúp, nhưng 168 bước vẫn là xa.", "correct": true },
       { "text": "Tăng learning rate để gradient nhỏ có tác dụng", "explanation": "Phần gradient từ các bước gần cũng tăng theo, nên tỉ lệ giữa gần và xa không đổi." },
-      { "text": "Tăng số tham số bằng cách mở rộng hidden state", "explanation": "Vector rộng hơn chứa được nhiều hơn, nhưng gradient vẫn đi qua cùng số phép nhân." }
+      { "text": "Tăng độ dài của hidden state", "explanation": "Mẩu giấy to hơn chứa được nhiều hơn, nhưng gradient vẫn đi qua cùng số phép nhân." }
     ]
   },
   {
     "id": "batch-size-doi-ket-qua",
-    "prompt": "Mô hình GRU phân loại câu cho accuracy 91% khi đánh giá với batch 1, nhưng 84% với batch 64. Mô hình đã ở chế độ `eval()`. Nguyên nhân khả dĩ nhất?",
+    "prompt": "Mô hình GRU phân loại câu đúng 91% khi chạy từng câu, nhưng chỉ 84% khi chạy mẻ 64 câu. Mô hình đã ở chế độ `eval()`. Nguyên nhân khả dĩ nhất?",
     "options": [
       { "text": "Dropout vẫn đang bật", "explanation": "`eval()` đã tắt dropout, và dropout không phụ thuộc batch size." },
-      { "text": "Batch lớn làm mất độ chính xác số học", "explanation": "Sai lệch do làm tròn cỡ $10^{-6}$, không thể đổi 7 điểm accuracy." },
-      { "text": "Mô hình lấy trạng thái ở bước cuối của batch, gồm cả phần đệm", "explanation": "Đúng. Với batch 1 không có phần đệm. Với batch 64, câu ngắn bị xử lý thêm nhiều token đệm trước khi lấy trạng thái. Dùng `pack_padded_sequence` hoặc lấy đầu ra tại vị trí `lengths - 1`.", "correct": true }
+      { "text": "Mẻ lớn làm phép tính kém chính xác", "explanation": "Sai số làm tròn cỡ một phần triệu, không thể đổi 7 điểm phần trăm." },
+      { "text": "Mô hình lấy trạng thái ở bước cuối của mẻ, gồm cả phần đệm", "explanation": "Đúng. Chạy từng câu thì không có phần đệm. Dùng `pack_padded_sequence`, hoặc lấy đầu ra tại vị trí `lengths - 1`.", "correct": true }
     ]
   },
   {
     "id": "cong-quen",
-    "prompt": "Trong LSTM, nếu cổng quên luôn bằng 1 và cổng ghi luôn bằng 0 thì cell state làm gì?",
+    "prompt": "Trong LSTM, nếu cổng quên luôn bằng 1 và cổng ghi luôn bằng 0 thì cuốn sổ (cell state) thế nào?",
     "options": [
-      { "text": "Giữ nguyên giá trị cũ mãi mãi, và gradient đi qua không đổi", "explanation": "Đúng. Theo (4), $\\mathbf{c}_t = \\mathbf{c}_{t-1}$. Đây là trạng thái nhớ hoàn hảo, và là lý do người ta hay khởi tạo bias của cổng quên là số dương.", "correct": true },
-      { "text": "Bị xóa về 0 sau mỗi bước", "explanation": "Tên gọi dễ gây nhầm: $\\mathbf{f}_t$ là tỉ lệ được **giữ lại**. Giá trị 0 mới là xóa." },
-      { "text": "Trở thành một RNN thường", "explanation": "RNN thường viết lại toàn bộ trạng thái ở mỗi bước. Ở đây không có gì được viết." }
+      { "text": "Giữ nguyên nội dung cũ mãi mãi, và gradient đi qua không đổi", "explanation": "Đúng. Theo (4), $\\mathbf{c}_t = \\mathbf{c}_{t-1}$. Vì vậy người ta hay khởi tạo bias của cổng quên là số dương.", "correct": true },
+      { "text": "Bị xóa về 0 sau mỗi bước", "explanation": "Tên gọi dễ gây nhầm: $\\mathbf{f}_t$ là tỉ lệ được **giữ lại**. Bằng 0 mới là xóa." },
+      { "text": "Trở thành một RNN thường", "explanation": "RNN thường viết lại toàn bộ mẩu giấy ở mỗi bước. Ở đây chẳng có gì được viết." }
     ]
   },
   {
     "id": "dich-cau-dai",
-    "prompt": "Mô hình seq2seq LSTM dịch tốt câu dưới 15 từ, nhưng chất lượng giảm mạnh khi câu dài hơn 40 từ, dù tập train có nhiều câu dài. Thay đổi nào nhắm đúng vào kiến trúc?",
+    "prompt": "Mô hình seq2seq LSTM dịch tốt câu dưới 15 từ, nhưng tệ hẳn khi câu dài hơn 40 từ, dù tập train có nhiều câu dài. Thay đổi nào nhắm đúng chỗ?",
     "options": [
-      { "text": "Huấn luyện thêm với nhiều câu ngắn", "explanation": "Mô hình đã làm tốt câu ngắn. Vấn đề nằm ở câu dài." },
+      { "text": "Huấn luyện thêm với nhiều câu ngắn", "explanation": "Câu ngắn đã làm tốt rồi. Vấn đề nằm ở câu dài." },
       { "text": "Bỏ embedding và dùng one-hot để giữ đủ thông tin từng từ", "explanation": "Thông tin mất ở vector tóm tắt cuối encoder, không phải ở lớp embedding." },
-      { "text": "Thêm attention để decoder nhìn lại mọi trạng thái của encoder", "explanation": "Đúng. Mọi câu, dài hay ngắn, đều phải nén vào một vector $m$ chiều. Attention cho decoder truy cập thẳng từng vị trí nên không còn nút cổ chai.", "correct": true }
+      { "text": "Thêm attention để decoder nhìn lại mọi trạng thái của encoder", "explanation": "Đúng. Câu dài hay ngắn đều phải chui qua một vector $m$ chiều. Attention mở đường nhìn thẳng tới từng từ.", "correct": true }
     ]
   }
 ]
@@ -511,7 +560,7 @@ Lúc huấn luyện, decoder luôn nhận từ đúng ở bước trước. Lúc
 
 ### Bài tập
 
-Viết RNN xử lý cả batch có phần đệm mà không cần tách từng câu. Ý tưởng: ở mỗi bước, câu nào đã hết thì **giữ nguyên** trạng thái cũ.
+Viết RNN xử lý cả mẻ có phần đệm mà không cần tách từng câu. Ý tưởng: ở mỗi bước, câu nào đã hết thì **giữ nguyên** trạng thái cũ.
 
 $$
 \mathbf{H}_t = \mathbf{m}_t \odot \tanh\left(\mathbf{X}_t \mathbf{W}_x^\top + \mathbf{H}_{t-1}\mathbf{W}_h^\top + \mathbf{b}^\top\right)
@@ -569,10 +618,9 @@ không phụ thuộc phần đệm: True
 Phép thử thứ hai đáng đưa vào bộ test của mọi mô hình chuỗi: thay phần đệm bằng giá trị vô lý, và đầu ra không được đổi. Nó bắt được lỗi padding ở RNN, và cả lỗi thiếu mask ở Transformer.
 ````
 
-### Mang theo sang Module 4
+Luyện thêm:
 
-- Embedding là tra bảng, và từ có ngữ cảnh giống nhau thì có vector gần nhau.
-- RNN nhân cùng một ma trận qua mọi bước nên quên theo cấp số nhân. LSTM thêm một đường cộng do các cổng điều khiển.
-- Một vector tóm tắt duy nhất là nút cổ chai của seq2seq.
+- Viết code có máy chấm: [một ô RNN](/practice/o-rnn), [cosine từng cặp](/practice/cosine-tung-cap), [TF-IDF](/practice/tf-idf).
+- [Bộ đề mạng nơ-ron](/problems/mang-neural): đếm tham số của RNN và LSTM.
 
-RNN còn một giới hạn: phải tính lần lượt từng bước nên không tận dụng hết GPU. Hết Module 3, bạn đã có backpropagation, vòng lặp huấn luyện, normalization, residual connection và embedding. Bài [Self-attention](/lesson/self-attention) ghép chúng với một ý tưởng mới: để mỗi từ nhìn thẳng vào mọi từ khác.
+RNN còn một nhược điểm: phải đọc lần lượt từng từ, nên GPU phần lớn thời gian ngồi chơi. Bài [self-attention](/lesson/self-attention) có ý tưởng táo bạo hơn: để mỗi từ nhìn thẳng vào mọi từ khác, cùng một lúc.

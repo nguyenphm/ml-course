@@ -67,7 +67,7 @@ So hai tỉ lệ thì tính như sau. Nếu $H_0$ đúng, gộp cả hai nhóm l
 
 $$
 \begin{aligned}
-\text{SE} &= \sqrt{\hat{p}(1 - \hat{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)} \approx 0{,}00718 \\
+\text{SE} &= \sqrt{\hat{p}(1 - \hat{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)} \approx 0{,}00718 \\[0.9em]
 z &= \frac{\hat{p}_2 - \hat{p}_1}{\text{SE}} = \frac{0{,}009}{0{,}00718} \approx 1{,}25
 \end{aligned}
 $$

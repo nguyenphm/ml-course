@@ -63,7 +63,7 @@ $$
 \begin{aligned}
 \mu_j &= \frac{1}{B}\sum_{i=1}^{B} Z_{ij},
 \qquad
-s_j^2 = \frac{1}{B}\sum_{i=1}^{B} (Z_{ij} - \mu_j)^2 \\
+s_j^2 = \frac{1}{B}\sum_{i=1}^{B} (Z_{ij} - \mu_j)^2 \\[1.4em]
 \hat{Z}_{ij} &= \frac{Z_{ij} - \mu_j}{\sqrt{s_j^2 + \epsilon}},
 \qquad
 \operatorname{BN}(\mathbf{Z})_{ij} = \gamma_j \hat{Z}_{ij} + \beta_j

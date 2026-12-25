@@ -139,7 +139,7 @@ Với câu hỏi có/không, mỗi dự đoán rơi vào một trong bốn ô. B
 
 $$
 \begin{aligned}
-\text{precision} &= \frac{TP}{TP + FP} = \frac{80}{380} \approx 0{,}21 \\
+\text{precision} &= \frac{TP}{TP + FP} = \frac{80}{380} \approx 0{,}21 \\[0.9em]
 \text{recall} &= \frac{TP}{TP + FN} = \frac{80}{100} = 0{,}8
 \end{aligned}
 \tag{5}

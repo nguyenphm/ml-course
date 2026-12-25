@@ -403,6 +403,9 @@
     th {
       font-weight: 600;
     }
+    .katex {
+      white-space: nowrap;
+    }
   }
 
   /* Điều khiển dùng chung của các mô phỏng. */

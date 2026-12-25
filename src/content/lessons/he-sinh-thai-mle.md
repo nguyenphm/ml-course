@@ -78,8 +78,8 @@ Công thức này tên là bộ sinh số của Lehmer. Các số nhảy lung tu
 
 $$
 \begin{aligned}
-\bar{m} &= \frac{1}{k}\sum_{j=1}^{k} m_j \\
-s_m &= \sqrt{\frac{1}{k-1}\sum_{j=1}^{k}(m_j - \bar{m})^2} \\
+\bar{m} &= \frac{1}{k}\sum_{j=1}^{k} m_j \\[1.4em]
+s_m &= \sqrt{\frac{1}{k-1}\sum_{j=1}^{k}(m_j - \bar{m})^2} \\[1.4em]
 \operatorname{SE} &= \frac{s_m}{\sqrt{k}}
 \end{aligned}
 \tag{3}

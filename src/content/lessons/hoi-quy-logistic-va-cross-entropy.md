@@ -193,7 +193,7 @@ Biểu đồ bên phải trả lời câu hỏi "sao không dùng bình phương
 
 1. Logit phải bằng bao nhiêu để $p = 0{,}9$? Còn $p = 0{,}99$? Dùng (2).
 2. Tính softmax của $(3, 1)$ và $(103, 101)$. So sánh hai kết quả.
-3. Mở [Playground](/playground?id=decision-boundary), chọn bộ dữ liệu **Linear** và đặt **Bậc đa thức d** bằng 1. Đó chính là mô hình của bài này. Rồi chuyển sang **XOR** với cùng bậc 1: vì sao độ chính xác tụt về gần mức đoán bừa?
+3. Mở [trang Mô phỏng](/playground?id=decision-boundary), chọn bộ dữ liệu **Linear** và đặt **Bậc đa thức d** bằng 1. Đó chính là mô hình của bài này. Rồi chuyển sang **XOR** với cùng bậc 1: vì sao độ chính xác tụt về gần mức đoán bừa?
 
 ```video
 {

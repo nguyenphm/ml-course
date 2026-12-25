@@ -61,10 +61,10 @@ Sáu đạo hàm này cộng với quy tắc tích và quy tắc chuỗi đủ �
 ### Đạo hàm các hàm kích hoạt
 
 $$
-\sigma' = \sigma(1 - \sigma), \quad \tanh' = 1 - \tanh^2, \quad \operatorname{ReLU}'(z) = \mathbb{1}[z > 0], \quad \operatorname{softplus}' = \sigma
+\sigma' = \sigma(1 - \sigma), \quad \tanh' = 1 - \tanh^2, \quad \operatorname{ReLU}'(z) = [z > 0], \quad \operatorname{softplus}' = \sigma
 $$
 
-Đều tính được từ chính đầu ra hoặc dấu của đầu vào, nên lúc đi lùi gần như không tốn gì thêm.
+Ngoặc $[z > 0]$ bằng 1 khi đúng, bằng 0 khi sai. Các đạo hàm này đều tính được từ chính đầu ra hoặc dấu của đầu vào, nên lúc đi lùi gần như không tốn gì thêm.
 
 ### Sai phân tiến và trung tâm
 

@@ -35,7 +35,7 @@ Còn để đo dữ liệu tản mát tới đâu, ta dùng **độ lệch chu�
 
 $$
 \begin{aligned}
-\bar{x} &= \frac{1}{n} \sum_{i=1}^{n} x_i \\
+\bar{x} &= \frac{1}{n} \sum_{i=1}^{n} x_i \\[1.4em]
 s &= \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2}
 \end{aligned}
 \tag{1}
@@ -117,7 +117,7 @@ Bốn biểu đồ này vẽ từ 400 căn hộ mô phỏng, bằng đoạn code
 - **Diện tích và giá.** Một đám chính, cùng vài điểm văng rất xa bên phải: chính là những căn bị gõ nhầm.
 - **Tỉ lệ thiếu diện tích.** Căn càng rẻ thì người đăng càng hay bỏ trống. Bỏ trống ở đây cũng là một thông tin. Xóa hết các hàng thiếu thì dữ liệu còn lại nghiêng về phía căn đắt.
 
-**Tự thử:** chép đoạn code đó về máy và đổi từng thứ một.
+**Tự thử:** tới đoạn code đó, bấm **Sửa** rồi đổi từng thứ một.
 
 1. Bỏ `set_xscale("log")` ở biểu đồ thứ ba. Còn thấy quan hệ giữa diện tích và giá không?
 2. Đổi `bins=30` thành 5, rồi thành 200. Hình dạng thay đổi theo ra sao?

@@ -699,7 +699,7 @@ Viết cả hai bước thành một công thức:
 
 $$
 \begin{aligned}
-Y_{c,i,j} &= \sum_{c'} Q_{c,c'} \sum_{u,v} D_{c',u,v}\, X_{c',\,i+u,\,j+v} \\
+Y_{c,i,j} &= \sum_{c'} Q_{c,c'} \sum_{u,v} D_{c',u,v}\, X_{c',\,i+u,\,j+v} \\[1.4em]
 &= \sum_{c'}\sum_{u,v} \underbrace{Q_{c,c'}\, D_{c',u,v}}_{W_{c,c',u,v}}\, X_{c',\,i+u,\,j+v}
 \end{aligned}
 $$

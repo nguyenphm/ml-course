@@ -156,7 +156,7 @@ XGBoost dùng cả đạo hàm bậc hai (độ cong của loss) và phạt nh�
 
 $$
 \begin{aligned}
-w^{*} &= -\frac{G}{H + \lambda} \\
+w^{*} &= -\frac{G}{H + \lambda} \\[0.9em]
 \mathrm{gain} &= \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{G^2}{H + \lambda}\right] - \gamma
 \end{aligned}
 \tag{6}

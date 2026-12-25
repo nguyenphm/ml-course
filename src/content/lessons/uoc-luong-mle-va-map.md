@@ -118,7 +118,7 @@ Thiếu đúng bao nhiêu? Dùng $\mathbb{E}[x_i^2] = \sigma^2 + \mu^2$ và $\ma
 $$
 \begin{aligned}
 \mathbb{E}\Bigl[\sum_{i=1}^{n} (x_i - \hat{\mu})^2\Bigr]
-&= \mathbb{E}\Bigl[\sum_{i=1}^{n} x_i^2 - n\hat{\mu}^2\Bigr] \\
+&= \mathbb{E}\Bigl[\sum_{i=1}^{n} x_i^2 - n\hat{\mu}^2\Bigr] \\[1.4em]
 &= n(\sigma^2 + \mu^2) - n\Bigl(\frac{\sigma^2}{n} + \mu^2\Bigr) \\
 &= (n - 1)\,\sigma^2
 \end{aligned}

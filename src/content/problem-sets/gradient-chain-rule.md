@@ -189,7 +189,7 @@ Sai số tương đối khoảng $10^{-5}$ là bình thường. Nếu lệch c�
 
 ## Gradient của softmax với cross-entropy {#softmax-cross-entropy nang-cao}
 
-Cho logit $\mathbf{z} \in \mathbb{R}^K$, $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$ và $\mathcal{L} = -\log p_y$ với $y$ là lớp đúng. Chứng minh $\dfrac{\partial\mathcal{L}}{\partial z_i} = p_i - \mathbb{1}[i = y]$.
+Cho logit $\mathbf{z} \in \mathbb{R}^K$, $p_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$ và $\mathcal{L} = -\log p_y$ với $y$ là lớp đúng. Chứng minh $\dfrac{\partial\mathcal{L}}{\partial z_i} = p_i - [i = y]$, trong đó $[i = y]$ bằng 1 khi $i = y$ và bằng 0 khi không.
 
 ```hint
 Viết $\mathcal{L} = -z_y + \log\sum_j e^{z_j}$ trước khi lấy đạo hàm.

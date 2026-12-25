@@ -154,7 +154,7 @@ Hãy tưởng tượng bạn phải nghe hết một đoạn văn, tóm tắt v�
 
 1. Ở hình trái, đường RNN tắt nhanh nhất còn khoảng bao nhiêu phần ảnh hưởng sau 20 bước? Với cổng quên 0,98, tính $0{,}98^{20}$ rồi so hai con số.
 2. "Đóng ngoặc đã mở cách đó 3 ký tự" và "đóng ngoặc đã mở cách đó 200 ký tự": kiểu nào RNN thường học được, kiểu nào cần LSTM?
-3. Xem trước Module 4: mở [Playground](/playground?id=self-attention) và chọn một câu mẫu. Trong attention, từ đầu câu và từ cuối câu cách nhau bao nhiêu bước?
+3. Xem trước Module 4: mở [trang Mô phỏng](/playground?id=self-attention) và chọn một câu mẫu. Trong attention, từ đầu câu và từ cuối câu cách nhau bao nhiêu bước?
 
 ```video
 {

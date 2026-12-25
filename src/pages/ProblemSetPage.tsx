@@ -26,7 +26,7 @@ function ProblemSetView({ meta }: { meta: ProblemSetMeta }) {
   const { items, activeId } = useSections(article, revision)
 
   return (
-    <div className="mx-auto grid max-w-[68rem] px-4 sm:px-8 xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-14">
+    <div className="mx-auto grid max-w-[68rem] px-4 sm:px-8 xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-8 2xl:grid-cols-[minmax(0,1fr)_14rem] 2xl:gap-14">
       <article ref={article} className="mx-auto w-full max-w-[43rem] min-w-0 pt-8 pb-20 sm:pt-12">
         <Link to="/practice?loai=toan" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted hover:text-text">
           <ArrowLeft size={15} aria-hidden /> Bài tập toán

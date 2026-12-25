@@ -89,7 +89,7 @@ $f(g(x))$ nghĩa là đưa $x$ qua $g$ trước, lấy kết quả đưa tiếp 
 
 $$
 \begin{gathered}
-a^m \cdot a^n = a^{m+n} \qquad \frac{a^m}{a^n} = a^{m-n} \qquad (a^m)^n = a^{mn} \\[6pt]
+a^m \cdot a^n = a^{m+n} \qquad \frac{a^m}{a^n} = a^{m-n} \qquad (a^m)^n = a^{mn} \\[0.9em]
 a^0 = 1 \qquad a^{-n} = \frac{1}{a^n} \qquad a^{1/2} = \sqrt{a}
 \end{gathered}
 $$

@@ -216,10 +216,10 @@ $G$, $H$ là tổng đạo hàm bậc nhất và bậc hai của loss trong nút
 ### k láng giềng gần nhất
 
 $$
-\hat{y} = \operatorname*{arg\,max}_{c} \sum_{i \in \mathcal{N}_k(\mathbf{x})} \mathbb{1}[y_i = c]
+\hat{y} = \operatorname*{arg\,max}_{c} \sum_{i \in \mathcal{N}_k(\mathbf{x})} [y_i = c]
 $$
 
-Hỏi $k$ người giống mình nhất rồi theo số đông. Phải chuẩn hóa đặc trưng trước. [Bài học](/lesson/knn-naive-bayes-svm).
+Hỏi $k$ người giống mình nhất rồi theo số đông. Ngoặc $[y_i = c]$ bằng 1 khi đúng, bằng 0 khi sai, nên tổng chính là số phiếu. Phải chuẩn hóa đặc trưng trước. [Bài học](/lesson/knn-naive-bayes-svm).
 
 ### Naive Bayes
 

@@ -97,13 +97,13 @@ Chuẩn bị một bộ câu hỏi $\mathcal{Q}$ mà ta biết trước đoạn 
 
 $$
 \begin{aligned}
-\operatorname{Recall@}k &= \frac{1}{\lvert \mathcal{Q} \rvert} \sum_{q \in \mathcal{Q}} \mathbb{1}\left[\operatorname{rank}(q) \le k\right] \\
+\operatorname{Recall@}k &= \frac{1}{\lvert \mathcal{Q} \rvert} \sum_{q \in \mathcal{Q}} \left[\operatorname{rank}(q) \le k\right] \\[1.4em]
 \operatorname{MRR} &= \frac{1}{\lvert \mathcal{Q} \rvert} \sum_{q \in \mathcal{Q}} \frac{1}{\operatorname{rank}(q)}
 \end{aligned}
 \tag{6}
 $$
 
-- $\operatorname{rank}(q)$: thứ hạng của đoạn đúng cho câu hỏi $q$. $\mathbb{1}[\cdot]$ bằng 1 khi điều kiện đúng, ngược lại bằng 0.
+- $\operatorname{rank}(q)$: thứ hạng của đoạn đúng cho câu hỏi $q$. Ngoặc vuông $[\cdot]$ bằng 1 khi điều kiện bên trong đúng, ngược lại bằng 0.
 
 **Recall@k** là tỉ lệ câu hỏi mà đoạn đúng lọt vào $k$ kết quả đầu. **MRR** thưởng thêm khi đoạn đúng đứng càng cao. Recall@k là **trần** của cả hệ thống: không tìm ra trang sách đúng thì học sinh giỏi mấy cũng chịu.
 

@@ -233,7 +233,7 @@ Hình trái là cái bóng trong công thức (4): mũi tên $\mathbf{a}$ tách 
 
 1. Ở hình trái, kéo $\mathbf{b}$ dài gấp đôi thì cái bóng có đổi không? Kiểm tra bằng (4).
 2. Ở hình phải, nhân $\mathbf{q}$ với 3. Tích vô hướng nào đổi, cosine nào đổi?
-3. Mở [Playground](/playground?id=linear-transform) và chọn "Xoay 60°". Góc giữa hai mũi tên màu trước và sau khi xoay có bằng nhau không? [Bài về biến đổi tuyến tính](/lesson/bien-doi-tuyen-tinh-va-eigenvector) giải thích phép này.
+3. Mở [trang Mô phỏng](/playground?id=linear-transform) và chọn "Xoay 60°". Góc giữa hai mũi tên màu trước và sau khi xoay có bằng nhau không? [Bài về biến đổi tuyến tính](/lesson/bien-doi-tuyen-tinh-va-eigenvector) giải thích phép này.
 
 ```video
 {

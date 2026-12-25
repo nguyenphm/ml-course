@@ -83,8 +83,8 @@ Phép gộp hay dùng nhất là **chuẩn hóa** (standardization). Diện tíc
 
 $$
 \begin{aligned}
-\mu_j &= \frac{1}{n}\sum_{i=1}^{n} X_{ij} \\
-\sigma_j &= \sqrt{\frac{1}{n}\sum_{i=1}^{n} (X_{ij} - \mu_j)^2} \\
+\mu_j &= \frac{1}{n}\sum_{i=1}^{n} X_{ij} \\[1.4em]
+\sigma_j &= \sqrt{\frac{1}{n}\sum_{i=1}^{n} (X_{ij} - \mu_j)^2} \\[1.4em]
 Z_{ij} &= \frac{X_{ij} - \mu_j}{\sigma_j}
 \end{aligned}
 \tag{3}

@@ -15,6 +15,7 @@ import { MathBlock } from './MathBlock'
 import { VideoEmbed } from './VideoEmbed'
 import { VisualizerSlot } from './VisualizerSlot'
 import { remarkLessonBlocks, type LessonBlock } from './lessonBlocks'
+import { remarkMathTail } from './mathTail'
 
 interface LessonMarkdownProps {
   slug: string
@@ -106,7 +107,7 @@ export const LessonMarkdown = memo(function LessonMarkdown({ slug, markdown, idP
   return (
     <div className="prose">
       <Markdown
-        remarkPlugins={[remarkGfm, remarkMath, [remarkLessonBlocks, { idPrefix }]]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkMathTail, [remarkLessonBlocks, { idPrefix }]]}
         rehypePlugins={[rehypeKatex]}
         components={components}
       >

@@ -8,6 +8,7 @@ import contextlib
 import io
 import sys
 import types
+import warnings
 
 path, prelude, *lines = sys.argv[1:]
 answers = iter(lines)
@@ -29,6 +30,8 @@ def run(file: str, scope: dict[str, object]) -> None:
 
 
 builtins.input = read
+# Máy có màn hình thì matplotlib nhắc rằng backend AGG không mở được cửa sổ; ở đây chỉ cần code chạy hết.
+warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive")
 sys.argv = [path]
 # Code của bài phải thấy mình là __main__, để pickle và các cách kiểm tra __name__ hoạt động như thật.
 main = types.ModuleType("__main__")

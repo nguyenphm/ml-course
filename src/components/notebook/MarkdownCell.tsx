@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Cell } from '../../lib/notebooks'
+import type { Cell } from '../../lib/ipynb'
 import { LessonMarkdown } from '../lesson/LessonMarkdown'
 
 interface MarkdownCellProps {

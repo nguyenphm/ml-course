@@ -5,6 +5,7 @@ import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import { parseVideo } from '../../lib/content/video'
+import { SITE_URL } from '../../lib/site'
 import { ScrollArea } from '../ScrollArea'
 import { CodeBlock } from './CodeBlock'
 import { CollapsibleSolution } from './CollapsibleSolution'
@@ -58,7 +59,11 @@ function Block({ slug, block }: { slug: string; block: LessonBlock }) {
   }
 }
 
-function Anchor({ href = '', children }: ComponentProps<'a'>) {
+/** Notebook lưu địa chỉ đầy đủ của trang để mở được ở nơi khác. Mở ngay tại đây thì dùng lại đường dẫn nội bộ. */
+const local = (url: string) => (url.startsWith(SITE_URL) ? `/${url.slice(SITE_URL.length).replace(/^#\//, '')}` : url)
+
+function Anchor({ href: address = '', children }: ComponentProps<'a'>) {
+  const href = local(address)
   // HashRouter dùng phần sau dấu # cho route, nên link tới một mục phải đi qua ?muc=.
   if (href.startsWith('#')) {
     return (
@@ -89,10 +94,11 @@ export const LessonMarkdown = memo(function LessonMarkdown({ slug, markdown, idP
         <table>{children}</table>
       </ScrollArea>
     ),
-    img: ({ src = '', alt = '' }: ComponentProps<'img'>) => (
+    img: ({ src: address = '', alt = '' }: ComponentProps<'img'>) => {
+      const src = local(address)
       // "/images/..." trỏ vào thư mục public, phải thêm base path của GitHub Pages.
-      <img src={src.startsWith('/') ? import.meta.env.BASE_URL + src.slice(1) : src} alt={alt} loading="lazy" />
-    ),
+      return <img src={src.startsWith('/') ? import.meta.env.BASE_URL + src.slice(1) : src} alt={alt} loading="lazy" />
+    },
     'lesson-block': ({ block }: { block: string }) => <Block slug={slug} block={JSON.parse(block) as LessonBlock} />,
   } as Components
 

@@ -53,7 +53,9 @@ export function CodeEditor({ value, onChange, label, onRun, autoFocus = false, c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useEffect(() => editor.current?.setText(value), [value])
+  useEffect(() => {
+    editor.current?.setText(value)
+  }, [value])
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== 'Enter' || !(event.shiftKey || event.ctrlKey || event.metaKey) || !onRun) return

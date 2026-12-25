@@ -7,6 +7,7 @@ import { useContent } from '../hooks/useContent'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { formulaTopics } from '../lib/catalog'
 import { parseFormulaTopic } from '../lib/content/formulas'
+import { scrollToCenter } from '../lib/scroll'
 import { fold, slugify } from '../lib/text'
 
 export function FormulasPage() {
@@ -25,7 +26,9 @@ export function FormulasPage() {
   )
   // Trên điện thoại các chương nằm thành một hàng cuộn ngang: đưa chương đang xem vào tầm nhìn.
   const current = useRef<HTMLButtonElement>(null)
-  useEffect(() => current.current?.scrollIntoView({ block: 'nearest', inline: 'center' }), [topic?.id])
+  useEffect(() => {
+    current.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [topic?.id])
   if (!topic) return null
 
   return (
@@ -100,7 +103,7 @@ function Topic({ id, target }: { id: string; target: string | null }) {
                   key={card.name}
                   id={anchor}
                   // Vừa tìm ra công thức này thì cuộn tới và viền nổi nó lên.
-                  ref={anchor === target ? (node) => node?.scrollIntoView({ block: 'center' }) : undefined}
+                  ref={anchor === target ? scrollToCenter : undefined}
                   className={`min-w-0 rounded-md border bg-surface px-4 py-3.5 sm:px-5 ${anchor === target ? 'border-accent' : 'border-line'}`}
                 >
                   <h3 className="mb-2 font-semibold">{card.name}</h3>

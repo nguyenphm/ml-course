@@ -414,7 +414,7 @@ sau khi sửa: 3 hàng
 
 **Matplotlib** là thư viện vẽ hình cơ bản nhất của Python. `plt.subplots(2, 2)` mở một tờ giấy chia bốn khung, mỗi khung là một `ax` để vẽ vào. Chữ `lambda column: ...` là cách viết nhanh một hàm không cần đặt tên: nhận `column`, trả về biểu thức phía sau dấu hai chấm.
 
-```python no-run title="EDA cho dữ liệu thuê nhà mô phỏng"
+```python title="EDA cho dữ liệu thuê nhà mô phỏng"
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -450,8 +450,21 @@ rate = df.groupby("quartile", observed=True)["area"].apply(
 axes[1, 1].bar(rate.index.astype(str), rate)
 axes[1, 1].set(title="% thiếu diện tích", xlabel="nhóm giá, rẻ → đắt")
 
-fig.savefig("eda.svg")
+print("Phần trăm căn thiếu diện tích theo nhóm giá:")
+print(rate.round(0).astype(int).to_string())
+plt.show()
 ```
+
+```output
+Phần trăm căn thiếu diện tích theo nhóm giá:
+quartile
+Q1    36
+Q2    21
+Q3     7
+Q4     3
+```
+
+Bấm Chạy, bốn hình hiện ngay dưới khung code. Thử đổi `bins=30` ở hai hình trên thành 5, rồi thành 200, và xem cùng một dữ liệu trông khác nhau thế nào.
 
 ## Bẫy thường gặp trong production
 

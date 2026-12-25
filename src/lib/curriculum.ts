@@ -1,4 +1,4 @@
-import raw from '../data/curriculum.json'
+import raw from '../data/curriculum.json' with { type: 'json' }
 
 export interface Lesson {
   id: string

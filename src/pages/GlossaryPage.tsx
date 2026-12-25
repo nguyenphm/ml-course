@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { findLesson, splitTitle } from '../lib/curriculum'
 import { terms as unsorted, type Term } from '../lib/glossary'
+import { scrollToCenter } from '../lib/scroll'
 import { fold, slugify } from '../lib/text'
 
 const terms = unsorted.toSorted((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }))
@@ -55,7 +56,7 @@ export function GlossaryPage() {
                   <div
                     key={term.term}
                     id={anchor}
-                    ref={anchor === target ? (node) => node?.scrollIntoView({ block: 'center' }) : undefined}
+                    ref={anchor === target ? scrollToCenter : undefined}
                     className={`border-t py-3.5 ${anchor === target ? 'border-accent' : 'border-line'}`}
                   >
                     <dt>

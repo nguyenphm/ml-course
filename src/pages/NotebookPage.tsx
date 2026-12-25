@@ -7,7 +7,8 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { lessonToCells } from '../lib/content/lessonNotebook'
 import { loadContent } from '../lib/contentFiles'
 import { findLesson, modules, splitTitle } from '../lib/curriculum'
-import { fromIpynb, getNotebooks, newCell, newId, saveNotebook, useNotebooks, type Cell } from '../lib/notebooks'
+import { fromIpynb, newCell, newId, type Cell } from '../lib/ipynb'
+import { getNotebooks, saveNotebook, useNotebooks } from '../lib/notebooks'
 
 export function NotebookPage() {
   const [params] = useSearchParams()
@@ -44,10 +45,7 @@ function LessonOpener({ slug }: { slug: string }) {
       (markdown) => {
         if (!active) return
         const title = splitTitle(entry.lesson.title).main
-        const cells = lessonToCells(title, slug, markdown).map(({ type, source, output }) => ({
-          ...newCell(type, source),
-          outputs: output === undefined ? [] : [{ type: 'text' as const, text: `${output}\n` }],
-        }))
+        const cells = lessonToCells(title, slug, markdown).map((part) => ({ ...part, id: newId() }))
         navigate(create(title, cells, id), { replace: true })
       },
       () => active && setFailed(true),

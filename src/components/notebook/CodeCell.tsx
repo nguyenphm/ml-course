@@ -1,7 +1,7 @@
 import { Play, Square } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { runCell } from '../../lib/python'
-import type { Cell } from '../../lib/notebooks'
+import type { Cell } from '../../lib/ipynb'
 import type { CellOutput } from '../../lib/python/output'
 import { CodeEditor } from '../code/CodeEditor'
 import { OutputPanel } from '../code/OutputPanel'

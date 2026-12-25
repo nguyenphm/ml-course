@@ -102,8 +102,8 @@ Lúc đầu trọng số còn ngẫu nhiên, và ước lượng của Adam chư
 $$
 \eta_t =
 \begin{cases}
-\eta_{\max}\, \dfrac{t}{T_w} & t < T_w \\[2ex]
-\eta_{\max}\, \dfrac{1}{2}\left(1 + \cos\left(\pi\, \dfrac{t - T_w}{T - T_w}\right)\right) & t \ge T_w
+\eta_{\mathrm{max}}\, \dfrac{t}{T_w} & t < T_w \\[2ex]
+\eta_{\mathrm{max}}\, \dfrac{1}{2}\left(1 + \cos\left(\pi\, \dfrac{t - T_w}{T - T_w}\right)\right) & t \ge T_w
 \end{cases}
 \tag{6}
 $$

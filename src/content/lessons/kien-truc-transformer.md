@@ -50,7 +50,7 @@ $$
 
 Có ba cách tạo $\mathbf{p}_t$ phổ biến.
 
-**Học được.** Một bảng $(T_{\max} \times d)$ học như embedding. GPT-2 và BERT dùng cách này. Nhược điểm: không có hàng nào cho vị trí vượt quá $T_{\max}$.
+**Học được.** Một bảng $(T_{\mathrm{max}} \times d)$ học như embedding. GPT-2 và BERT dùng cách này. Nhược điểm: không có hàng nào cho vị trí vượt quá $T_{\mathrm{max}}$.
 
 **Sin và cos.** Transformer gốc dùng công thức cố định, mỗi cặp chiều dao động ở một tần số:
 
@@ -520,7 +520,7 @@ Lúc sinh văn bản, ta lưu key và value của các token cũ (**KV-cache**) 
 
 ### Vượt quá độ dài đã huấn luyện
 
-Bảng vị trí học được báo lỗi ngay khi vượt $T_{\max}$. RoPE thì không: nó tính được góc cho mọi vị trí, nên mô hình vẫn chạy nhưng chất lượng giảm mạnh ở vùng chưa từng gặp. Lỗi im lặng này hay xuất hiện khi người dùng dán tài liệu dài hơn dữ liệu thử nghiệm của bạn. Hãy chặn độ dài ở tầng API, và đo chất lượng theo từng khoảng độ dài.
+Bảng vị trí học được báo lỗi ngay khi vượt $T_{\mathrm{max}}$. RoPE thì không: nó tính được góc cho mọi vị trí, nên mô hình vẫn chạy nhưng chất lượng giảm mạnh ở vùng chưa từng gặp. Lỗi im lặng này hay xuất hiện khi người dùng dán tài liệu dài hơn dữ liệu thử nghiệm của bạn. Hãy chặn độ dài ở tầng API, và đo chất lượng theo từng khoảng độ dài.
 
 ### Quên `eval()` khi sinh văn bản
 

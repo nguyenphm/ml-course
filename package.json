@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
-    "check:lessons": "node scripts/check-lessons.mjs",
+    "check": "node scripts/check-content.mjs",
     "verify": "node scripts/verify-all.mjs"
   },
   "overrides": {

@@ -44,14 +44,14 @@ Mọi thứ phụ thuộc vào thừa số $1 - \eta c$:
 | $1/c < \eta < 2/c$ | Nhảy qua lại hai bên đáy nhưng vẫn gần dần |
 | $\eta > 2/c$ | Mỗi bước xa đáy hơn: **phân kỳ** |
 
-Với nhiều biến, độ cong được mô tả bởi **ma trận Hessian** $\mathbf{H}$: $(d \times d)$, chứa các đạo hàm bậc hai $H_{ij} = \partial^2 \mathcal{L} / \partial\theta_i \partial\theta_j$. Theo mỗi eigenvector của $\mathbf{H}$, bài toán lại giống trường hợp một biến với $c$ là eigenvalue tương ứng. Hướng cong nhất đặt ra giới hạn cho tất cả: $\eta < 2 / \lambda_{\max}$.
+Với nhiều biến, độ cong được mô tả bởi **ma trận Hessian** $\mathbf{H}$: $(d \times d)$, chứa các đạo hàm bậc hai $H_{ij} = \partial^2 \mathcal{L} / \partial\theta_i \partial\theta_j$. Theo mỗi eigenvector của $\mathbf{H}$, bài toán lại giống trường hợp một biến với $c$ là eigenvalue tương ứng. Hướng cong nhất đặt ra giới hạn cho tất cả: $\eta < 2 / \lambda_{\mathrm{max}}$.
 
 ### Condition number và chuyện đi lòng vòng
 
-Learning rate bị hướng cong nhất chặn trên, nhưng hướng phẳng nhất với độ cong $\lambda_{\min}$ lại chỉ co lại theo $1 - \eta\lambda_{\min}$ mỗi bước. Tỉ số
+Learning rate bị hướng cong nhất chặn trên, nhưng hướng phẳng nhất với độ cong $\lambda_{\mathrm{min}}$ lại chỉ co lại theo $1 - \eta\lambda_{\mathrm{min}}$ mỗi bước. Tỉ số
 
 $$
-\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}
+\kappa = \frac{\lambda_{\mathrm{max}}}{\lambda_{\mathrm{min}}}
 \tag{3}
 $$
 
@@ -480,10 +480,10 @@ Một batch có dữ liệu bất thường cho gradient lớn gấp nghìn lầ
 
 ### Bài tập
 
-Schedule phổ biến nhất khi huấn luyện Transformer là **warmup rồi cosine decay**. Learning rate tăng tuyến tính từ gần 0 lên $\eta_{\max}$ trong $W$ bước đầu, sau đó giảm theo nửa chu kỳ cosine về $\eta_{\min}$ ở bước cuối cùng:
+Schedule phổ biến nhất khi huấn luyện Transformer là **warmup rồi cosine decay**. Learning rate tăng tuyến tính từ gần 0 lên $\eta_{\mathrm{max}}$ trong $W$ bước đầu, sau đó giảm theo nửa chu kỳ cosine về $\eta_{\mathrm{min}}$ ở bước cuối cùng:
 
 $$
-\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\!\left(\pi\, \frac{t - W}{T - 1 - W}\right)\right),
+\eta_t = \eta_{\mathrm{min}} + \frac{1}{2}(\eta_{\mathrm{max}} - \eta_{\mathrm{min}})\left(1 + \cos\!\left(\pi\, \frac{t - W}{T - 1 - W}\right)\right),
 \qquad t \ge W
 $$
 
@@ -492,7 +492,7 @@ $$
 Viết hàm `learning_rate(t, total, warmup, peak, floor)`. Yêu cầu: ở bước $t = 0$ learning rate phải **lớn hơn 0** (nếu không thì phí mất một bước), đạt đúng `peak` tại $t = W$, và đúng `floor` tại bước cuối.
 
 ````solution title="Lời giải"
-Trong giai đoạn warmup, dùng $\eta_t = \eta_{\max}\,(t + 1)/(W + 1)$. Bước đầu bằng $\eta_{\max}/(W + 1) > 0$, và nếu kéo dài tới $t = W$ thì đúng bằng $\eta_{\max}$, nối liền với giai đoạn cosine.
+Trong giai đoạn warmup, dùng $\eta_t = \eta_{\mathrm{max}}\,(t + 1)/(W + 1)$. Bước đầu bằng $\eta_{\mathrm{max}}/(W + 1) > 0$, và nếu kéo dài tới $t = W$ thì đúng bằng $\eta_{\mathrm{max}}$, nối liền với giai đoạn cosine.
 
 ```python title="Warmup và cosine decay"
 import math

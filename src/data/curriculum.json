@@ -3,46 +3,146 @@
   "modules": [
     {
       "id": 0,
-      "title": "Nền tảng Lập trình & Hệ sinh thái MLE",
-      "description": "Viết Python gọn gàng, xử lý mảng và bảng dữ liệu, dựng một dự án mà người khác chạy lại được.",
+      "title": "Nhập môn: ML, Python và công cụ",
+      "description": "Bắt đầu từ số 0: ML là gì, người làm ML làm gì, máy tính chạy code ra sao, rồi học Python tới khi tự xử lý được dữ liệu.",
       "lessons": [
         {
           "id": "0.1",
+          "slug": "machine-learning-la-gi",
+          "title": "Machine learning là gì? (What Is Machine Learning)",
+          "description": "ML khác lập trình thường ở đâu, làm được gì, không làm được gì, và một mô hình thật được tạo ra từng bước như thế nào.",
+          "estimatedMinutes": 35,
+          "prerequisites": [],
+          "group": "Bắt đầu từ đây",
+          "kind": "intro",
+          "tags": ["nhap-mon", "tong-quan"],
+          "concepts": ["machine learning", "AI", "deep learning", "training", "model", "supervised learning", "unsupervised learning", "reinforcement learning"]
+        },
+        {
+          "id": "0.2",
+          "slug": "nghe-machine-learning",
+          "title": "Người làm ML làm gì mỗi ngày? (Careers in ML)",
+          "description": "Các vị trí trong nghề, một dự án thật đi qua những bước nào, một tuần làm việc ra sao và lộ trình học của khóa này.",
+          "estimatedMinutes": 30,
+          "prerequisites": ["machine-learning-la-gi"],
+          "group": "Bắt đầu từ đây",
+          "kind": "intro",
+          "tags": ["nhap-mon", "nghe-nghiep"],
+          "concepts": ["ML Engineer", "Data Scientist", "Data Engineer", "ML lifecycle", "portfolio"]
+        },
+        {
+          "id": "0.3",
+          "slug": "may-tinh-va-ngon-ngu-lap-trinh",
+          "title": "Máy tính và ngôn ngữ lập trình hoạt động thế nào? (How Computers Run Code)",
+          "description": "CPU, bộ nhớ, bit và byte, vì sao cần ngôn ngữ lập trình, và chuyện gì xảy ra từ lúc bạn gõ code tới lúc máy in ra kết quả.",
+          "estimatedMinutes": 40,
+          "prerequisites": ["machine-learning-la-gi"],
+          "group": "Bắt đầu từ đây",
+          "kind": "intro",
+          "tags": ["nhap-mon", "may-tinh"],
+          "concepts": ["CPU", "RAM", "GPU", "bit", "byte", "interpreter", "compiler", "terminal"]
+        },
+        {
+          "id": "0.4",
+          "slug": "python-bien-va-kieu-du-lieu",
+          "title": "Python: biến, số và chuỗi (Variables & Types)",
+          "description": "Những dòng Python đầu tiên: cất dữ liệu vào biến, tính toán, nối chuỗi, nhập và in, đọc hiểu thông báo lỗi.",
+          "estimatedMinutes": 45,
+          "prerequisites": ["may-tinh-va-ngon-ngu-lap-trinh"],
+          "group": "Python từ con số 0",
+          "kind": "intro",
+          "tags": ["python", "nhap-mon"],
+          "concepts": ["variable", "int", "float", "string", "type conversion", "print", "input"]
+        },
+        {
+          "id": "0.5",
+          "slug": "python-dieu-kien-va-vong-lap",
+          "title": "Python: điều kiện và vòng lặp (Control Flow)",
+          "description": "Cho chương trình tự quyết định bằng if, tự lặp lại bằng for và while, và lần theo từng bước để tìm lỗi.",
+          "estimatedMinutes": 50,
+          "prerequisites": ["python-bien-va-kieu-du-lieu"],
+          "group": "Python từ con số 0",
+          "kind": "intro",
+          "tags": ["python", "nhap-mon"],
+          "concepts": ["if", "for", "while", "boolean", "indentation", "range", "break"]
+        },
+        {
+          "id": "0.6",
+          "slug": "python-list-dict-chuoi",
+          "title": "Python: list, dict và xử lý chuỗi (Collections)",
+          "description": "Cất nhiều giá trị cùng lúc, tra cứu theo tên, cắt lát, sắp xếp và đếm: những thao tác dùng trong mọi chương trình xử lý dữ liệu.",
+          "estimatedMinutes": 55,
+          "prerequisites": ["python-dieu-kien-va-vong-lap"],
+          "group": "Python từ con số 0",
+          "kind": "intro",
+          "tags": ["python", "nhap-mon"],
+          "concepts": ["list", "dict", "tuple", "set", "slicing", "comprehension", "mutability"]
+        },
+        {
+          "id": "0.7",
+          "slug": "python-ham-file-va-class",
+          "title": "Python: hàm, file và class (Functions, Files, Classes)",
+          "description": "Gói code thành hàm để dùng lại, đọc và ghi file, xử lý lỗi, và class vừa đủ để đọc hiểu code của thư viện ML.",
+          "estimatedMinutes": 60,
+          "prerequisites": ["python-list-dict-chuoi"],
+          "group": "Python từ con số 0",
+          "kind": "intro",
+          "tags": ["python", "nhap-mon"],
+          "concepts": ["function", "parameter", "return", "scope", "file", "exception", "class", "module"]
+        },
+        {
+          "id": "0.8",
+          "slug": "tu-duy-thuat-toan",
+          "title": "Tư duy thuật toán và độ phức tạp (Algorithms & Big-O)",
+          "description": "Vì sao hai chương trình cùng đúng mà một cái chạy một giây, cái kia chạy một ngày; cách bóc tách một bài toán lạ thành các bước.",
+          "estimatedMinutes": 60,
+          "prerequisites": ["python-ham-file-va-class"],
+          "group": "Python từ con số 0",
+          "kind": "intro",
+          "tags": ["thuat-toan", "python"],
+          "concepts": ["algorithm", "Big-O", "binary search", "hash table", "recursion", "dynamic programming", "debugging"]
+        },
+        {
+          "id": "0.9",
           "slug": "python-cho-ml",
           "title": "Python cho Machine Learning (Python Essentials)",
           "description": "Kiểu dữ liệu, hàm, class, generator và type hint: phần Python bạn dùng hằng ngày khi viết code ML.",
           "estimatedMinutes": 60,
-          "prerequisites": [],
+          "prerequisites": ["python-ham-file-va-class"],
+          "group": "Python cho dữ liệu",
           "tags": ["python", "type-hint"],
           "concepts": ["type hint", "dataclass", "generator", "list comprehension", "module"]
         },
         {
-          "id": "0.2",
+          "id": "0.10",
           "slug": "numpy-va-vectorization",
           "title": "NumPy và tính toán vector hóa (Vectorization)",
           "description": "Làm việc với ndarray, shape, broadcasting và thay vòng lặp Python bằng phép toán trên cả mảng.",
           "estimatedMinutes": 70,
           "prerequisites": ["python-cho-ml"],
+          "group": "Python cho dữ liệu",
           "tags": ["numpy", "python"],
           "concepts": ["ndarray", "shape", "broadcasting", "vectorization", "axis", "dtype"]
         },
         {
-          "id": "0.3",
+          "id": "0.11",
           "slug": "du-lieu-voi-pandas",
           "title": "Xử lý và khám phá dữ liệu (pandas & EDA)",
           "description": "Đọc, làm sạch, gộp và vẽ dữ liệu để hiểu tập dữ liệu trước khi huấn luyện bất cứ thứ gì.",
           "estimatedMinutes": 70,
           "prerequisites": ["numpy-va-vectorization"],
+          "group": "Python cho dữ liệu",
           "tags": ["pandas", "eda", "du-lieu"],
           "concepts": ["DataFrame", "groupby", "missing values", "outlier", "exploratory data analysis", "matplotlib"]
         },
         {
-          "id": "0.4",
+          "id": "0.12",
           "slug": "he-sinh-thai-mle",
           "title": "Hệ sinh thái MLE và dự án tái lập được (Reproducible Project)",
           "description": "Vòng đời một dự án ML, công việc của ML Engineer, Git, môi trường ảo, seed và cấu trúc thư mục.",
           "estimatedMinutes": 55,
-          "prerequisites": ["python-cho-ml"],
+          "prerequisites": ["numpy-va-vectorization", "du-lieu-voi-pandas"],
+          "group": "Python cho dữ liệu",
           "tags": ["git", "mlops", "tooling"],
           "concepts": ["ML lifecycle", "virtual environment", "random seed", "reproducibility", "Git"]
         }
@@ -51,70 +151,187 @@
     {
       "id": 1,
       "title": "Toán học cốt lõi cho ML từ con số 0",
-      "description": "Học đúng phần đại số tuyến tính, giải tích, xác suất và tối ưu mà các mô hình phía sau cần tới.",
+      "description": "Học đủ phần đại số tuyến tính, giải tích, tối ưu, xác suất và thống kê mà các mô hình phía sau cần tới, bắt đầu từ toán phổ thông.",
       "lessons": [
         {
           "id": "1.1",
+          "slug": "toan-pho-thong-cho-ml",
+          "title": "Ôn toán phổ thông cần cho ML (Math Warm-up)",
+          "description": "Đọc ký hiệu toán không sợ: hàm số, lũy thừa, logarit, ký hiệu tổng, phương trình và đồ thị, ôn lại từ mức lớp 9.",
+          "estimatedMinutes": 60,
+          "prerequisites": ["python-bien-va-kieu-du-lieu"],
+          "group": "Khởi động",
+          "kind": "intro",
+          "tags": ["toan", "nhap-mon"],
+          "concepts": ["function", "exponent", "logarithm", "summation", "graph", "inequality"]
+        },
+        {
+          "id": "1.2",
           "slug": "vector-va-ma-tran",
           "title": "Vector, ma trận và tích vô hướng (Vectors & Matrices)",
           "description": "Biểu diễn dữ liệu bằng vector, đo độ giống nhau bằng tích vô hướng và đọc phép nhân ma trận theo shape.",
           "estimatedMinutes": 65,
-          "prerequisites": ["numpy-va-vectorization"],
+          "prerequisites": ["toan-pho-thong-cho-ml", "numpy-va-vectorization"],
+          "group": "Đại số tuyến tính",
           "tags": ["dai-so-tuyen-tinh", "toan"],
           "concepts": ["dot product", "norm", "cosine similarity", "matrix multiplication", "transpose"]
         },
         {
-          "id": "1.2",
+          "id": "1.3",
+          "slug": "he-phuong-trinh-va-hang",
+          "title": "Hệ phương trình, nghịch đảo và hạng (Linear Systems & Rank)",
+          "description": "Giải hệ bằng khử Gauss, biết khi nào hệ có một nghiệm, vô số nghiệm hay vô nghiệm, và hiểu độc lập tuyến tính, cơ sở, hạng.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["vector-va-ma-tran"],
+          "group": "Đại số tuyến tính",
+          "tags": ["dai-so-tuyen-tinh", "toan"],
+          "concepts": ["Gaussian elimination", "inverse matrix", "linear independence", "span", "basis", "rank", "null space"]
+        },
+        {
+          "id": "1.4",
+          "slug": "truc-giao-va-hinh-chieu",
+          "title": "Trực giao và hình chiếu (Orthogonality & Projections)",
+          "description": "Chiếu một vector lên một mặt phẳng, dựng cơ sở vuông góc và thấy hồi quy tuyến tính thật ra là một phép chiếu.",
+          "estimatedMinutes": 65,
+          "prerequisites": ["he-phuong-trinh-va-hang"],
+          "group": "Đại số tuyến tính",
+          "tags": ["dai-so-tuyen-tinh", "toan"],
+          "concepts": ["orthogonality", "projection", "orthonormal basis", "Gram-Schmidt", "QR", "least squares"]
+        },
+        {
+          "id": "1.5",
           "slug": "bien-doi-tuyen-tinh-va-eigenvector",
           "title": "Biến đổi tuyến tính, định thức và eigenvector (Linear Transformations)",
           "description": "Nhìn ma trận như một phép biến đổi không gian, rồi tìm những hướng không đổi phương khi biến đổi.",
           "estimatedMinutes": 75,
-          "prerequisites": ["vector-va-ma-tran"],
+          "prerequisites": ["he-phuong-trinh-va-hang", "truc-giao-va-hinh-chieu"],
           "visualizerId": "linear-transform",
+          "group": "Đại số tuyến tính",
           "tags": ["dai-so-tuyen-tinh", "toan"],
           "concepts": ["determinant", "eigenvalue", "eigenvector", "basis", "rank", "SVD"]
         },
         {
-          "id": "1.3",
+          "id": "1.6",
+          "slug": "ma-tran-doi-xung-va-svd",
+          "title": "Ma trận đối xứng, dạng toàn phương và SVD (Symmetric Matrices & SVD)",
+          "description": "Vì sao ma trận hiệp phương sai và Hessian luôn đẹp, ma trận xác định dương nghĩa là gì, và SVD nén ảnh ra sao.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["bien-doi-tuyen-tinh-va-eigenvector", "truc-giao-va-hinh-chieu"],
+          "group": "Đại số tuyến tính",
+          "tags": ["dai-so-tuyen-tinh", "toan"],
+          "concepts": ["symmetric matrix", "spectral theorem", "quadratic form", "positive definite", "SVD", "low-rank approximation"]
+        },
+        {
+          "id": "1.7",
+          "slug": "gioi-han-dao-ham-tich-phan",
+          "title": "Giới hạn, đạo hàm và tích phân một biến (Single-variable Calculus)",
+          "description": "Học lại giải tích từ đầu: giới hạn, ý nghĩa đạo hàm, bảng đạo hàm, tìm cực trị, tích phân là diện tích và là tổng.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["toan-pho-thong-cho-ml"],
+          "group": "Giải tích và tối ưu",
+          "tags": ["giai-tich", "toan"],
+          "concepts": ["limit", "derivative", "continuity", "extremum", "integral", "fundamental theorem of calculus", "Taylor"]
+        },
+        {
+          "id": "1.8",
           "slug": "dao-ham-gradient-chain-rule",
           "title": "Đạo hàm, gradient và chain rule (Calculus for ML)",
           "description": "Từ độ dốc của một đường cong tới gradient nhiều biến, Jacobian và quy tắc đạo hàm hàm hợp.",
           "estimatedMinutes": 75,
-          "prerequisites": ["vector-va-ma-tran"],
+          "prerequisites": ["gioi-han-dao-ham-tich-phan", "vector-va-ma-tran"],
+          "group": "Giải tích và tối ưu",
           "tags": ["giai-tich", "toan"],
           "concepts": ["derivative", "partial derivative", "gradient", "Jacobian", "chain rule"]
         },
         {
-          "id": "1.4",
-          "slug": "xac-suat-va-bayes",
-          "title": "Xác suất và định lý Bayes (Probability & Bayes)",
-          "description": "Biến ngẫu nhiên, kỳ vọng, phương sai, xác suất có điều kiện và cách cập nhật niềm tin khi có dữ liệu.",
+          "id": "1.9",
+          "slug": "ham-loi-va-lagrange",
+          "title": "Hàm lồi, Hessian và tối ưu có ràng buộc (Convexity & Lagrange)",
+          "description": "Khi nào đáy tìm được chắc chắn là đáy thấp nhất, đạo hàm bậc hai nói gì về độ cong, và cách tối ưu khi phải giữ một điều kiện.",
           "estimatedMinutes": 75,
-          "prerequisites": ["numpy-va-vectorization"],
-          "tags": ["xac-suat", "toan"],
-          "concepts": ["random variable", "expectation", "variance", "conditional probability", "Bayes theorem", "Gaussian"]
+          "prerequisites": ["dao-ham-gradient-chain-rule", "ma-tran-doi-xung-va-svd"],
+          "group": "Giải tích và tối ưu",
+          "tags": ["toi-uu", "toan"],
+          "concepts": ["convexity", "Hessian", "Taylor expansion", "Newton method", "constraint", "Lagrange multiplier", "KKT"]
         },
         {
-          "id": "1.5",
-          "slug": "uoc-luong-mle-va-map",
-          "title": "Ước lượng tham số bằng MLE và MAP (Parameter Estimation)",
-          "description": "Chọn tham số giải thích dữ liệu tốt nhất, và thêm prior khi dữ liệu còn ít.",
-          "estimatedMinutes": 70,
-          "prerequisites": ["xac-suat-va-bayes", "dao-ham-gradient-chain-rule"],
-          "visualizerId": "probability-mle-map",
-          "tags": ["xac-suat", "thong-ke", "toan"],
-          "concepts": ["likelihood", "log-likelihood", "maximum likelihood", "prior", "posterior", "maximum a posteriori"]
-        },
-        {
-          "id": "1.6",
+          "id": "1.10",
           "slug": "toi-uu-voi-gradient-descent",
           "title": "Tối ưu với Gradient Descent và Adam (Optimization)",
           "description": "So sánh SGD, Momentum, RMSProp và Adam trên các bề mặt loss, và chọn learning rate có cơ sở.",
           "estimatedMinutes": 80,
-          "prerequisites": ["dao-ham-gradient-chain-rule"],
+          "prerequisites": ["ham-loi-va-lagrange"],
           "visualizerId": "optimizer-arena",
+          "group": "Giải tích và tối ưu",
           "tags": ["toi-uu", "toan"],
           "concepts": ["gradient descent", "learning rate", "momentum", "RMSProp", "Adam", "saddle point", "convexity"]
+        },
+        {
+          "id": "1.11",
+          "slug": "dem-va-xac-suat-co-ban",
+          "title": "Đếm và xác suất cơ bản (Counting & Probability)",
+          "description": "Không gian mẫu, quy tắc cộng và nhân, hoán vị, tổ hợp, biến cố độc lập, và cách kiểm tra mọi đáp án bằng mô phỏng.",
+          "estimatedMinutes": 65,
+          "prerequisites": ["toan-pho-thong-cho-ml"],
+          "group": "Xác suất và thống kê",
+          "tags": ["xac-suat", "toan"],
+          "concepts": ["sample space", "event", "permutation", "combination", "independence", "simulation"]
+        },
+        {
+          "id": "1.12",
+          "slug": "xac-suat-va-bayes",
+          "title": "Xác suất và định lý Bayes (Probability & Bayes)",
+          "description": "Biến ngẫu nhiên, kỳ vọng, phương sai, xác suất có điều kiện và cách cập nhật niềm tin khi có dữ liệu.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["dem-va-xac-suat-co-ban", "numpy-va-vectorization"],
+          "group": "Xác suất và thống kê",
+          "tags": ["xac-suat", "toan"],
+          "concepts": ["random variable", "expectation", "variance", "conditional probability", "Bayes theorem", "Gaussian"]
+        },
+        {
+          "id": "1.13",
+          "slug": "phan-phoi-xac-suat",
+          "title": "Các phân phối xác suất hay gặp (Common Distributions)",
+          "description": "Bernoulli, nhị thức, Poisson, đều, mũ, chuẩn: mỗi phân phối sinh ra từ tình huống nào, và vì sao phân phối chuẩn có mặt khắp nơi.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["xac-suat-va-bayes", "gioi-han-dao-ham-tich-phan"],
+          "group": "Xác suất và thống kê",
+          "tags": ["xac-suat", "toan"],
+          "concepts": ["Bernoulli", "binomial", "Poisson", "exponential", "Gaussian", "central limit theorem", "multivariate Gaussian", "covariance"]
+        },
+        {
+          "id": "1.14",
+          "slug": "uoc-luong-mle-va-map",
+          "title": "Ước lượng tham số bằng MLE và MAP (Parameter Estimation)",
+          "description": "Chọn tham số giải thích dữ liệu tốt nhất, và thêm prior khi dữ liệu còn ít.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["phan-phoi-xac-suat", "dao-ham-gradient-chain-rule"],
+          "visualizerId": "probability-mle-map",
+          "group": "Xác suất và thống kê",
+          "tags": ["xac-suat", "thong-ke", "toan"],
+          "concepts": ["likelihood", "log-likelihood", "maximum likelihood", "prior", "posterior", "maximum a posteriori"]
+        },
+        {
+          "id": "1.15",
+          "slug": "thong-ke-suy-luan",
+          "title": "Thống kê suy luận: từ mẫu ra kết luận (Statistical Inference)",
+          "description": "Sai số chuẩn, khoảng tin cậy, bootstrap, kiểm định giả thuyết và p-value, đủ để đọc một kết quả A/B test mà không bị lừa.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["uoc-luong-mle-va-map", "phan-phoi-xac-suat"],
+          "group": "Xác suất và thống kê",
+          "tags": ["thong-ke", "toan"],
+          "concepts": ["standard error", "confidence interval", "bootstrap", "hypothesis test", "p-value", "statistical power", "multiple testing"]
+        },
+        {
+          "id": "1.16",
+          "slug": "ly-thuyet-thong-tin",
+          "title": "Lý thuyết thông tin: entropy và KL (Information Theory)",
+          "description": "Đo sự bất ngờ bằng bit, hiểu vì sao cross-entropy là loss mặc định của phân loại, và KL, perplexity, mutual information nghĩa là gì.",
+          "estimatedMinutes": 60,
+          "prerequisites": ["xac-suat-va-bayes", "toan-pho-thong-cho-ml"],
+          "group": "Xác suất và thống kê",
+          "tags": ["xac-suat", "toan"],
+          "concepts": ["self-information", "entropy", "cross-entropy", "KL divergence", "perplexity", "mutual information"]
         }
       ]
     },
@@ -129,7 +346,8 @@
           "title": "Hồi quy tuyến tính (Linear Regression)",
           "description": "Mô hình đầu tiên trọn vẹn: hàm dự đoán, MSE, nghiệm normal equation và nghiệm bằng gradient descent.",
           "estimatedMinutes": 75,
-          "prerequisites": ["toi-uu-voi-gradient-descent", "uoc-luong-mle-va-map"],
+          "prerequisites": ["toi-uu-voi-gradient-descent", "truc-giao-va-hinh-chieu", "uoc-luong-mle-va-map"],
+          "group": "Hai mô hình nền tảng",
           "tags": ["hoi-quy", "supervised"],
           "concepts": ["mean squared error", "normal equation", "residual", "feature scaling"]
         },
@@ -139,7 +357,8 @@
           "title": "Hồi quy logistic, softmax và cross-entropy (Logistic Regression)",
           "description": "Chuyển điểm số thành xác suất, suy ra cross-entropy từ likelihood và tính toán ổn định số học.",
           "estimatedMinutes": 80,
-          "prerequisites": ["hoi-quy-tuyen-tinh"],
+          "prerequisites": ["hoi-quy-tuyen-tinh", "ly-thuyet-thong-tin"],
+          "group": "Hai mô hình nền tảng",
           "tags": ["phan-lop", "supervised"],
           "concepts": ["sigmoid", "softmax", "cross-entropy", "log-sum-exp", "decision boundary"]
         },
@@ -151,28 +370,65 @@
           "estimatedMinutes": 85,
           "prerequisites": ["hoi-quy-logistic-va-cross-entropy"],
           "visualizerId": "decision-boundary",
+          "group": "Dữ liệu và cách đánh giá",
           "tags": ["danh-gia", "regularization"],
           "concepts": ["bias-variance tradeoff", "regularization", "cross-validation", "data leakage", "precision", "recall", "ROC-AUC"]
         },
         {
           "id": "2.4",
+          "slug": "dac-trung-va-du-lieu-bang",
+          "title": "Đặc trưng và dữ liệu bảng (Feature Engineering)",
+          "description": "Biến ngày tháng, địa chỉ, nhóm hàng và ô trống thành những con số mô hình học được, mà không để lộ đáp án vào dữ liệu huấn luyện.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "du-lieu-voi-pandas"],
+          "group": "Dữ liệu và cách đánh giá",
+          "tags": ["du-lieu", "feature-engineering"],
+          "concepts": ["feature engineering", "one-hot encoding", "target encoding", "scaling", "missing values", "data leakage", "ColumnTransformer", "imbalanced data"]
+        },
+        {
+          "id": "2.5",
+          "slug": "knn-naive-bayes-svm",
+          "title": "KNN, Naive Bayes và SVM (Three Classic Classifiers)",
+          "description": "Ba cách phân loại dựa trên ba ý tưởng khác hẳn nhau: hỏi hàng xóm, đếm xác suất, và tìm lằn ranh rộng nhất.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "ham-loi-va-lagrange"],
+          "group": "Các họ mô hình khác",
+          "tags": ["phan-loai", "code-from-scratch"],
+          "concepts": ["k-nearest neighbors", "curse of dimensionality", "Naive Bayes", "support vector machine", "margin", "kernel trick"]
+        },
+        {
+          "id": "2.6",
           "slug": "cay-quyet-dinh-va-ensemble",
           "title": "Cây quyết định, Random Forest và Gradient Boosting (Tree Ensembles)",
           "description": "Tự xây một cây quyết định rồi ghép nhiều cây thành những mô hình rất mạnh trên dữ liệu bảng.",
           "estimatedMinutes": 80,
           "prerequisites": ["overfitting-va-danh-gia-mo-hinh"],
+          "group": "Các họ mô hình khác",
           "tags": ["cay-quyet-dinh", "ensemble", "supervised"],
           "concepts": ["Gini impurity", "entropy", "information gain", "bagging", "random forest", "gradient boosting", "XGBoost"]
         },
         {
-          "id": "2.5",
+          "id": "2.7",
           "slug": "kmeans-va-pca",
           "title": "Phân cụm K-Means và giảm chiều PCA (Unsupervised Learning)",
           "description": "Tìm cấu trúc trong dữ liệu không nhãn: gom nhóm bằng K-Means, nén số chiều bằng PCA.",
           "estimatedMinutes": 75,
           "prerequisites": ["bien-doi-tuyen-tinh-va-eigenvector", "overfitting-va-danh-gia-mo-hinh"],
+          "group": "Các họ mô hình khác",
           "tags": ["unsupervised", "giam-chieu"],
           "concepts": ["K-Means", "clustering", "PCA", "explained variance", "covariance matrix", "silhouette score"]
+        },
+        {
+          "id": "2.8",
+          "slug": "du-an-du-lieu-bang",
+          "title": "Dự án: dự đoán giá thuê nhà từ A tới Z (Tabular Project)",
+          "description": "Đi trọn một dự án nhỏ: đặt câu hỏi, khám phá, mô hình nền, cải tiến, đọc lỗi, và viết kết luận cho người không làm kỹ thuật.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["dac-trung-va-du-lieu-bang", "cay-quyet-dinh-va-ensemble"],
+          "group": "Dự án",
+          "kind": "project",
+          "tags": ["du-an", "du-lieu"],
+          "concepts": ["baseline", "pipeline", "cross-validation", "error analysis", "model card"]
         }
       ]
     },
@@ -327,6 +583,17 @@
           "prerequisites": ["serving-va-toi-uu-inference"],
           "tags": ["mlops", "monitoring"],
           "concepts": ["data drift", "concept drift", "canary release", "shadow deployment", "SLO", "retraining", "rollback"]
+        },
+        {
+          "id": "5.5",
+          "slug": "du-an-tong-ket",
+          "title": "Dự án tổng kết: từ dữ liệu tới dịch vụ chạy thật (Capstone)",
+          "description": "Đề bài, dữ liệu, khung code, tiêu chí chấm và kế hoạch bốn tuần để làm ra một sản phẩm ML hoàn chỉnh cho portfolio.",
+          "estimatedMinutes": 240,
+          "prerequisites": ["thiet-ke-he-thong-ml", "pipeline-va-experiment-tracking", "serving-va-toi-uu-inference", "giam-sat-va-drift"],
+          "kind": "project",
+          "tags": ["du-an", "mlops"],
+          "concepts": ["capstone", "FastAPI", "Docker", "CI", "monitoring", "portfolio"]
         }
       ]
     }

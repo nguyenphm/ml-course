@@ -328,7 +328,7 @@ Từ $k = 3$ trở đi, sai số gần như không giảm nữa: dữ liệu v�
 
 ### Kiểm tra khả nghịch bằng định thức
 
-`if np.linalg.det(A) == 0` là phép kiểm tra sai theo cả hai chiều. Định thức phụ thuộc đơn vị đo và số chiều, nên có thể cực nhỏ dù ma trận hoàn toàn ổn, và sai số làm tròn khiến nó hiếm khi bằng đúng 0. Thứ cần xem là **condition number** (số điều kiện) $\kappa = \sigma_{\max} / \sigma_{\min}$: cho biết sai số đầu vào có thể bị khuếch đại tối đa bao nhiêu lần.
+`if np.linalg.det(A) == 0` là phép kiểm tra sai theo cả hai chiều. Định thức phụ thuộc đơn vị đo và số chiều, nên có thể cực nhỏ dù ma trận hoàn toàn ổn, và sai số làm tròn khiến nó hiếm khi bằng đúng 0. Thứ cần xem là **condition number** (số điều kiện) $\kappa = \sigma_{\mathrm{max}} / \sigma_{\mathrm{min}}$: cho biết sai số đầu vào có thể bị khuếch đại tối đa bao nhiêu lần.
 
 ```python title="Định thức đánh lừa, condition number thì không"
 import numpy as np

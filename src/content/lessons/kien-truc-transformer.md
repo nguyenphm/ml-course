@@ -441,7 +441,7 @@ Tên lớp là "encoder", nhưng thêm causal mask vào thì nó chính là kh�
 
 Bài toán: đọc `27+58=`, viết ra tổng. Mỗi ký tự là một token, từ điển có đúng 12 token. Đáp án viết **ngược** từ hàng đơn vị (`580` nghĩa là 085), để mô hình cộng có nhớ từ phải sang trái như bạn làm trên giấy.
 
-Có 10.000 cặp số. Mô hình học 8.000 cặp, rồi thi trên 2.000 cặp chưa từng thấy. Ta cũng thử tháo bớt từng linh kiện xem nó quan trọng tới đâu:
+Có 10.000 cặp số. Mô hình học 8.000 cặp, rồi thi trên 2.000 cặp chưa từng thấy. Ta cũng thử tháo bớt từng linh kiện xem nó quan trọng tới đâu. Tổng cộng ba lần huấn luyện, mất vài phút nếu chạy bằng CPU:
 
 ```python no-run title="Mini GPT: huấn luyện, sinh chuỗi và bỏ bớt thành phần"
 import torch

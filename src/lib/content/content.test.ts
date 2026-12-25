@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { fromIpynb, toIpynb } from '../ipynb.ts'
+import { exampleFrom } from './examples.ts'
 import { parseExercise, referenceCode } from './exercise.ts'
 import { parseFormulaTopic } from './formulas.ts'
+import { lessonToCells } from './lessonNotebook.ts'
 import { hasFlag, parseFrontMatter, splitBlocks, toMarkdown } from './markdown.ts'
 import { parseAnswer, parseProblemSet } from './problemSet.ts'
+import { parseQuiz, questionsOf } from './quiz.ts'
 import { minutesOf, parseVideo } from './video.ts'
 
 test('front matter và khối lồng nhau', () => {
@@ -63,4 +67,59 @@ test('sổ tay công thức và video', () => {
   const video = parseVideo('{"title":"a","searchQuery":"b","youtubeId":"fNk_zzaMoSs","length":"9:52"}')
   assert.equal(minutesOf(video), 10)
   assert.throws(() => parseVideo('{"title":"a","searchQuery":"b","youtubeId":"ngan"}'))
+})
+
+test('quiz: khóa của từng câu, báo lỗi khi viết sai', () => {
+  const options = [{ text: 'a', explanation: 'vì', correct: true }, { text: 'b', explanation: 'vì' }]
+  const quiz = (questions: unknown) => `\`\`\`quiz id="kiem-tra"\n${JSON.stringify(questions)}\n\`\`\``
+  assert.deepEqual([...questionsOf(`Chữ\n${quiz([{ id: 'mot', prompt: '?', options }, { id: 'hai', prompt: '?', options }])}`).keys()], ['kiem-tra/mot', 'kiem-tra/hai'])
+  assert.throws(() => parseQuiz('[]'), /mảng câu hỏi/)
+  assert.throws(() => parseQuiz(JSON.stringify([{ id: 'x', prompt: '?', options: [options[1], options[1]] }])), /đúng 1 lựa chọn/)
+  assert.throws(() => questionsOf(quiz([{ id: 'x', prompt: '?', options }, { id: 'x', prompt: '?', options }])), /bị trùng/)
+})
+
+test('ví dụ lấy từ bộ test: bỏ lời gọi dùng tên riêng của test và lời gọi đã có trong đề', () => {
+  const starter = 'def tong(day):\n    ...'
+  const tests = [
+    'dai = list(range(100))',
+    'case(tong, dai, expected=4950)',
+    'case(tong, [1, 2], expected=3)',
+    'case(tong, ["a, b", (1, 2)], raises=TypeError)',
+    'case(tong, [5], expected=5, hidden=True)',
+    'case(tong, [9], check=lambda x: x > 0)',
+  ].join('\n')
+  assert.equal(exampleFrom(starter, tests, 'Đề có sẵn tong([1, 2]).'), 'tong(["a, b", (1, 2)])\n# → ném TypeError\n\ntong([5])\n# → 5')
+  assert.equal(exampleFrom(starter, 'case(khac, 1, expected=2)', ''), '')
+})
+
+test('bài học thành notebook: khối chạy được là ô code, phần chỉ có trên web thì bỏ hoặc trỏ về web', () => {
+  const lesson = [
+    'Xem [bài trước](/lesson/a?muc=b) và ![hình](/images/h.png).',
+    '```python title="Tổng"', 'print(1 + 1)', '```', '```output', '2', '```',
+    '```python title="Trích dự án" file="capstone/app.py"', 'chay()', '```',
+    '```python no-run', 'khong_chay()', '```',
+    '```bash', 'ls', '```',
+    '```quiz id="q"', '[]', '```',
+    '````solution title="Lời giải bài tập"', '```python', 'an()', '```', '````',
+  ].join('\n')
+  const cells = lessonToCells('Bài thử', 'bai-thu', lesson)
+  assert.deepEqual(cells.filter(({ type }) => type === 'code'), [{ type: 'code', source: '# Tổng\nprint(1 + 1)', outputs: [{ type: 'text', text: '2\n' }] }])
+  const text = cells.filter(({ type }) => type === 'markdown').map(({ source }) => source).join('\n')
+  assert.match(text, /\(https:\/\/[^)]+#\/lesson\/a\?muc=b\).*\(https:\/\/[^)]+images\/h\.png\)/)
+  assert.ok(text.includes('```bash\nls\n```') && text.includes('chay()') && text.includes('khong_chay()'))
+  assert.ok(text.includes('*Lời giải bài tập: xem trong') && !text.includes('an()\n'))
+})
+
+test('.ipynb: thêm ô tải dữ liệu và thư viện, đọc lại được', () => {
+  const code = 'import mlflow\nimport pandas as pd\nbang = pd.read_csv("data/nha.csv")'
+  const file = toIpynb([
+    { type: 'markdown', source: '# Bài', outputs: [] },
+    { type: 'code', source: code, outputs: [{ type: 'text', text: 'a\nb\n' }] },
+  ])
+  const [intro, setup, lesson, ...rest] = fromIpynb(JSON.stringify(file))
+  assert.deepEqual([intro!.source, lesson!.source, lesson!.outputs, rest], ['# Bài', code, [{ type: 'text', text: 'a\nb\n' }], []])
+  assert.match(setup!.source, /%pip install -q mlflow\n[\s\S]*\["data\/nha\.csv"\]/)
+  assert.equal(fromIpynb(JSON.stringify(toIpynb([{ type: 'code', source: 'x = 1', outputs: [] }]))).length, 1)
+  assert.throws(() => fromIpynb('không phải JSON'), /không phải JSON/)
+  assert.throws(() => fromIpynb('{}'), /danh sách ô/)
 })

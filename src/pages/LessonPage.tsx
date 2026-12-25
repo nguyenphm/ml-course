@@ -8,7 +8,7 @@ import { DoneMark, LevelTag } from '../components/Tag'
 import { TableOfContents } from '../components/layout/TableOfContents'
 import { LessonMarkdown } from '../components/lesson/LessonMarkdown'
 import { LessonNotes } from '../components/lesson/LessonNotes'
-import { useContent } from '../hooks/useContent'
+import { useLesson } from '../hooks/useContent'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useSections, type TocItem } from '../hooks/useSections'
 import { exercisesOf, problemSetsOf } from '../lib/catalog'
@@ -119,10 +119,8 @@ function LessonView({ entry }: { entry: LessonEntry }) {
   )
 }
 
-const parseLesson = (_id: string, text: string) => text
-
 function LessonContent({ slug, onRendered }: { slug: string; onRendered: () => void }) {
-  const markdown = useContent('lessons', slug, parseLesson)
+  const markdown = useLesson(slug)
   useEffect(onRendered, [onRendered])
   return (
     <>

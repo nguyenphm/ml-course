@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseExercise, referenceCode } from '../../src/lib/content/exercise.ts'
 import { parseProblemSet } from '../../src/lib/content/problemSet.ts'
+import { questionsOf } from '../../src/lib/content/quiz.ts'
 import { slugify } from '../../src/lib/text.ts'
 import { buildIndex, readContent } from '../content-index.ts'
 import { newPage, open, PYODIDE_HOST, setCode, settle, VIEWPORTS, withSite } from './browser.mjs'
@@ -26,7 +27,7 @@ const visualizerIds = [...readFileSync(new URL('../../src/components/visualizers
 // Mở mọi trang.
 
 const ROUTES = [
-  ...['/', '/practice', '/practice?loai=toan', '/notebook', '/videos', '/videos?loai=khoa-hoc', '/playground', '/glossary', '/resources'].map((path) => ({ path })),
+  ...['/', '/practice', '/practice?loai=toan', '/practice?loai=on-lai', '/notebook', '/videos', '/videos?loai=khoa-hoc', '/playground', '/glossary', '/resources'].map((path) => ({ path })),
   ...visualizerIds.map((id) => ({ path: `/playground?id=${id}` })),
   ...lessons.map((lesson) => ({ path: `/lesson/${lesson.slug}`, check: (page, stats) => checkLesson(page, lesson, stats) })),
   ...index.exercises.map(({ id }) => ({ path: `/practice/${id}`, check: checkExercise })),
@@ -336,6 +337,20 @@ const FEATURES = {
     await page.reload()
     await settle(page)
     await card.getByRole('button', { name: 'Bỏ đánh dấu đã làm' }).waitFor()
+  },
+  'câu quiz trả lời sai được giữ lại để ôn, trả lời đúng thì bỏ ra': async (page, url) => {
+    const [{ slug }] = lessons
+    const [[, question]] = questionsOf(contentOf('lessons', slug))
+    const correct = question.options.findIndex((option) => option.correct)
+    const count = page.getByRole('button', { name: /^Câu cần ôn lại/ })
+    await open(page, url, `/lesson/${slug}`)
+    await page.getByRole('region', { name: 'Câu hỏi kiểm tra' }).locator('ol > li').first().getByRole('button').nth(correct === 0 ? 1 : 0).click()
+    await open(page, url, '/')
+    await page.getByRole('link', { name: 'Ôn lại 1 câu từng làm sai' }).click()
+    await count.filter({ hasText: '(1)' }).waitFor()
+    await page.getByRole('main').locator('section li').first().getByRole('button').nth(correct).click()
+    await count.filter({ hasText: '(0)' }).waitFor()
+    await page.getByLabel('Đáp án đúng').waitFor()
   },
   'tra thuật ngữ bằng tiếng Việt không dấu': async (page, url) => {
     await open(page, url, '/glossary')

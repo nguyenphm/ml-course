@@ -487,6 +487,44 @@
   }
 }
 
+/*
+  Khung cuộn ngang mờ dần ở mép còn nội dung, để thấy là vuốt sang được. Trình duyệt chưa có scroll-timeline thì hiện
+  như thường. Lúc có viền focus thì bỏ lớp mờ, vì nó che mất viền.
+*/
+@property --fade-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fade-edges {
+  0% {
+    --fade-left: 0px;
+    --fade-right: 2.5rem;
+  }
+  15% {
+    --fade-left: 2.5rem;
+  }
+  85% {
+    --fade-right: 2.5rem;
+  }
+  100% {
+    --fade-left: 2.5rem;
+    --fade-right: 0px;
+  }
+}
+@supports (animation-timeline: scroll(self inline)) {
+  .scrollable:not(:focus-visible) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+    animation: fade-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

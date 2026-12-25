@@ -27,6 +27,7 @@ import { attribute, hasFlag } from '../src/lib/content/markdown.ts'
 import { parseExercise, referenceCode } from '../src/lib/content/exercise.ts'
 import { parseFormulaTopic } from '../src/lib/content/formulas.ts'
 import { parseProblemSet } from '../src/lib/content/problemSet.ts'
+import { parseQuiz } from '../src/lib/content/quiz.ts'
 import { parseVideo } from '../src/lib/content/video.ts'
 import { gradeCells } from '../src/lib/math/answer.ts'
 import { slugify } from '../src/lib/text.ts'
@@ -243,13 +244,12 @@ async function runSnippet({ code, prelude, meta, expected, noRun }, fail, onOutp
 // Bài học.
 
 function checkQuiz(source, fail, onMarkdown) {
-  const questions = attempt('quiz', () => JSON.parse(source))
+  const questions = attempt('quiz', () => parseQuiz(source))
   if (!questions) return
   total.questions += questions.length
   if (questions.length < 3) fail('quiz có ít hơn 3 câu')
   for (const { id, prompt, options } of questions) {
-    if (options.filter((option) => option.correct === true).length !== 1) fail(`câu "${id}" cần đúng 1 đáp án đúng`)
-    if (options.some((option) => !option.explanation)) fail(`câu "${id}" thiếu giải thích`)
+    if (options.some((option) => option.explanation === '')) fail(`câu "${id}" thiếu giải thích`)
     for (const text of [prompt, ...options.flatMap((option) => [option.text, option.explanation])]) onMarkdown(text)
   }
 }

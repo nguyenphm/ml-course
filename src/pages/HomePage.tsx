@@ -28,6 +28,7 @@ export function HomePage() {
   const progress = useProgress()
   const next = nextLesson(progress)
   const started = countCompleted(progress) > 0
+  const missed = Object.keys(progress.missed).length
 
   return (
     <div className="mx-auto max-w-[68rem] px-4 pt-8 pb-24 sm:px-8 sm:pt-12">
@@ -39,13 +40,20 @@ export function HomePage() {
           {lessonEntries.length} bài học trong {modules.length} module, khoảng {Math.round(totalMinutes / 60)} giờ. Bắt đầu ở nơi loss
           còn cao, mỗi bài là một bước xuống gần đích hơn.
         </p>
-        {next ? (
-          <Link to={`/lesson/${next.lesson.slug}`} className="btn btn-primary min-h-12 px-5 text-base">
-            {started ? `Học tiếp bài ${next.lesson.id}` : 'Bắt đầu bài đầu tiên'}
-          </Link>
-        ) : (
-          <p className="text-base font-medium">Bạn đã học xong cả {lessonEntries.length} bài.</p>
-        )}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          {next ? (
+            <Link to={`/lesson/${next.lesson.slug}`} className="btn btn-primary min-h-12 px-5 text-base">
+              {started ? `Học tiếp bài ${next.lesson.id}` : 'Bắt đầu bài đầu tiên'}
+            </Link>
+          ) : (
+            <p className="text-base font-medium">Bạn đã học xong cả {lessonEntries.length} bài.</p>
+          )}
+          {missed > 0 && (
+            <Link to="/practice?loai=on-lai" className="link">
+              Ôn lại {missed} câu từng làm sai
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="mt-6">

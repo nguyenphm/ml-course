@@ -14,6 +14,8 @@ export interface Progress {
   completed: Record<string, string>
   /** Khóa: "<slug>/<quizId>". */
   quizzes: Record<string, QuizRecord>
+  /** "<slug>/<quizId>/<câu hỏi>" -> thời điểm trả lời sai. Trả lời lại đúng thì câu đó được bỏ ra. */
+  missed: Record<string, string>
   /** slug -> ghi chú. */
   notes: Record<string, string>
   /** Id bài tập code -> thời điểm đạt mọi test lần đầu. */
@@ -26,7 +28,7 @@ export interface Progress {
   places: Record<string, string>
 }
 
-const EMPTY: Progress = { completed: {}, quizzes: {}, notes: {}, solved: {}, problems: {}, watched: {}, places: {} }
+const EMPTY: Progress = { completed: {}, quizzes: {}, missed: {}, notes: {}, solved: {}, problems: {}, watched: {}, places: {} }
 
 const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0
 const isDate = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(Date.parse(value))
@@ -45,6 +47,7 @@ function isQuizRecord(value: unknown): value is QuizRecord {
 const FIELDS: { [K in keyof Progress]: (value: unknown) => boolean } = {
   completed: isDate,
   quizzes: isQuizRecord,
+  missed: isDate,
   notes: isText,
   solved: isDate,
   problems: isDate,
@@ -77,13 +80,15 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 }
 
 /** Đặt hoặc bỏ mốc thời gian của một mục. */
-function mark(field: 'completed' | 'solved' | 'problems' | 'watched', key: string, on: boolean) {
+function mark(field: 'completed' | 'missed' | 'solved' | 'problems' | 'watched', key: string, on: boolean) {
   const state = store.get()
-  if (on && state[field][key] !== undefined) return
+  if (on === (state[field][key] !== undefined)) return
   store.set({ ...state, [field]: on ? { ...state[field], [key]: new Date().toISOString() } : without(state[field], key) })
 }
 
 export const setCompleted = (slug: string, done: boolean) => mark('completed', slug, done)
+/** `question` là "<slug>/<quizId>/<câu hỏi>". */
+export const setMissed = (question: string, missed: boolean) => mark('missed', question, missed)
 export const setSolved = (exerciseId: string) => mark('solved', exerciseId, true)
 export const setProblemDone = (key: string, done: boolean) => mark('problems', key, done)
 export const setWatched = (youtubeId: string, watched: boolean) => mark('watched', youtubeId, watched)
@@ -156,6 +161,7 @@ export function mergeProgress(incoming: Progress) {
   store.set({
     completed: earliest(state.completed, incoming.completed),
     quizzes,
+    missed: earliest(state.missed, incoming.missed),
     notes,
     solved: earliest(state.solved, incoming.solved),
     problems: earliest(state.problems, incoming.problems),

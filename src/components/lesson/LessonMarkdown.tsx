@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
+import { parseQuiz } from '../../lib/content/quiz'
 import { parseVideo } from '../../lib/content/video'
 import { SITE_URL } from '../../lib/site'
 import { ScrollArea } from '../ScrollArea'
@@ -13,7 +14,7 @@ import { InteractiveQuiz } from './InteractiveQuiz'
 import { MathBlock } from './MathBlock'
 import { VideoEmbed } from './VideoEmbed'
 import { VisualizerSlot } from './VisualizerSlot'
-import { parseQuiz, remarkLessonBlocks, type LessonBlock } from './lessonBlocks'
+import { remarkLessonBlocks, type LessonBlock } from './lessonBlocks'
 
 interface LessonMarkdownProps {
   slug: string

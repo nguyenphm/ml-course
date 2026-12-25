@@ -5,8 +5,11 @@ interface ScrollAreaProps extends ComponentProps<'div'> {
   label: string
 }
 
-/** Khung cuộn được bằng bàn phím. Chỉ nhận focus khi nội dung thật sự tràn, để không thêm điểm dừng Tab thừa. */
-export function ScrollArea({ label, children, ...props }: ScrollAreaProps) {
+/**
+ * Khung cuộn được bằng bàn phím, mờ dần ở phía còn nội dung. Chỉ nhận focus khi nội dung thật sự tràn, để không thêm
+ * điểm dừng Tab thừa.
+ */
+export function ScrollArea({ label, className = '', children, ...props }: ScrollAreaProps) {
   const box = useRef<HTMLDivElement>(null)
   const [scrollable, setScrollable] = useState(false)
 
@@ -26,7 +29,12 @@ export function ScrollArea({ label, children, ...props }: ScrollAreaProps) {
   }, [children, props.dangerouslySetInnerHTML?.__html])
 
   return (
-    <div ref={box} {...props} {...(scrollable && { tabIndex: 0, role: 'group', 'aria-label': `${label}, cuộn được` })}>
+    <div
+      ref={box}
+      className={`${className} ${scrollable ? 'scrollable' : ''}`}
+      {...props}
+      {...(scrollable && { tabIndex: 0, role: 'group', 'aria-label': `${label}, cuộn được` })}
+    >
       {children}
     </div>
   )

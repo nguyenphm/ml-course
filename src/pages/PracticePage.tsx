@@ -1,5 +1,5 @@
 import { Clock } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { DoneMark, LevelTag } from '../components/Tag'
 import { Choices } from '../components/visualizers/kit/controls'
@@ -18,10 +18,15 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'khó', label: 'Khó' },
 ]
 
+const ReviewList = lazy(() => import('../components/practice/ReviewList').then((module) => ({ default: module.ReviewList })))
+
+type View = 'code' | 'toan' | 'on-lai'
+
 export function PracticePage() {
   useDocumentTitle('Luyện tập')
   const [params, setParams] = useSearchParams()
-  const view = params.get('loai') === 'toan' ? 'toan' : 'code'
+  const kind = params.get('loai')
+  const view: View = kind === 'toan' || kind === 'on-lai' ? kind : 'code'
   const progress = useProgress()
   const solved = exercises.filter(({ id }) => progress.solved[id]).length
   const doneProblems = problemSets.reduce((sum, set) => sum + countDone(progress, set), 0)
@@ -39,12 +44,19 @@ export function PracticePage() {
           options={[
             { id: 'code', label: `Bài tập code (${solved}/${exercises.length})` },
             { id: 'toan', label: `Bài tập toán (${doneProblems}/${problemCount})` },
+            { id: 'on-lai', label: `Câu cần ôn lại (${Object.keys(progress.missed).length})` },
           ]}
           value={view}
-          onChange={(id) => setParams(id === 'toan' ? { loai: 'toan' } : {}, { replace: true })}
+          onChange={(id) => setParams(id === 'code' ? {} : { loai: id }, { replace: true })}
         />
       </div>
-      {view === 'code' ? <CodeTracks progress={progress} /> : <MathSets progress={progress} />}
+      {view === 'code' && <CodeTracks progress={progress} />}
+      {view === 'toan' && <MathSets progress={progress} />}
+      {view === 'on-lai' && (
+        <Suspense>
+          <ReviewList />
+        </Suspense>
+      )}
     </div>
   )
 }

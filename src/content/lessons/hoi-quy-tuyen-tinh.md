@@ -110,6 +110,30 @@ $$
 
 Đọc tử số: với mỗi căn, nó rộng hơn trung bình bao nhiêu, nhân với đắt hơn trung bình bao nhiêu. Rộng hơn mà cũng đắt hơn thì cộng điểm. Mẫu số chỉ để chia về đúng đơn vị.
 
+````solution title="Rút gọn ra (4) như thế nào?"
+Với một đặc trưng, (3) là $\frac{1}{n}\sum_i (y_i - w x_i - b)^2$. Cho đạo hàm theo $b$ bằng 0:
+
+$$
+-\frac{2}{n}\sum_i (y_i - w x_i - b) = 0
+\quad\Rightarrow\quad
+b = \bar{y} - w\,\bar{x}
+$$
+
+Thay $b$ này vào thì phần dư gọn lại thành $(y_i - \bar{y}) - w\,(x_i - \bar{x})$. Giờ cho đạo hàm theo $w$ bằng 0:
+
+$$
+\sum_i x_i \bigl[(y_i - \bar{y}) - w\,(x_i - \bar{x})\bigr] = 0
+$$
+
+Các ngoặc vuông cộng lại bằng 0. Vì vậy thay $x_i$ đứng ngoài bằng $x_i - \bar{x}$ thì tổng không đổi. Tách ra hai vế:
+
+$$
+\sum_i (x_i - \bar{x})(y_i - \bar{y}) = w \sum_i (x_i - \bar{x})^2
+$$
+
+Chia hai vế là được (4).
+````
+
 Áp vào năm căn hộ. Trung bình là $\bar{x} = 60$ và $\bar{y} = 10$:
 
 | $x$ | $y$ | $x - 60$ | $y - 10$ | Tích | $(x-60)^2$ |
@@ -210,6 +234,12 @@ Bên phải là **biểu đồ phần dư**, thứ đầu tiên nên vẽ sau kh
 1. Đổi giá căn 90 m² từ 13,7 thành 23,7. Độ dốc tăng bao nhiêu? So với khi đổi giá căn 60 m² thêm 10 triệu, trường hợp nào kéo lệch đường mạnh hơn? Gợi ý: nhìn cột "Tích" trong bảng.
 2. Đổi diện tích từ m² sang cm² (nhân 10.000). Hệ số nào thay đổi, và dự đoán có thay đổi không?
 3. Xóa hết, chỉ giữ hai căn. $R^2$ bằng bao nhiêu? Con số đó có đáng tin không?
+
+````solution title="Đáp án phần Tự thử"
+1. Căn 90 m² nằm lệch trung bình 30 m², nên thêm 10 triệu làm tử số của (4) tăng $30 \cdot 10 = 300$. Độ dốc tăng $300 / 2250 \approx 0{,}133$, tức là gấp đôi. Căn 60 m² nằm đúng ở trung bình, cột "Tích" của nó luôn bằng 0, nên độ dốc không đổi. Cả đường chỉ được nâng lên 2 triệu. Điểm càng nằm xa về hai đầu thì càng dễ kéo lệch đường.
+2. Độ dốc chia cho 10.000, vì mỗi cm² đáng giá ít hơn mỗi m² đúng chừng đó lần. Hệ số $b$ và mọi dự đoán giữ nguyên.
+3. $R^2 = 1$, vì qua hai điểm luôn vẽ được một đường thẳng đi trúng cả hai. Con số đó không nói gì về căn nhà thứ ba. Điểm số chỉ đáng tin khi đo trên dữ liệu mô hình chưa thấy, chuyện của [bài 2.3](/lesson/overfitting-va-danh-gia-mo-hinh).
+````
 
 ```video
 {

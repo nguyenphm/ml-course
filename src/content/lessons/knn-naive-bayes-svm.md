@@ -58,6 +58,8 @@ $$
 P(c \mid x_1, \dots, x_d) \propto P(c)\, P(x_1, \dots, x_d \mid c)
 $$
 
+Dấu $\propto$ đọc là "tỉ lệ với": hai vế chỉ hơn kém nhau một số nhân, và số đó giống nhau ở mọi lớp. Ta chỉ cần biết lớp nào lớn nhất nên khỏi phải tính nó.
+
 Phần khó là $P(x_1, \dots, x_d \mid c)$: với 1.000 từ, số tổ hợp nhiều hơn số nguyên tử trong vũ trụ. Naive Bayes giả định rằng **khi đã biết lớp**, các đặc trưng độc lập với nhau. Khi đó xác suất chung tách thành tích:
 
 $$
@@ -96,6 +98,8 @@ $$
 y_i(\mathbf{w}^\top\mathbf{x}_i + b) \ge 1 \ \ \forall i \tag{6}
 $$
 
+Chữ "s.t." là viết tắt của *subject to*, nghĩa là "với điều kiện". Dấu $\forall i$ đọc là "với mọi $i$". Cả dòng đọc thành: tìm vạch có lề rộng nhất, với điều kiện mọi điểm nằm đúng phía và không lọt vào lề.
+
 **Thử với hai điểm.** $(0, 0)$ thuộc lớp $-1$ và $(2, 0)$ thuộc lớp $+1$. Trực giác nói vạch phải đứng ở $x_1 = 1$. Công thức cho $\mathbf{w} = (1, 0)$, $b = -1$. Kiểm tra: điểm đầu cho $-1 \cdot (0 - 1) = 1$, điểm sau cho $1 \cdot (2 - 1) = 1$. Lề bằng $2/1 = 2$, đúng bằng khoảng cách giữa hai điểm.
 
 Chỉ những điểm nằm ngay trên mép lề mới quyết định vị trí của vạch. Chúng gọi là **support vector**. Xóa hết các điểm còn lại rồi huấn luyện lại thì vạch vẫn nằm yên.
@@ -114,9 +118,33 @@ $C$ là mức phạt. $C$ lớn: không tha thứ, lề hẹp, dễ overfit. $C$
 
 ### Kernel: tách bằng đường thẳng ở nơi nhiều chiều hơn
 
+Đây là phần khó nhất của bài. Lần đầu đọc, bạn chỉ cần nắm ý của đoạn ngay dưới đây, phần công thức để đọc sau cũng được.
+
 Trên một trục số, các điểm lớp A nằm ở giữa, lớp B ở hai bên. Không điểm cắt nào tách nổi. Nhưng nếu thêm chiều thứ hai là $x^2$, các điểm nằm lên một parabol và một đường ngang tách được ngay.
 
-Tạo thêm chiều bằng tay thì tốn. May là khi giải (6) bằng [nhân tử Lagrange](/lesson/ham-loi-va-lagrange), nghiệm có dạng $\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$, với $\alpha_i$ khác 0 chỉ ở các support vector. Thay vào thì dự đoán chỉ còn cần **tích vô hướng**:
+Tạo thêm chiều bằng tay thì tốn. May là khi giải (6) bằng [nhân tử Lagrange](/lesson/ham-loi-va-lagrange), nghiệm có dạng $\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$, với $\alpha_i$ khác 0 chỉ ở các support vector.
+
+````solution title="Vì sao nghiệm có dạng đó?"
+Viết mỗi điều kiện của (6) thành $1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b) \le 0$, gắn cho nó một nhân tử $\alpha_i \ge 0$, rồi cộng vào hàm cần làm nhỏ:
+
+$$
+L = \frac{1}{2}\lVert \mathbf{w} \rVert^2 + \sum_{i=1}^{n} \alpha_i \bigl[1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b)\bigr]
+$$
+
+Cho đạo hàm theo $\mathbf{w}$ và theo $b$ bằng 0:
+
+$$
+\mathbf{w} = \sum_{i=1}^{n} \alpha_i y_i \mathbf{x}_i,
+\qquad
+\sum_{i=1}^{n} \alpha_i y_i = 0
+$$
+
+Điều kiện cuối của KKT nói rằng với mỗi điểm, hoặc $\alpha_i = 0$, hoặc ngoặc vuông bằng 0, tức là điểm đó nằm đúng trên mép lề. Vì vậy chỉ các support vector góp mặt trong $\mathbf{w}$.
+
+Thử với hai điểm ở trên: $\mathbf{w} = \alpha_2 (2, 0) - \alpha_1 (0, 0) = (1, 0)$, nên $\alpha_1 = \alpha_2 = 0{,}5$. Với lề mềm (7) thì nghiệm vẫn có dạng này, chỉ thêm giới hạn $\alpha_i \le C$.
+````
+
+Thay nghiệm đó vào thì dự đoán chỉ còn cần **tích vô hướng**:
 
 $$
 f(\mathbf{x}) = \sum_{i} \alpha_i y_i\, K(\mathbf{x}_i, \mathbf{x}) + b,
@@ -403,6 +431,8 @@ rbf     accuracy 1.00
 **4. Dùng điểm số của naive Bayes như xác suất.** Nó có thể nói 99,99% trong khi chỉ đúng 95%. Nếu quyết định phía sau dựa vào con số đó, hãy [hiệu chuẩn lại](/lesson/thiet-ke-he-thong-ml?muc=xac-suat-lech-thi-sua-the-nao) bằng `CalibratedClassifierCV`, hoặc chỉ dùng nó để xếp hạng.
 
 **5. Một từ chưa từng thấy làm cả tích bằng 0.** Naive Bayes cho văn bản mà quên làm mượt thì chỉ cần một từ lạ là mọi lớp đều có xác suất 0. Laplace smoothing (cộng 1 vào mỗi lần đếm) là mặc định nên giữ.
+
+**6. Nhầm chiều của hệ số phạt.** Trong scikit-learn, `alpha` của ridge và lasso **càng lớn** thì phạt trọng số càng mạnh. Còn `C` của SVM và hồi quy logistic thì **càng nhỏ** phạt trọng số càng mạnh, vì $C$ nhân vào phần loss chứ không nhân vào phần phạt, tức là đóng vai $1/\lambda$. Chép con số từ mô hình này sang mô hình kia mà không đảo lại là hỏng.
 
 ## Kiểm tra hiểu bài
 

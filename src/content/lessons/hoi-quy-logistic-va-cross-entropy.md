@@ -195,6 +195,12 @@ Biểu đồ bên phải trả lời câu hỏi "sao không dùng bình phương
 2. Tính softmax của $(3, 1)$ và $(103, 101)$. So sánh hai kết quả.
 3. Mở [trang Mô phỏng](/playground?id=decision-boundary), chọn bộ dữ liệu **Linear** và đặt **Bậc đa thức d** bằng 1. Đó chính là mô hình của bài này. Rồi chuyển sang **XOR** với cùng bậc 1: vì sao độ chính xác tụt về gần mức đoán bừa?
 
+````solution title="Đáp án phần Tự thử"
+1. $\log\frac{0{,}9}{0{,}1} = \log 9 \approx 2{,}2$ và $\log\frac{0{,}99}{0{,}01} = \log 99 \approx 4{,}6$. Đi từ 90% lên 99% tốn nhiều điểm hơn cả đi từ 50% lên 90%.
+2. Cả hai đều ra khoảng $(0{,}88;\ 0{,}12)$. Hai điểm số cùng chênh nhau 2, mà softmax chỉ nhìn khoảng chênh. Con số 0,88 cũng chính là $\sigma(2)$.
+3. Ở XOR, hai góc chéo nhau thuộc cùng một lớp. Bậc 1 chỉ kẻ được một đường thẳng, mà kẻ kiểu gì thì mỗi bên cũng lẫn cả hai lớp. Hướng nào cũng được chỗ này mất chỗ kia, nên trọng số về gần 0 và mô hình trả lời quanh 50% cho mọi điểm.
+````
+
 ```video
 {
   "title": "StatQuest: Logistic Regression",

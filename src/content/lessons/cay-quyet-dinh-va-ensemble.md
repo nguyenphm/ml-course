@@ -179,6 +179,12 @@ Mọi ranh giới đều ghép từ các đoạn ngang và dọc, vì mỗi câu
 2. Hai lớp ngăn cách bởi đường chéo $x_1 = x_2$. Hồi quy logistic cần 3 tham số. Cây thì sao? Bạn thêm cột nào để cây chỉ cần một câu hỏi?
 3. Trong (3), đặt $\rho = 0{,}5$. Tăng từ 100 lên 1.000 cây thì phương sai giảm được bao nhiêu phần trăm?
 
+````solution title="Đáp án phần Tự thử"
+1. $1 - 0{,}8^2 - 0{,}2^2 = 0{,}32$. Hai nhóm con đều thuần nên Gini bằng 0, và $\Delta = 0{,}32$. Không câu hỏi nào làm tốt hơn được nữa.
+2. Cây chỉ kẻ được đường ngang và đường dọc, nên phải xếp nhiều câu hỏi thành bậc thang để bám theo đường chéo. Thêm cột $x_1 - x_2$ thì chỉ cần hỏi một câu: "cột này có nhỏ hơn hoặc bằng 0 không?".
+3. Từ $0{,}505\,\sigma^2$ xuống $0{,}5005\,\sigma^2$, giảm chưa tới 1%. Phần $\rho\,\sigma^2$ còn nguyên, nên muốn giảm tiếp thì phải làm các cây khác nhau hơn, chứ không phải thêm cây.
+````
+
 ```video
 {
   "title": "Gradient Boosting là gì? | Giải thích dễ hiểu [PODCAST]",

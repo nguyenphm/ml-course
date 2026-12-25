@@ -327,9 +327,9 @@ chỉ các cột số             MAE = 0.708 triệu
 + tầng × loại nhà          MAE = 0.322 triệu
 ```
 
-`ColumnTransformer` cho mỗi nhóm cột một cách xử lý, còn `make_pipeline` nối các bước thành một khối. Nhờ gói chung như vậy, `cross_val_score` tính lại trung vị, trung bình, độ lệch chuẩn trong từng lần chia, chỉ trên phần huấn luyện.
+`ColumnTransformer` cho mỗi nhóm cột một cách xử lý, còn `make_pipeline` nối các bước thành một khối. Nhờ gói chung như vậy, `cross_val_score` tính lại trung vị, trung bình, độ lệch chuẩn trong từng lần chia, chỉ trên phần huấn luyện. `TransformedTargetRegressor` thì lo cột giá: lấy log trước khi huấn luyện, rồi lấy $e$ mũ của dự đoán để trả về triệu đồng như cũ.
 
-Giờ thử làm một việc sai để biết mặt nó:
+Giờ thử làm một việc sai để biết mặt nó. Đoạn dưới dùng `RandomForestRegressor`, tức là hỏi 100 cây quyết định rồi lấy trung bình. [Bài 2.6](/lesson/cay-quyet-dinh-va-ensemble) giải thích kỹ, ở đây cứ coi nó là một mô hình có sẵn:
 
 ```python title="Một cột làm lộ đáp án"
 import pandas as pd

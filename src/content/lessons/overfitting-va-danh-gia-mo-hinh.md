@@ -95,7 +95,7 @@ $$
 - $\Omega_2$ là **L2**, còn gọi là **ridge**. $\Omega_1$ là **L1**, còn gọi là **lasso**. [Bài MLE và MAP](/lesson/uoc-luong-mle-va-map) đã giải thích chúng từ đâu ra.
 - Không phạt hệ số tự do $b$, vì nó chỉ nâng hạ cả đường chứ không làm đường cong thêm.
 
-Hai loại thuế cho kết quả rất khác. Xét một trọng số mà nếu không phạt thì bằng $a$:
+Hai loại thuế cho kết quả rất khác. Xét trường hợp đơn giản nhất: các cột không tương quan với nhau và đã cùng thang đo, nên mỗi trọng số tính riêng được. Lấy một trọng số mà nếu không phạt thì bằng $a$:
 
 $$
 w_{\mathrm{L2}} = \frac{a}{1 + \lambda},
@@ -348,7 +348,7 @@ L1: 3 trọng số đầu [ 2.92 -1.56  0.75], số trọng số bằng 0: 17/20
 L2: 3 trọng số đầu [ 2.45 -1.24  0.71], số trọng số bằng 0: 0/20
 ```
 
-Lasso loại đúng cả 17 cột thừa. Cái giá là những trọng số có ích cũng bị kéo nhỏ đi so với giá trị thật $(3, -2, 1)$, vì thuế trừ đều tất cả. Nhiều người dùng lasso để chọn cột, rồi huấn luyện lại không phạt trên các cột được chọn.
+Với seed này, lasso loại đúng cả 17 cột thừa. Đổi seed thì thường sót lại một vài cột, nên đừng coi lasso là cách chọn cột chắc chắn. Cái giá là những trọng số có ích cũng bị kéo nhỏ đi so với giá trị thật $(3, -2, 1)$, vì thuế trừ đều tất cả. Nhiều người dùng lasso để chọn cột, rồi huấn luyện lại không phạt trên các cột được chọn.
 
 ### K-fold đúng cách
 

@@ -144,7 +144,7 @@ $$
 - $\bar{\mathbf{x}}$: $(d)$, trung bình các cột, cộng trở lại vào mọi hàng.
 - $\mathrm{EVR}_j$ (**explained variance ratio**): thành phần $j$ giữ được bao nhiêu phần của tổng phương sai.
 
-Phần bị mất khi khôi phục đúng bằng tổng các trị riêng bị bỏ. Nói cách khác, giữ được nhiều phương sai nhất và khôi phục giống nhất là cùng một bài toán.
+Bình phương sai số khôi phục, tính trung bình trên mỗi mẫu (chia cho $n - 1$), đúng bằng tổng các trị riêng bị bỏ. Nói cách khác, giữ được nhiều phương sai nhất và khôi phục giống nhất là cùng một bài toán.
 
 ### Máy tính bằng SVD
 
@@ -174,6 +174,12 @@ Dấu cộng là tâm nhóm, đường mảnh là quãng đường tâm đã đi
 1. Mở [mô phỏng biến đổi tuyến tính](/playground?id=linear-transform) và chọn **Đối xứng**. Ma trận hiệp phương sai luôn đối xứng. Hai vector riêng tạo với nhau góc bao nhiêu? Nếu ma trận đó là $\mathbf{C}$ thì thành phần chính thứ nhất là hướng nào?
 2. Dữ liệu có hai cột giống hệt nhau, đã chuẩn hóa. Không cần tính, hãy đoán trị riêng thứ hai và hướng của thành phần thứ nhất.
 3. Vẽ hai vòng tròn lồng nhau. K-Means với $K = 2$ sẽ cắt chúng thế nào? Vì sao?
+
+````solution title="Đáp án phần Tự thử"
+1. Góc vuông, như mọi ma trận đối xứng. Hai trị riêng là 3 và 1, nên thành phần chính thứ nhất là hướng ứng với số 3, tức là phương $(1, 1)$.
+2. Trị riêng thứ hai bằng 0, vì theo hướng "cột này trừ cột kia" thì mọi điểm trùng nhau. Thành phần thứ nhất là phương $(1, 1)$, chia đều cho hai cột.
+3. Nó cắt đôi cả hai vòng bằng một đường thẳng. Mỗi điểm về với tâm gần hơn, nên ranh giới giữa hai nhóm luôn là đường trung trực của hai tâm. K-Means không có cách nào khoanh vòng trong ra riêng, vì hai vòng tròn có chung một tâm.
+````
 
 ```video
 {
@@ -499,7 +505,7 @@ Cả hai thuật toán đều dựa vào khoảng cách bình phương, nên c�
 
 ### Coi nhóm là sự thật
 
-K-Means ngầm giả định các nhóm tròn và to như nhau. Nó cắt đôi một nhóm dài, và nhập một nhóm nhỏ vào nhóm lớn bên cạnh. Kết quả là một **cách chia tiện dụng hoặc không**, chứ không phải phát hiện khoa học về "bốn loại khách hàng". Hãy tự hỏi ba câu: chạy lại trên một nửa dữ liệu có ra nhóm tương tự không? Người làm nghiệp vụ có đặt được tên cho từng nhóm không? Gửi ưu đãi theo nhóm có thật sự hiệu quả hơn không? Nếu nhóm có hình dạng ngoằn ngoèo, hãy thử DBSCAN.
+K-Means ngầm giả định các nhóm tròn và to như nhau. Nó cắt đôi một nhóm dài, và nhập một nhóm nhỏ vào nhóm lớn bên cạnh. Kết quả là một **cách chia tiện dụng hoặc không**, chứ không phải phát hiện khoa học về "bốn loại khách hàng". Hãy tự hỏi ba câu: chạy lại trên một nửa dữ liệu có ra nhóm tương tự không? Người làm nghiệp vụ có đặt được tên cho từng nhóm không? Gửi ưu đãi theo nhóm có thật sự hiệu quả hơn không? Nếu nhóm có hình dạng ngoằn ngoèo, hãy thử **DBSCAN** (có sẵn trong scikit-learn): nó nối những điểm nằm sát nhau thành nhóm, nhóm hình gì cũng được, và để riêng các điểm lẻ loi.
 
 ### Trải rộng không có nghĩa là có ích
 

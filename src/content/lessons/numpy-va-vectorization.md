@@ -115,6 +115,7 @@ Hai số hạng đầu có shape $(n \times 1)$ và $(1 \times m)$, broadcasting
 {
   "title": "Learn NumPy in 1 hour",
   "source": "Bro Code",
+  "youtubeId": "VXU4LSAQDSc",
   "searchQuery": "Bro Code learn NumPy in 1 hour broadcasting"
 }
 ```

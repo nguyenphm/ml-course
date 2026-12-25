@@ -53,7 +53,7 @@ Cách viết: `docs/content-format.md`. Mỗi bài đủ 6 phần, tối thiểu
 
 Với từng module: `npx tsc --noEmit` 0 lỗi, mọi công thức qua `katex.renderToString` 0 lỗi, mọi snippet Python đã chạy thử. Hai điều kiện sau kiểm tra bằng `npm run check:lessons`.
 
-Mọi video đang dùng `searchQuery`, chưa có `youtubeId`: môi trường soạn bài không truy cập được youtube.com để xác nhận ID.
+Module 0 có 6 video nhúng bằng `youtubeId` đã trả về 200 từ oEmbed. Hai video PyCon 2015 giữ `searchQuery` vì oEmbed trả về 401.
 
 ## Phase 4: Hậu kiểm
 

@@ -114,6 +114,7 @@ Dòng 5 là nguồn của một lỗi production mà ta sẽ gặp ở phần b�
 {
   "title": "Python Tutorial: Generators",
   "source": "Corey Schafer",
+  "youtubeId": "bD05uGo_sVI",
   "searchQuery": "Corey Schafer Python Tutorial Generators how to use them and the benefits you receive"
 }
 ```

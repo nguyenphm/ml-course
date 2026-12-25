@@ -101,6 +101,7 @@ Bốn biểu đồ này được vẽ bằng đoạn code ở mục [Bốn biể
 {
   "title": "Pandas Tutorial (Part 1): Getting Started with Data Analysis",
   "source": "Corey Schafer",
+  "youtubeId": "ZyhVh-qRZPA",
   "searchQuery": "Corey Schafer Python Pandas Tutorial Part 1 getting started with data analysis"
 }
 ```
@@ -109,6 +110,7 @@ Bốn biểu đồ này được vẽ bằng đoạn code ở mục [Bốn biể
 {
   "title": "Quantiles and Percentiles, Clearly Explained",
   "source": "StatQuest",
+  "youtubeId": "IFKQLDmRK0Y",
   "searchQuery": "StatQuest Quantiles and Percentiles Clearly Explained"
 }
 ```

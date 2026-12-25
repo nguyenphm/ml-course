@@ -59,7 +59,7 @@ $$
 \text{speedup} = \frac{1}{(1 - p) + p/s}
 $$
 
-Chỉ phần $p$ của công việc được tăng tốc $s$ lần. Phần còn lại đặt ra trần: $p = 0.9$ thì không bao giờ quá 10 lần.
+Chỉ phần $p$ của công việc được tăng tốc $s$ lần. Phần còn lại đặt ra trần: $p = 0{,}9$ thì không bao giờ quá 10 lần.
 
 ### Độ trễ của lời gọi song song
 

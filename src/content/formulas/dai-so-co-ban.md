@@ -37,7 +37,7 @@ $$
 \log_a b = c \iff a^c = b, \qquad a > 0,\ a \ne 1,\ b > 0
 $$
 
-Trả lời câu hỏi "$a$ mũ mấy thì bằng $b$". Chỉ lấy được logarit của số dương.
+Trả lời câu hỏi: $a$ mũ mấy thì bằng $b$? Chỉ lấy được logarit của số dương.
 
 ### Logarit của tích và thương
 

@@ -388,7 +388,7 @@ function StepDetail({ step, config, values, gradients, previousLoss }: StepDetai
   const slope = (k: 1 | 2) =>
     chain(
       `z_${k}`,
-      activation === 'relu' ? String.raw`\mathbb{1}[z_${k} > 0]` : `1 - h_${k}^2`,
+      activation === 'relu' ? String.raw`[z_${k} > 0]` : `1 - h_${k}^2`,
       `h_${k}`,
       activationSlope(activation, values[`z${k}`]),
       gradients[`h${k}`],
@@ -420,7 +420,7 @@ function StepDetail({ step, config, values, gradients, previousLoss }: StepDetai
       formulas: [
         loss === 'mse'
           ? String.raw`\mathcal{L} = (\hat{y} - y)^2 = (${num(values.yHat)} - ${num(target)})^2 = ${plain(values.loss)}`
-          : String.raw`\mathcal{L} = -\big[y \ln \hat{y} + (1 - y) \ln(1 - \hat{y})\big] = ${plain(values.loss)}`,
+          : String.raw`\mathcal{L} = -\big[y \log \hat{y} + (1 - y) \log(1 - \hat{y})\big] = ${plain(values.loss)}`,
       ],
     },
     8: {

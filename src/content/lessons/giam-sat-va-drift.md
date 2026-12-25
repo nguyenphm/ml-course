@@ -75,7 +75,7 @@ Với 10 khoảng và chỉ 50 mẫu mới, con số này đã là 0,18. Ngày n
 
 ### Kiểm định Kolmogorov-Smirnov
 
-Cách khác không cần chia khoảng: vẽ hai đường "tỉ lệ mẫu không vượt quá $x$", rồi đo chỗ hai đường cách xa nhau nhất:
+Cách khác không cần chia khoảng: với mỗi $x$, tính tỉ lệ mẫu không vượt quá $x$ ở dữ liệu cũ và ở dữ liệu mới. Vẽ ra được hai đường, rồi đo chỗ chúng cách xa nhau nhất:
 
 $$
 D = \sup_{x} \left\lvert F_n(x) - G_m(x) \right\rvert

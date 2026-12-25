@@ -25,6 +25,18 @@ export function LessonPage() {
   return entry ? <LessonView key={entry.lesson.slug} entry={entry} /> : <NotFoundPage />
 }
 
+/** Không xuống dòng giữa một từ có gạch nối như "pre-training". */
+const keepHyphens = (title: string) =>
+  title.split(/(\S+-\S+)/).map((part, index) =>
+    index % 2 === 0 ? (
+      part
+    ) : (
+      <span key={index} className="whitespace-nowrap">
+        {part}
+      </span>
+    ),
+  )
+
 function LessonView({ entry }: { entry: LessonEntry }) {
   const { lesson, module, index } = entry
   const { main, term } = splitTitle(lesson.title)
@@ -51,7 +63,7 @@ function LessonView({ entry }: { entry: LessonEntry }) {
             </span>
             <span className="text-muted"> {module.title}</span>
           </p>
-          <h1 className="mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl sm:leading-[1.2]">{main}</h1>
+          <h1 className="mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl sm:leading-[1.2]">{keepHyphens(main)}</h1>
           {term && (
             <p lang="en" className="mt-1.5 text-lg text-muted">
               {term}

@@ -39,7 +39,7 @@ Bạn không cần tất cả ngay ngày đầu. Bài này tự viết bản tí
 
 ### Dây chuyền là một sơ đồ mũi tên
 
-Vẽ mỗi bước là một chấm, mũi tên $u \to v$ nghĩa là "$v$ cần kết quả của $u$". Sơ đồ không được có vòng tròn (A chờ B, B chờ A thì không ai chạy được), nên gọi là **DAG** (directed acyclic graph, đồ thị có hướng không vòng). Không có vòng thì luôn xếp được thứ tự sao cho bước nào cũng đứng sau thứ nó cần, đúng bài toán [sắp thứ tự môn học](/practice/thu-tu-mon-hoc).
+Vẽ mỗi bước là một chấm, mũi tên $u \to v$ nghĩa là $v$ cần kết quả của $u$. Sơ đồ không được có vòng tròn (A chờ B, B chờ A thì không ai chạy được), nên gọi là **DAG** (directed acyclic graph, đồ thị có hướng không vòng). Không có vòng thì luôn xếp được thứ tự sao cho bước nào cũng đứng sau thứ nó cần, đúng bài toán [sắp thứ tự môn học](/practice/thu-tu-mon-hoc).
 
 Các bước không phụ thuộc nhau có thể chạy cùng lúc. Khi đủ máy, bước $v$ xong sớm nhất vào lúc:
 

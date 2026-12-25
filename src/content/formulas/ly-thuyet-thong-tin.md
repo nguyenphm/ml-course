@@ -27,7 +27,7 @@ $$
 H(p) = -p\log p - (1-p)\log(1-p)
 $$
 
-Entropy của đồng xu có xác suất ngửa $p$. Cao nhất 1 bit khi $p = 0.5$.
+Entropy của đồng xu có xác suất ngửa $p$. Cao nhất 1 bit khi $p = 0{,}5$.
 
 ### Entropy có điều kiện
 

@@ -16,15 +16,15 @@ Chia $n - 1$ để không bị ước lượng thấp. NumPy mặc định chia 
 ### Trung vị và phân vị
 
 $$
-P(X \le q_\alpha) = \alpha, \qquad \text{IQR} = q_{0.75} - q_{0.25}
+P(X \le q_\alpha) = \alpha, \qquad \text{IQR} = q_{0{,}75} - q_{0{,}25}
 $$
 
-Trung vị là $q_{0.5}$. Không bị giá trị ngoại lai kéo đi như trung bình.
+Trung vị là $q_{0{,}5}$. Không bị giá trị ngoại lai kéo đi như trung bình.
 
 ### Luật 1,5 IQR
 
 $$
-x < q_{0.25} - 1.5\,\text{IQR} \quad \lor \quad x > q_{0.75} + 1.5\,\text{IQR}
+x < q_{0{,}25} - 1{,}5\,\text{IQR} \quad \lor \quad x > q_{0{,}75} + 1{,}5\,\text{IQR}
 $$
 
 Dấu hiệu của giá trị ngoại lai, là những chấm rời trên biểu đồ hộp. Chỉ là gợi ý để xem lại, không phải lệnh xóa.
@@ -58,7 +58,7 @@ Trung bình mẫu dao động bao nhiêu nếu lấy mẫu lại. Chính xác g�
 ### Khoảng tin cậy cho trung bình
 
 $$
-\bar{x} \pm z_{1-\alpha/2}\,\frac{s}{\sqrt{n}}, \qquad z_{0.975} \approx 1.96
+\bar{x} \pm z_{1-\alpha/2}\,\frac{s}{\sqrt{n}}, \qquad z_{0{,}975} \approx 1{,}96
 $$
 
 95% số khoảng dựng theo cách này sẽ chứa giá trị thật. Mẫu nhỏ thì thay $z$ bằng phân vị của phân phối t.
@@ -82,7 +82,7 @@ Tốt hơn công thức trên khi mẫu nhỏ hoặc tỉ lệ sát 0 hay 1. Hay
 ### Bootstrap
 
 $$
-\left[\hat{\theta}^*_{(2.5\%)},\ \hat{\theta}^*_{(97.5\%)}\right]
+\left[\hat{\theta}^*_{(2{,}5\%)},\ \hat{\theta}^*_{(97{,}5\%)}\right]
 $$
 
 Lấy mẫu lại có hoàn lại vài nghìn lần, tính thống kê mỗi lần, rồi lấy hai phân vị. Dùng được cho cả F1 hay AUC.
@@ -127,7 +127,7 @@ $$
 z = \frac{\hat{p}_2 - \hat{p}_1}{\sqrt{\hat{p}(1-\hat{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}, \qquad \hat{p} = \frac{x_1 + x_2}{n_1 + n_2}
 $$
 
-Kiểm định cho A/B test tỉ lệ bấm, tỉ lệ mua. $\lvert z \rvert > 1.96$ là có ý nghĩa ở mức 5%.
+Kiểm định cho A/B test tỉ lệ bấm, tỉ lệ mua. $\lvert z \rvert > 1{,}96$ là có ý nghĩa ở mức 5%.
 
 ### Kiểm định t của Welch
 

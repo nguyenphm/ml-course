@@ -123,7 +123,7 @@ Danh sách giá trị suy biến còn cho biết thêm nhiều thứ: số $\sig
 
 Để ý ảnh một lớp: nó chỉ gồm các sọc ngang và dọc, vì mỗi hàng đều là một bản co giãn của cùng một hàng mẫu. Đường cong bên phải lao dốc là dấu hiệu ma trận nén được. Nếu là nhiễu hoàn toàn ngẫu nhiên thì đường này gần như nằm ngang, và không cách nào nén tốt.
 
-Bạn có thể kéo từng con số của ma trận $2 \times 2$ trong [visualizer biến đổi tuyến tính](/playground?id=linear-transform). Thử đặt ma trận đối xứng và xem hai hướng riêng luôn vuông góc nhau.
+Bạn có thể kéo từng con số của ma trận $2 \times 2$ trong [mô phỏng biến đổi tuyến tính](/playground?id=linear-transform). Thử đặt ma trận đối xứng và xem hai hướng riêng luôn vuông góc nhau.
 
 ```video
 {

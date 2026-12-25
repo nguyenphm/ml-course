@@ -187,7 +187,7 @@ $$
 \sum_{t \in q}\text{IDF}(t)\cdot\frac{f(t, d)\,(k_1 + 1)}{f(t, d) + k_1\left(1 - b + b\frac{\lvert d \rvert}{\text{avgdl}}\right)}
 $$
 
-Tìm theo từ khóa: từ hiếm đáng giá hơn, lặp nhiều lần thì lợi ích giảm dần, văn bản dài bị trừ bớt. Hay dùng $k_1 = 1.5$, $b = 0.75$.
+Tìm theo từ khóa: từ hiếm đáng giá hơn, lặp nhiều lần thì lợi ích giảm dần, văn bản dài bị trừ bớt. Hay dùng $k_1 = 1{,}5$, $b = 0{,}75$.
 
 ### Trộn hai bảng xếp hạng (RRF)
 

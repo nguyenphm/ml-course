@@ -181,7 +181,7 @@ Các LLM hiện nay vẫn giữ nguyên khung (8), chỉ thay vài linh kiện: 
 
 1. Ở hình trái, đi từ đầu vào lên đầu ra mà không vào nhánh nào. Bạn chỉ gặp phép toán gì? Đó là lý do gradient tới được lớp đầu.
 2. Ở hình phải, so hai hàng sát nhau rồi hai hàng cách xa nhau. Những cột nào ("kim" nào) giúp phân biệt mỗi trường hợp?
-3. Mở lại [Self-attention lab](/playground?id=self-attention) và bật causal mask. Đó là *một* đầu trong *một* lớp. GPT-2 bản nhỏ có 12 lớp, mỗi lớp 12 đầu, tức 144 bảng như vậy cho mỗi câu.
+3. Mở lại [mô phỏng Self-attention](/playground?id=self-attention) và bật causal mask. Đó là *một* đầu trong *một* lớp. GPT-2 bản nhỏ có 12 lớp, mỗi lớp 12 đầu, tức 144 bảng như vậy cho mỗi câu.
 
 ```video
 {

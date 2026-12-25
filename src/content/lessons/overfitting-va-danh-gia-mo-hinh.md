@@ -563,7 +563,7 @@ Mô hình đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_huy`, 
 
 ### Bài tập
 
-Bỏ sót một giao dịch gian lận thiệt hại $c_{FN}$, chặn nhầm một giao dịch thật tốn $c_{FP}$. Với tập validation có nhãn $\mathbf{y}$: $(n)$ và xác suất dự đoán $\mathbf{p}$: $(n)$, tổng chi phí tại ngưỡng $\tau$ (đọc "tô") là
+Bỏ sót một giao dịch gian lận thiệt hại $c_{FN}$, chặn nhầm một giao dịch thật tốn $c_{FP}$. Với tập validation có nhãn $\mathbf{y}$: $(n)$ và xác suất dự đoán $\mathbf{p}$: $(n)$, tổng chi phí tại ngưỡng $\tau$ (đọc "tau") là
 
 $$
 \mathrm{cost}(\tau) = c_{FP}\cdot FP(\tau) + c_{FN}\cdot FN(\tau)

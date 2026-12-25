@@ -91,7 +91,7 @@ $$
 
 - $\mathbf{a}, \mathbf{b}$: $(d)$, phải cùng số chiều. Kết quả là **một con số**, không phải vector.
 - $\mathbf{a}^\top$ đọc là "a chuyển vị": viết cột $\mathbf{a}$ nằm ngang thành hàng, shape $(1 \times d)$.
-- $\theta$ (đọc "thê-ta"): góc giữa hai mũi tên.
+- $\theta$ (đọc "tê-ta"): góc giữa hai mũi tên.
 
 Vế giữa là **cách tính**: nhân từng cặp rồi cộng. Vế phải là **ý nghĩa**: độ dài nhân độ dài nhân cosine của góc. Nhìn vế phải là thấy ngay lỗ hổng của phim C. Con số to lên khi hai mũi tên cùng hướng, *hoặc* khi chúng dài ra.
 

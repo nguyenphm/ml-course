@@ -35,7 +35,7 @@ $$
 \tag{1}
 $$
 
-- $\boldsymbol{\theta}_t$ (đọc "thê-ta"): $(d)$, bộ tham số ở bước thứ $t$.
+- $\boldsymbol{\theta}_t$ (đọc "tê-ta"): $(d)$, bộ tham số ở bước thứ $t$.
 - $\mathbf{g}_t$: $(d)$, gradient tại đó. Có dấu trừ vì ta đi **ngược** gradient.
 - $\eta$ (đọc "ê-ta"): learning rate, một số dương.
 
@@ -82,7 +82,7 @@ $$
 \tag{3}
 $$
 
-- $\kappa$ (đọc "káp-pa"): **condition number**, một số từ 1 trở lên. Bằng 1 là cái bát tròn đều, càng lớn thì khe càng hẹp.
+- $\kappa$ (đọc "cáp-pa"): **condition number**, một số từ 1 trở lên. Bằng 1 là cái bát tròn đều, càng lớn thì khe càng hẹp.
 
 Số bước cần đi tăng tỉ lệ với $\kappa$. Nếu $\kappa = 10^4$, bài toán đơn giản nhất cũng cần hàng chục nghìn bước.
 

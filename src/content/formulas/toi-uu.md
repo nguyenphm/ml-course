@@ -11,7 +11,7 @@ $$
 \boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\,\nabla\mathcal{L}(\boldsymbol{\theta}_t)
 $$
 
-Đi ngược hướng dốc lên, bước dài tỉ lệ với learning rate $\eta$. [Thử trên visualizer](/playground?id=optimizer-arena).
+Đi ngược hướng dốc lên, bước dài tỉ lệ với learning rate $\eta$. [Thử trên mô phỏng](/playground?id=optimizer-arena).
 
 ### Mini-batch SGD
 
@@ -73,7 +73,7 @@ $$
 \end{aligned}
 $$
 
-Momentum cộng RMSProp, có hiệu chỉnh cho những bước đầu. Mặc định $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$.
+Momentum cộng RMSProp, có hiệu chỉnh cho những bước đầu. Mặc định $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$, $\epsilon = 10^{-8}$.
 
 ### AdamW
 

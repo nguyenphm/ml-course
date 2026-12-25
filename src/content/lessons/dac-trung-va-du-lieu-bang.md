@@ -57,7 +57,7 @@ $$
 Đọc bằng lời: coi như mỗi nhóm có sẵn $m$ dòng giả mang giá trung bình chung. Thử số: khu Bến Phà có 8 tin, trung bình 2,1 triệu, còn cả thành phố là 3,9 triệu. Với $m = 10$:
 
 $$
-\text{TE} = \frac{8 \times 2.1 + 10 \times 3.9}{8 + 10} = \frac{55.8}{18} = 3.1
+\text{TE} = \frac{8 \times 2{,}1 + 10 \times 3{,}9}{8 + 10} = \frac{55{,}8}{18} = 3{,}1
 $$
 
 Tám tin là ít, nên ta chỉ tin một phần. Nhóm có 500 tin thì $m = 10$ gần như không ảnh hưởng. Đây là cùng một ý với [ước lượng MAP](/lesson/uoc-luong-mle-va-map): ít dữ liệu thì nghe theo niềm tin ban đầu.
@@ -74,9 +74,9 @@ $$
 \hat{y} = e^{b} \prod_{j=1}^{d} e^{w_j x_j} \tag{3}
 $$
 
-Mỗi đặc trưng giờ **nhân** giá lên một hệ số. Trọng số $w = 0.1$ của cột WC riêng nghĩa là nhân với $e^{0.1} \approx 1.105$, tức đắt hơn khoảng 10,5%, với mọi mức giá.
+Mỗi đặc trưng giờ **nhân** giá lên một hệ số. Trọng số $w = 0{,}1$ của cột WC riêng nghĩa là nhân với $e^{0{,}1} \approx 1{,}105$, tức đắt hơn khoảng 10,5%, với mọi mức giá.
 
-Diện tích cũng nên lấy log: từ 10 lên 20 m² đáng tiền hơn nhiều so với từ 90 lên 100 m². Nếu $\log \hat{y} = \dots + 0.6 \log A$ thì diện tích gấp đôi làm giá nhân với $2^{0.6} \approx 1.52$.
+Diện tích cũng nên lấy log: từ 10 lên 20 m² đáng tiền hơn nhiều so với từ 90 lên 100 m². Nếu $\log \hat{y} = \dots + 0{,}6 \log A$ thì diện tích gấp đôi làm giá nhân với $2^{0{,}6} \approx 1{,}52$.
 
 ### Đưa các cột số về cùng thang đo
 
@@ -100,7 +100,7 @@ x_{\sin} = \sin\frac{2\pi t}{12},
 x_{\cos} = \cos\frac{2\pi t}{12} \tag{5}
 $$
 
-Khoảng cách giữa hai tháng liền nhau luôn là $2\sin(\pi/12) \approx 0.52$, kể cả từ tháng 12 sang tháng 1. Giờ trong ngày (chu kỳ 24) và thứ trong tuần (chu kỳ 7) cũng làm vậy.
+Khoảng cách giữa hai tháng liền nhau luôn là $2\sin(\pi/12) \approx 0{,}52$, kể cả từ tháng 12 sang tháng 1. Giờ trong ngày (chu kỳ 24) và thứ trong tuần (chu kỳ 7) cũng làm vậy.
 
 ### Ô trống cũng là thông tin
 
@@ -130,7 +130,7 @@ $$
 p > t^{*} = \frac{C_{FP}}{C_{FP} + C_{FN}} \tag{6}
 $$
 
-Bỏ lọt mất 100 nghìn, kiểm tra nhầm tốn 5 nghìn thì $t^{*} = 5/105 \approx 0.048$. Ngưỡng hợp lý là 4,8% chứ không phải 50%. Thường chỉ cần đổi ngưỡng là đủ, không cần nhân bản dữ liệu.
+Bỏ lọt mất 100 nghìn, kiểm tra nhầm tốn 5 nghìn thì $t^{*} = 5/105 \approx 0{,}048$. Ngưỡng hợp lý là 4,8% chứ không phải 50%. Thường chỉ cần đổi ngưỡng là đủ, không cần nhân bản dữ liệu.
 
 ## Trực quan hóa và video
 
@@ -446,7 +446,7 @@ Accuracy **giảm** từ 99% xuống 95%, còn thiệt hại giảm gần một 
     "prompt": "Mô hình dự đoán log của giá. Trọng số của cột \"có ban công\" là 0,03. Diễn giải nào đúng?",
     "options": [
       { "text": "Ban công làm giá tăng thêm 0,03 triệu, tức 30 nghìn đồng", "explanation": "Đó là cách đọc khi dự đoán thẳng giá. Ở đây cộng 0,03 vào log của giá nghĩa là nhân giá lên." },
-      { "text": "Có ban công thì giá cao hơn khoảng 3%, khi các đặc trưng khác giữ nguyên", "explanation": "Đúng. $e^{0.03} \\approx 1.0305$, và hệ số nhân này áp dụng cho mọi mức giá.", "correct": true },
+      { "text": "Có ban công thì giá cao hơn khoảng 3%, khi các đặc trưng khác giữ nguyên", "explanation": "Đúng. $e^{0{,}03} \\approx 1{,}0305$, và hệ số nhân này áp dụng cho mọi mức giá.", "correct": true },
       { "text": "Ban công giải thích 3% phương sai của giá", "explanation": "Tỉ lệ phương sai được giải thích là $R^2$, tính cho cả mô hình, không đọc ra từ một trọng số." },
       { "text": "Xác suất có ban công ở nhà đắt tiền là 3%", "explanation": "Trọng số không phải xác suất. Nó cho biết dự đoán thay đổi ra sao khi cột đổi từ 0 sang 1." }
     ]

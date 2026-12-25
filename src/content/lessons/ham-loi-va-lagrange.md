@@ -128,7 +128,7 @@ $$
 
 Dòng cuối nói rằng ít nhất một trong hai phải bằng 0. Với bài toán lồi thông thường, bốn điều kiện này là cần và đủ.
 
-Bạn đã gặp KKT mà không biết. Hồi quy ridge, "nhỏ nhất $\text{MSE} + \lambda\lVert\mathbf{w}\rVert^2$", chính là "nhỏ nhất MSE với điều kiện $\lVert\mathbf{w}\rVert^2 \le c$". Mỗi mức giới hạn $c$ ứng với một $\lambda$. SVM thì dùng dòng cuối: chỉ những điểm nằm đúng biên mới có $\lambda > 0$, và chúng chính là các support vector.
+Bạn đã gặp KKT mà không biết. Hồi quy ridge tìm nơi $\text{MSE} + \lambda\lVert\mathbf{w}\rVert^2$ nhỏ nhất. Đó cũng chính là tìm MSE nhỏ nhất với điều kiện $\lVert\mathbf{w}\rVert^2 \le c$. Mỗi mức giới hạn $c$ ứng với một $\lambda$. SVM thì dùng dòng cuối: chỉ những điểm nằm đúng biên mới có $\lambda > 0$, và chúng chính là các support vector.
 
 ## Trực quan hóa và video
 

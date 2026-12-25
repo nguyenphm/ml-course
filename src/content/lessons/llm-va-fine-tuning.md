@@ -184,7 +184,7 @@ $\tau$ nhỏ thì luôn chọn từ chắc ăn nhất. $\tau$ lớn thì chịu 
 **Tự thử:**
 
 1. Ở hình phải, với mỗi temperature hãy ước lượng cần bao nhiêu token để tổng xác suất đạt 0,9. Đó là số token mà top-p = 0,9 giữ lại.
-2. Mở [Self-attention lab](/playground?id=self-attention) và kéo **Temperature**. Phép toán giống hệt (9), chỉ khác là ở đó nó chia điểm attention.
+2. Mở [mô phỏng Self-attention](/playground?id=self-attention) và kéo **Temperature**. Phép toán giống hệt (9), chỉ khác là ở đó nó chia điểm attention.
 3. Đọc số hóa đơn từ email thì nên để temperature bao nhiêu? Đặt tên cho quán cà phê thì sao?
 
 ```video

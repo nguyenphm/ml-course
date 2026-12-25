@@ -189,8 +189,8 @@ Trục dọc bên trái là thang log, nên đường thẳng dốc nghĩa là t
 **Tự thử:**
 
 1. Lớp ReLU có 1.024 đầu vào. Theo (2), độ lệch chuẩn của trọng số nên là bao nhiêu? Lấy nhầm $1/d$ thay cho $2/d$ thì sau 20 lớp, tín hiệu còn lại bao nhiêu phần?
-2. Mở [Backprop Stepper](/playground?id=backprop-stepper), chọn **Tanh bão hòa**. Đặt batch norm trước tanh thì $z_1$ thay đổi thế nào, và vì sao gradient quay trở lại?
-3. Mở [Optimizer Arena](/playground?id=optimizer-arena), chọn **Learning rate quá lớn**. Clipping có ngăn được chuyện bay đi không? Nó có đưa bạn tới đáy không?
+2. Mở [mô phỏng Backpropagation từng bước](/playground?id=backprop-stepper), chọn **Tanh bão hòa**. Đặt batch norm trước tanh thì $z_1$ thay đổi thế nào, và vì sao gradient quay trở lại?
+3. Mở [mô phỏng đường đi của các optimizer](/playground?id=optimizer-arena), chọn **Learning rate quá lớn**. Clipping có ngăn được chuyện bay đi không? Nó có đưa bạn tới đáy không?
 
 ```video
 {

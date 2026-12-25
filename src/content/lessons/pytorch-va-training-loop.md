@@ -107,7 +107,7 @@ Nhánh bên phải chạy một lần sau mỗi epoch và **không bao giờ** g
 
 1. Tập train có 1.347 mẫu, $B = 64$, huấn luyện 20 epoch. Có bao nhiêu lần cập nhật? Nếu bỏ luôn mẻ cuối bị lẻ thì sao?
 2. Trong hình, chuyển `zero_grad()` vào **giữa** `backward()` và `step()`. Tham số thay đổi thế nào?
-3. Mở [Backprop Stepper](/playground?id=backprop-stepper). Ba nút **Forward step**, **Backward step** và **Cập nhật trọng số** ứng với dòng nào của vòng lặp?
+3. Mở [mô phỏng Backpropagation từng bước](/playground?id=backprop-stepper). Ba nút **Forward step**, **Backward step** và **Cập nhật trọng số** ứng với dòng nào của vòng lặp?
 
 ```video
 {

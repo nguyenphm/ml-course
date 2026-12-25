@@ -196,7 +196,7 @@ $$
 \tag{9}
 $$
 
-- $\mathbf{I}$: $(d \times d)$, ma trận đơn vị. $\tau$ (đọc "tô"), $\sigma$, $\lambda$: các con số.
+- $\mathbf{I}$: $(d \times d)$, ma trận đơn vị. $\tau$ (đọc "tau"), $\sigma$, $\lambda$: các con số.
 
 Đây đúng là **ridge regression** mà bạn sẽ gặp ở Module 2. Con số $\lambda$ cũng có nghĩa: dữ liệu càng nhiễu ($\sigma$ lớn), hoặc càng tin trọng số phải nhỏ ($\tau$ nhỏ), thì càng phải phạt mạnh.
 

@@ -171,7 +171,7 @@ Dấu cộng là tâm nhóm, đường mảnh là quãng đường tâm đã đi
 
 **Tự thử:** nghĩ trước, rồi kiểm tra.
 
-1. Mở [Linear Transform Lab](/playground?id=linear-transform) và chọn **Đối xứng**. Ma trận hiệp phương sai luôn đối xứng. Hai vector riêng tạo với nhau góc bao nhiêu? Nếu ma trận đó là $\mathbf{C}$ thì thành phần chính thứ nhất là hướng nào?
+1. Mở [mô phỏng biến đổi tuyến tính](/playground?id=linear-transform) và chọn **Đối xứng**. Ma trận hiệp phương sai luôn đối xứng. Hai vector riêng tạo với nhau góc bao nhiêu? Nếu ma trận đó là $\mathbf{C}$ thì thành phần chính thứ nhất là hướng nào?
 2. Dữ liệu có hai cột giống hệt nhau, đã chuẩn hóa. Không cần tính, hãy đoán trị riêng thứ hai và hướng của thành phần thứ nhất.
 3. Vẽ hai vòng tròn lồng nhau. K-Means với $K = 2$ sẽ cắt chúng thế nào? Vì sao?
 

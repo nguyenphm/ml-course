@@ -136,7 +136,7 @@ $\mu$ khi $x \le 5$ = 0
 ````solution
 Đáy tự nhiên ở $x = 3$. Khi bị chặn ở 2, nghiệm nằm ngay trên biên: $2(x - 3) + \mu = 0$ cho $\mu = 2$.
 
-Khi chặn ở 5, đáy nằm trong vùng cho phép nên ràng buộc không có tác dụng, $\mu = 0$. Quy luật "hoặc nằm trên biên, hoặc $\mu = 0$" là một điều kiện KKT, và nó giải thích vì sao SVM chỉ phụ thuộc vào vài support vector.
+Khi chặn ở 5, đáy nằm trong vùng cho phép nên ràng buộc không có tác dụng, $\mu = 0$. Quy luật này, hoặc nằm trên biên hoặc $\mu = 0$, là một điều kiện KKT, và nó giải thích vì sao SVM chỉ phụ thuộc vào vài support vector.
 ````
 
 ## Phân phối khó đoán nhất {#phan-phoi-nhieu-entropy-nhat nang-cao}

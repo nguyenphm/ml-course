@@ -224,7 +224,7 @@ Nhìn kỹ các mũi tên xanh lá, tức hướng ngược gradient. Chúng **k
 
 1. Ở hình trái, tại $x = 0$ tiếp tuyến nằm ngang. Đạo hàm bằng bao nhiêu, và điều đó nói gì về điểm này?
 2. Ở hình phải, có những điểm nào mà mũi tên xanh lá chỉ đúng vào đáy? Gợi ý: khi nào $(x_1, 3x_2)$ cùng phương với $(x_1, x_2)$?
-3. Mở [Optimizer Arena](/playground?id=optimizer-arena), chọn "Convex bowl", và xem SGD đi lòng vòng vì lý do vừa nêu.
+3. Mở [mô phỏng đường đi của các optimizer](/playground?id=optimizer-arena), chọn "Convex bowl", và xem SGD đi lòng vòng vì lý do vừa nêu.
 
 ```video
 {

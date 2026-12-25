@@ -42,7 +42,7 @@ s &= \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2}
 $$
 
 - $x_1, \dots, x_n$: các giá trị trong cột, $n$ là số hàng.
-- $\bar{x}$ (đọc "x gạch") là trung bình, $s$ là độ lệch chuẩn. Cả hai là một con số. pandas chia cho $n - 1$, NumPy mặc định chia cho $n$.
+- $\bar{x}$ (đọc "x ngang") là trung bình, $s$ là độ lệch chuẩn. Cả hai là một con số. pandas chia cho $n - 1$, NumPy mặc định chia cho $n$.
 
 ### Tìm giá trị bất thường
 
@@ -70,8 +70,8 @@ Cách ổn định hơn dùng **tứ phân vị**. Xếp dữ liệu từ nhỏ 
 $$
 \begin{aligned}
 \operatorname{IQR} &= Q_3 - Q_1 \\
-L &= Q_1 - 1.5 \operatorname{IQR} \\
-H &= Q_3 + 1.5 \operatorname{IQR}
+L &= Q_1 - 1{,}5 \operatorname{IQR} \\
+H &= Q_3 + 1{,}5 \operatorname{IQR}
 \end{aligned}
 \tag{3}
 $$
@@ -520,12 +520,12 @@ Máy tính có hai cách lưu chữ có dấu: gộp chữ và dấu thành mộ
   },
   {
     "id": "simpson",
-    "prompt": "Trên toàn bộ dữ liệu, tương quan giữa diện tích và giá là $r = -0.3$. Nhưng trong từng quận, $r$ đều khoảng $+0.8$. Diễn giải nào hợp lý?",
+    "prompt": "Trên toàn bộ dữ liệu, tương quan giữa diện tích và giá là $r = -0{,}3$. Nhưng trong từng quận, $r$ đều khoảng $+0{,}8$. Diễn giải nào hợp lý?",
     "options": [
       { "text": "Một trong hai phép tính sai, vì tương quan chung phải nằm giữa các tương quan trong nhóm", "explanation": "Không có quy tắc đó. Trung bình chung là trung bình có trọng số của các nhóm, còn tương quan thì không." },
       { "text": "Diện tích không ảnh hưởng tới giá, vì vậy có thể bỏ cột này", "explanation": "Trong từng quận quan hệ rất mạnh. Bỏ cột diện tích là bỏ đi một tín hiệu tốt." },
       { "text": "Quận trung tâm có căn nhỏ nhưng đắt, quận xa có căn lớn nhưng rẻ", "explanation": "Đúng. Khác biệt giữa các quận lấn át quan hệ bên trong từng quận. Đây là nghịch lý Simpson, và nó cho thấy cần đưa quận vào phân tích.", "correct": true },
-      { "text": "Cần nhiều dữ liệu hơn để $r$ chung chuyển sang dương", "explanation": "Thêm dữ liệu cùng phân phối chỉ làm ước lượng $-0.3$ chắc chắn hơn. Vấn đề nằm ở cấu trúc nhóm." }
+      { "text": "Cần nhiều dữ liệu hơn để $r$ chung chuyển sang dương", "explanation": "Thêm dữ liệu cùng phân phối chỉ làm ước lượng $-0{,}3$ chắc chắn hơn. Vấn đề nằm ở cấu trúc nhóm." }
     ]
   },
   {
@@ -542,7 +542,7 @@ Máy tính có hai cách lưu chữ có dấu: gộp chữ và dấu thành mộ
     "id": "ba-sigma",
     "prompt": "Một hệ thống giám sát kiểm tra từng nhóm 8 cảm biến, báo động khi có cảm biến với $\\lvert z \\rvert > 3$ (độ lệch chuẩn mẫu, tính trong chính nhóm đó). Suốt một năm không có báo động nào, kể cả khi một cảm biến hỏng trả về 99999. Vì sao?",
     "options": [
-      { "text": "Với $n = 8$, $\\lvert z \\rvert$ không thể vượt $7/\\sqrt{8} \\approx 2.47$", "explanation": "Đúng, theo (2). Cái chuông này không bao giờ kêu được. Dùng quy tắc IQR, hoặc tính trung bình và độ lệch chuẩn từ dữ liệu lịch sử bình thường.", "correct": true },
+      { "text": "Với $n = 8$, $\\lvert z \\rvert$ không thể vượt $7/\\sqrt{8} \\approx 2{,}47$", "explanation": "Đúng, theo (2). Cái chuông này không bao giờ kêu được. Dùng quy tắc IQR, hoặc tính trung bình và độ lệch chuẩn từ dữ liệu lịch sử bình thường.", "correct": true },
       { "text": "99999 vượt quá giới hạn của `float64`", "explanation": "`float64` biểu diễn được tới khoảng $10^{308}$." },
       { "text": "z-score chỉ dùng được cho dữ liệu phân phối chuẩn", "explanation": "Tính $z$ được cho mọi loại dữ liệu. Vấn đề ở đây là con số đó có trần, không phải dữ liệu có hình dạng gì." }
     ]

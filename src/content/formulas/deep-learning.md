@@ -34,7 +34,7 @@ Trọng số cộng bias. Lớp đầu của mạng nhận ảnh duỗi phẳng 
 ### ReLU và Leaky ReLU
 
 $$
-\max(0, z), \qquad \max(\alpha z, z)\ \ (\alpha \approx 0.01)
+\max(0, z), \qquad \max(\alpha z, z)\ \ (\alpha \approx 0{,}01)
 $$
 
 Leaky ReLU vẫn cho gradient nhỏ đi qua khi $z < 0$, nên nơ-ron không bị chết hẳn.
@@ -121,7 +121,7 @@ $$
 y[i, j] = \sum_{u=0}^{k-1}\sum_{v=0}^{k-1} w[u, v]\,x[i + u,\ j + v] + b
 $$
 
-Trượt một khuôn nhỏ trên ảnh. Các thư viện thực ra tính tương quan chéo, tức không lật kernel. [Thử trên visualizer](/lesson/mang-tich-chap-cnn).
+Trượt một khuôn nhỏ trên ảnh. Các thư viện thực ra tính tương quan chéo, tức không lật kernel. [Thử trên mô phỏng](/lesson/mang-tich-chap-cnn).
 
 ### Số tham số của lớp tích chập
 

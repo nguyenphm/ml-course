@@ -1,4 +1,6 @@
-"""Tạo bộ dữ liệu mô phỏng về tin cho thuê nhà, dùng ở bài 2.4, 2.8 và trang Notebook.
+"""Tạo bộ dữ liệu mô phỏng về tin cho thuê nhà.
+
+Dùng ở bài dac-trung-va-du-lieu-bang, bài du-an-du-lieu-bang và trang Notebook.
 
 Đây KHÔNG phải giá thuê thật: các khu là tên đặt ra, giá sinh từ công thức bên dưới cộng nhiễu.
 Dữ liệu cố ý có những chỗ bẩn hay gặp ở tin đăng thật: ô trống, tin đăng lại, nhầm đơn vị,
@@ -115,7 +117,7 @@ def make() -> pd.DataFrame:
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
-    """Đúng các bước làm sạch trong bài 2.8."""
+    """Đúng các bước làm sạch trong bài du-an-du-lieu-bang."""
     df = df.copy()
     df["khu"] = df["khu"].str.strip().str.title()
     df.loc[df["dien_tich"] > 500, "dien_tich"] /= 100

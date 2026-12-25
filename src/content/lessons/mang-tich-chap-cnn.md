@@ -145,6 +145,54 @@ Cạnh, góc và hoa văn có ích cho gần như mọi bài toán ảnh. **Tran
 }
 ```
 
+### Không chỉ hỏi "ảnh gì?"
+
+Tới đây mạng trả lời đúng một câu: ảnh này là gì. Ngoài đời người ta hay hỏi tiếp hai câu nữa, và cả hai đều dùng lại phần thân CNN vừa học, chỉ thay phần đầu ra:
+
+| Câu hỏi | Tên bài toán | Đầu ra | Ví dụ |
+|---|---|---|---|
+| Ảnh này là gì? | phân loại (classification) | một nhãn cho cả ảnh | ảnh chụp món phở |
+| Có những gì, ở đâu? | phát hiện vật thể (object detection) | nhiều khung chữ nhật, mỗi khung một nhãn và một điểm | đếm xe ở ngã tư |
+| Điểm ảnh nào thuộc vật nào? | phân vùng (segmentation) | một nhãn cho **từng điểm ảnh** | tô vùng khối u trên phim chụp |
+
+Với phát hiện vật thể, "đúng" không còn là đúng hay sai nữa, vì khung vẽ lệch vài điểm ảnh vẫn dùng được. Người ta đo hai khung chồng lên nhau bao nhiêu, gọi là **IoU** (intersection over union, phần giao chia phần hợp):
+
+$$
+\operatorname{IoU}(A, B) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}
+= \frac{\lvert A \cap B \rvert}{\lvert A \rvert + \lvert B \rvert - \lvert A \cap B \rvert}
+\tag{6}
+$$
+
+- $A, B$: hai khung. $\lvert \cdot \rvert$: diện tích. IoU là một con số từ 0 (không chạm nhau) tới 1 (trùng khít).
+
+Hai khung $2 \times 2$ lệch nhau 1 điểm ảnh theo cả hai chiều chỉ giao nhau 1 ô, nên $\operatorname{IoU} = 1 / (4 + 4 - 1) \approx 0{,}14$. Quy ước hay gặp là coi một khung là đúng khi IoU với khung thật từ 0,5 trở lên.
+
+Mạng thường vẽ cả chục khung quanh cùng một con mèo. Bước dọn dẹp tên là **NMS** (non-maximum suppression): giữ khung có điểm cao nhất, bỏ các khung chồng lên nó quá nhiều, rồi lặp lại với phần còn lại. Bạn tự viết được cả hai trong [bài tập IoU và NMS](/practice/iou-nms).
+
+```video
+{
+  "title": "Object Detection - sự tiến hoá về thuật toán trong thế giới AI - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "T5b0dGYZtE4",
+  "searchQuery": "Mì AI Object Detection - sự tiến hoá về thuật toán trong thế giới AI - Mì AI",
+  "length": "7:42",
+  "lang": "vi",
+  "note": "Các thế hệ thuật toán phát hiện vật thể, từ cửa sổ trượt tới YOLO."
+}
+```
+
+```video
+{
+  "title": "Image classification vs Object detection vs Image Segmentation | Deep Learning Tutorial 28",
+  "source": "codebasics",
+  "youtubeId": "taC5pMCm70U",
+  "searchQuery": "codebasics Image classification vs Object detection vs Image Segmentation Deep Learning Tutorial 28",
+  "length": "2:32",
+  "lang": "en",
+  "note": "Phân loại, phát hiện và phân vùng khác nhau thế nào, chưa tới 3 phút."
+}
+```
+
 ## Trực quan hóa và video
 
 ![Bốn ô. Ô đầu là ảnh chữ số 8x8. Hai ô tiếp theo là feature map của kernel dò cạnh dọc và cạnh ngang, sáng ở nơi có cạnh theo đúng hướng đó. Ô cuối là lưới pixel cho thấy receptive field của một ô tăng từ 3x3, 5x5 lên 7x7 qua ba lớp.](/images/convolution-va-receptive-field.svg)

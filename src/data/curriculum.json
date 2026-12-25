@@ -443,7 +443,7 @@
           "title": "Mạng nơ-ron và backpropagation (Neural Networks)",
           "description": "Xây MLP từ các phép nhân ma trận và lần theo gradient chảy ngược qua đồ thị tính toán.",
           "estimatedMinutes": 90,
-          "prerequisites": ["hoi-quy-logistic-va-cross-entropy", "dao-ham-gradient-chain-rule"],
+          "prerequisites": ["hoi-quy-logistic-va-cross-entropy", "dao-ham-gradient-chain-rule", "toi-uu-voi-gradient-descent", "overfitting-va-danh-gia-mo-hinh"],
           "visualizerId": "backprop-stepper",
           "tags": ["deep-learning", "neural-network"],
           "concepts": ["multilayer perceptron", "activation function", "computational graph", "backpropagation", "ReLU"]
@@ -532,7 +532,7 @@
           "title": "RAG, AI agent và đánh giá ứng dụng LLM (LLM Applications)",
           "description": "Cho mô hình truy cập tài liệu và công cụ, rồi đo chất lượng câu trả lời một cách có hệ thống.",
           "estimatedMinutes": 85,
-          "prerequisites": ["llm-va-fine-tuning"],
+          "prerequisites": ["llm-va-fine-tuning", "overfitting-va-danh-gia-mo-hinh", "kmeans-va-pca"],
           "tags": ["llm", "rag", "agent"],
           "concepts": ["embedding", "vector database", "chunking", "retrieval-augmented generation", "tool use", "hallucination", "LLM evaluation"]
         }
@@ -549,7 +549,7 @@
           "title": "Thiết kế hệ thống ML (ML System Design)",
           "description": "Biến yêu cầu kinh doanh thành bài toán ML, chọn metric, dữ liệu, kiến trúc batch hay online.",
           "estimatedMinutes": 85,
-          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "he-sinh-thai-mle"],
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "he-sinh-thai-mle", "du-lieu-voi-pandas", "thong-ke-suy-luan"],
           "tags": ["system-design", "mlops"],
           "concepts": ["offline metric", "online metric", "A/B testing", "feature store", "batch inference", "online inference"]
         },
@@ -569,7 +569,7 @@
           "title": "Serving mô hình và tối ưu inference (Model Serving)",
           "description": "Đóng gói API, ước lượng VRAM và KV-cache, dùng batching và quantization để giảm độ trễ và chi phí.",
           "estimatedMinutes": 90,
-          "prerequisites": ["pipeline-va-experiment-tracking", "kien-truc-transformer"],
+          "prerequisites": ["pipeline-va-experiment-tracking", "kien-truc-transformer", "pytorch-va-training-loop"],
           "visualizerId": "serving-memory",
           "tags": ["serving", "mlops", "llm"],
           "concepts": ["latency", "throughput", "KV-cache", "quantization", "dynamic batching", "ONNX", "Docker"]

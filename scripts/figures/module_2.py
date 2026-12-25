@@ -1,14 +1,14 @@
 """Vẽ các hình minh họa của Module 2 vào public/images/.
 
-- hoi-quy-phan-du.svg (bài 2.1): đường hồi quy, phần dư và biểu đồ phần dư.
-- sigmoid-va-cross-entropy.svg (bài 2.2): sigmoid và loss theo logit.
-- roc-va-precision-recall.svg (bài 2.3): cùng mô hình, hai tỉ lệ mẫu dương.
-- dac-trung-tung-buoc.svg (bài 2.4): sai số giảm khi thêm đặc trưng; số tầng ảnh hưởng ngược chiều theo loại nhà.
-- ba-bo-phan-loai.svg (bài 2.5): ranh giới của KNN, naive Bayes và SVM trên cùng dữ liệu.
-- svm-le-va-kernel.svg (bài 2.5): lề rộng nhất, và cách thêm chiều để tách được bằng đường thẳng.
-- ranh-gioi-cay-va-ensemble.svg (bài 2.6): một cây, random forest, gradient boosting.
-- kmeans-tung-buoc.svg (bài 2.7): khởi tạo xấu, mắc kẹt và khởi tạo tốt.
-- pca-truc-chinh.svg (bài 2.7): hai trục chính và phương sai tích lũy.
+- hoi-quy-phan-du.svg (bài hoi-quy-tuyen-tinh): đường hồi quy, phần dư và biểu đồ phần dư.
+- sigmoid-va-cross-entropy.svg (bài hoi-quy-logistic-va-cross-entropy): sigmoid và loss theo logit.
+- roc-va-precision-recall.svg (bài overfitting-va-danh-gia-mo-hinh): cùng mô hình, hai tỉ lệ mẫu dương.
+- dac-trung-tung-buoc.svg (bài dac-trung-va-du-lieu-bang): sai số giảm khi thêm đặc trưng; số tầng ảnh hưởng ngược chiều theo loại nhà.
+- ba-bo-phan-loai.svg (bài knn-naive-bayes-svm): ranh giới của KNN, naive Bayes và SVM trên cùng dữ liệu.
+- svm-le-va-kernel.svg (bài knn-naive-bayes-svm): lề rộng nhất, và cách thêm chiều để tách được bằng đường thẳng.
+- ranh-gioi-cay-va-ensemble.svg (bài cay-quyet-dinh-va-ensemble): một cây, random forest, gradient boosting.
+- kmeans-tung-buoc.svg (bài kmeans-va-pca): khởi tạo xấu, mắc kẹt và khởi tạo tốt.
+- pca-truc-chinh.svg (bài kmeans-va-pca): hai trục chính và phương sai tích lũy.
 
 Chạy từ thư mục gốc: python scripts/figures/module_2.py
 """
@@ -111,7 +111,7 @@ def roc_and_pr():
 
 def features():
     fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.7), width_ratios=(1.15, 1))
-    # Số lấy từ khối code "Thêm dần đặc trưng" của bài 2.4.
+    # Số lấy từ khối code "Thêm dần đặc trưng" của bài dac-trung-va-du-lieu-bang.
     steps = [
         ("chỉ các cột số", 0.708), ("+ loại nhà, nội thất", 0.587), ("+ khu", 0.479),
         ("+ log diện tích, log giá", 0.361), ("+ mùa, tiện ích", 0.334), ("+ tầng × loại nhà", 0.322),

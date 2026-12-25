@@ -225,9 +225,9 @@ Bên phải là **biểu đồ phần dư**, thứ đầu tiên nên vẽ sau kh
 
 ```video
 {
-  "title": "CS229 Lecture 2: Linear Regression and Gradient Descent",
+  "title": "Stanford CS229: Machine Learning - Linear Regression and Gradient Descent | Lecture 2",
   "source": "Stanford Online",
-  "searchQuery": "Stanford Online CS229 Lecture 2 Linear Regression and Gradient Descent",
+  "searchQuery": "Stanford CS229 Machine Learning Linear Regression and Gradient Descent Lecture 2",
   "length": "1:18:17",
   "lang": "en",
   "note": "Bài giảng đại học của Andrew Ng. Video này không cho nhúng nên phải mở trên YouTube."

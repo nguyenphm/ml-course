@@ -315,7 +315,7 @@ import numpy as np
 
 
 class RunningStats:
-    """Thuật toán Welford, công thức (3), cho một đặc trưng (d = 1)."""
+    """Thuật toán Welford, công thức (3) và (4), cho một đặc trưng."""
 
     def __init__(self) -> None:
         self.count = 0  # k

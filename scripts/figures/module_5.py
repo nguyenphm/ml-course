@@ -1,10 +1,10 @@
 """Vẽ năm hình minh họa của Module 5 vào public/images/.
 
-- kien-truc-batch-va-online.svg (bài 5.1): hai đường phục vụ, chi phí theo ngưỡng.
-- dag-va-registry.svg (bài 5.2): bước nào chạy lại, champion và rollback.
-- batching-va-hang-doi.svg (bài 5.3): static và continuous batching, hàng đợi M/M/1.
-- drift-va-huan-luyen-lai.svg (bài 5.4): PSI và loss theo tuần.
-- kien-truc-du-an-tong-ket.svg (bài 5.5): các file trong capstone/ nối với nhau ra sao.
+- kien-truc-batch-va-online.svg (bài thiet-ke-he-thong-ml): hai đường phục vụ, chi phí theo ngưỡng.
+- dag-va-registry.svg (bài pipeline-va-experiment-tracking): bước nào chạy lại, champion và rollback.
+- batching-va-hang-doi.svg (bài serving-va-toi-uu-inference): static và continuous batching, hàng đợi M/M/1.
+- drift-va-huan-luyen-lai.svg (bài giam-sat-va-drift): PSI và loss theo tuần.
+- kien-truc-du-an-tong-ket.svg (bài du-an-tong-ket): các file trong capstone/ nối với nhau ra sao.
 
 Chạy từ thư mục gốc: python scripts/figures/module_5.py
 """
@@ -39,7 +39,7 @@ def system_design():
     left.text(4.2, 5.55, "batch: toàn bộ lịch sử", ha="center", color=BLUE, fontsize=12)
     left.text(4.2, 0.45, "online: giá trị mới nhất", ha="center", color=ORANGE, fontsize=12)
 
-    # Cùng dữ liệu mô phỏng với khối code đầu tiên của bài 5.1
+    # Cùng dữ liệu mô phỏng với khối code đầu tiên của bài thiet-ke-he-thong-ml
     rng = np.random.default_rng(0)
     n = 40_000
     X = np.column_stack([rng.beta(1, 6, n), rng.normal(size=n), rng.random(n) < 0.2])
@@ -134,7 +134,7 @@ def drift():
     left.set(ylim=(0, 0.52), xlabel="giá trị đặc trưng (độ lệch chuẩn)", ylabel="mật độ", yticks=[], title="Data drift: PSI = 0,25")
     left.legend(frameon=False, labelcolor=TEXT, loc="upper left", fontsize=12)
 
-    # Cùng mô phỏng với khối "Không bao giờ, theo lịch, và theo tín hiệu" của bài 5.4
+    # Cùng mô phỏng với khối "Không bao giờ, theo lịch, và theo tín hiệu" của bài giam-sat-va-drift
     rng = np.random.default_rng(0)
     weeks, n = 52, 2000
     angle = np.linspace(0, 1.0, weeks)

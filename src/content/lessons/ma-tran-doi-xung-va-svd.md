@@ -85,7 +85,9 @@ $$
 \mathbf{A}^\top\mathbf{A} = \mathbf{V}\boldsymbol{\Sigma}\mathbf{U}^\top\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top = \mathbf{V}\boldsymbol{\Sigma}^2\mathbf{V}^\top
 $$
 
-Đây đúng là định lý phổ của ma trận đối xứng $\mathbf{A}^\top\mathbf{A}$. Vậy cột của $\mathbf{V}$ là vector riêng của $\mathbf{A}^\top\mathbf{A}$, còn $\sigma_i = \sqrt{\lambda_i}$. Có $\mathbf{V}$ rồi thì $\mathbf{u}_i = \mathbf{A}\mathbf{v}_i / \sigma_i$.
+Đây đúng là định lý phổ của ma trận đối xứng $\mathbf{A}^\top\mathbf{A}$. Vậy cột của $\mathbf{V}$ là vector riêng của $\mathbf{A}^\top\mathbf{A}$, còn $\sigma_i = \sqrt{\lambda_i}$. Có $\mathbf{V}$ rồi thì $\mathbf{u}_i = \mathbf{A}\mathbf{v}_i / \sigma_i$ với những $\sigma_i > 0$.
+
+Khi $\mathbf{A}$ rộng hơn cao ($m < n$), $\mathbf{A}^\top\mathbf{A}$ có $n$ trị riêng trong khi chỉ có $m$ giá trị suy biến. Phần dư ra, ít nhất $n - m$ trị riêng, đều bằng 0: chúng ứng với những hướng bị $\mathbf{A}$ ép bẹp hoàn toàn, nên dạng rút gọn bỏ đi mà không mất gì.
 
 **Ví dụ tay.** Cho $\mathbf{A} = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$.
 

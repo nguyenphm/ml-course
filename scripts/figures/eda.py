@@ -1,4 +1,4 @@
-"""Chạy khối code vẽ EDA của bài 0.3 và lưu hình vào public/images/eda-thue-nha.svg.
+"""Chạy khối code vẽ EDA của bài du-lieu-voi-pandas và lưu hình vào public/images/eda-thue-nha.svg.
 
 Chạy từ thư mục gốc: python scripts/figures/eda.py
 """

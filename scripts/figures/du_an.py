@@ -1,6 +1,6 @@
 """Vẽ hình của hai bài dự án vào public/images/, từ chính code trong bài.
 
-- du-an-gia-thue.svg (bài 2.8): giá đoán so với giá thật, và tỉ lệ đạt của từng cách làm.
+- du-an-gia-thue.svg (bài du-an-du-lieu-bang): giá đoán so với giá thật, và tỉ lệ đạt của từng cách làm.
 
 Chạy từ thư mục gốc: python scripts/figures/du_an.py
 """

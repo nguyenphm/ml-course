@@ -8,4 +8,6 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), tailwindcss(), contentIndex()],
   worker: { format: 'es' },
+  // Môi trường Python để kiểm tra bài học có hàng nghìn file, máy chủ dev không cần theo dõi.
+  server: { watch: { ignored: ['**/.venv/**'] } },
 })

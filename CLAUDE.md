@@ -2,7 +2,7 @@
 
 # Machine Learning Engineering from Zero to Production
 
-Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên GitHub Pages. 6 module, 28 bài học, 7 visualizer tương tác. File này ghi các quy ước cố định; quy trình làm việc theo phase nằm trong `AGENTS.md`.
+Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên GitHub Pages. 6 module, 50 bài học, 7 visualizer tương tác, kèm bài tập tự chấm, notebook, sổ tay công thức và thư viện video. File này ghi các quy ước cố định; quy trình làm việc theo phase nằm trong `AGENTS.md`.
 
 ## Tech stack
 
@@ -15,34 +15,48 @@ Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên Git
 | Markdown | `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` | |
 | Toán | `katex` | Xem quy chuẩn KaTeX bên dưới |
 | Tô màu code | `shiki` | Đóng gói sẵn 6 ngôn ngữ trong `src/lib/highlight.ts`, tải khi có khối code đầu tiên |
-| Chạy Python | Pyodide | Chạy trong Web Worker, chỉ tải khi người học bấm Chạy lần đầu; offline thì hiện `expectedOutput` |
-| Lưu trữ | `localStorage` | Theme, tiến độ, điểm quiz, ghi chú; có Export/Import JSON |
+| Soạn code | CodeMirror 6 | Tải khi mở khung soạn code đầu tiên; trong lúc chờ dùng ô nhập chữ thường |
+| Chạy Python | Pyodide | Chạy trong Web Worker, chỉ tải khi người học bấm Chạy lần đầu; offline thì hiện `expectedOutput`. Bài tập được chấm bằng `src/lib/python/harness.py`, script kiểm tra dùng chung file này |
+| Lưu trữ | `localStorage` | Theme, tiến độ, điểm quiz, câu cần ôn, bài làm, notebook, ghi chú; có Export/Import JSON |
 | Deploy | GitHub Actions, `.github/workflows/deploy.yml` | Đặt `VITE_BASE_PATH=/<tên-repo>/` khi build |
 
 Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.BASE_URL`, không viết cứng `/assets/...`.
 
 ## Cấu trúc chính
 
-- `src/data/curriculum.json`: nguồn duy nhất cho module, bài học, slug, prerequisites, `visualizerId`.
-- `src/content/lessons/<slug>.md`: nội dung bài học. Cú pháp các khối (code, quiz, video, visualizer, lời giải): `docs/content-format.md`.
+- `src/data/curriculum.json`: nguồn duy nhất cho module, bài học, slug, prerequisites, `kind`, `visualizerId`.
+- `src/content/`: `lessons/`, `exercises/` (bài tập code), `problem-sets/` (bộ đề toán), `formulas/` (sổ tay công thức). Cú pháp từng loại file và từng khối: `docs/content-format.md`.
+- `src/data/`: `practice.json` (chủ đề và thứ tự bài tập, thứ tự chương công thức), `glossary.json`, `playlists.json`, `resources.json`.
+- `src/lib/content/`: bộ đọc nội dung, dùng chung cho trang web, plugin lập chỉ mục lúc build và các script.
 - `src/components/lesson/`: `MathBlock`, `CodeBlock`, `VideoEmbed`, `InteractiveQuiz`, `CollapsibleSolution`, `VisualizerSlot`.
-- `src/components/visualizers/`: 7 visualizer (Phase 2), khai báo trong `registry.ts`; `kit/` là control và biểu đồ dùng chung.
-- `src/lib/viz/`: phần tính toán của visualizer, tách khỏi giao diện để `npm test` kiểm tra được.
+- `src/components/visualizers/`: 7 visualizer, khai báo trong `registry.ts`; `kit/` là control và biểu đồ dùng chung. Phần tính toán nằm ở `src/lib/viz/`, tách khỏi giao diện để `npm test` kiểm tra được.
 - `src/styles/index.css`: token màu cho dark và light, font, style thân bài. Màu `--m0`…`--m5` chỉ dùng để chỉ module.
-- Route: `/`, `/lesson/:slug`, `/playground`. `HashRouter` đã dùng phần sau `#`, nên link tới một mục trong trang viết là `?muc=<id>`.
-- `PROGRESS.md`: trạng thái 4 phase.
-- `docs/prompts/`: prompt gốc của từng phase.
+- `notebooks/`: sinh từ bài học bằng `npm run notebooks`, không sửa tay.
+- `capstone/`: khung code của dự án tổng kết. Bài `du-an-tong-ket` trích nguyên văn từ đây, bộ kiểm tra so từng ký tự.
+- Route: `/`, `/lesson/:slug`, `/practice`, `/practice/:id`, `/problems/:id`, `/notebook`, `/formulas`, `/videos`, `/glossary`, `/resources`, `/playground`. `HashRouter` đã dùng phần sau `#`, nên link tới một mục trong trang viết là `?muc=<id>`.
+- `PROGRESS.md`: trạng thái từng phase. `docs/prompts/`: prompt gốc của từng phase.
 
 | Module | Chủ đề | Số bài |
 |---|---|---|
-| 0 | Nền tảng Lập trình & Hệ sinh thái MLE | 4 |
-| 1 | Toán học cốt lõi cho ML từ con số 0 | 6 |
-| 2 | Machine Learning Cổ điển – Code from Scratch | 5 |
+| 0 | Nhập môn: ML, Python và công cụ | 12 |
+| 1 | Toán học cốt lõi cho ML từ con số 0 | 16 |
+| 2 | Machine Learning Cổ điển – Code from Scratch | 8 |
 | 3 | Deep Learning & PyTorch | 5 |
 | 4 | Modern AI & Transformers | 4 |
-| 5 | ML Engineering, MLOps & System Design | 4 |
+| 5 | ML Engineering, MLOps & System Design | 5 |
+
+## Viết cho người mới bắt đầu
+
+Người học có thể chưa biết ML hay lập trình là gì. Bản đầu tiên bị chủ dự án chê là quá hàn lâm, diễn đạt chưa đủ tự nhiên và lược bỏ nhiều thứ cơ bản. Để không lặp lại:
+
+- Viết như đang giảng cho một người bạn: xưng "mình", gọi "bạn", câu ngắn, ví dụ đời thường trước, định nghĩa sau.
+- Khái niệm nào cũng phải được giải thích trước khi dùng, hoặc có link tới bài đã dạy nó. Từ mới thì thêm vào `glossary.json`.
+- Đừng để người học chỉ đọc: mỗi ý chính nên có code chạy được, video, mô phỏng hoặc bài tập đi kèm.
+- Không chép câu chữ, đề bài hay hình của trang khác; muốn nhắc tới thì đặt link.
 
 ## Cấu trúc bài học: đủ 6 phần, đúng thứ tự
+
+Áp dụng cho bài lý thuyết (không có `kind` trong `curriculum.json`). Bài nhập môn (`kind: "intro"`) và bài dự án (`kind: "project"`) tự đặt tên phần, ít nhất 3 phần, phần cuối là "Kiểm tra hiểu bài", và vẫn cần video, code chạy được và quiz.
 
 1. **Trực giác (Intuition):** bài toán thực tế đặt vấn đề trước khi vào công thức.
 2. **Toán học chặt chẽ (Mathematical Foundation):** giải thích từng ký hiệu và shape của mọi vector, ma trận, tensor.
@@ -54,9 +68,10 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 Tiêu chuẩn nội dung:
 
 - Tiếng Việt mạch lạc, giữ thuật ngữ tiếng Anh và giải thích ở lần xuất hiện đầu.
-- Tối thiểu 1.000–1.500 từ mỗi bài. Phase 4 chỉ chặn dưới 800 từ, nhưng 800 không phải mục tiêu.
+- Tối thiểu 1.000 từ mỗi bài, `npm run check` chặn bài ngắn hơn. Đủ ý quan trọng hơn đủ chữ.
 - Không để lại `TODO`, `TBD`, `Coming soon`, `Lorem ipsum` hay đoạn "tự hoàn thiện".
-- Không điền YouTube ID theo trí nhớ. Chỉ dùng ID đã trả về 200 từ `https://www.youtube.com/oembed`; không kiểm tra được thì dùng `searchQuery` của `VideoEmbed`.
+- Không điền YouTube ID theo trí nhớ, kể cả ID playlist và ảnh bìa. Chỉ dùng ID đã trả về 200 từ `https://www.youtube.com/oembed`; không kiểm tra được thì dùng `searchQuery` của `VideoEmbed`.
+- Mỗi bài nên có video tiếng Việt lẫn tiếng Anh, kèm một câu nói xem để hiểu điều gì.
 
 ## Quy chuẩn KaTeX
 
@@ -82,6 +97,9 @@ $$
 - Không đặt tiếng Việt có dấu trong công thức, kể cả trong `\text{}`: KaTeX thiếu metrics cho các chữ như ộ, ệ, ẩ và in cảnh báo ra console. Đặt lời giải thích ở văn bản bên ngoài.
 - Trong ô bảng Markdown, dùng `\lvert x \rvert`, `\mid` thay cho ký tự `|`.
 - LaTeX trong chuỗi TS/TSX: dùng `String.raw`. Trong JSON: nhân đôi backslash (`\\frac`).
+- Dấu phẩy thập phân viết `0{,}5`, nếu không KaTeX chèn khoảng trắng sau dấu phẩy.
+- Trong `aligned`, giữa hai hàng có phân số viết `\\[0.9em]`, có dấu tổng viết `\\[1.4em]`, nếu không hai hàng dính vào nhau.
+- Chỉ số dưới là toán tử thì viết `_{\mathrm{max}}`, không viết `_{\max}`: KaTeX sinh MathML sai và trình đọc màn hình đọc nhầm.
 
 **Ký hiệu thống nhất**
 
@@ -95,6 +113,8 @@ $$
 | Loss | `\mathcal{L}` | `$\mathcal{L}(\boldsymbol{\theta})$` |
 | Argmin/argmax | `\operatorname*` | `$\operatorname*{arg\,min}_{\boldsymbol{\theta}}$` |
 | Kỳ vọng, xác suất | `\mathbb{E}`, `P` | `$\mathbb{E}[X]$, $P(A \mid B)$` |
+| Logarit tự nhiên | `\log`, không dùng `\ln` | `$\log p$` |
+| Hàm chỉ thị | ngoặc vuông, nói rõ nghĩa ở lần đầu | `$[y_i = c]$` |
 
 `n` là số mẫu, `d` là số đặc trưng, trừ khi bài nói rõ khác.
 

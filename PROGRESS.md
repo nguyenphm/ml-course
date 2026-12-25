@@ -8,8 +8,9 @@
 | 2. 7 visualizer và trang Playground | **DONE** | `docs/prompts/phase-2-visualizers.md` |
 | 3. Nội dung 6 module | **DONE** **[Module 0 = DONE] [Module 1 = DONE] [Module 2 = DONE] [Module 3 = DONE] [Module 4 = DONE] [Module 5 = DONE]** | `docs/prompts/phase-3-module-content.md` |
 | 4. Hậu kiểm 5 lớp | **DONE** | `docs/prompts/phase-4-verification.md` |
+| 5. Nâng cấp theo nhận xét | **ĐANG LÀM** | không có file riêng, xem mục Phase 5 |
 
-Chỉ đánh dấu khi tiêu chí đã chạy thật và đạt.
+Chỉ đánh dấu khi tiêu chí đã chạy thật và đạt. Phần Phase 1 đến Phase 4 bên dưới ghi trạng thái lúc phase đó kết thúc, khi khóa học có 28 bài; số bài trong ngoặc đã đổi theo cách đánh số mới.
 
 ## Phase 1: Scaffold, kiến trúc và layout
 
@@ -30,9 +31,9 @@ Chỉ đánh dấu khi tiêu chí đã chạy thật và đạt.
 
 Mỗi visualizer là một file trong `src/components/visualizers/`, gắn vào `component` của mục tương ứng trong `registry.ts`. Phần tính toán tách riêng trong `src/lib/viz/`, control và biểu đồ dùng chung nằm trong `src/components/visualizers/kit/`.
 
-- [x] `LinearTransformLab.tsx` (`linear-transform`, bài 1.2)
-- [x] `ProbabilityMleMapLab.tsx` (`probability-mle-map`, bài 1.5)
-- [x] `OptimizerArena.tsx` (`optimizer-arena`, bài 1.6)
+- [x] `LinearTransformLab.tsx` (`linear-transform`, bài 1.5)
+- [x] `ProbabilityMleMapLab.tsx` (`probability-mle-map`, bài 1.14)
+- [x] `OptimizerArena.tsx` (`optimizer-arena`, bài 1.10)
 - [x] `DecisionBoundarySandbox.tsx` (`decision-boundary`, bài 2.3)
 - [x] `BackpropStepper.tsx` (`backprop-stepper`, bài 3.1)
 - [x] `SelfAttentionLab.tsx` (`self-attention`, bài 4.1)
@@ -53,7 +54,7 @@ Cách viết: `docs/content-format.md`. Mỗi bài đủ 6 phần, tối thiểu
 - [x] Module 4: Modern AI & Transformers (4 bài) **DONE**
 - [x] Module 5: ML Engineering, MLOps & System Design (4 bài) **DONE**
 
-Với từng module: `npx tsc --noEmit` 0 lỗi, mọi công thức qua `katex.renderToString` 0 lỗi, mọi snippet Python đã chạy thử. Hai điều kiện sau kiểm tra bằng `npm run check:lessons`.
+Với từng module: `npx tsc --noEmit` 0 lỗi, mọi công thức qua `katex.renderToString` 0 lỗi, mọi snippet Python đã chạy thử. Hai điều kiện sau nay kiểm tra bằng `npm run check`.
 
 Khối `no-run` dùng PyTorch và XGBoost trong Module 1, 2, 3 và 4 đã chạy riêng bằng PyTorch 2.15.0 (CPU) và XGBoost 3.4.2, khớp output. Khối `no-run` của Module 5 đã chạy riêng bằng MLflow 3.19.0, PyTorch 2.15.0, ONNX Runtime 1.32.0 và FastAPI 0.168.4; phần DVC chạy bằng DVC 3.67.1. Phase 4 đã build và chạy thật `Dockerfile` (bài 5.3). Workflow CI mẫu (bài 5.2) mới qua `actionlint`, chưa chạy trên GitHub.
 
@@ -68,3 +69,33 @@ Video: xem số liệu trong [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md). `
 - [x] Lớp 4: link nội bộ và video
 - [x] Lớp 5: Playwright trên mọi route, desktop và mobile
 - [x] `VERIFICATION_REPORT.md`
+
+## Phase 5: Nâng cấp theo nhận xét
+
+Chủ dự án nhận xét bản đầu tiên quá hàn lâm, bỏ qua phần căn bản (ML là gì, nghề ML làm gì, ngôn ngữ lập trình là gì), thiếu video, không có chỗ để gõ code, thiếu bài tập, phần toán còn sơ sài và thiếu công thức. Hai agent cũng rà soát độc lập: một agent xem giao diện, tính năng và cài đặt, một agent xem nội dung.
+
+**Nội dung**
+
+- [x] 22 bài mới, tổng cộng 50 bài: 8 bài nhập môn (0.1 đến 0.8), 10 bài toán, 2 bài ML cổ điển (2.4, 2.5), 2 bài dự án (2.8, 5.5)
+- [x] Viết lại 28 bài cũ cho người mới bắt đầu, sửa các lỗi lý thuyết báo cáo nội dung nêu ra
+- [x] 253 video trong bài, bài nào cũng có video tiếng Việt và tiếng Anh; 41 khóa học trọn bộ, 18 khóa tiếng Việt
+- [x] 136 bài tập code tự chấm, chia 7 chủ đề
+- [x] 20 bộ đề toán, 231 bài, có đáp án tự chấm và lời giải từng bước
+- [x] Sổ tay 289 công thức, từ điển 353 thuật ngữ, 52 nguồn học thêm
+- [x] `capstone/`: khung code dự án tổng kết, đã huấn luyện, test, đo tải và đóng gói Docker thật
+
+**Tính năng**
+
+- [x] Sửa và chạy code ngay trong bài, có hình matplotlib, bảng pandas, `input()` và nút Dừng
+- [x] Trang Notebook: ô code dùng chung biến, mở và lưu `.ipynb`, thêm file dữ liệu, notebook mẫu
+- [x] Trang Luyện tập, Công thức, Video, Thuật ngữ, Nguồn học thêm; tìm kiếm phủ hết các trang này
+- [x] Câu quiz trả lời sai được giữ lại để ôn; thẻ ôn từ mới ở cuối bài
+- [x] `notebooks/*.ipynb` để mở mọi bài bằng Google Colab hoặc Jupyter
+- [x] Sửa 22 lỗi sản phẩm trong báo cáo giao diện, tính năng và cài đặt
+
+**Kiểm tra**
+
+- [x] `scripts/check-content.mjs` thay cho `check-lessons.mjs`: thêm bài tập, bộ đề, công thức, thuật ngữ, link giữa các trang
+- [x] `npm run check:browser`: bấm Chạy mọi khối code và chấm mọi lời giải bằng Pyodide thật
+- [ ] `npm run verify` đạt cả 5 lớp trên bản cuối cùng
+- [ ] Merge vào `main` và kiểm tra trang đã deploy

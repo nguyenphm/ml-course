@@ -35,7 +35,7 @@ import { readContent } from './content-index.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PUBLIC = join(ROOT, 'public')
-const PYTHON = process.env.PYTHON ?? 'python3'
+const PYTHON = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')
 const MIN_WORDS = 1000
 const MAX_CODE_COLUMNS = 76
 const SECTIONS = [

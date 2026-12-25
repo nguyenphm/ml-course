@@ -1,12 +1,26 @@
 # Machine Learning Engineering from Zero to Production
 
-Khóa học Machine Learning Engineering bằng tiếng Việt: 6 module, 28 bài học, đi từ Python và toán nền tảng tới Transformer và MLOps. Trang web tĩnh, không có backend; tiến độ, điểm quiz và ghi chú nằm trong trình duyệt của người học.
+Khóa học machine learning bằng tiếng Việt, bắt đầu từ câu "machine learning là gì" và kết thúc bằng một dịch vụ chạy thật. Trang web tĩnh, không có backend: code Python chạy ngay trong trình duyệt, còn tiến độ, bài làm và ghi chú nằm trên máy người học.
 
-Trạng thái từng phần: [PROGRESS.md](PROGRESS.md).
+**Học ngay:** <https://nguyenphm.github.io/ml-course/>
+
+| Có gì | Số lượng |
+|---|---|
+| Bài học, chia 6 module | 50 bài, tổng khoảng 160 giờ nếu làm hết bài tập |
+| Video trong bài, tiếng Việt và tiếng Anh | 253, thêm 41 khóa học trọn bộ |
+| Khối code sửa và chạy được trong bài | 283 |
+| Bài tập code tự chấm (Python, thuật toán, NumPy, toán, ML, deep learning) | 136 |
+| Bài toán tự chấm, có lời giải từng bước | 231 bài trong 20 bộ đề |
+| Sổ tay công thức | 289 công thức, 11 chương |
+| Từ điển thuật ngữ | 353 từ |
+| Mô phỏng tương tác | 7 |
+| Khung code dự án tổng kết | [`capstone/`](capstone/README.md) |
+
+Bài nào cũng mở được bằng Google Colab hoặc Jupyter từ thư mục [`notebooks/`](notebooks).
 
 ## Chạy trên máy
 
-Cần Node.js 22.12 trở lên.
+Cần Node.js 22.18 trở lên.
 
 ```bash
 npm install
@@ -18,21 +32,31 @@ Mở `http://localhost:5173`. Khi chạy ở chế độ này có thêm trang `/
 | Lệnh | Việc |
 |---|---|
 | `npm run dev` | Chạy và tự tải lại khi sửa code |
-| `npm run typecheck` | Kiểm tra TypeScript |
-| `npm test` | Kiểm tra phần tính toán của các mô phỏng |
-| `npm run check:lessons` | Kiểm tra bài học: đủ 6 phần, quiz, KaTeX, link, chạy thật code Python |
-| `npm run verify` | Hậu kiểm 5 lớp, gồm cả các lệnh trên và Playwright |
 | `npm run build` | Kiểm tra TypeScript rồi build ra `dist/` |
 | `npm run preview` | Xem thử bản vừa build |
+| `npm run typecheck` | Chỉ kiểm tra TypeScript |
+| `npm test` | Test phần tính toán, bộ chấm đáp án, bộ đọc nội dung |
+| `npm run check` | Kiểm tra nội dung: cấu trúc bài, công thức, link, đáp án; chạy thật code Python và chấm lời giải của bài tập |
+| `npm run check:browser` | Bấm Chạy mọi khối code trong Chromium với Pyodide thật, cần `npm run build` trước |
+| `npm run notebooks` | Ghi lại `notebooks/*.ipynb` sau khi sửa bài học |
+| `npm run verify` | Hậu kiểm đủ 5 lớp rồi ghi số liệu vào [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md) |
 
-`npm run verify` cần thêm Python có NumPy, pandas, scikit-learn, SciPy, matplotlib (cách cài: [docs/content-format.md](docs/content-format.md)) và Chromium của Playwright:
+`npm run check` cần Python có NumPy, pandas, scikit-learn, SciPy và matplotlib (cách cài: [docs/content-format.md](docs/content-format.md#kiểm-tra)). Không có Python thì dùng `npm run check -- --static`. `check:browser` và `verify` cần thêm Chromium của Playwright: `npx playwright install chromium`.
+
+macOS và Linux:
 
 ```bash
-npx playwright install chromium
-PYTHON=/tmp/lesson-env/bin/python npm run verify
+PYTHON="$PWD/.venv/bin/python" npm run verify
 ```
 
-Kết quả lần chạy gần nhất: [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md).
+Windows PowerShell:
+
+```powershell
+$env:PYTHON = "$PWD\.venv\Scripts\python.exe"
+npm run verify
+```
+
+Sửa một chỗ thì không cần chạy lại tất cả: `npm run check -- <slug>` chỉ kiểm tra một bài, `npm run verify -- --layer 5 --only /videos` chỉ mở trang Video.
 
 ## Deploy lên GitHub Pages
 
@@ -47,18 +71,32 @@ VITE_BASE_PATH=/ml-course/ npm run build
 VITE_BASE_PATH=/ml-course/ npm run preview
 ```
 
+```powershell
+$env:VITE_BASE_PATH = "/ml-course/"
+npm run build
+npm run preview
+Remove-Item Env:VITE_BASE_PATH
+```
+
+Fork sang tài khoản khác thì đổi `REPO` và `SITE_URL` trong `src/lib/site.ts` rồi chạy `npm run notebooks`, vì notebook dùng địa chỉ đầy đủ để tải dữ liệu và ảnh.
+
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `src/data/curriculum.json` | Module, bài học, slug, bài cần học trước |
-| `src/content/lessons/` | Nội dung bài học, mỗi bài một file Markdown |
-| `src/components/lesson/` | Khối dùng trong bài: công thức, code, video, quiz, lời giải |
+| `src/content/` | Bài học, bài tập code, bộ đề toán, sổ tay công thức: mỗi mục một file Markdown |
+| `src/data/` | Danh sách module và bài học, thứ tự bài tập, thuật ngữ, khóa học video, nguồn học thêm |
+| `src/pages/` | Mỗi trang một file: trang chủ, bài học, luyện tập, notebook, công thức, video, thuật ngữ, mô phỏng, nguồn học thêm |
+| `src/components/lesson/` | Các khối trong bài: công thức, code, video, quiz, lời giải |
+| `src/components/practice/`, `notebook/`, `code/` | Trang làm bài tập, notebook và ô soạn code |
 | `src/components/visualizers/` | Mô phỏng tương tác và `registry.ts` |
-| `src/lib/viz/` | Phần tính toán của các mô phỏng, kèm test |
-| `src/components/layout/` | Header, sidebar, tìm kiếm, mục lục, xuất và nhập tiến độ |
-| `src/pages/` | Trang chủ, bài học, playground |
-| `src/lib/` | Tiến độ, tìm kiếm, theme, chạy Python, tô màu code |
-| `docs/content-format.md` | Cách viết nội dung bài học |
+| `src/lib/content/` | Bộ đọc nội dung, dùng chung cho trang web và các script |
+| `src/lib/python/` | Chạy Python trong Web Worker và bộ chấm bài |
+| `src/lib/viz/`, `src/lib/math/` | Phần tính toán của mô phỏng và bộ chấm đáp án toán, kèm test |
+| `public/` | Hình minh họa và dữ liệu mô phỏng |
+| `scripts/` | Kiểm tra nội dung, hậu kiểm, tạo notebook, vẽ hình |
+| `capstone/` | Khung code của dự án tổng kết: huấn luyện, API, test, Docker |
 
-Code Python trong bài chạy bằng [Pyodide](https://pyodide.org), chỉ tải từ CDN khi người học bấm Chạy lần đầu.
+Cách viết nội dung: [docs/content-format.md](docs/content-format.md). Quy ước chung: [CLAUDE.md](CLAUDE.md). Tiến độ: [PROGRESS.md](PROGRESS.md).
+
+Code Python chạy bằng [Pyodide](https://pyodide.org), chỉ tải từ CDN khi người học bấm Chạy lần đầu.

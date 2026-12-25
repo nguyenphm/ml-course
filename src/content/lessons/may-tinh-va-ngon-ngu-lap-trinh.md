@@ -265,9 +265,9 @@ Lập trình viên hay dùng **terminal**, cửa sổ đen gõ lệnh thay cho b
 
 Tới module 3, khi cần PyTorch và GPU, bạn có hai lựa chọn: dùng Google Colab miễn phí (mỗi bài có nút mở sẵn), hoặc cài Python trên máy:
 
-1. Tải Python ở [python.org](https://www.python.org/downloads/). Trên Windows, nhớ đánh dấu ô "Add python.exe to PATH" ở màn hình cài đầu tiên. Quên bước này là lý do phổ biến nhất khiến gõ `python` mà máy báo không tìm thấy.
+1. Tải **Python 3.14** ở [python.org](https://www.python.org/downloads/latest/python3.14/), kéo xuống mục Files rồi chọn bộ cài 64-bit cho Windows hoặc bộ cài cho macOS. Đừng lấy bản 3.15 mà trang chủ đang mời tải: vài thư viện của khóa học chưa có bản cài sẵn cho nó, và bạn sẽ gặp lỗi khi cài. Trên Windows, nhớ đánh dấu ô "Add python.exe to PATH" ở màn hình cài đầu tiên. Quên bước này là lý do phổ biến nhất khiến gõ `python` mà máy báo không tìm thấy.
 2. Cài [Visual Studio Code](https://code.visualstudio.com/), rồi cài thêm phần mở rộng tên Python.
-3. Mở terminal, gõ `python --version`. Hiện ra số phiên bản là xong.
+3. Mở terminal, gõ `python --version` (macOS thì gõ `python3 --version`). Hiện ra `Python 3.14` là xong.
 
 ## Vì sao ML mê GPU đến thế?
 

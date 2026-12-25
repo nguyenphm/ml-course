@@ -27,6 +27,8 @@ Phần lớn những thứ này đã có trong Module 5. Bài này nối chúng 
 
 ## Chạy thử khung code
 
+Khung code chạy được với Python từ 3.11 đến 3.14. Gõ `python --version` xem máy bạn đang có bản nào; nếu là 3.15 thì cài thêm bản 3.14 theo [hướng dẫn ở bài 0.3](/lesson/may-tinh-va-ngon-ngu-lap-trinh?muc=can-cai-gi-de-hoc-khoa-nay), vì NumPy, pandas và scikit-learn ở đúng phiên bản của bài chưa có bản cài sẵn cho 3.15.
+
 Mở terminal và gõ lần lượt. Dòng nào chỉ dành cho Windows thì có ghi chú bên cạnh.
 
 ```bash title="Lấy khung code về và chạy"

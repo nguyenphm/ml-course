@@ -13,5 +13,5 @@
       "exercises": ["hai-so-co-tong-cho-truoc", "co-phan-tu-trung", "dao-chu", "ngoac-hop-le", "tim-nhi-phan", "tron-hai-list", "tong-doan-con-lon-nhat", "mua-ban-co-phieu", "chuoi-con-khong-lap", "gom-tu-dao-chu", "top-k-phan-tu", "tich-tru-chinh-no", "binh-chua-nuoc", "gop-khoang-thoi-gian", "leo-cau-thang", "doi-tien-it-to-nhat", "day-con-tang-dai-nhat", "khoang-cach-soan-thao", "dem-hon-dao", "chieu-sau-cay", "duyet-cay-theo-tang", "moi-tap-con", "lon-thu-k", "lon-nhat-trong-cua-so", "bo-nho-dem-lru", "thu-tu-mon-hoc", "duong-di-ngan-nhat"]
     }
   ],
-  "formulas": ["xac-suat"]
+  "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "transformer-llm", "mle-he-thong"]
 }

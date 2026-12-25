@@ -471,8 +471,9 @@
     overflow-x: auto;
     overflow-y: hidden;
     padding-block: 0.35rem;
+    /* CSS của KaTeX nằm ngoài @layer nên thắng mọi luật thường ở đây, phải dùng !important. */
     .katex-display {
-      margin: 0;
+      margin: 0 !important;
     }
     /* Công thức dài cuộn từ mép trái, thay vì bị cắt mất phần đầu khi căn giữa. */
     .katex-display > .katex {

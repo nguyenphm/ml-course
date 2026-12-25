@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ContentBoundary } from '../components/ContentBoundary'
 import { LessonMarkdown } from '../components/lesson/LessonMarkdown'
@@ -23,6 +23,9 @@ export function FormulasPage() {
         : formulaTopics.flatMap((item) => item.names.filter((name) => fold(name).includes(wanted)).map((name) => ({ topic: item, name }))),
     [wanted],
   )
+  // Trên điện thoại các chương nằm thành một hàng cuộn ngang: đưa chương đang xem vào tầm nhìn.
+  const current = useRef<HTMLButtonElement>(null)
+  useEffect(() => current.current?.scrollIntoView({ block: 'nearest', inline: 'center' }), [topic?.id])
   if (!topic) return null
 
   return (
@@ -55,13 +58,14 @@ export function FormulasPage() {
         </ul>
       )}
 
-      <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Chương">
           <ul className="flex gap-1.5 overflow-x-auto pb-1 max-lg:-mx-4 max-lg:px-4 lg:sticky lg:top-20 lg:flex-col lg:gap-0.5">
             {formulaTopics.map((item) => (
               <li key={item.id} className="shrink-0">
                 <button
                   type="button"
+                  ref={item.id === topic.id ? current : undefined}
                   aria-current={item.id === topic.id ? 'true' : undefined}
                   onClick={() => setParams({ chuong: item.id })}
                   className={`flex min-h-10 w-full items-baseline justify-between gap-3 rounded-md px-3 py-2 text-left text-sm whitespace-nowrap lg:whitespace-normal ${item.id === topic.id ? 'bg-raised font-medium' : 'text-muted hover:text-text'}`}
@@ -88,7 +92,7 @@ function Topic({ id, target }: { id: string; target: string | null }) {
       {topic.groups.map((group) => (
         <section key={group.title} className="mt-10 first-of-type:mt-7">
           <h2 className="text-xl font-semibold">{group.title}</h2>
-          <div className="mt-4 grid gap-4 [&_.prose]:text-base [&_.prose]:leading-relaxed">
+          <div className="mt-4 space-y-4 [&_.prose]:text-base [&_.prose]:leading-relaxed">
             {group.cards.map((card) => {
               const anchor = slugify(card.name)
               return (

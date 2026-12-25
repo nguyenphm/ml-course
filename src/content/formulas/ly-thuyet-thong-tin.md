@@ -1,0 +1,98 @@
+---
+title: Lý thuyết thông tin
+description: Entropy, cross-entropy, KL và những đại lượng họ hàng. Phần lớn hàm loss của phân loại và mô hình ngôn ngữ nằm ở đây.
+---
+
+## Entropy
+
+### Lượng thông tin
+
+$$
+I(x) = -\log_2 P(x)
+$$
+
+Độ bất ngờ của một sự kiện, tính bằng bit. Càng hiếm càng nhiều bit.
+
+### Entropy
+
+$$
+H(\mathbf{p}) = -\sum_{i=1}^{K} p_i\log p_i, \qquad 0 \le H(\mathbf{p}) \le \log K
+$$
+
+Độ bất ngờ trung bình. Bằng 0 khi biết chắc, lớn nhất khi mọi khả năng ngang nhau.
+
+### Entropy nhị phân
+
+$$
+H(p) = -p\log p - (1-p)\log(1-p)
+$$
+
+Entropy của đồng xu có xác suất ngửa $p$. Cao nhất 1 bit khi $p = 0.5$.
+
+### Entropy có điều kiện
+
+$$
+H(Y \mid X) = \sum_x P(x)\,H(Y \mid X = x), \qquad H(X, Y) = H(X) + H(Y \mid X)
+$$
+
+Còn phân vân bao nhiêu về $Y$ sau khi biết $X$. Biết thêm không bao giờ làm phân vân hơn, tính trung bình.
+
+## So hai phân phối
+
+### Cross-entropy
+
+$$
+H(\mathbf{p}, \mathbf{q}) = -\sum_i p_i\log q_i = H(\mathbf{p}) + D_{\mathrm{KL}}(\mathbf{p} \Vert \mathbf{q})
+$$
+
+Loss của mọi bài phân loại. Với nhãn one-hot chỉ còn $-\log q_y$, tức âm log xác suất của lớp đúng.
+
+### KL divergence
+
+$$
+D_{\mathrm{KL}}(\mathbf{p} \Vert \mathbf{q}) = \sum_i p_i\log\frac{p_i}{q_i} \ge 0
+$$
+
+Phần bất ngờ thừa khi tin $\mathbf{q}$ mà sự thật là $\mathbf{p}$. Không đối xứng, nên không phải khoảng cách.
+
+### KL giữa hai phân phối chuẩn
+
+$$
+D_{\mathrm{KL}}\big(\mathcal{N}(\mu_1, \sigma_1^2) \,\Vert\, \mathcal{N}(\mu_2, \sigma_2^2)\big) = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}
+$$
+
+Có công thức đóng nên không phải lấy mẫu. Xuất hiện trong VAE và diffusion.
+
+### Jensen–Shannon
+
+$$
+\operatorname{JS}(\mathbf{p}, \mathbf{q}) = \frac{1}{2}D_{\mathrm{KL}}(\mathbf{p} \Vert \mathbf{m}) + \frac{1}{2}D_{\mathrm{KL}}(\mathbf{q} \Vert \mathbf{m}), \qquad \mathbf{m} = \frac{\mathbf{p} + \mathbf{q}}{2}
+$$
+
+Bản đối xứng của KL, luôn hữu hạn và không quá $\log 2$. Dùng để theo dõi dữ liệu bị lệch.
+
+## Thông tin chung
+
+### Thông tin tương hỗ
+
+$$
+I(X; Y) = H(Y) - H(Y \mid X) = D_{\mathrm{KL}}\big(P(X, Y) \,\Vert\, P(X)P(Y)\big)
+$$
+
+Biết $X$ thì bớt phân vân về $Y$ bao nhiêu. Bằng 0 khi và chỉ khi độc lập, bắt được cả quan hệ cong.
+
+### Information gain
+
+$$
+\text{IG} = H(\text{parent}) - \sum_{c} \frac{n_c}{n}H(\text{child}_c)
+$$
+
+Điểm của một câu hỏi trong cây quyết định. Chính là thông tin tương hỗ giữa câu trả lời và nhãn.
+
+### Perplexity
+
+$$
+\text{PPL} = \exp\left(-\frac{1}{T}\sum_{t=1}^{T}\log P(w_t \mid w_{<t})\right)
+$$
+
+Mô hình ngôn ngữ phân vân như đang chọn giữa bao nhiêu từ. Chỉ so được khi dùng cùng bộ tách từ.

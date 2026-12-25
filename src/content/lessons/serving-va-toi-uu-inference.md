@@ -588,6 +588,8 @@ CMD ["uvicorn", "serve:app", "--host", "0.0.0.0", "--port", "8000"]
 
 `requirements.txt` ghi đúng phiên bản của `fastapi`, `uvicorn`, `onnxruntime`, `numpy`. Không có PyTorch, nên khối đóng gói nhỏ và khởi động nhanh. Bạn sẽ tự làm trọn quy trình này trong [dự án tổng kết](/lesson/du-an-tong-ket).
 
+Một máy không kham nổi thì chạy nhiều bản sao giống hệt nhau, và đặt phía trước một **load balancer** (bộ chia tải) để chia đều yêu cầu. Công cụ trông coi các bản sao đó tên là **Kubernetes**: bản nào chết thì thay, đông khách thì thêm, vắng thì bớt. Nó gọi vào những đường như `/healthz` ở trên để biết bản nào đã sẵn sàng nhận khách. Có một điều dễ quên: bản sao mới phải nạp xong mô hình mới làm việc được. Với LLM, việc đó mất từ vài chục giây tới vài phút, nên phải thêm máy *trước* lúc quá tải. Bạn sẽ thấy tên Kubernetes trong nhiều tin tuyển dụng, nhưng hãy để dành tới khi có một dịch vụ chạy tốt trên một máy.
+
 Với LLM thì đừng tự viết vòng lặp sinh token. Các công cụ như vLLM hay SGLang đã có continuous batching, quản lý KV cache, và API giống của OpenAI. Việc của bạn là chọn mô hình, độ chính xác, giới hạn độ dài, rồi đo.
 
 ## Bẫy thường gặp trong production

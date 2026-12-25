@@ -157,7 +157,7 @@ $$
 \tag{8}
 $$
 
-- $\mathbf{V}$: $(d \times r)$, các cột chính là các thành phần chính. $\mathbf{S}$: $(r \times r)$, đường chéo là các giá trị kỳ dị $s_j$. $r = \min(n, d)$.
+- $\mathbf{V}$: $(d \times r)$, các cột chính là các thành phần chính. $\mathbf{S}$: $(r \times r)$, đường chéo là các giá trị suy biến $s_j$. $r = \min(n, d)$.
 
 Cách này chính xác hơn vì không phải nhân $\mathbf{X}_c$ với chính nó, cùng lý do nên dùng `lstsq` ở [bài hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
 

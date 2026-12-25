@@ -213,7 +213,7 @@ one = posterior(prior=0.001, hit_rate=0.99, false_alarm=0.01)
 # Posterior của lần trước trở thành prior của lần sau
 two = posterior(prior=one, hit_rate=0.99, false_alarm=0.01)
 print(f"một báo động: {one:.3f}")
-print(f"hai báo động độc lập: {two:.3f}")
+print(f"hai báo động, độc lập có điều kiện: {two:.3f}")
 
 # Mô phỏng 5 triệu giao dịch rồi đếm, không dùng công thức
 rng = np.random.default_rng(0)
@@ -226,7 +226,7 @@ print(f"đếm từ mô phỏng: {fraud[alarm].mean():.3f}")
 
 ```output
 một báo động: 0.090
-hai báo động độc lập: 0.908
+hai báo động, độc lập có điều kiện: 0.908
 đếm từ mô phỏng: 0.090
 ```
 

@@ -400,7 +400,7 @@ rbf     accuracy 1.00
 
 **3. Huấn luyện SVM kernel trên một triệu dòng.** Thời gian tăng nhanh hơn bình phương số mẫu. Vài chục nghìn dòng là ngưỡng nên dừng lại, chuyển sang SVM tuyến tính, hồi quy logistic hoặc gradient boosting.
 
-**4. Dùng điểm số của naive Bayes như xác suất.** Nó có thể nói 99,99% trong khi chỉ đúng 95%. Nếu quyết định phía sau dựa vào con số đó, hãy hiệu chỉnh bằng `CalibratedClassifierCV` rồi kiểm tra lại, hoặc chỉ dùng để xếp hạng.
+**4. Dùng điểm số của naive Bayes như xác suất.** Nó có thể nói 99,99% trong khi chỉ đúng 95%. Nếu quyết định phía sau dựa vào con số đó, hãy [hiệu chuẩn lại](/lesson/thiet-ke-he-thong-ml?muc=xac-suat-lech-thi-sua-the-nao) bằng `CalibratedClassifierCV`, hoặc chỉ dùng nó để xếp hạng.
 
 **5. Một từ chưa từng thấy làm cả tích bằng 0.** Naive Bayes cho văn bản mà quên làm mượt thì chỉ cần một từ lạ là mọi lớp đều có xác suất 0. Laplace smoothing (cộng 1 vào mỗi lần đếm) là mặc định nên giữ.
 

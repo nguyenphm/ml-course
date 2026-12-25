@@ -432,6 +432,21 @@ Người phỏng vấn sẽ hỏi xoáy vào chính những con số đó. Tập
 
 **Ghi dữ liệu cá nhân vào nhật ký.** Với đề tài hỏi đáp, câu hỏi của người dùng có thể chứa tên, địa chỉ, bệnh tình. Chỉ ghi những gì cần để giám sát, và đặt hạn xóa.
 
+## Học gì tiếp theo?
+
+Khóa này dạy kỹ phần lõi, nên có vài mảng lớn chỉ mới nhắc tên. Làm xong dự án rồi thì chọn **một** mảng gần với việc bạn muốn làm, đừng ôm hết:
+
+| Bạn muốn làm | Học tiếp | Bắt đầu từ |
+|---|---|---|
+| Gợi ý sản phẩm, phim, bài hát | Hệ thống gợi ý | [Chương hệ thống gợi ý](https://machinelearningcoban.com/tabml_book/ch_recommendation_system/introduction.html) của Machine Learning cho dữ liệu dạng bảng, tiếng Việt. Sau đó tới [khóa của Google](https://developers.google.com/machine-learning/recommendation) |
+| Dự báo doanh số, lượng khách từng ngày | Chuỗi thời gian | [Forecasting: Principles and Practice](https://otexts.com/fpppy/), bản dùng Python |
+| Camera soi lỗi sản phẩm, xe tự lái, ảnh y tế | Phát hiện và phân vùng vật thể | Khóa CS231n ở [trang Video](/videos) |
+| Robot, trò chơi, chuỗi quyết định nối tiếp nhau | Reinforcement learning | [Deep RL Course](https://huggingface.co/learn/deep-rl-course/en/unit0/introduction) của Hugging Face |
+| Tự huấn luyện mô hình ngôn ngữ | Chia việc cho nhiều GPU | Khóa CS336 ở [trang Video](/videos) |
+| Vận hành dịch vụ đông người dùng | Kubernetes và một nền tảng cloud | [Kubernetes là gì](https://kubernetes.io/vi/docs/concepts/overview/what-is-kubernetes/), tiếng Việt |
+
+Phân vân thì mở mười tin tuyển dụng mà bạn thích, gạch chân những thứ lặp lại nhiều nhất, rồi học cái đứng đầu. Và cứ mỗi mảng mới, hãy làm lại đúng điều bạn vừa làm ở bài này: một dự án nhỏ, chạy được từ đầu tới cuối.
+
 ## Kiểm tra hiểu bài
 
 ```quiz id="du-an-tong-ket"

@@ -12,7 +12,7 @@ Khóa học machine learning bằng tiếng Việt, bắt đầu từ câu "mach
 | Bài tập code tự chấm (Python, thuật toán, NumPy, toán, ML, deep learning) | 136 |
 | Bài toán tự chấm, có lời giải từng bước | 231 bài trong 20 bộ đề |
 | Sổ tay công thức | 289 công thức, 11 chương |
-| Từ điển thuật ngữ | 353 từ |
+| Từ điển thuật ngữ | 357 từ |
 | Mô phỏng tương tác | 7 |
 | Khung code dự án tổng kết | [`capstone/`](capstone/README.md) |
 

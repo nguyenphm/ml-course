@@ -47,7 +47,7 @@ $$
 
 Với cuộc gọi 6 nghìn, mỗi đơn bom mất 60 nghìn, và gọi thì cứu được một nửa: $t^* = \frac{6}{0{,}5 \times 60} = 0{,}2$. Không phải 0,5! Ngưỡng đến từ **tiền**, không đến từ mô hình. Giá cước đổi thì chỉ cần sửa một con số.
 
-Công thức (2) chỉ đúng khi $p$ là xác suất thật: trong các đơn được chấm 0,2 thì khoảng 20% phải bị bom. Tính chất này gọi là **calibration** (hiệu chuẩn). AUC không đo được nó, vì AUC chỉ quan tâm đơn nào xếp trên đơn nào.
+Công thức (2) chỉ đúng khi $p$ là xác suất thật: trong các đơn được chấm 0,2 thì khoảng 20% phải bị bom. Tính chất này gọi là **calibration** (hiệu chuẩn). AUC không đo được nó, vì AUC chỉ quan tâm đơn nào xếp trên đơn nào. Phần code sẽ [đo nó và sửa lại](/lesson/thiet-ke-he-thong-ml?muc=xac-suat-lech-thi-sua-the-nao).
 
 ### Điểm trên giấy và điểm ngoài đời
 
@@ -268,6 +268,53 @@ Ba điều đáng nhớ:
 - Ngưỡng 0,5 mặc định chỉ gọi 2% số đơn và bỏ lỡ phần lớn lợi ích. Nó còn **thua** một dòng `if` không cần ML.
 - Hai mô hình có AUC bằng nhau. Nhưng với cùng ngưỡng 0,2, bản `class_weight="balanced"` đắt hơn cả việc không làm gì. Nó đẩy mọi xác suất lên cao, nên công thức (2) hết đúng.
 - Ngưỡng theo F1 tình cờ gần tốt nhất ở đây. Đổi giá cuộc gọi thành 15 nghìn thì ngưỡng theo tiền nhảy lên 0,5, còn ngưỡng F1 đứng yên, vì nó không biết gì về tiền. Bạn sửa `C_CALL` rồi chạy lại xem.
+
+### Xác suất lệch thì sửa thế nào?
+
+Muốn biết xác suất có đáng tin không, chia đơn thành vài nhóm theo điểm, rồi so **điều mô hình nói** với **tỉ lệ bom thật** của từng nhóm. Lệch thì không phải học lại từ đầu. Chỉ cần học thêm một hàm nhỏ, đổi điểm cũ thành xác suất mới. Có hai cách hay dùng:
+
+- **Platt scaling:** hồi quy logistic với đúng một đặc trưng, chính là điểm của mô hình trước khi qua sigmoid. Chỉ có hai tham số nên ít dữ liệu vẫn dùng được.
+- **Isotonic regression:** một đường bậc thang chỉ được đi lên, cao thấp ra sao thì tùy dữ liệu. Nó sửa được cả những kiểu lệch mà hai tham số không tả nổi, đổi lại cần khoảng một nghìn mẫu trở lên, ít hơn thì dễ học vẹt.
+
+Cả hai đều phải học trên những đơn mà mô hình **chưa thấy lúc huấn luyện**. Ở đây ta dùng tập validation để sửa bản `balanced`:
+
+```python tiep title="Hiệu chuẩn bản balanced bằng Platt và isotonic"
+from sklearn.isotonic import IsotonicRegression
+
+z = model.decision_function(X)  # điểm trước sigmoid, shape: (n,)
+platt = LogisticRegression().fit(z[valid].reshape(-1, 1), y[valid])
+steps = IsotonicRegression(out_of_bounds="clip").fit(z[valid], y[valid])
+
+versions = {
+    "chưa sửa": model.predict_proba(X[test])[:, 1],
+    "Platt": platt.predict_proba(z[test].reshape(-1, 1))[:, 1],
+    "isotonic": steps.predict(z[test]),
+}
+for name, p in versions.items():
+    print(f"{name}: AUC {roc_auc_score(yt, p):.2f}, "
+          f"ngưỡng {t_star:.1f} tốn {cost(p > t_star, yt):.2f} mỗi đơn")
+    group = np.digitize(p, [0.1, 0.2, 0.4])  # 4 nhóm điểm, từ thấp tới cao
+    said = [p[group == g].mean() for g in range(4)]
+    real = [yt[group == g].mean() for g in range(4)]
+    print("  mô hình nói", *(f"{value:4.0%}" for value in said))
+    print("  bom thật   ", *(f"{value:4.0%}" for value in real))
+```
+
+```output
+chưa sửa: AUC 0.77, ngưỡng 0.2 tốn 8.67 mỗi đơn
+  mô hình nói   8%  16%  30%  59%
+  bom thật      0%   2%   5%  19%
+Platt: AUC 0.77, ngưỡng 0.2 tốn 6.15 mỗi đơn
+  mô hình nói   5%  14%  27%  54%
+  bom thật      5%  13%  27%  55%
+isotonic: AUC 0.77, ngưỡng 0.2 tốn 6.15 mỗi đơn
+  mô hình nói   6%  14%  25%  54%
+  bom thật      5%  14%  26%  51%
+```
+
+Bản chưa sửa nói 30% ở nhóm thứ ba mà thực tế chỉ 5%, nên ngưỡng 0,2 gọi nhầm hàng loạt. Sửa xong, hai hàng số gần như trùng nhau và chi phí từ 8,67 về 6,15, dù mô hình bên trong vẫn y nguyên. AUC không đổi vì thứ tự các đơn gần như không đổi.
+
+Trong thực tế, bạn dùng `CalibratedClassifierCV` của scikit-learn: nó có sẵn cả hai cách và tự chia dữ liệu. Mạng neural lớn cũng hay tự tin quá mức. Cách sửa quen thuộc ở đó là **temperature scaling**, tức Platt rút gọn còn một tham số: chia mọi logit cho cùng một số $T$, chọn $T$ trên tập validation.
 
 ### A/B test từ đầu
 

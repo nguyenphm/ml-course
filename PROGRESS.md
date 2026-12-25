@@ -81,7 +81,7 @@ Chủ dự án nhận xét bản đầu tiên quá hàn lâm, bỏ qua phần c�
 - [x] 253 video trong bài, bài nào cũng có video tiếng Việt và tiếng Anh; 41 khóa học trọn bộ, 18 khóa tiếng Việt
 - [x] 136 bài tập code tự chấm, chia 7 chủ đề
 - [x] 20 bộ đề toán, 231 bài, có đáp án tự chấm và lời giải từng bước
-- [x] Sổ tay 289 công thức, từ điển 353 thuật ngữ, 52 nguồn học thêm
+- [x] Sổ tay 289 công thức, từ điển 357 thuật ngữ, 52 nguồn học thêm
 - [x] `capstone/`: khung code dự án tổng kết, đã huấn luyện, test, đo tải và đóng gói Docker thật
 
 **Tính năng**

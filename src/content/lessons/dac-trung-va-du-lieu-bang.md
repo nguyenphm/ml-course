@@ -415,7 +415,7 @@ Accuracy **giảm** từ 99% xuống 95%, còn thiệt hại giảm gần một 
 
 **4. Hai đoạn code tính cùng một đặc trưng.** Lúc huấn luyện, nhóm dữ liệu tính "số tin đăng 30 ngày qua" bằng SQL. Lúc phục vụ, nhóm backend viết lại bằng ngôn ngữ khác và lấy 30 ngày **kể cả hôm nay**. Mô hình nhận con số hơi lệch mà không ai hay. Lỗi này gọi là **training-serving skew**. Cách chữa: dùng chung một đoạn code, hoặc ghi lại đặc trưng lúc phục vụ rồi so với lúc huấn luyện.
 
-**5. Cân bằng lớp rồi tin vào xác suất.** `class_weight="balanced"` hay nhân bản mẫu hiếm làm mô hình tưởng gian lận phổ biến hơn thật. Thứ tự xếp hạng vẫn dùng được, nhưng con số xác suất thì sai, và công thức (6) không còn đúng.
+**5. Cân bằng lớp rồi tin vào xác suất.** `class_weight="balanced"` hay nhân bản mẫu hiếm làm mô hình tưởng gian lận phổ biến hơn thật. Thứ tự xếp hạng vẫn dùng được, nhưng con số xác suất thì sai, và công thức (6) không còn đúng. Bài thiết kế hệ thống có [cách sửa](/lesson/thiet-ke-he-thong-ml?muc=xac-suat-lech-thi-sua-the-nao).
 
 ## Kiểm tra hiểu bài
 

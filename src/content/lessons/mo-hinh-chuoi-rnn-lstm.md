@@ -81,7 +81,7 @@ $$
 
 - Mỗi thừa số và cả tích: $(m \times m)$. $\operatorname{diag}(\cdot)$ là ma trận chéo. $\mathbf{h}_k^2$ là bình phương từng ô.
 
-**Cùng một** ma trận $\mathbf{W}_h$ bị nhân đi nhân lại. Giống trò truyền tin ở [bài huấn luyện mạng sâu](/lesson/huan-luyen-mang-sau), nhưng lần này mọi người trong hàng nói cùng một kiểu. Nếu giá trị kỳ dị lớn nhất của $\mathbf{W}_h$ nhỏ hơn 1, tín hiệu chắc chắn tắt dần: qua 20 bước với hệ số 0,5 chỉ còn khoảng một phần triệu.
+**Cùng một** ma trận $\mathbf{W}_h$ bị nhân đi nhân lại. Giống trò truyền tin ở [bài huấn luyện mạng sâu](/lesson/huan-luyen-mang-sau), nhưng lần này mọi người trong hàng nói cùng một kiểu. Nếu [giá trị suy biến](/lesson/ma-tran-doi-xung-va-svd) lớn nhất của $\mathbf{W}_h$ nhỏ hơn 1, tín hiệu chắc chắn tắt dần: qua 20 bước với hệ số 0,5 chỉ còn khoảng một phần triệu.
 
 Gradient bùng nổ thì cắt bằng clipping là xong. Gradient tiêu biến thì không chữa kiểu đó được: mô hình đơn giản là không hề biết rằng từ đầu câu có liên quan gì tới lỗi ở cuối câu.
 
@@ -288,7 +288,7 @@ trà và cà_phê: 1.00
 
 ### RNN và lan truyền ngược qua thời gian
 
-Trong khối dưới, `np.linalg.qr` được dùng để tạo một ma trận trực giao $\mathbf{Q}$, xem [bài trực giao](/lesson/truc-giao-va-hinh-chieu). Ma trận này chỉ xoay, không kéo dài hay làm ngắn vector, nên mọi giá trị kỳ dị của nó bằng 1. Nhân nó với 0,5 thì mọi giá trị kỳ dị bằng 0,5: ta chỉnh được chính xác "mỗi bước giữ lại bao nhiêu".
+Trong khối dưới, `np.linalg.qr` được dùng để tạo một ma trận trực giao $\mathbf{Q}$, xem [bài trực giao](/lesson/truc-giao-va-hinh-chieu). Ma trận này chỉ xoay, không kéo dài hay làm ngắn vector, nên mọi giá trị suy biến của nó bằng 1. Nhân nó với 0,5 thì mọi giá trị suy biến bằng 0,5: ta chỉnh được chính xác "mỗi bước giữ lại bao nhiêu".
 
 ```python title="Công thức (2), (3) và gradient check"
 import numpy as np
@@ -340,7 +340,7 @@ print("gradient check, lệch dưới 1e-7:", worst < 1e-7)
 
 print("độ lớn W_h    h_40      h_30      h_1")
 for scale in (0.5, 0.9, 1.0):
-    params["Wh"] = scale * Q  # mọi giá trị kỳ dị bằng scale
+    params["Wh"] = scale * Q  # mọi giá trị suy biến bằng scale
     _, _, norms = run(params, X, target)
     print(f"{scale:8.1f}   {norms[39]:.1e}   {norms[29]:.1e}   "
           f"{norms[0]:.1e}")

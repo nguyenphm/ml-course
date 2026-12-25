@@ -380,6 +380,9 @@ function checkProblemSet({ id, text }) {
     for (const part of [problem.statement, ...problem.hints, problem.solution]) checkText(part, fail)
     for (const answer of problem.answers) {
       for (const label of [answer.label, ...(answer.options ?? [])]) checkText(label, fail)
+      for (const option of answer.options ?? []) {
+        if (!/[\p{L}\p{N}]/u.test(option.replace(/\$[^$]*\$/g, ''))) fail(`bài "${problem.id}": lựa chọn "${option}" không có chữ nào cho trình đọc màn hình`)
+      }
       if (answer.kind !== 'cells') continue
       const cells = answer.cells.flat()
       // Đáp án phải tự chấm đúng chính nó, nếu không thì gõ y hệt cũng bị báo sai.

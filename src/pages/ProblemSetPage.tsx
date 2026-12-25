@@ -43,8 +43,9 @@ function ProblemSetView({ meta }: { meta: ProblemSetMeta }) {
         <p className="mt-5 rounded-md bg-surface px-4 py-3 text-[0.9375rem]">
           Làm ra giấy trước rồi mới điền đáp án. Ô trả lời hiểu các cách viết <code className="font-mono">0,5</code>,{' '}
           <code className="font-mono">3/4</code>, <code className="font-mono">sqrt(2)</code>, <code className="font-mono">2pi</code>,{' '}
-          <code className="font-mono">x^2</code>, <code className="font-mono">e^(-x)</code>, <code className="font-mono">ln(3)</code>. Số lẻ được làm tròn, lệch
-          trong 1% vẫn tính là đúng.
+          <code className="font-mono">x^2</code>, <code className="font-mono">e^(-x)</code>, <code className="font-mono">ln(3)</code>. Số lớn viết liền{' '}
+          <code className="font-mono">109386</code> hay ngăn hàng nghìn <code className="font-mono">109.386</code> đều được. Số lẻ được làm tròn, lệch trong 1%
+          vẫn tính là đúng.
         </p>
         <div className="mt-10">
           <ContentBoundary folder="problem-sets" id={meta.id}>

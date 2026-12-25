@@ -219,7 +219,7 @@ Giải thích cách làm.
 | `inplace=True` | So tham số đầu tiên sau khi gọi, cho bài sửa thẳng vào list |
 | `kwargs={…}` | Tham số gọi theo tên |
 | `label="…"` | Tên của test, thay cho dòng gọi hàm |
-| `hidden=True` | Chỉ báo đạt hay chưa, không cho xem dữ liệu |
+| `hidden=True` | Không bao giờ được lấy làm ví dụ của đề. Đạt thì danh sách chỉ ghi “test ẩn”; trượt thì hiện đủ dữ liệu, để người học biết mình sai ở đâu |
 
 ## Bộ đề toán
 
@@ -257,7 +257,7 @@ Mức độ là `co-ban`, `van-dung` hoặc `nang-cao`. Mỗi dòng của khối
 | `Eigenvalue = {1; 3}` | tập giá trị, không xét thứ tự |
 | `Kết luận = chọn: Đúng \| *Sai` | trắc nghiệm, dấu `*` trước đáp án đúng |
 
-Người học gõ được cả `0,5`, `3/4`, `2√3`, `2pi`, `e^(-x)`, `25%`. Đáp án nguyên phải đúng hẳn, đáp án lẻ được lệch 1%; muốn đổi thì thêm ` ~ 0.01` ở cuối dòng. Bài chứng minh không có khối `answer`: người học tự so với lời giải rồi tự đánh dấu.
+Lựa chọn trắc nghiệm phải có chữ, không chỉ có công thức, để trình đọc màn hình đọc được. Người học gõ được cả `0,5`, `3/4`, `2√3`, `2pi`, `e^(-x)`, `25%`; đáp án từ 1.000 trở lên thì nhận cả `109386` lẫn `109.386`. Đáp án nguyên phải đúng hẳn, đáp án lẻ được lệch 1%; muốn đổi thì thêm ` ~ 0.01` ở cuối dòng. Bài chứng minh không có khối `answer`: người học tự so với lời giải rồi tự đánh dấu.
 
 ## Sổ tay công thức
 

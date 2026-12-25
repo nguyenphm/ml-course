@@ -64,7 +64,7 @@ Biến $X$ bằng 0 hoặc 10, mỗi giá trị xác suất $\frac{1}{2}$. Tính
 ```answer
 $\mathbb{E}[X^2]$ = 50
 $(\mathbb{E}[X])^2$ = 25
-Luôn lớn hơn hoặc bằng = chọn: *$\mathbb{E}[X^2]$ | $(\mathbb{E}[X])^2$
+Luôn lớn hơn hoặc bằng = chọn: *Kỳ vọng của bình phương $\mathbb{E}[X^2]$ | Bình phương của kỳ vọng $(\mathbb{E}[X])^2$
 ```
 
 ````solution

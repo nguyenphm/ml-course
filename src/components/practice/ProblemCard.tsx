@@ -9,7 +9,13 @@ import { InlineMarkdown } from '../lesson/InlineMarkdown'
 import { CollapsibleSolution } from '../lesson/CollapsibleSolution'
 import { LessonMarkdown } from '../lesson/LessonMarkdown'
 
-type Verdict = { ok: boolean[]; error?: string }
+/** `ok` chỉ có khi đã chấm được. `blank`: người học chưa điền, khác hẳn với điền sai. */
+interface Verdict {
+  ok?: boolean[]
+  blank?: boolean
+  error?: string
+}
+const isRight = ({ ok }: Verdict) => ok?.every(Boolean) === true
 
 /** Câu trả lời đang gõ: mỗi đáp án một mảng ô, trắc nghiệm thì một ô chứa số thứ tự lựa chọn. */
 type Typed = string[][]
@@ -29,13 +35,25 @@ function readTyped(key: string, answers: readonly Answer[]): Typed {
 }
 
 function grade(answer: Answer, typed: readonly string[]): Verdict {
-  if (answer.kind === 'choice') return { ok: [typed[0] === String(answer.correct)] }
-  if (typed.some((cell) => cell.trim() === '')) return { ok: typed.map(() => false), error: 'Còn ô chưa điền.' }
+  if (answer.kind === 'choice') {
+    return typed[0] === '' ? { blank: true, error: 'Bạn chưa chọn ý nào.' } : { ok: [typed[0] === String(answer.correct)] }
+  }
+  if (typed.some((cell) => cell.trim() === '')) return { blank: true, error: typed.length === 1 ? 'Ô này chưa điền.' : 'Còn ô chưa điền.' }
   try {
     return { ok: gradeCells(typed, answer.cells.flat(), answer.ordered, answer.tolerance) }
   } catch (error) {
-    return { ok: typed.map(() => false), error: error instanceof Error ? error.message : String(error) }
+    return { error: error instanceof Error ? error.message : String(error) }
   }
+}
+
+function summarize(verdicts: readonly Verdict[], attempts: number): string {
+  if (verdicts.every(isRight)) return 'Chính xác!'
+  // Có ý đã chấm là sai thì nói điều đó trước, còn lại mới tới chuyện thiếu hay viết chưa đọc được.
+  if (verdicts.some((verdict) => verdict.ok && !isRight(verdict))) {
+    return attempts > 1 ? 'Chưa đúng. Thử xem gợi ý hoặc tính lại từng bước.' : 'Chưa đúng, thử lại nhé.'
+  }
+  if (verdicts.some(({ error, blank }) => error !== undefined && !blank)) return 'Chưa đọc được đáp án. Xem ghi chú dưới ô rồi viết lại.'
+  return verdicts.every(({ blank }) => blank) ? 'Bạn chưa trả lời.' : 'Bạn chưa trả lời hết.'
 }
 
 export function ProblemCard({ setId, problem, number }: { setId: string; problem: Problem; number: number }) {
@@ -57,10 +75,9 @@ export function ProblemCard({ setId, problem, number }: { setId: string; problem
     event.preventDefault()
     const results = problem.answers.map((answer, i) => grade(answer, typed[i]!))
     setVerdicts(results)
-    setAttempts(attempts + 1)
-    if (results.every(({ ok }) => ok.every(Boolean))) setProblemDone(key, true)
+    if (results.some(({ ok }) => ok)) setAttempts(attempts + 1)
+    if (results.every(isRight)) setProblemDone(key, true)
   }
-  const correct = verdicts?.every(({ ok }) => ok.every(Boolean))
 
   return (
     <section aria-labelledby={problem.id} className="border-t border-line pt-7">
@@ -86,8 +103,8 @@ export function ProblemCard({ setId, problem, number }: { setId: string; problem
             <button type="submit" className="btn btn-primary">
               Kiểm tra
             </button>
-            <p aria-live="polite" className={`text-sm ${correct ? 'text-good' : 'text-bad'}`}>
-              {correct === undefined ? '' : correct ? 'Chính xác!' : attempts > 1 ? 'Chưa đúng. Thử xem gợi ý hoặc tính lại từng bước.' : 'Chưa đúng, thử lại nhé.'}
+            <p aria-live="polite" className={`text-sm ${verdicts?.every(isRight) ? 'text-good' : 'text-bad'}`}>
+              {verdicts && summarize(verdicts, attempts)}
             </p>
           </div>
         </form>
@@ -135,7 +152,7 @@ function AnswerInput({ answer, typed, verdict, onChange }: AnswerInputProps) {
         <div className="flex flex-col gap-1.5">
           {answer.options.map((option, index) => {
             const picked = typed[0] === String(index)
-            const tone = verdict && picked ? (verdict.ok[0] ? 'border-good' : 'border-bad') : 'border-control'
+            const tone = verdict?.ok && picked ? (verdict.ok[0] ? 'border-good' : 'border-bad') : 'border-control'
             return (
               <label key={index} className={`flex min-h-10 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-[0.9375rem] ${tone}`}>
                 <input type="radio" name={id} className="size-4 shrink-0 accent-accent" checked={picked} onChange={() => onChange(0, String(index))} />
@@ -146,12 +163,14 @@ function AnswerInput({ answer, typed, verdict, onChange }: AnswerInputProps) {
             )
           })}
         </div>
+        {verdict?.error && <p className="mt-2 text-sm text-bad">{verdict.error}</p>}
       </fieldset>
     )
   }
 
   const columns = answer.cells[0]!.length
   const single = answer.cells.length === 1 && columns === 1
+  const graded = verdict?.ok
   return (
     <div role="group" aria-labelledby={`${id}-label`} className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <span id={`${id}-label`} className="text-[0.9375rem]">
@@ -170,21 +189,21 @@ function AnswerInput({ answer, typed, verdict, onChange }: AnswerInputProps) {
               autoCapitalize="off"
               spellCheck={false}
               aria-label={single ? 'Đáp án' : answer.ordered ? `Hàng ${Math.floor(k / columns) + 1}, cột ${(k % columns) + 1}` : `Giá trị ${k + 1}`}
-              aria-invalid={verdict && !verdict.ok[k] ? true : undefined}
+              aria-invalid={(graded ? !graded[k] : verdict && !(verdict.blank && cell.trim() !== '')) || undefined}
               value={cell}
               onChange={(event) => onChange(k, event.target.value)}
-              className={`field ${verdict ? `pr-7 ${verdict.ok[k] ? 'border-good' : 'border-bad'}` : ''}`}
+              className={`field ${graded ? `pr-7 ${graded[k] ? 'border-good' : 'border-bad'}` : ''}`}
             />
-            {verdict && (
+            {graded && (
               <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
-                {verdict.ok[k] ? <Check size={15} className="text-good" aria-hidden /> : <X size={15} className="text-bad" aria-hidden />}
+                {graded[k] ? <Check size={15} className="text-good" aria-hidden /> : <X size={15} className="text-bad" aria-hidden />}
               </span>
             )}
           </span>
         ))}
       </div>
       {verdict?.error && <p className="w-full text-sm text-bad">{verdict.error}</p>}
-      {verdict?.ok.every(Boolean) && single && <Approximation expected={answer.cells[0]![0]!} />}
+      {verdict && isRight(verdict) && single && <Approximation expected={answer.cells[0]![0]!} />}
     </div>
   )
 }

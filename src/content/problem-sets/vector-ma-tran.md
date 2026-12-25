@@ -163,7 +163,7 @@ Tính doanh thu từng cửa hàng. Vector nào nhân bên trái để ra tổng
 
 ```answer
 $\mathbf{Q}\mathbf{p}$ = (500; 640)
-Vector nhân bên trái = chọn: $\mathbf{p}^\top$ | *$(1, 1)$ | $(1, 1, 1)$
+Vector nhân bên trái = chọn: Vector giá $\mathbf{p}^\top$ | *Hai số 1: $(1, 1)$ | Ba số 1: $(1, 1, 1)$
 ```
 
 ````solution

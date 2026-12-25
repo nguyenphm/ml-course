@@ -3,7 +3,7 @@
 Bảng dưới do `npm run verify` tự ghi. Các phần sau bảng viết tay.
 
 <!-- verify:start -->
-Chạy lúc 2026-12-25 22:34 UTC bằng `npm run verify`.
+Chạy lúc 2026-12-25 22:40 UTC bằng `npm run verify`.
 
 | Lớp | Kết quả | Số liệu |
 |---|---|---|
@@ -11,7 +11,7 @@ Chạy lúc 2026-12-25 22:34 UTC bằng `npm run verify`.
 | 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 50/50<br>từ trong bài học: 92877<br>công thức KaTeX: 6507<br>câu quiz: 201<br>bài tập code: 137<br>bài toán có lời giải: 232<br>thẻ công thức: 289<br>thuật ngữ: 374<br>link nội bộ: 416<br>notebook cho Colab khớp với bài học: đạt |
 | 3. Python và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 336<br>khối đã chạy và khớp output: 294<br>khối `no-run` không chạy trong lệnh này: 42<br>bài tập code có lời giải đạt mọi test: 137<br>phép đối soát của 6 công thức: 29/29<br>unit test: 44 |
 | 4. Video và link ngoài | **PASS** | video trong bài học: 255<br>khóa học trọn bộ: 41<br>địa chỉ YouTube đã xác nhận nhúng được: 286/286<br>nguồn học thêm mở được từ máy này: 0/52 |
-| 5. E2E bằng Playwright | **FAIL** (1 lỗi) | lượt mở trang: 714<br>link kiểm tra trên trang: 70372<br>lượt trả lời quiz: 603<br>ảnh đã tải: 135<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 18<br>chức năng cần Python thật: 6 |
+| 5. E2E bằng Playwright | **PASS** | lượt mở trang: 714<br>link kiểm tra trên trang: 70374<br>lượt trả lời quiz: 603<br>ảnh đã tải: 135<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 18<br>chức năng cần Python thật: 6 |
 <!-- verify:end -->
 
 ## Đối soát 6 công thức trọng yếu

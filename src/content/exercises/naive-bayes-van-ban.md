@@ -14,6 +14,13 @@ $$
 
 $V$ là số từ khác nhau trong toàn bộ dữ liệu. Từ chưa từng thấy lúc học thì bỏ qua.
 
+```example
+van_ban = [["trúng", "thưởng"], ["họp", "lúc", "ba", "giờ"]]
+mo_hinh = hoc(van_ban, ["spam", "thường"])
+doan(mo_hinh, ["thưởng", "lớn"])
+# → "spam"
+```
+
 ```starter
 import math
 from collections import Counter

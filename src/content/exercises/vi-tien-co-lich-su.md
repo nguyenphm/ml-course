@@ -13,6 +13,17 @@ Viết class `ViTien`:
 - Số tiền nạp hoặc rút phải lớn hơn 0, và không được rút quá số dư. Vi phạm thì ném `ValueError`, và số dư giữ nguyên.
 - Thuộc tính `lich_su` là list các số đã thay đổi thành công: nạp ghi số dương, rút ghi số âm.
 
+```example
+vi = ViTien(50)
+vi.nap(100)
+vi.rut(30)
+(vi.so_du, vi.lich_su)
+# → (120, [100, -30])
+
+vi.rut(500)
+# → ném ValueError
+```
+
 ```starter
 class ViTien:
     def __init__(self, so_du: int = 0):

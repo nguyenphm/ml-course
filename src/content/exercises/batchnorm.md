@@ -13,6 +13,15 @@ Viết class `BatchNorm` với `__init__(self, d, momentum=0.1, eps=1e-5)` và `
 
 Ban đầu trung bình lưu là 0 và phương sai lưu là 1.
 
+```example
+bn = BatchNorm(1)
+bn(np.array([[2.0], [4.0], [6.0], [8.0]]), True)
+# → np.array([[-1.3416], [-0.4472], [0.4472], [1.3416]])
+
+bn(np.array([[2.0]]), False)     # một mẫu, dùng các con số đã lưu
+# → np.array([[1.2677]])
+```
+
 ```starter
 import numpy as np
 

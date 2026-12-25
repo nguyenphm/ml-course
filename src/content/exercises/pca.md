@@ -8,6 +8,16 @@ minutes: 15
 
 Viết `pca(X, k)` trả về `(Z, ti_le)`: `Z` là dữ liệu chiếu xuống `k` thành phần chính, shape `(n, k)`; `ti_le` là phần phương sai mà `k` thành phần giữ được. Nhớ trừ trung bình từng cột. Dấu của mỗi cột trong `Z` không quan trọng.
 
+```example
+X = np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]])     # ba điểm thẳng hàng
+Z, ti_le = pca(X, 1)
+np.abs(Z)
+# → np.array([[1.4142], [0.0], [1.4142]])
+
+ti_le
+# → 1.0
+```
+
 ```starter
 import numpy as np
 

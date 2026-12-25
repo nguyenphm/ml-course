@@ -8,6 +8,17 @@ minutes: 10
 
 `lop` là list các cặp `(W, b)` với `W` shape `(d_vào, d_ra)`. Viết `di_xuoi(X, lop)`: mỗi lớp tính `X @ W + b`, sau mọi lớp **trừ lớp cuối** thì áp dụng ReLU.
 
+```example
+lop_1 = (np.array([[1.0, 0.0], [-1.0, 2.0]]), np.array([0.0, 1.0]))
+lop_2 = (np.array([[1.0], [-1.0]]), np.array([0.5]))
+X = np.array([[1.0, 2.0]])
+di_xuoi(X, [lop_1])     # đây cũng là lớp cuối nên không có ReLU
+# → np.array([[-1.0, 5.0]])
+
+di_xuoi(X, [lop_1, lop_2])
+# → np.array([[-4.5]])
+```
+
 ```starter
 import numpy as np
 

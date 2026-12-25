@@ -8,6 +8,15 @@ minutes: 15
 
 Multi-head attention chia vector $d$ chiều của mỗi token thành $h$ phần. Viết `tach(X, h)` đổi `(B, T, d)` thành `(B, h, T, d/h)`, và `gop(Y)` làm ngược lại. `gop(tach(X, h))` phải ra đúng `X`.
 
+```example
+X = np.arange(24).reshape(2, 3, 4)     # 2 câu, 3 token, 4 chiều
+tach(X, 2).shape
+# → (2, 2, 3, 2)
+
+tach(X, 2)[0, 0]     # câu 0, đầu 0: nửa trước của mỗi token
+# → np.array([[0, 1], [4, 5], [8, 9]])
+```
+
 ```starter
 import numpy as np
 

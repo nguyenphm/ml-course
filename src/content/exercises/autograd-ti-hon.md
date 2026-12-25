@@ -8,6 +8,14 @@ minutes: 30
 
 Viết class `So` bọc một con số và tự nhớ nó được tính ra từ đâu. Cần hỗ trợ `+`, `*`, `.relu()` và `.backward()`. Sau khi gọi `z.backward()`, mỗi số $a$ tham gia tính $z$ phải có thuộc tính `.grad` là $\partial z / \partial a$. Cộng và nhân với số Python thường (`a + 1`, `2 * a`) cũng phải chạy được.
 
+```example
+a, b = So(2.0), So(-3.0)
+c = a * b + a
+c.backward()
+(c.gia_tri, a.grad, b.grad)
+# → (-4.0, -2.0, 2.0)
+```
+
 ```starter
 class So:
     def __init__(self, gia_tri: float):

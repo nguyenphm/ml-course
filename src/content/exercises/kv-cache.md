@@ -8,6 +8,16 @@ minutes: 22
 
 Khi sinh token thứ `t`, khóa và giá trị của các token trước không đổi, nên tính lại là phí. Viết class `BoNho` với `them(self, q, k, v)` nhận ba vector `(d,)` của token mới, lưu `k`, `v`, rồi trả về đầu ra attention của token đó trên mọi token đã có (kể cả chính nó).
 
+```example
+bo = BoNho()
+bo.them(np.array([1.0, 0.0]), np.array([1.0, 0.0]), np.array([3.0, 4.0]))
+# → np.array([3.0, 4.0])
+
+# q toàn số 0 nên hai token được chú ý ngang nhau
+bo.them(np.array([0.0, 0.0]), np.array([0.0, 1.0]), np.array([5.0, 0.0]))
+# → np.array([4.0, 2.0])
+```
+
 ```starter
 import numpy as np
 

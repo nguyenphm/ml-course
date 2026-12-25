@@ -13,6 +13,15 @@ Viết class `LopLoRA` bọc ma trận `W` `(d_vào, d_ra)` đã huấn luyện:
 - `gop(self)`: trả về một ma trận duy nhất cho cùng kết quả.
 - `so_tham_so(self)`: số tham số cần huấn luyện.
 
+```example
+lop = LopLoRA(np.eye(4), r=2, alpha=8.0, rng=np.random.default_rng(0))
+lop(np.ones((1, 4)))     # B còn là 0 nên chưa thay đổi gì
+# → np.ones((1, 4))
+
+lop.so_tham_so()
+# → 16
+```
+
 ```starter
 import numpy as np
 

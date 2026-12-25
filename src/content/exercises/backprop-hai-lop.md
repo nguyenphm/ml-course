@@ -10,6 +10,15 @@ Mạng: $\mathbf{Z}_1 = \mathbf{X}\mathbf{W}_1 + \mathbf{b}_1$, $\mathbf{H} = \o
 
 Viết `backprop(X, Y, W1, b1, W2, b2)` trả về `(loss, dW1, db1, dW2, db2)`.
 
+```example
+X, Y = np.array([[1.0]]), np.array([[4.0]])
+W1, b1 = np.array([[2.0]]), np.array([0.0])
+W2, b2 = np.array([[3.0]]), np.array([0.0])
+loss, dW1, db1, dW2, db2 = backprop(X, Y, W1, b1, W2, b2)
+(loss, dW1, dW2)
+# → (4.0, np.array([[12.0]]), np.array([[8.0]]))
+```
+
 ```starter
 import numpy as np
 

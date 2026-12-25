@@ -8,6 +8,13 @@ minutes: 12
 
 `don` có cột `khach`, `tien`. `khach` có cột `khach`, `hang` (hạng thành viên). Viết `ghep(don, khach)` thêm cột `hang` vào từng đơn. Khách không có trong bảng thì hạng là `"mới"`. Nếu bảng khách có mã bị trùng thì phải ném `ValueError`, vì ghép vào sẽ làm đơn hàng bị nhân đôi.
 
+```example
+don = pd.DataFrame({"khach": ["an", "binh", "an"], "tien": [10, 20, 30]})
+khach = pd.DataFrame({"khach": ["an"], "hang": ["vàng"]})
+ghep(don, khach)["hang"].tolist()
+# → ["vàng", "mới", "vàng"]
+```
+
 ```starter
 import pandas as pd
 

@@ -8,6 +8,12 @@ minutes: 15
 
 Viết class `Adam` với `__init__(self, lr=0.001, b1=0.9, b2=0.999, eps=1e-8)` và `buoc(self, w, g)` trả về tham số mới. Đối tượng phải nhớ $m$, $v$ và số bước $t$ giữa các lần gọi. Dùng hiệu chỉnh bias.
 
+```example
+adam = Adam(lr=0.1)
+adam.buoc(np.array([1.0, 1.0]), np.array([250.0, -0.0025]))
+# → np.array([0.9, 1.1])
+```
+
 ```starter
 import numpy as np
 

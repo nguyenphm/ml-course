@@ -8,6 +8,21 @@ minutes: 15
 
 Viết `goi_lai(ham, so_lan, cho, ngu)` gọi `ham()` tối đa `so_lan` lần. Chỉ thử lại khi gặp `TimeoutError` hoặc `ConnectionError`. Sau lần lỗi thứ `i` (đếm từ 0) thì gọi `ngu(cho * 2**i)` rồi mới thử tiếp. Lần cuối vẫn lỗi thì ném đúng lỗi đó, không ngủ thêm. Lỗi loại khác thì ném ngay.
 
+```example
+loi, da_ngu = [TimeoutError(), ConnectionError()], []
+
+def ham():
+    if loi:                # hai lần gọi đầu bị lỗi
+        raise loi.pop(0)
+    return "ok"
+
+goi_lai(ham, so_lan=4, cho=0.5, ngu=da_ngu.append)
+# → "ok"
+
+da_ngu
+# → [0.5, 1.0]
+```
+
 ```starter
 def goi_lai(ham, so_lan: int, cho: float, ngu):
     ...

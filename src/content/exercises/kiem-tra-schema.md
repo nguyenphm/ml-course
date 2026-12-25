@@ -12,6 +12,15 @@ Viết `kiem_tra(hang, quy_tac)` trả về list thông báo lỗi, không có l
 - `"<cột>: sai kiểu"` nếu không đúng kiểu (chấp nhận `int` khi cần `float`; `bool` không được tính là số)
 - `"<cột>: ngoài khoảng"` nếu vượt cận
 
+```example
+quy_tac = {"gia": (float, 0, 1000), "phuong": (str, None, None)}
+kiem_tra({"gia": 3.5, "phuong": "Bến Nghé"}, quy_tac)
+# → []
+
+kiem_tra({"gia": -1.0}, quy_tac)
+# → ["gia: ngoài khoảng", "phuong: thiếu"]
+```
+
 ```starter
 def kiem_tra(hang: dict, quy_tac: dict) -> list[str]:
     ...

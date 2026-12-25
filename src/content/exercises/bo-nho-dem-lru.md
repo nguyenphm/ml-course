@@ -16,6 +16,18 @@ Viết class `LRUCache`:
 
 Cả hai phải chạy trong $O(1)$.
 
+```example
+cache = LRUCache(2)
+cache.put("a", 1)
+cache.put("b", 2)
+cache.get("a")
+# → 1
+
+cache.put("c", 3)     # đã đầy: bỏ "b", vì "a" vừa được đọc
+cache.get("b")
+# → -1
+```
+
 ```starter
 class LRUCache:
     def __init__(self, capacity: int):

@@ -8,6 +8,12 @@ minutes: 12
 
 Viết class `BoChuanHoa` có hai phương thức. `fit(X)` ghi nhớ trung bình và độ lệch chuẩn của từng cột rồi trả về chính đối tượng. `transform(X)` dùng các con số đã nhớ để chuẩn hóa. Cột không thay đổi thì chỉ trừ trung bình. Gọi `transform` trước `fit` phải ném `RuntimeError`.
 
+```example
+bo = BoChuanHoa().fit(np.array([[0.0], [10.0]]))
+bo.transform(np.array([[5.0], [20.0]]))
+# → np.array([[0.0], [3.0]])
+```
+
 ```starter
 import numpy as np
 

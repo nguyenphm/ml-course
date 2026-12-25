@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, ExternalLink } from 'luc
 import { Link, useParams } from 'react-router-dom'
 import { ContentBoundary } from '../components/ContentBoundary'
 import { LevelTag } from '../components/Tag'
+import { CodeBlock } from '../components/lesson/CodeBlock'
 import { LessonMarkdown } from '../components/lesson/LessonMarkdown'
 import { ExerciseWorkspace } from '../components/practice/ExerciseWorkspace'
 import { useContent } from '../hooks/useContent'
@@ -64,8 +65,9 @@ function ExerciseBody({ id }: { id: string }) {
   const exercise = useContent('exercises', id, parseExercise)
   return (
     <div className="mt-7 grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="min-w-0 [&_.prose]:text-[1.0625rem]">
+      <div className="min-w-0 space-y-6 [&_.prose]:text-[1.0625rem]">
         <LessonMarkdown slug={`exercise-${id}`} markdown={exercise.statement} />
+        {exercise.example !== '' && <CodeBlock title="Ví dụ" code={exercise.example} runnable={false} />}
       </div>
       <div className="min-w-0 [&_.prose]:text-[1.0625rem]">
         <ExerciseWorkspace exercise={exercise} />

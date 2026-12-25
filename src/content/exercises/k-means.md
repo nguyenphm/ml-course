@@ -8,6 +8,12 @@ minutes: 18
 
 Viết `k_means(X, tam, so_vong)` với `tam` là các tâm ban đầu `(k, d)`. Mỗi vòng: gán mỗi điểm về tâm gần nhất, rồi dời mỗi tâm về trung bình các điểm của nó. Cụm không có điểm nào thì giữ nguyên tâm. Trả về `(tam, nhan)` với `nhan` là cụm của từng điểm theo các tâm **cuối cùng**.
 
+```example
+X = np.array([[1.0], [2.0], [6.0], [8.0], [10.0]])
+k_means(X, np.array([[1.0], [6.0]]), 5)
+# → (np.array([[1.5], [8.0]]), np.array([0, 0, 1, 1, 1]))
+```
+
 ```starter
 import numpy as np
 

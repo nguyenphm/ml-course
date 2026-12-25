@@ -8,6 +8,12 @@ minutes: 15
 
 Viết `huan_luyen(X, y, lr, so_buoc)` cho hồi quy tuyến tính, bắt đầu từ `w = 0`, `b = 0`, mỗi bước dùng toàn bộ dữ liệu. Trả về `(w, b, lich_su)`, trong đó `lich_su[t]` là MSE **trước** bước cập nhật thứ `t`.
 
+```example
+X, y = np.array([[1.0], [2.0], [3.0]]), np.array([2.0, 4.0, 6.0])
+huan_luyen(X, y, lr=0.1, so_buoc=1)
+# → (np.array([1.8667]), 0.8, [18.6667])
+```
+
 ```starter
 import numpy as np
 

@@ -344,15 +344,16 @@ function checkExercises(selected) {
     const exercise = attempt(id, () => parseExercise(id, text))
     if (!exercise) continue
     total.exercises += 1
-    const { statement, hints, solution, starter, tests, lesson, track } = exercise
+    const { statement, example, hints, solution, starter, tests, lesson, track } = exercise
     if (!lessons.has(lesson)) fail(`không có bài học "${lesson}"`)
     const listed = practice.tracks.filter((item) => item.exercises.includes(id))
     if (listed.length !== 1 || listed[0].id !== track) fail(`phải nằm trong đúng một chủ đề của practice.json, là "${track}"`)
     for (const part of [statement, ...hints, solution]) checkText(part, fail)
     checkCodeWidth(starter, fail)
+    if (example === '' && !/ví dụ|→/i.test(statement)) fail('đề chưa có ví dụ: thêm khối `example`')
     const reference = referenceCode(exercise)
     if (!reference) fail('lời giải thiếu khối python')
-    else toJudge.push({ id, reference, starter, tests })
+    else toJudge.push({ id, reference, starter, tests, example })
   }
   if (!runsPython || toJudge.length === 0) return
   // Chia thành vài phần chấm song song; mỗi tiến trình chỉ phải nạp thư viện một lần.

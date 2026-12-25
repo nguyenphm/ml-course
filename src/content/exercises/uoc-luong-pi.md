@@ -8,6 +8,11 @@ minutes: 10
 
 Ném ngẫu nhiên `n` điểm vào hình vuông cạnh 1. Tỉ lệ điểm rơi vào phần tư hình tròn bán kính 1 là $\pi / 4$. Viết `uoc_luong_pi(n, rng)` trả về ước lượng của $\pi$. Lấy tọa độ bằng `rng.random((n, 2))`.
 
+```example
+uoc_luong_pi(100_000, np.random.default_rng(0))
+# → khoảng 3.14
+```
+
 ```starter
 import numpy as np
 

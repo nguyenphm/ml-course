@@ -8,6 +8,16 @@ minutes: 12
 
 Mỗi hàng là một đơn: `ngay` (chuỗi `"2024-01-15"`), `cua_hang`, `tien`. Trả về bảng có hàng là tháng (chuỗi `"2024-01"`), cột là cửa hàng, giá trị là tổng tiền. Tháng nào cửa hàng không bán được gì thì ghi 0.
 
+```example
+don = pd.DataFrame({
+    "ngay": ["2024-01-15", "2024-01-20", "2024-02-01"],
+    "cua_hang": ["A", "B", "A"],
+    "tien": [100, 50, 30],
+})
+doanh_thu(don).to_dict("index")
+# → {"2024-01": {"A": 100, "B": 50}, "2024-02": {"A": 30, "B": 0}}
+```
+
 ```starter
 import pandas as pd
 

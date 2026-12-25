@@ -8,6 +8,15 @@ minutes: 10
 
 Viết `chia(n, ti_le_test, rng)` trả về hai mảng chỉ số `(train, test)`. Tập test có `round(n * ti_le_test)` phần tử lấy ngẫu nhiên, hai tập không chung phần tử nào.
 
+```example
+train, test = chia(10, 0.2, np.random.default_rng(0))
+(len(train), len(test))
+# → (8, 2)
+
+sorted([*train, *test])
+# → [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
 ```starter
 import numpy as np
 

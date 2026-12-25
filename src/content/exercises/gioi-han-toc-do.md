@@ -10,6 +10,12 @@ minutes: 15
 
 Viết class `XoToken` với `__init__(self, suc_chua, toc_do)` và `cho_phep(self, luc)` trả về `True`/`False`. `luc` là thời điểm tính bằng giây, không giảm giữa các lần gọi.
 
+```example
+xo = XoToken(suc_chua=2, toc_do=1.0)
+[xo.cho_phep(t) for t in (0, 0, 0.5, 1.0, 1.2)]
+# → [True, True, False, True, False]
+```
+
 ```starter
 class XoToken:
     def __init__(self, suc_chua: int, toc_do: float):

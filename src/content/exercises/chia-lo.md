@@ -10,6 +10,13 @@ Viết `chia_lo(X, y, kich_thuoc, rng)`: xáo trộn ngẫu nhiên rồi chia th
 
 `rng` là bộ sinh số ngẫu nhiên của NumPy, dùng `rng.permutation(n)` để lấy thứ tự mới.
 
+```example
+X, y = np.arange(20).reshape(10, 2), np.arange(10)
+cac_lo = chia_lo(X, y, 4, np.random.default_rng(0))
+[X_lo.shape for X_lo, y_lo in cac_lo]
+# → [(4, 2), (4, 2), (2, 2)]
+```
+
 ```starter
 import numpy as np
 

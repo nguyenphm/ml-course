@@ -12,6 +12,12 @@ Bạn có điểm đúng/sai của mô hình trên từng câu hỏi, và muốn
 2. Tính `thong_ke` trên mỗi mẫu.
 3. Trả về phân vị 2,5% và 97,5% của các kết quả đó.
 
+```example
+x = np.array([1.0] * 80 + [0.0] * 20)     # 80 câu đúng, 20 câu sai
+bootstrap(x, np.mean, 3000, np.random.default_rng(0))
+# → khoảng (0.72, 0.88)
+```
+
 ```starter
 import numpy as np
 

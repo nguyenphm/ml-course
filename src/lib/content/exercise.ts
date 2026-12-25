@@ -1,3 +1,4 @@
+import { exampleFrom } from './examples.ts'
 import { parseFrontMatter, required, splitBlocks, toMarkdown } from './markdown.ts'
 
 export type Level = 'dễ' | 'vừa' | 'khó'
@@ -18,6 +19,8 @@ export interface ExerciseMeta {
 
 export interface Exercise extends ExerciseMeta {
   statement: string
+  /** Vài lần gọi hàm, dưới mỗi lần là dòng `# → kết quả`. Rỗng khi đề đã tự nêu ví dụ. */
+  example: string
   starter: string
   tests: string
   hints: string[]
@@ -43,19 +46,21 @@ export function parseExerciseMeta(id: string, data: Record<string, string>): Exe
 }
 
 /**
- * Bài tập code: front matter, đề bài, rồi các khối `starter` (khung cho sẵn), `tests` (gọi case(...), xem
- * src/lib/python/harness.py), `hint` (0 hoặc nhiều) và `solution`.
+ * Bài tập code: front matter, đề bài, rồi các khối `example` (không có thì lấy từ bộ test), `starter` (khung cho sẵn),
+ * `tests` (gọi case(...), xem src/lib/python/harness.py), `hint` (0 hoặc nhiều) và `solution`.
  */
 export function parseExercise(id: string, text: string): Exercise {
   const { data, body } = parseFrontMatter(text)
   const statement: string[] = []
   const hints: string[] = []
+  let example: string | undefined
   let starter: string | undefined
   let tests: string | undefined
   let solution: string | undefined
   for (const segment of splitBlocks(body)) {
     const name = segment.type === 'block' ? segment.name : ''
-    if (segment.type === 'block' && name === 'starter') starter = segment.content
+    if (segment.type === 'block' && name === 'example') example = segment.content
+    else if (segment.type === 'block' && name === 'starter') starter = segment.content
     else if (segment.type === 'block' && name === 'tests') tests = segment.content
     else if (segment.type === 'block' && name === 'hint') hints.push(segment.content)
     else if (segment.type === 'block' && name === 'solution') solution = segment.content
@@ -64,7 +69,8 @@ export function parseExercise(id: string, text: string): Exercise {
   if (starter === undefined || tests === undefined || solution === undefined) {
     throw new Error('Bài tập cần đủ ba khối starter, tests và solution.')
   }
-  return { ...parseExerciseMeta(id, data), statement: statement.join('\n\n'), starter, tests, hints, solution }
+  const question = statement.join('\n\n')
+  return { ...parseExerciseMeta(id, data), statement: question, example: example ?? exampleFrom(starter, tests, question), starter, tests, hints, solution }
 }
 
 /** Code tham khảo: khối python đầu tiên trong lời giải. */

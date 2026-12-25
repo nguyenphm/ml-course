@@ -11,6 +11,8 @@ export type JobRequest =
       stdin?: string
       /** Có tên thì biến được giữ lại cho lần chạy sau cùng tên (notebook). Bỏ trống: mỗi lần chạy một namespace mới. */
       kernel?: string
+      /** Các file phải có mặt trước khi chạy. */
+      files?: [name: string, bytes: Uint8Array][]
     }
   | { type: 'judge'; code: string; tests: string }
   | { type: 'forget'; kernel: string }

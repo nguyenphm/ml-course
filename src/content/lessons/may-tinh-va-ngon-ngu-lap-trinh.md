@@ -173,7 +173,7 @@ dis.dis("tong = a + b")
               RETURN_VALUE
 ```
 
-Đọc từ trên xuống: lấy `a`, lấy `b`, cộng lại, cất vào `tong`. Một dòng Python là vài bước nhỏ, mỗi bước lại là nhiều lệnh CPU.
+Đọc từ trên xuống: lấy `a`, lấy `b`, cộng lại, cất vào `tong`. Một dòng Python là vài bước nhỏ, mỗi bước lại là nhiều lệnh CPU. (Bản Python khác có thể gọi tên vài bước hơi khác, ý nghĩa vẫn vậy.)
 
 ### Tự làm một CPU tí hon
 

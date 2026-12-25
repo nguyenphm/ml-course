@@ -261,6 +261,7 @@ async function execute(pyodide: Pyodide, request: { id: number } & JobRequest) {
     return post({ id, type: 'judged', result: JSON.parse(json) as JudgeResult })
   }
 
+  for (const [name, bytes] of request.files ?? []) pyodide.FS.writeFile(`${HOME}/${name}`, bytes)
   connectStreams(pyodide, id, request.stdin ?? '')
   // Khối code trong bài chạy ở namespace riêng, để không phụ thuộc ngầm vào khối khác. Notebook thì dùng chung.
   const fresh = () => pyodide.toPy({ __name__: '__main__' })

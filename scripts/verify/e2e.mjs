@@ -458,6 +458,21 @@ const PYTHON_FEATURES = {
     await page.getByRole('button', { name: /^Chạy ô/ }).last().click()
     await page.locator('img[alt="Hình do đoạn code vẽ ra"]').waitFor(FIRST_RUN)
   },
+  'notebook: file đã thêm vẫn còn sau khi dừng một ô': async (page, url) => {
+    await open(page, url, '/notebook')
+    await page.getByRole('button', { name: /Notebook trống/ }).click()
+    await page.getByLabel('File đưa vào notebook').setInputFiles({ name: 'diem thi.csv', mimeType: 'text/csv', buffer: Buffer.from('an,9') })
+    await page.getByText(/Đã có file diem_thi\.csv/).waitFor(FIRST_RUN)
+    const editor = page.locator('.cm-content').first()
+    await setCode(editor, 'while True:\n    pass')
+    await editor.press('Control+Enter')
+    await page.getByText('Đang chạy…').waitFor()
+    await page.getByRole('button', { name: 'Dừng ô 1' }).click()
+    await page.getByText(/Python vừa khởi động lại/).waitFor()
+    await setCode(editor, 'print(open("diem_thi.csv").read())')
+    await editor.press('Control+Enter')
+    await page.locator('[data-cell] pre').getByText('an,9').waitFor(FIRST_RUN)
+  },
 }
 
 /** Hỏi thẳng CDN, vì trang chỉ biết là tải hỏng chứ không biết vì sao. */

@@ -107,6 +107,8 @@ $$
 I(X; Y) = H(Y) - H(Y \mid X) = \sum_{x, y} p(x, y) \log \frac{p(x, y)}{p(x)\,p(y)}
 $$
 
+$H(Y \mid X)$ là **entropy có điều kiện**: mức phân vân còn lại về $Y$ sau khi đã biết $X$. Cách tính: chia dữ liệu theo từng giá trị của $X$, tính entropy của $Y$ trong mỗi nhóm, rồi lấy trung bình, nhóm nào đông thì tính nặng hơn.
+
 Nó bằng 0 khi và chỉ khi hai biến độc lập, và bắt được cả những quan hệ không theo đường thẳng mà hệ số tương quan bỏ sót. Khi [cây quyết định](/lesson/cay-quyet-dinh-va-ensemble) chọn câu hỏi để chia dữ liệu, nó tìm câu có thông tin tương hỗ với đáp án lớn nhất. Đúng là trò 20 câu hỏi.
 
 ## Trực quan hóa và video

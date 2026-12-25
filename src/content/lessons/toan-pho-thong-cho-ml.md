@@ -8,7 +8,7 @@ $$
 
 Nhiều người thấy dòng này là đóng trang. Thật ra nó chỉ nói: *với từng căn nhà, lấy giá thật trừ giá đoán, bình phương lên, rồi lấy trung bình*. Bạn hiểu câu tiếng Việt đó ngay. Thứ còn thiếu là biết đọc ký hiệu, giống như chưa biết đọc nốt nhạc dù hát rất hay.
 
-Bài này ôn lại đúng những phần toán phổ thông mà ML dùng, theo thứ tự: đọc ký hiệu, hàm số, lũy thừa và logarit, tổng và tích, bất đẳng thức, cuối cùng ghép hết lại để đọc một công thức thật. Phần nào bạn còn nhớ thì lướt qua. Đọc xong mỗi phần, hãy bấm chạy đoạn code để thấy ký hiệu biến thành con số.
+Bài này ôn lại đúng những phần toán phổ thông mà ML dùng, theo thứ tự: đọc ký hiệu, hàm số, lũy thừa và logarit, tổng và tích, bất đẳng thức, sin và cos, cuối cùng ghép hết lại để đọc một công thức thật. Phần nào bạn còn nhớ thì lướt qua. Đọc xong mỗi phần, hãy bấm chạy đoạn code để thấy ký hiệu biến thành con số.
 
 ```video
 {
@@ -124,9 +124,11 @@ $$
 \log_a x = y \iff a^y = x
 $$
 
+Cơ số $a$ phải dương và khác 1, còn $x$ phải **dương**: lấy một số dương mũ bao nhiêu cũng không ra 0 hay số âm. Vì vậy `math.log(0)` báo lỗi, và nhiều công thức ML phải cộng thêm một số rất nhỏ trước khi lấy log.
+
 Trong ML, $\log x$ không ghi cơ số thường là logarit tự nhiên, cơ số $e$, có nơi viết $\ln x$. Trong NumPy là `np.log`. Khóa học này cũng dùng $\log$ theo nghĩa đó.
 
-Ba quy tắc cần nhớ:
+Ba quy tắc cần nhớ, đúng với mọi $a$ và $b$ dương:
 
 $$
 \log(ab) = \log a + \log b \qquad \log\frac{a}{b} = \log a - \log b \qquad \log a^k = k \log a
@@ -229,7 +231,7 @@ $$
 
 - Nhân hai vế của bất đẳng thức với số **âm** thì dấu đổi chiều: $2 < 3$ nhưng $-2 > -3$. Vì vậy "làm cho $f$ lớn nhất" và "làm cho $-f$ nhỏ nhất" là một việc. Thư viện ML chỉ biết tìm nhỏ nhất, nên mới có những loss mang dấu trừ.
 - $\lvert x \rvert$ là khoảng cách từ $x$ tới 0. $\lvert a - b \rvert$ là khoảng cách giữa $a$ và $b$.
-- $\max(0, x)$ giữ số dương và biến số âm thành 0. Hàm này tên là ReLU, dùng trong hầu hết mạng nơ-ron.
+- $\max(0, x)$ giữ số dương và biến số âm thành 0. Hàm này tên là ReLU, dùng trong rất nhiều mạng nơ-ron.
 - $\max_x f(x)$ là **giá trị** lớn nhất. $\operatorname*{arg\,max}_x f(x)$ là **vị trí** $x$ đạt giá trị đó. Hỏi "ai cao nhất lớp" là argmax, hỏi "người cao nhất cao bao nhiêu" là max.
 
 ```python title="max khác argmax"
@@ -241,6 +243,68 @@ print("argmax:", max(diem, key=diem.get))
 ```output
 max: 0.7
 argmax: chó
+```
+
+## Sin và cos: tọa độ trên một vòng tròn
+
+Hồi phổ thông, sin và cos đi với tam giác vuông. Trong ML, hãy nghĩ tới **kim đồng hồ**, dễ nhớ hơn nhiều. Vẽ vòng tròn bán kính 1 quanh gốc tọa độ, đặt một cây kim dài 1 nằm ngang chỉ sang phải, rồi quay nó *ngược* chiều kim đồng hồ một góc $\theta$. Đầu kim dừng ở điểm $(\cos\theta, \sin\theta)$:
+
+- $\cos\theta$ là tọa độ ngang: đầu kim lệch sang phải bao nhiêu.
+- $\sin\theta$ là tọa độ dọc: đầu kim cao bao nhiêu.
+
+![Bên trái: vòng tròn bán kính 1, cây kim quay 60 độ, cos là tọa độ ngang và sin là tọa độ dọc của đầu kim. Bên phải: đồ thị của sin và cos khi góc đi từ 0 tới hai pi, quay đủ một vòng thì cả hai trở về giá trị ban đầu.](/images/vong-tron-don-vi.svg)
+
+Cứ hình dung cây kim là đọc được ngay các giá trị hay gặp:
+
+| Góc | Kim chỉ | $\cos\theta$ | $\sin\theta$ |
+|---|---|---|---|
+| 0° | sang phải | 1 | 0 |
+| 60° | chếch lên | 0,5 | 0,87 |
+| 90° | thẳng lên trên | 0 | 1 |
+| 180° | sang trái | −1 | 0 |
+| 360° | quay đủ vòng, về chỗ cũ | 1 | 0 |
+
+Kim dài 1, nên theo định lý Pythagoras thì $\cos^2\theta + \sin^2\theta = 1$ với mọi góc. Ở đây $\cos^2\theta$ là cách viết gọn của $(\cos\theta)^2$. Cũng vì kim dài 1 nên sin và cos luôn nằm từ $-1$ tới $1$.
+
+### Radian: đo góc bằng quãng đường
+
+Một vòng bằng 360 độ là do con người đặt ra. Toán hay đo góc theo cách khác, gọi là **radian**: quãng đường mà đầu kim đi được trên vòng tròn bán kính 1. Quay hết một vòng là đi hết chu vi $2\pi \approx 6{,}28$. Vậy 360 độ bằng $2\pi$ radian, 180 độ bằng $\pi$ radian, 90 độ bằng $\frac{\pi}{2}$ radian. Muốn đổi độ sang radian thì nhân với $\frac{\pi}{180}$.
+
+Vì sao phải bày thêm một đơn vị? Khi góc rất nhỏ, đầu kim đi gần như thẳng đứng, nên độ cao gần bằng quãng đường: $\sin\theta \approx \theta$. Nhờ vậy [đạo hàm của sin](/lesson/gioi-han-dao-ham-tich-phan) đúng bằng cos, không phải nhân thêm hệ số nào. Vì thế `math.sin` và `np.sin` đều nhận **radian**. Quên đổi là lỗi ai cũng từng mắc:
+
+```python title="Sin và cos nhận radian, không nhận độ"
+import math
+
+for do in (0, 60, 90, 180):
+    goc = math.radians(do)              # do * pi / 180
+    print(f"{do:>3} độ = {goc:.2f} radian,"
+          f" cos = {math.cos(goc):5.2f}, sin = {math.sin(goc):.2f}")
+print("Quên đổi:", round(math.sin(90), 2))  # đáng lẽ phải là 1
+```
+
+```output
+  0 độ = 0.00 radian, cos =  1.00, sin = 0.00
+ 60 độ = 1.05 radian, cos =  0.50, sin = 0.87
+ 90 độ = 1.57 radian, cos =  0.00, sin = 1.00
+180 độ = 3.14 radian, cos = -1.00, sin = 0.00
+Quên đổi: 0.89
+```
+
+### ML dùng sin và cos để làm gì?
+
+- **Đo xem hai hướng có giống nhau không.** Cosine của góc giữa hai mũi tên bằng 1 khi cùng hướng, bằng 0 khi vuông góc, bằng $-1$ khi ngược hướng. Tìm kiếm và gợi ý phim dựa vào đúng con số này, bạn sẽ gặp nó ở [bài sau](/lesson/vector-va-ma-tran).
+- **Xoay.** Muốn xoay cả mặt phẳng thì chỉ cần biết hai trục xoay tới đâu, nên [ma trận xoay](/lesson/bien-doi-tuyen-tinh-va-eigenvector) gồm toàn sin và cos.
+- **Ghi lại thứ lặp theo chu kỳ.** 23 giờ và 0 giờ chỉ cách nhau một tiếng, nhưng hai con số 23 và 0 thì xa nhau. Đổi giờ thành một điểm trên vòng tròn là chúng đứng cạnh nhau trở lại. [Bài về đặc trưng](/lesson/dac-trung-va-du-lieu-bang) dùng mẹo này cho tháng và giờ, còn [Transformer](/lesson/kien-truc-transformer) dùng nó để đánh dấu vị trí của từng chữ.
+
+```video
+{
+  "title": "Bản Chất Của Lượng Giác - Vì Sao Sin Và Cos Xuất Hiện Khắp Mọi Nơi",
+  "source": "median",
+  "youtubeId": "HI4JF--cae8",
+  "searchQuery": "median Bản Chất Của Lượng Giác Vì Sao Sin Và Cos Xuất Hiện Khắp Mọi Nơi",
+  "lang": "vi",
+  "note": "Xem để hiểu vì sao sin và cos có mặt ở những chỗ không thấy tam giác nào."
+}
 ```
 
 ## Ghép lại: đọc trọn hai công thức
@@ -313,6 +377,17 @@ Kinh nghiệm đọc công thức lạ: **chép ra giấy, thay bằng 2 hoặc 
 
 ```video
 {
+  "title": "Trigonometry fundamentals | Ep. 2 Lockdown live math",
+  "source": "3Blue1Brown",
+  "youtubeId": "yBw67Fb31Cs",
+  "searchQuery": "3Blue1Brown Trigonometry fundamentals Ep. 2 Lockdown live math",
+  "lang": "en",
+  "note": "Buổi dạy trực tiếp về sin, cos và radian, dành cho bạn nào muốn học lại lượng giác từ đầu."
+}
+```
+
+```video
+{
   "title": "Danh sách 145 ký hiệu toán học",
   "source": "Toán Thú Vị",
   "youtubeId": "5w2SAjSTfq4",
@@ -333,8 +408,8 @@ Kinh nghiệm đọc công thức lạ: **chép ra giấy, thay bằng 2 hoặc 
     "options": [
       { "text": "30", "explanation": "Bạn đã nhân 2, 3 và 5. Logarit của một tích là tổng, không phải tích." },
       { "text": "11", "explanation": "Đúng. $\\log a^3 + \\log b = 3 \\times 2 + 5 = 11$.", "correct": true },
-      { "text": "13", "explanation": "Hình như số mũ 3 bị cộng vào hai số kia. Số mũ được đưa ra ngoài thành hệ số nhân của $\\log a$." },
-      { "text": "8", "explanation": "Bạn đã lấy $2 + 1 + 5$ hoặc bỏ quên số mũ 3." }
+      { "text": "13", "explanation": "Bạn đã tính $2^3 + 5$. Số mũ được đưa ra ngoài thành hệ số nhân của $\\log a$, tức là $3 \\times 2$ chứ không phải $2^3$." },
+      { "text": "8", "explanation": "Bạn đã lấy $3 + 5$. Phần $\\log a^3$ bằng 3 lần $\\log a$, mà $\\log a$ bằng 2." }
     ]
   },
   {
@@ -366,6 +441,16 @@ Kinh nghiệm đọc công thức lạ: **chép ra giấy, thay bằng 2 hoặc 
       { "text": "$-g(\\theta)$", "explanation": "Đúng. Đổi dấu thì đỉnh núi thành đáy thung lũng, và vị trí $\\theta$ không đổi.", "correct": true },
       { "text": "$g(-\\theta)$", "explanation": "Cách này lật trái phải đồ thị, không biến đỉnh thành đáy." }
     ]
+  },
+  {
+    "id": "radian",
+    "prompt": "Bạn muốn tính sin của 30 độ, gõ `np.sin(30)` và nhận được −0,99. Chuyện gì đã xảy ra?",
+    "options": [
+      { "text": "Đây đúng là sin của 30 độ", "explanation": "Kim mới quay 30 độ thì đầu kim còn chếch lên phía trên, nên sin phải dương. Giá trị đúng là 0,5." },
+      { "text": "Máy tính làm tròn số thập phân sai", "explanation": "Sai số làm tròn chỉ ở khoảng chữ số thứ 16, không thể biến 0,5 thành −0,99." },
+      { "text": "NumPy hiểu là 30 radian", "explanation": "Đúng. 30 radian là quay gần 5 vòng. Hãy viết `np.sin(np.deg2rad(30))`.", "correct": true },
+      { "text": "NumPy quay theo chiều kim đồng hồ", "explanation": "Đổi chiều quay thì được −0,5, không phải −0,99. NumPy cũng quay ngược chiều kim đồng hồ như sách toán." }
+    ]
   }
 ]
 ```
@@ -375,11 +460,13 @@ Kinh nghiệm đọc công thức lạ: **chép ra giấy, thay bằng 2 hoặc 
 1. Rút gọn $\frac{e^{5} \cdot e^{-2}}{e^{2}}$ rồi lấy $\log$.
 2. Tính $\sum_{i=1}^{3} \sum_{j=1}^{2} (i + j)$.
 3. Tìm $x$ làm cho $f(x) = 5 - (x + 2)^2$ lớn nhất, và giá trị lớn nhất đó.
+4. Một cây kim dài 2 đang chỉ sang phải thì quay ngược chiều kim đồng hồ 60 độ. Đầu kim dừng ở tọa độ nào?
 
 ````solution
 1. Số mũ là $5 - 2 - 2 = 1$, được $e^1$. Vậy $\log e = 1$.
 2. Với $i = 1$: $2 + 3 = 5$. Với $i = 2$: $3 + 4 = 7$. Với $i = 3$: $4 + 5 = 9$. Tổng là 21.
 3. $(x + 2)^2$ luôn từ 0 trở lên, nên $f$ lớn nhất khi nó bằng 0, tức $x = -2$. Khi đó $f = 5$.
+4. Kim dài gấp đôi thì cả hai tọa độ gấp đôi: $(2\cos\theta, 2\sin\theta)$. Với 60 độ, đầu kim ở khoảng $(1;\ 1{,}73)$.
 
 ```python title="Kiểm tra"
 import math
@@ -387,12 +474,15 @@ import math
 print(math.log(math.exp(5) * math.exp(-2) / math.exp(2)))
 print(sum(i + j for i in range(1, 4) for j in range(1, 3)))
 print(max((5 - (x + 2) ** 2, x) for x in range(-10, 11)))
+goc = math.radians(60)
+print(round(2 * math.cos(goc), 2), round(2 * math.sin(goc), 2))
 ```
 
 ```output
 1.0
 21
 (5, -2)
+1.0 1.73
 ```
 ````
 

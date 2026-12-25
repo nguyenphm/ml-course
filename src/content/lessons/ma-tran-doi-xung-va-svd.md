@@ -2,9 +2,9 @@
 
 Một tấm ảnh đen trắng 500 × 500 là 250.000 con số. Nhưng ảnh thật không ngẫu nhiên: hàng này na ná hàng kia, bầu trời có hàng trăm hàng gần như giống hệt. Có cách nào ghi lại ngắn hơn không?
 
-Có một cách rất đẹp. Lấy **một cột** và **một hàng**, nhân chúng lại thành một ảnh 500 × 500 đơn giản. Ảnh đó chỉ tốn 1.000 con số. Một lớp thì quá thô, vậy chồng thêm lớp thứ hai, lớp thứ ba, lớp nào quan trọng nhất đặt trước. Sau khoảng 30 lớp, mắt thường gần như không phân biệt được với ảnh gốc, mà chỉ tốn 30.000 con số.
+Có một cách rất đẹp. Lấy **một cột** và **một hàng**, nhân chúng lại thành một ảnh 500 × 500 đơn giản. Ảnh đó chỉ tốn 1.000 con số. Một lớp thì quá thô, vậy chồng thêm lớp thứ hai, lớp thứ ba, lớp nào quan trọng nhất đặt trước. Với ảnh vẽ đơn giản, vài chục lớp là đủ. Với ảnh chụp thật thì cần cỡ 100 tới 200 lớp mới khó nhận ra khác biệt, tức 100.000 tới 200.000 con số thay vì 250.000.
 
-Phép toán tìm ra các lớp đó, xếp sẵn theo độ quan trọng, tên là **SVD** (singular value decomposition, phân tích giá trị suy biến). Nó áp dụng cho **mọi** ma trận, và là con dao đa năng của ML: giảm chiều dữ liệu, gợi ý phim, nén mô hình, LoRA đều dựa trên nó.
+Phép toán tìm ra các lớp đó, xếp sẵn theo độ quan trọng, tên là **SVD** (singular value decomposition, phân tích giá trị suy biến). Nó áp dụng cho **mọi** ma trận, và là con dao đa năng của ML: giảm chiều dữ liệu, gợi ý phim, nén mô hình đều dựa trên nó. LoRA, cách tinh chỉnh mô hình ngôn ngữ lớn, cũng mượn cùng một ý: vài lớp là đủ.
 
 Nửa đầu của bài nói về một họ ma trận dễ thương hơn, là **ma trận đối xứng**. Chúng xuất hiện khắp nơi: ma trận hiệp phương sai, ma trận đạo hàm bậc hai. Hiểu chúng rồi thì SVD chỉ còn cách một bước.
 
@@ -63,7 +63,7 @@ Nhìn công thức này là biết hình dạng của mặt cong chỉ từ **d�
 
 Ma trận $\mathbf{A}^\top\mathbf{A}$ luôn nửa xác định dương, vì $\mathbf{x}^\top\mathbf{A}^\top\mathbf{A}\mathbf{x} = \lVert \mathbf{A}\mathbf{x} \rVert^2 \ge 0$. Đó là lý do loss của hồi quy tuyến tính luôn có hình bát hoặc máng, không bao giờ có hố lõm giả.
 
-Cách kiểm tra nhanh nhất trên máy là thử **phân tích Cholesky** $\mathbf{S} = \mathbf{L}\mathbf{L}^\top$ với $\mathbf{L}$ tam giác dưới. Phân tích được khi và chỉ khi $\mathbf{S}$ xác định dương.
+Cách kiểm tra nhanh nhất trên máy là thử **phân tích Cholesky** $\mathbf{S} = \mathbf{L}\mathbf{L}^\top$ với $\mathbf{L}$ tam giác dưới, đường chéo toàn số dương. Phân tích được như vậy khi và chỉ khi $\mathbf{S}$ xác định dương.
 
 ### SVD: định lý phổ cho mọi ma trận
 
@@ -267,12 +267,12 @@ Bảng trên vô lý theo một nghĩa rất đời thường: nếu biến 1 đ
 [
   {
     "id": "yen-ngua",
-    "prompt": "Tại một điểm có gradient bằng 0, ma trận đạo hàm bậc hai có trị riêng 5 và −2. Điểm đó là gì?",
+    "prompt": "$\\mathbf{S}$ đối xứng có hai trị riêng 5 và −2. Vẽ $\\mathbf{x}^\\top\\mathbf{S}\\mathbf{x}$ thành một mặt cong thì được hình gì?",
     "options": [
-      { "text": "Cực tiểu", "explanation": "Cực tiểu cần mọi trị riêng không âm. Ở đây có một hướng đi xuống." },
-      { "text": "Cực đại", "explanation": "Cực đại cần mọi trị riêng không dương." },
-      { "text": "Điểm yên ngựa", "explanation": "Đúng. Theo hướng thứ nhất thì mặt cong lên, theo hướng thứ hai thì cong xuống.", "correct": true },
-      { "text": "Không kết luận được", "explanation": "Có trị riêng trái dấu là đủ để kết luận." }
+      { "text": "Cái bát, có một đáy", "explanation": "Cái bát cần mọi trị riêng dương. Ở đây có một hướng đi xuống mãi." },
+      { "text": "Cái bát úp, có một đỉnh", "explanation": "Cái bát úp cần mọi trị riêng âm. Ở đây có một hướng đi lên mãi." },
+      { "text": "Yên ngựa", "explanation": "Đúng. Theo vector riêng thứ nhất thì mặt cong lên, theo vector riêng thứ hai thì cong xuống.", "correct": true },
+      { "text": "Cái máng, đáy là cả một đường", "explanation": "Cái máng cần một trị riêng bằng 0, tức là có một hướng hoàn toàn bằng phẳng." }
     ]
   },
   {

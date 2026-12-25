@@ -87,7 +87,7 @@ $$
 
 Hóa ra MLE chỉ là tỉ lệ đếm được, 7 trên 10. Đạo hàm bậc hai luôn âm nên đây đúng là đỉnh, không phải đáy.
 
-Đổi dấu (3) rồi chia cho $n$, bạn được đúng **binary cross-entropy**, hàm loss của mọi bộ phân loại hai lớp. Vậy huấn luyện bằng cross-entropy chính là làm MLE.
+Đổi dấu (3) rồi chia cho $n$, bạn được đúng **binary cross-entropy**, hàm loss của hồi quy logistic và hầu hết mạng nơ-ron phân loại hai lớp. Vậy huấn luyện bằng cross-entropy chính là làm MLE.
 
 ### Dữ liệu là số đo: phân phối chuẩn
 

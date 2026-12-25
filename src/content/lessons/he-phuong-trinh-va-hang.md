@@ -308,26 +308,34 @@ Cột hằng bằng tổng của ba cột quận, nên 4 cột chỉ có hạng 
 
 **1. Tính nghịch đảo chỉ để giải hệ.** Công thức viết $\mathbf{A}^{-1}\mathbf{b}$ nhưng code thì nên gọi `np.linalg.solve(A, b)`. Tính nghịch đảo tốn hơn, và khi ma trận gần suy biến thì sai số lớn hơn:
 
-```python title="inv kém chính xác hơn solve"
+```python title="inv và solve trên ma trận gần suy biến"
 import numpy as np
 
 n = 12                                  # ma trận Hilbert, gần suy biến
 i = np.arange(1, n + 1)
 A = 1.0 / (i[:, None] + i - 1)
-b = A @ np.ones(n)                            # nghiệm đúng là toàn số 1
+b = A @ np.ones(n)                      # nghiệm đúng là toàn số 1
 
-du_inv = np.abs(A @ (np.linalg.inv(A) @ b) - b).max()
-du_solve = np.abs(A @ np.linalg.solve(A, b) - b).max()
+x_inv = np.linalg.inv(A) @ b
+x_solve = np.linalg.solve(A, b)
+du_inv = np.abs(A @ x_inv - b).max()    # phần dư: thay vào có khớp không
+du_solve = np.abs(A @ x_solve - b).max()
 print(f"Số điều kiện: 10^{np.log10(np.linalg.cond(A)):.0f}")
-print("solve chính xác hơn inv trên 1000 lần:", du_inv > 1000 * du_solve)
+print("Phần dư của solve nhỏ hơn 1000 lần:", du_inv > 1000 * du_solve)
+print("Nghiệm của inv lệch quá 1%:  ", np.abs(x_inv - 1).max() > 0.01)
+print("Nghiệm của solve lệch quá 1%:", np.abs(x_solve - 1).max() > 0.01)
 ```
 
 ```output
 Số điều kiện: 10^16
-solve chính xác hơn inv trên 1000 lần: True
+Phần dư của solve nhỏ hơn 1000 lần: True
+Nghiệm của inv lệch quá 1%:   True
+Nghiệm của solve lệch quá 1%: True
 ```
 
-**Số điều kiện** (condition number) đo mức khuếch đại sai số. Cỡ $10^{k}$ thì bạn mất khoảng $k$ chữ số chính xác, mà `float64` chỉ có 16 chữ số.
+Thay nghiệm của `solve` vào thì hệ khớp gần như hoàn hảo, còn của `inv` thì kém hẳn. Nhưng nghiệm của **cả hai** đều lệch xa số 1. Trên máy mình, `inv` lệch 325%, `solve` lệch 13%. Vậy hãy dùng `solve`, và nhớ nhìn số điều kiện trước khi tin vào nghiệm.
+
+**Số điều kiện** (condition number) đo mức khuếch đại sai số. Cỡ $10^{k}$ thì bạn mất khoảng $k$ chữ số chính xác, mà `float64` chỉ có 16 chữ số. Ma trận trên có số điều kiện $10^{16}$, nên gần như không còn chữ số nào đáng tin.
 
 **2. Đa cộng tuyến (multicollinearity).** Hai cột gần như bằng nhau, như diện tích thô và diện tích sử dụng, làm trọng số nhảy lung tung mỗi khi huấn luyện lại, có khi một dương to một âm to. Dự đoán vẫn ổn nên không ai để ý, cho tới khi có người đọc trọng số để ra quyết định kinh doanh. Cách xử lý: bỏ bớt cột, gộp lại, hoặc dùng ridge regression.
 

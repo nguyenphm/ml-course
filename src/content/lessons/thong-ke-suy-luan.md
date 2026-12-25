@@ -88,6 +88,34 @@ Chú ý cách nói. "Chưa đủ bằng chứng là khác nhau" khác xa "đã c
 }
 ```
 
+### Khi chỉ có vài mẫu: phân phối t
+
+Trong ML, bạn thường chỉ có 5 hay 10 con số để so: 5 lần huấn luyện, 8 cửa hàng, 10 bệnh viện. Lúc đó con số 1,96 trong (1) quá lạc quan.
+
+Lý do: 1,96 chỉ đúng khi biết khá chính xác độ lệch chuẩn. Với 5 con số thì chính $s$ cũng lung lay. Có khi 5 số tình cờ nằm sát nhau, $s$ nhỏ giả tạo, và khoảng tin cậy hẹp hơn mức đáng có. Muốn bù lại thì phải nới khoảng ra. Nới bao nhiêu thì tra **phân phối t** (Student's t): cũng hình chuông, nhưng hai đuôi dày hơn phân phối chuẩn.
+
+$$
+\bar{x} \pm t^{*}_{n-1} \cdot \frac{s}{\sqrt{n}} \tag{2}
+$$
+
+- $\bar{x}$: trung bình của $n$ số. $s$: độ lệch chuẩn mẫu, chia cho $n - 1$ (trong NumPy là `ddof=1`).
+- $n - 1$ gọi là **bậc tự do** (degrees of freedom). Đã biết trung bình thì chỉ $n - 1$ độ lệch được tự do, độ lệch cuối cùng bị ép sao cho tổng bằng 0.
+- $t^{*}_{n-1}$: con số thay cho 1,96, tra theo bậc tự do.
+
+| Số mẫu $n$ | 5 | 10 | 30 | 100 |
+|---|---|---|---|---|
+| Thay 1,96 bằng | 2,78 | 2,26 | 2,05 | 1,98 |
+
+Với 5 mẫu mà vẫn dùng 1,96 thì khoảng "95%" thật ra chỉ trúng khoảng 88% số lần. Từ vài chục mẫu trở lên, hai con số gần như trùng nhau, nên các mục khác của bài cứ dùng 1,96.
+
+**Kiểm định t** (t-test) làm y như kiểm định $z$ ở trên: lấy chênh lệch chia cho sai số chuẩn, chỉ khác là tra phân phối t. Nếu hai bên được đo trên **cùng** những thứ, như hai mô hình trên cùng 8 thành phố, thì lấy hiệu $d_i$ của từng cặp trước:
+
+$$
+t = \frac{\bar{d}}{s_d / \sqrt{n}}
+$$
+
+Đây là kiểm định t **theo cặp**. Phần code bên dưới cho thấy quên ghép cặp thì mất gì. Khi hai nhóm là những người khác nhau, không ghép cặp được, hãy dùng bản của Welch, có trong [sổ tay công thức](/formulas?chuong=thong-ke).
+
 ### Hai kiểu sai lầm và cỡ mẫu
 
 | | $H_0$ đúng (không khác) | $H_0$ sai (có khác thật) |
@@ -100,10 +128,29 @@ Loại I là báo động giả. Loại II là bỏ lỡ một cải tiến có 
 Muốn phát hiện được chênh lệch $\delta$ giữa hai tỉ lệ quanh mức $p$, mỗi nhóm cần khoảng:
 
 $$
-n \approx \frac{2\,(z_{\alpha/2} + z_\beta)^2\,p(1-p)}{\delta^2} \approx \frac{16\,p(1-p)}{\delta^2} \tag{2}
+n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,p(1-p)}{\delta^2} \approx \frac{16\,p(1-p)}{\delta^2} \tag{3}
 $$
 
-Số 16 ứng với $\alpha = 0{,}05$ và lực 80%, vì $2(1{,}96 + 0{,}84)^2 \approx 15{,}7$. Với $p = 0{,}05$ và $\delta = 0{,}009$: cần khoảng 9.400 người **mỗi nhóm**, gần gấp năm lần số người đã có. Để ý $\delta^2$ nằm dưới mẫu: muốn thấy chênh lệch nhỏ bằng một nửa thì cần gấp **bốn** dữ liệu.
+- $z_{1-\alpha/2} = 1{,}96$: phân phối chuẩn có 97,5% diện tích nằm bên trái số này, chừa 2,5% cho mỗi đuôi. Ứng với $\alpha = 0{,}05$.
+- $z_{1-\beta} = 0{,}84$: có 80% diện tích nằm bên trái số này. Ứng với lực 80%.
+
+Số 16 là làm tròn của $2(1{,}96 + 0{,}84)^2 \approx 15{,}7$. Với $p = 0{,}05$ và $\delta = 0{,}009$: cần khoảng 9.400 người **mỗi nhóm**, gần gấp năm lần số người đã có. Để ý $\delta^2$ nằm dưới mẫu: muốn thấy chênh lệch nhỏ bằng một nửa thì cần gấp **bốn** dữ liệu.
+
+````solution title="Công thức (3) từ đâu ra?"
+Mỗi nhóm có $n$ người, nên tỉ lệ đo được của mỗi nhóm có phương sai $\frac{p(1-p)}{n}$. Hai nhóm độc lập thì phương sai của hiệu là tổng hai phương sai:
+
+$$
+\text{SE} = \sqrt{\frac{2\,p(1-p)}{n}}
+$$
+
+Ta chỉ dám nói "khác nhau" khi chênh lệch đo được vượt vạch $1{,}96 \cdot \text{SE}$. Giả sử chênh lệch thật là $\delta$. Con số đo được khi đó dao động quanh $\delta$ theo hình chuông, rộng cỡ SE. Muốn 80% số lần đo vượt vạch thì $\delta$ phải nằm cao hơn vạch thêm $0{,}84 \cdot \text{SE}$ nữa:
+
+$$
+\delta = (1{,}96 + 0{,}84)\,\text{SE} = 2{,}8\,\sqrt{\frac{2\,p(1-p)}{n}}
+$$
+
+Bình phương hai vế rồi chuyển $n$ sang một bên là ra (3). [Bài 5.1](/lesson/thiet-ke-he-thong-ml) dùng bản đầy đủ, tính riêng $p(1-p)$ cho từng nhóm.
+````
 
 ### Bootstrap: khi không có công thức
 
@@ -204,6 +251,46 @@ Cỡ mẫu cần mỗi nhóm: 9383
 ```
 
 **Kiểm định hoán vị** (permutation test) là cách dễ hiểu nhất: nếu màu nút không quan trọng, thì dán nhãn "xám" và "cam" cho ai cũng như nhau. Vậy cứ xáo nhãn thật nhiều lần, xem chênh lệch 18 lượt bấm có hiếm không. Hàm `hypergeometric` làm việc xáo đó một lần cho gọn: rút 2.000 người từ 4.000 người, đếm xem trúng bao nhiêu trong 218 người đã bấm.
+
+Vì sao một bên ra 0,210, một bên ra 0,236? Vì số lượt bấm là số nguyên. Chia 218 lượt cho hai nhóm thì chênh lệch chỉ có thể là 14, 16, 18, 20… Xáo nhãn tính trọn trường hợp đúng bằng 18. Công thức thì dùng đường cong trơn và cắt ngay tại 18, nên bỏ mất nửa cột đó. Thử thay 18 bằng 17, mép dưới của cột, thì công thức cũng cho 0,236. Mẫu càng lớn, hai con số càng gần nhau.
+
+### Kiểm định t khi chỉ có 8 con số
+
+Hai mô hình đoán thời gian giao hàng, đo sai số trung bình (phút) ở 8 thành phố:
+
+```python title="Kiểm định t theo cặp"
+import numpy as np
+from scipy import stats
+
+cu = np.array([6.1, 9.4, 5.2, 7.8, 12.0, 6.7, 8.3, 10.5])
+moi = np.array([5.8, 9.1, 5.3, 7.1, 11.4, 6.5, 7.7, 10.2])
+
+d = moi - cu                                 # hiệu trong từng thành phố
+n = len(d)
+se = d.std(ddof=1) / np.sqrt(n)              # sai số chuẩn của hiệu
+t = d.mean() / se
+p = 2 * stats.t.sf(abs(t), df=n - 1)         # diện tích hai đuôi
+print(f"Tự tính:  t = {t:.2f}, p-value = {p:.4f}")
+print(f"SciPy:    p-value = {stats.ttest_rel(moi, cu).pvalue:.4f}")
+
+rong = stats.t.ppf(0.975, df=n - 1) * se     # 2,36 lần SE, không phải 1,96
+thap, cao = d.mean() - rong, d.mean() + rong
+print(f"Mới trừ cũ: từ {thap:.2f} tới {cao:.2f} phút")
+
+quen = stats.ttest_ind(moi, cu, equal_var=False).pvalue
+print(f"Quên ghép cặp: p-value = {quen:.2f}")
+```
+
+```output
+Tự tính:  t = -3.92, p-value = 0.0057
+SciPy:    p-value = 0.0057
+Mới trừ cũ: từ -0.58 tới -0.14 phút
+Quên ghép cặp: p-value = 0.75
+```
+
+Cùng một dữ liệu mà hai kết luận trái ngược. Thành phố đông xe thì mô hình nào cũng sai nhiều, nên các con số trong mỗi hàng trải từ 5 tới 12 phút. Không ghép cặp thì mức cải thiện 0,4 phút chìm nghỉm trong đó. Ghép cặp thì phần "thành phố này khó" bị trừ mất, chỉ còn lại câu hỏi: mô hình mới có hơn không.
+
+Kiểm định t cần các hiệu số phân bố không quá lệch. Với vài mẫu mà có một con số văng xa hẳn thì kết quả không đáng tin. Khi đó hãy quay về cách xáo: đổi dấu ngẫu nhiên từng hiệu, lặp nhiều lần, xem trung bình lệch xa cỡ này có hiếm không.
 
 ### Hai mô hình, mô hình nào hơn?
 
@@ -307,6 +394,16 @@ Hãy tính cỡ mẫu trước, và chỉ kết luận khi đủ. Nếu buộc p
       { "text": "Không có tác dụng gì", "explanation": "Khoảng này chứa cả mức tăng 3%, nên không thể nói là không có tác dụng." },
       { "text": "Có thể tăng tới 3% nhưng cũng chưa loại trừ được là không tăng, nên chạy thêm", "explanation": "Đúng. Khoảng tin cậy cho biết cả độ lớn lẫn độ chắc chắn.", "correct": true },
       { "text": "Sai vì mức tăng không thể âm", "explanation": "Doanh thu hoàn toàn có thể giảm." }
+    ]
+  },
+  {
+    "id": "mau-nho",
+    "prompt": "Bạn có 6 lần đo và muốn khoảng tin cậy 95% cho trung bình. Vì sao phải nhân sai số chuẩn với 2,57 thay vì 1,96?",
+    "options": [
+      { "text": "Vì trung bình của 6 số thường lệch về một phía so với giá trị thật", "explanation": "Mẫu nhỏ thì trung bình dao động mạnh, nhưng không nghiêng về phía nào." },
+      { "text": "Vì độ lệch chuẩn tính từ 6 số còn lung lay, phải chừa thêm chỗ", "explanation": "Đúng. Phân phối t có đuôi dày hơn để bù cho việc chưa biết chắc độ lệch chuẩn.", "correct": true },
+      { "text": "Vì mẫu nhỏ thì phải đòi độ tin cậy cao hơn mức 95%", "explanation": "Vẫn là 95%. Dùng 1,96 thì khoảng chỉ trúng chừng 89% số lần, nhân 2,57 mới đủ 95%." },
+      { "text": "Vì số đo thật không bao giờ theo phân phối chuẩn", "explanation": "Kể cả khi số đo theo đúng phân phối chuẩn thì vẫn phải nới ra, vì ta không biết trước độ rộng của nó." }
     ]
   }
 ]

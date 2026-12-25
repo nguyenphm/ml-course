@@ -61,7 +61,7 @@ Sửa một chỗ thì không cần chạy lại tất cả: `npm run check -- <
 ## Deploy lên GitHub Pages
 
 1. Trên GitHub, mở **Settings → Pages**, ở mục **Source** chọn **GitHub Actions**. Chỉ cần làm một lần.
-2. Push hoặc merge vào nhánh `main`. Workflow `.github/workflows/deploy.yml` tự build và deploy.
+2. Push hoặc merge vào nhánh `main`. Workflow `.github/workflows/deploy.yml` tự build và deploy. Mỗi pull request còn được `.github/workflows/check.yml` build thử và chạy lại toàn bộ code Python trong bài.
 3. Trang có ở `https://<tài-khoản>.github.io/<tên-repo>/`.
 
 Workflow đặt `VITE_BASE_PATH` theo tên repo. Để xem thử đúng đường dẫn đó trên máy:

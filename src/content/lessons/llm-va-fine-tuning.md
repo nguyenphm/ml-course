@@ -41,6 +41,8 @@ Mỗi mảnh gọi là một **token**. Cụm hay gặp thành một token, từ
 
 Với tiếng Việt có điều cần nhớ: một chữ có dấu chiếm 2 hoặc 3 byte. Bộ tách token học chủ yếu từ tiếng Anh sẽ chia vụn tiếng Việt. Cùng một nội dung thì tốn nhiều token hơn, nghĩa là đắt hơn và chậm hơn.
 
+Token cũng là thước đo sức chứa. Số token nhiều nhất mà mô hình nhìn được trong một lần gọi là **context window** (độ dài ngữ cảnh), tính gộp câu hỏi, tài liệu kèm theo, lịch sử trò chuyện và cả câu trả lời. Llama 3 8B nhìn được 8.192 token, nhiều mô hình ra sau nhìn được hơn 100.000. Giữa hai lần gọi, mô hình không nhớ gì cả: app phải gửi lại cả đoạn chat mỗi lần. Vì vậy khi cuộc trò chuyện dài quá sức chứa, app đành bỏ bớt phần đầu, và bạn thấy mô hình "quên" điều mình dặn lúc mới vào.
+
 ### Giai đoạn 1: đọc cả thư viện
 
 Pre-training dùng đúng loss $\mathcal{L}$ của [bài trước](/lesson/kien-truc-transformer): đoán từ kế tiếp. Người ta hay báo cáo nó dưới dạng **perplexity** (độ phân vân), đã gặp ở [bài lý thuyết thông tin](/lesson/ly-thuyet-thong-tin):

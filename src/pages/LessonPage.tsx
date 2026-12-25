@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Clock, Dumbbell, ExternalLink, List, NotebookPen, Sigma, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ContentBoundary } from '../components/ContentBoundary'
 import { Dialog } from '../components/Dialog'
@@ -16,6 +16,8 @@ import { findLesson, lessonEntries, moduleColor, splitTitle, type LessonEntry } 
 import { setCompleted, setPlace, useProgress } from '../lib/progress'
 import { colabUrl } from '../lib/site'
 import { NotFoundPage } from './NotFoundPage'
+
+const LessonTerms = lazy(() => import('../components/lesson/LessonTerms').then((module) => ({ default: module.LessonTerms })))
 
 export function LessonPage() {
   const entry = findLesson(useParams().slug)
@@ -122,7 +124,12 @@ const parseLesson = (_id: string, text: string) => text
 function LessonContent({ slug, onRendered }: { slug: string; onRendered: () => void }) {
   const markdown = useContent('lessons', slug, parseLesson)
   useEffect(onRendered, [onRendered])
-  return <LessonMarkdown slug={slug} markdown={markdown} />
+  return (
+    <>
+      <LessonMarkdown slug={slug} markdown={markdown} />
+      <LessonTerms slug={slug} />
+    </>
+  )
 }
 
 /** Mở lại bài đang đọc dở thì có link nhảy về đúng mục lần trước. */

@@ -1,13 +1,12 @@
 import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import glossary from '../data/glossary.json'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { findLesson, splitTitle } from '../lib/curriculum'
-import type { Term } from '../lib/search'
+import { terms as unsorted, type Term } from '../lib/glossary'
 import { fold, slugify } from '../lib/text'
 
-const terms = (glossary as Term[]).toSorted((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }))
+const terms = unsorted.toSorted((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }))
 const letterOf = ({ term }: Term) => fold(term).charAt(0).toUpperCase()
 
 export function GlossaryPage() {

@@ -1,16 +1,8 @@
 import { visualizers } from '../components/visualizers/registry'
-import glossary from '../data/glossary.json'
 import { exercises, formulaTopics, lessonVideos, playlists, problemSets } from './catalog'
 import { lessonEntries, moduleColor, splitTitle } from './curriculum'
+import { terms } from './glossary'
 import { fold, slugify } from './text'
-
-export interface Term {
-  term: string
-  vi?: string
-  meaning: string
-  lesson?: string
-}
-export const terms = glossary as Term[]
 
 type Kind = 'Bài học' | 'Thuật ngữ' | 'Công thức' | 'Bài tập code' | 'Bài tập toán' | 'Video' | 'Mô phỏng'
 

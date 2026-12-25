@@ -92,7 +92,7 @@ const topics = new Map(files.formulas.flatMap(({ id, path, text }) => {
 const headingsOf = new Map()
 function headings(slug) {
   if (!headingsOf.has(slug)) {
-    const ids = new Set(['luyen-tap'])
+    const ids = new Set(['tu-moi', 'luyen-tap'])
     const file = files.lessons.find(({ id }) => id === slug)
     if (file) {
       visit(parser.parse(file.text), 'heading', (heading) => {
@@ -422,9 +422,10 @@ function checkData() {
 
   glossary.forEach(({ term, meaning, lesson }, index) => {
     if (termAnchors.indexOf(termAnchors[index]) !== index) fail(`thuật ngữ trùng: ${term}`)
-    if (lesson && !lessons.has(lesson)) fail(`thuật ngữ "${term}": không có bài "${lesson}"`)
+    if (!lessons.has(lesson)) fail(`thuật ngữ "${term}": không có bài "${lesson}"`)
     if (countWords(meaning) < 6) fail(`thuật ngữ "${term}" thiếu lời giải thích`)
   })
+  for (const slug of order) if (!glossary.some(({ lesson }) => lesson === slug)) fail(`${slug}: chưa có thuật ngữ nào`)
   const playlists = json('playlists.json')
   if (new Set(playlists.map(({ id }) => id)).size !== playlists.length) fail('playlists.json: có khóa học bị trùng')
   for (const { id, title, lang, videos, cover } of playlists) {

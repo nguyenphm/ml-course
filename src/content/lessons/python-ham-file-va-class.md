@@ -30,7 +30,7 @@ print(tien_dien(250))
 Đọc từng phần:
 
 - `def` nghĩa là "định nghĩa một hàm", theo sau là tên hàm.
-- `so_kwh` là **tham số**: chỗ để trống, mỗi lần gọi thì điền vào một số khác.
+- `so_kwh` là **tham số** (parameter): chỗ để trống, mỗi lần gọi thì điền vào một số khác. Con số bạn điền vào, như 80 hay 250, gọi là **đối số** (argument).
 - Dòng chữ trong ba dấu ngoặc kép là **docstring**, mô tả hàm làm gì.
 - `return` trả kết quả ra ngoài và **kết thúc hàm ngay**. Vì vậy khi `so_kwh` là 80, dòng cuối không bao giờ được chạy.
 

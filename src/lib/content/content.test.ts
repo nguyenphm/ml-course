@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { parseExercise, referenceCode } from './exercise.ts'
 import { parseFormulaTopic } from './formulas.ts'
-import { parseFrontMatter, splitBlocks, toMarkdown } from './markdown.ts'
+import { hasFlag, parseFrontMatter, splitBlocks, toMarkdown } from './markdown.ts'
 import { parseAnswer, parseProblemSet } from './problemSet.ts'
 import { minutesOf, parseVideo } from './video.ts'
 
@@ -14,6 +14,8 @@ test('front matter và khối lồng nhau', () => {
   assert.deepEqual(segments.map((s) => (s.type === 'text' ? s.text : [s.name, s.meta])), ['Mở đầu', ['solution', 'title="x y"'], 'cuối'])
   assert.deepEqual(splitBlocks(toMarkdown(segments[1]!)), [segments[1]])
   assert.throws(() => splitBlocks('```python\nprint(1)'))
+  assert.ok(hasFlag('no-run title="a"', 'no-run') && hasFlag('tiep', 'tiep'))
+  assert.ok(!hasFlag('title="no-running"', 'no-run') && !hasFlag(null, 'tiep'))
 })
 
 test('bài tập code', () => {

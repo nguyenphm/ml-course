@@ -1,6 +1,6 @@
 import { Check, Copy, Pencil, Play, RotateCcw, Square } from 'lucide-react'
 import { useEffect, useState, type MouseEvent } from 'react'
-import { hash, useDraft } from '../../lib/drafts'
+import { getDraft, hash, useDraft } from '../../lib/drafts'
 import { highlight } from '../../lib/highlight'
 import { runPython } from '../../lib/python'
 import { ScrollArea } from '../ScrollArea'
@@ -19,6 +19,8 @@ interface CodeBlockProps {
   runnable?: boolean
   /** Dữ liệu điền sẵn cho input(), mỗi dòng một lần gọi. */
   stdin?: string
+  /** Code của các khối phía trên mà khối này dùng lại biến. Khi chạy, chúng được chạy lại trước. */
+  prelude?: string[]
   /** Phạm vi của bản nháp, thường là slug của bài. */
   scope?: string
 }
@@ -49,10 +51,11 @@ export function useHighlighted(code: string, language: string): string | null {
   return result?.code === code ? result.html : null
 }
 
-export function CodeBlock({ code, language = 'python', title, expectedOutput, runnable = true, stdin = '', scope = 'code' }: CodeBlockProps) {
+export function CodeBlock({ code, language = 'python', title, expectedOutput, runnable = true, stdin = '', prelude = [], scope = 'code' }: CodeBlockProps) {
   const canRun = runnable && language === 'python'
   // Bản nháp chỉ dành cho khối chạy được; khối khác luôn hiện đúng nội dung của bài.
-  const [draft, setText, edited] = useDraft(`${scope}:${hash(code)}`, code)
+  const draftKey = (original: string) => `${scope}:${hash(original)}`
+  const [draft, setText, edited] = useDraft(draftKey(code), code)
   const [changed, text] = canRun ? [edited, draft] : [false, code]
   const [editing, setEditing] = useState<false | true | { x: number; y: number }>(false)
   const [typed, setTyped] = useState(stdin)
@@ -71,7 +74,11 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
       () => setCopyState('copied'),
       () => setCopyState('failed'),
     )
-  const run = () => start((onEvent) => runPython(text, needsStdin(text) ? typed : '', onEvent))
+  const run = () => {
+    // Người học đã sửa khối phía trên thì khối này chạy tiếp từ bản đã sửa.
+    const above = prelude.map((original) => getDraft(draftKey(original)) ?? original).join('\n\n')
+    start((onEvent) => runPython(text, needsStdin(text) ? typed : '', onEvent, above))
+  }
   /** Bấm chuột vào code là sửa được ngay tại chỗ bấm. Kéo để bôi đen thì vẫn là chọn chữ như thường. */
   const editHere = (event: MouseEvent) => {
     if (window.matchMedia('(pointer: fine)').matches && window.getSelection()?.isCollapsed) setEditing({ x: event.clientX, y: event.clientY })
@@ -82,6 +89,7 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
       <figcaption className="flex flex-wrap items-center gap-x-1 border-b border-line py-1 pr-1.5 pl-4 text-sm">
         <span className="min-w-0 flex-1 basis-44 py-1.5 text-muted">
           {title ?? LANGUAGE_NAME[language] ?? language}
+          {prelude.length > 0 && <span className="text-xs"> · chạy tiếp từ khối phía trên</span>}
           {changed && <span className="text-accent"> (bạn đã sửa)</span>}
         </span>
         <span className="ml-auto flex items-center gap-1">

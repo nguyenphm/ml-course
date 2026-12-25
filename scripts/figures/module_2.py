@@ -1,23 +1,31 @@
-"""Vẽ sáu hình minh họa của Module 2 vào public/images/.
+"""Vẽ các hình minh họa của Module 2 vào public/images/.
 
 - hoi-quy-phan-du.svg (bài 2.1): đường hồi quy, phần dư và biểu đồ phần dư.
 - sigmoid-va-cross-entropy.svg (bài 2.2): sigmoid và loss theo logit.
 - roc-va-precision-recall.svg (bài 2.3): cùng mô hình, hai tỉ lệ mẫu dương.
-- ranh-gioi-cay-va-ensemble.svg (bài 2.4): một cây, random forest, gradient boosting.
-- kmeans-tung-buoc.svg (bài 2.5): khởi tạo xấu, mắc kẹt và khởi tạo tốt.
-- pca-truc-chinh.svg (bài 2.5): hai trục chính và phương sai tích lũy.
+- dac-trung-tung-buoc.svg (bài 2.4): sai số giảm khi thêm đặc trưng; số tầng ảnh hưởng ngược chiều theo loại nhà.
+- ba-bo-phan-loai.svg (bài 2.5): ranh giới của KNN, naive Bayes và SVM trên cùng dữ liệu.
+- svm-le-va-kernel.svg (bài 2.5): lề rộng nhất, và cách thêm chiều để tách được bằng đường thẳng.
+- ranh-gioi-cay-va-ensemble.svg (bài 2.6): một cây, random forest, gradient boosting.
+- kmeans-tung-buoc.svg (bài 2.7): khởi tạo xấu, mắc kẹt và khởi tạo tốt.
+- pca-truc-chinh.svg (bài 2.7): hai trục chính và phương sai tích lũy.
 
 Chạy từ thư mục gốc: python scripts/figures/module_2.py
 """
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.ticker import FuncFormatter
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, SURFACE, TEXT, arrow, save
 from sklearn.datasets import load_digits, make_moons
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import precision_recall_curve, roc_curve
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
 COMMA = FuncFormatter(lambda value, _: f"{value:g}".replace(".", ","))
@@ -99,6 +107,107 @@ def roc_and_pr():
         legend_below(ax, 2)
     fig.tight_layout()
     save(fig, "roc-va-precision-recall")
+
+
+def features():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.7), width_ratios=(1.15, 1))
+    # Số lấy từ khối code "Thêm dần đặc trưng" của bài 2.4.
+    steps = [
+        ("chỉ các cột số", 0.708), ("+ loại nhà, nội thất", 0.587), ("+ khu", 0.479),
+        ("+ log diện tích, log giá", 0.361), ("+ mùa, tiện ích", 0.334), ("+ tầng × loại nhà", 0.322),
+    ]
+    names, errors = zip(*steps)
+    left.barh(range(len(steps)), errors, height=0.58, color=BLUE)
+    for i, value in enumerate(errors):
+        left.text(value + 0.012, i, f"{value:.2f}".replace(".", ","), va="center", color=TEXT)
+    left.set(yticks=range(len(steps)), yticklabels=names, xlim=(0, 0.82), xlabel="Sai số tuyệt đối trung bình (triệu/tháng)",
+             title="Cùng một mô hình, thêm dần đặc trưng")
+    left.tick_params(axis="y", labelcolor=TEXT, length=0)
+    left.invert_yaxis()
+    left.xaxis.set_major_formatter(COMMA)
+
+    # Phần giá còn lại sau khi trừ ảnh hưởng của mọi cột trừ số tầng.
+    df = pd.read_csv("public/data/nha-tro-sach.csv").dropna(subset=["dien_tich"])
+    df = df[df["loai"] != "nhà nguyên căn"]
+    base = pd.get_dummies(df[["khu", "loai", "noi_that"]], dummy_na=True).assign(
+        area=np.log(df["dien_tich"]), wc=df["wc_rieng"], loft=df["gac_lung"], distance=df["cach_trung_tam"]
+    )
+    log_price = np.log(df["gia"])
+    rest = log_price - LinearRegression().fit(base, log_price).predict(base)
+    for kind, color, marker, place in (("phòng trọ", ORANGE, "o", (3.3, -5.0)), ("căn hộ mini", GREEN, "s", (3.0, 6.0))):
+        chosen = df["loai"] == kind
+        by_floor = rest[chosen].groupby(df.loc[chosen, "tang"]).mean()
+        percent = (np.exp(by_floor - by_floor.iloc[0]) - 1) * 100
+        right.plot(percent.index, percent, color=color, lw=2.4, marker=marker, ms=7)
+        right.text(*place, kind, color=TEXT)
+    right.axhline(0, color=MUTED, lw=1)
+    right.set(xlabel="Tầng", ylabel="Giá so với tầng trệt (%)", title="Tầng cao: tốt hay xấu tùy loại nhà",
+              xticks=range(0, 11, 2), yticks=range(-8, 13, 4))
+    right.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:+.0f}" if v else "0"))
+    fig.tight_layout()
+    save(fig, "dac-trung-tung-buoc")
+
+
+def classifiers():
+    X, y = make_moons(n_samples=220, noise=0.32, random_state=3)
+    axis_x, axis_y = np.linspace(-2, 3, 220), np.linspace(-1.6, 2.1, 180)
+    grid = np.stack([a.ravel() for a in np.meshgrid(axis_x, axis_y)], axis=1)
+    svm = SVC(C=1.0, gamma=1.0).fit(X, y)
+    panels = [
+        ("KNN, k = 1", KNeighborsClassifier(1).fit(X, y)),
+        ("KNN, k = 25", KNeighborsClassifier(25).fit(X, y)),
+        ("Naive Bayes", GaussianNB().fit(X, y)),
+        ("SVM, kernel RBF", svm),
+    ]
+    fig, axes = plt.subplots(2, 2, figsize=(9.6, 7.4))
+    cmap = LinearSegmentedColormap.from_list("two", [BLUE, ORANGE])
+    for ax, (title, model) in zip(axes.flat, panels):
+        region = model.predict(grid).reshape(len(axis_y), len(axis_x))
+        ax.pcolormesh(axis_x, axis_y, region, cmap=cmap, alpha=0.24, shading="auto", rasterized=True)
+        ax.contour(axis_x, axis_y, region, levels=[0.5], colors=TEXT, linewidths=1.6)
+        for label, color, marker in ((0, BLUE, "o"), (1, ORANGE, "s")):
+            ax.plot(*X[y == label].T, marker, color=color, ms=5, mec=SURFACE, mew=0.6)
+        ax.set(title=title, xticks=[], yticks=[], xlim=(-2, 3), ylim=(-1.6, 2.1))
+    fig.tight_layout()
+    save(fig, "ba-bo-phan-loai")
+
+
+def margin_and_kernel():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.8))
+    rng = np.random.default_rng(7)
+    X = np.concatenate([rng.normal((1.4, 1.5), 0.55, (16, 2)), rng.normal((4.4, 3.9), 0.6, (16, 2))])
+    y = np.repeat([-1, 1], 16)
+    model = SVC(kernel="linear", C=1e4).fit(X, y)
+    (a, b), c = model.coef_[0], model.intercept_[0]
+    x = np.array([-0.4, 6.4])
+    line = lambda offset: (offset - c - a * x) / b
+    left.fill_between(x, line(-1), line(1), color=GREEN, alpha=0.16, lw=0)
+    left.plot(x, line(0), color=GREEN, lw=2.8)
+    for offset in (-1, 1):
+        left.plot(x, line(offset), color=GREEN, lw=1.4, ls=(0, (5, 3)))
+    flat = (X[y == -1, 1].max() + X[y == 1, 1].min()) / 2
+    left.plot(x, [flat - 0.05, flat + 0.05], color=MUTED, lw=2, ls=(0, (1, 2)))
+    for label, color, marker in ((-1, BLUE, "o"), (1, ORANGE, "s")):
+        left.plot(*X[y == label].T, marker, color=color, ms=8, mec=SURFACE, mew=0.8)
+    left.plot(*model.support_vectors_.T, "o", ms=15, mfc="none", mec=TEXT, mew=1.6)
+    left.text(6.15, flat - 0.14, "quá sát điểm", color=MUTED, fontsize=11.5, va="top", ha="right")
+    left.set(xlim=(-0.2, 6.2), ylim=(-0.2, 5.8), xticks=[], yticks=[], title="Lề rộng nhất và các vector hỗ trợ")
+
+    t = np.array([-2.4, -2.0, -1.7, -0.7, -0.3, 0.1, 0.5, 0.9, 1.6, 2.1, 2.5])
+    inside = np.abs(t) < 1.2
+    curve = np.linspace(-2.7, 2.7, 100)
+    right.plot(curve, curve**2, color=MUTED, lw=1.2)
+    right.axhline(1.7, color=GREEN, lw=2.6)
+    right.plot(t, np.full_like(t, -0.9), color=MUTED, lw=1)
+    for chosen, color, marker in ((inside, BLUE, "o"), (~inside, ORANGE, "s")):
+        right.plot(t[chosen], np.full(chosen.sum(), -0.9), marker, color=color, ms=8, mec=SURFACE, mew=0.8)
+        right.plot(t[chosen], t[chosen] ** 2, marker, color=color, ms=8, mec=SURFACE, mew=0.8)
+        right.vlines(t[chosen], -0.9, t[chosen] ** 2, color=color, lw=0.8, alpha=0.45)
+    right.text(0, 2.0, "đường thẳng tách được", ha="center", color=TEXT)
+    right.text(0, -1.75, "trên một trục thì không điểm cắt nào tách nổi", ha="center", color=MUTED, fontsize=11.5)
+    right.set(xlabel="x", ylabel="x²", ylim=(-2.2, 7.3), xlim=(-2.9, 2.9), yticks=[0, 2, 4, 6], title="Thêm chiều x² rồi tách")
+    fig.tight_layout()
+    save(fig, "svm-le-va-kernel")
 
 
 def ensembles():
@@ -191,6 +300,9 @@ if __name__ == "__main__":
     plt.rcParams["axes.edgecolor"] = LINE
     residuals()
     sigmoid()
+    features()
+    classifiers()
+    margin_and_kernel()
     roc_and_pr()
     ensembles()
     kmeans_steps()

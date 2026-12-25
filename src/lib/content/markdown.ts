@@ -64,6 +64,9 @@ export function toMarkdown(segment: Segment): string {
 export const attribute = (meta: string, name: string): string | undefined =>
   new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(meta)?.[1]
 
+/** Từ đứng riêng trong phần sau tên khối, ví dụ "no-run". */
+export const hasFlag = (meta: string | null | undefined, flag: string): boolean => (meta ?? '').split(/\s+/).includes(flag)
+
 export function required(data: Record<string, string>, key: string): string {
   const value = data[key]
   if (value === undefined || value === '') throw new Error(`Thiếu "${key}" ở phần đầu file.`)

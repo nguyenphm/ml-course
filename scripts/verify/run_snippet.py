@@ -1,13 +1,15 @@
-"""Chạy một khối code của bài: python run_snippet.py <file> [dòng nhập 1] [dòng nhập 2] ...
+"""Chạy một khối code của bài: python run_snippet.py <file> <file chạy trước hoặc ""> [dòng nhập] ...
 
-Giống trình duyệt, input() lấy lần lượt các dòng cho sẵn và hiện lại dòng vừa đọc,
-nên output ở đây khớp với output khi người học bấm Chạy.
+Giống trình duyệt: input() lấy lần lượt các dòng cho sẵn và hiện lại dòng vừa đọc; khối "tiep" chạy lại
+các khối phía trên trong cùng namespace mà không hiện gì. Nhờ vậy output ở đây khớp với khi người học bấm Chạy.
 """
 import builtins
-import runpy
+import contextlib
+import io
 import sys
+import types
 
-path, *lines = sys.argv[1:]
+path, prelude, *lines = sys.argv[1:]
 answers = iter(lines)
 
 
@@ -21,6 +23,19 @@ def read(prompt: str = "") -> str:
     return line
 
 
+def run(file: str, scope: dict[str, object]) -> None:
+    with open(file, encoding="utf-8") as source:
+        exec(compile(source.read(), file, "exec"), scope)
+
+
 builtins.input = read
 sys.argv = [path]
-runpy.run_path(path, run_name="__main__")
+# Code của bài phải thấy mình là __main__, để pickle và các cách kiểm tra __name__ hoạt động như thật.
+main = types.ModuleType("__main__")
+sys.modules["__main__"] = main
+if prelude:
+    with contextlib.redirect_stdout(io.StringIO()):
+        run(prelude, main.__dict__)
+    if "matplotlib.pyplot" in sys.modules:
+        sys.modules["matplotlib.pyplot"].close("all")
+run(path, main.__dict__)

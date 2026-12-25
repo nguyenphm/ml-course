@@ -40,6 +40,8 @@ const post = (message: WorkerResponse) => self.postMessage(message)
 
 /** Lượt chạy hiện tại, để hàm display() và plt.show() của Python biết gửi hình về đâu. */
 let current = 0
+/** Đang chạy lại các khối phía trên: giữ biến, bỏ kết quả. */
+let muted = false
 
 let ready: Promise<Pyodide> | undefined
 const kernels = new Map<string, PyProxy>()
@@ -93,8 +95,8 @@ async function boot(): Promise<Pyodide> {
   }
   const pyodide = await loadPyodide({ indexURL: PYODIDE_URL })
   pyodide.registerJsModule('_page', {
-    figure: (png: string) => post({ id: current, type: 'figure', png }),
-    table: (json: string) => post({ id: current, type: 'table', table: JSON.parse(json) as TableData }),
+    figure: (png: string) => muted || post({ id: current, type: 'figure', png }),
+    table: (json: string) => muted || post({ id: current, type: 'table', table: JSON.parse(json) as TableData }),
   })
   pyodide.FS.mkdirTree('/lib/ml-course')
   pyodide.FS.writeFile('/lib/ml-course/_harness.py', harness)
@@ -144,7 +146,7 @@ async function prepare(pyodide: Pyodide, code: string, installs: string[]) {
 function connectStreams(pyodide: Pyodide, id: number, stdin: string) {
   let written = 0
   const emit = (text: string) => {
-    if (written > OUTPUT_LIMIT) return
+    if (muted || written > OUTPUT_LIMIT) return
     written += text.length
     post({ id, type: 'output', text: written > OUTPUT_LIMIT ? '\n… (đã cắt bớt vì kết quả quá dài)' : text })
   }
@@ -176,6 +178,19 @@ function connectStreams(pyodide: Pyodide, id: number, stdin: string) {
   })
 }
 
+/** Chạy lại các khối phía trên để có biến, bỏ mọi thứ chúng in ra. */
+async function runPrelude(pyodide: Pyodide, prelude: string, globals: PyProxy) {
+  muted = true
+  try {
+    await pyodide.runPythonAsync(prelude, { globals })
+    pyodide.runPython('_show_figures(); sys.stdout.flush(); sys.stderr.flush()')
+  } catch (error) {
+    throw new Error(`Khối này chạy tiếp từ các khối phía trên, và một khối phía trên bị lỗi.\n${error instanceof Error ? error.message : String(error)}`)
+  } finally {
+    muted = false
+  }
+}
+
 async function run(request: WorkerRequest) {
   const { id } = request
   current = id
@@ -185,7 +200,8 @@ async function run(request: WorkerRequest) {
   try {
     ready ??= boot()
     pyodide = await ready
-    await prepare(pyodide, request.type === 'judge' ? `${code}\n${request.tests}` : code, names)
+    const context = request.type === 'judge' ? request.tests : request.type === 'run' ? (request.prelude ?? '') : ''
+    await prepare(pyodide, `${context}\n${code}`, names)
   } catch (error) {
     post({ id, type: 'load-error', message: String(error) })
     return
@@ -219,6 +235,7 @@ async function execute(pyodide: Pyodide, request: { id: number } & JobRequest) {
   if (!space) kernels.set(request.kernel!, (space = fresh()))
   const locals = pyodide.toPy({ code: request.code, space })
   try {
+    if (request.prelude) await runPrelude(pyodide, request.prelude, space)
     if (request.kernel === undefined) {
       pyodide.runPython('_harness.remember(code, "<exec>")', { locals })
       await pyodide.runPythonAsync(request.code, { globals: space })

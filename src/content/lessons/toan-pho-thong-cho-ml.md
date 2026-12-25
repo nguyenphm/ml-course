@@ -147,6 +147,8 @@ print("Cộng log:", round(tong_log, 2))  # vẫn so sánh được
 ```
 
 ```output
+Nhân trực tiếp: 0.0
+Cộng log: -4605.17
 ```
 
 Đồ thị của $\log x$: bằng 0 tại $x = 1$, âm khi $x < 1$, lao xuống âm vô cùng khi $x$ tiến về 0, và tăng rất chậm khi $x$ lớn. Vì tăng chậm nên log còn dùng để **nén** những dữ liệu chênh nhau quá nhiều, như thu nhập hay lượt xem.
@@ -186,6 +188,10 @@ print(sum(bang[i][j] for i in range(2) for j in range(3)))
 ```
 
 ```output
+30
+120
+5.0
+21
 ```
 
 Lưu ý: toán đếm từ 1 tới $n$ **gồm cả** $n$, Python đếm từ 0 tới $n-1$. Lệch chỗ này là nguồn lỗi muôn thuở khi chép công thức vào code.
@@ -230,6 +236,8 @@ print("argmax:", max(diem, key=diem.get))
 ```
 
 ```output
+max: 0.7
+argmax: chó
 ```
 
 ## Ghép lại: đọc trọn hai công thức
@@ -279,6 +287,9 @@ print("softmax:", softmax([2.0, 1.0, -1.0]))
 ```
 
 ```output
+loss(0.10, 2) = 4.5
+loss(0.13, 2) = 0.099
+softmax: [0.705, 0.259, 0.035]
 ```
 
 Kinh nghiệm đọc công thức lạ: **chép ra giấy, thay bằng 2 hoặc 3 con số nhỏ, tính tay một lần**. Làm vậy với mỗi công thức mới trong khóa học này thì không công thức nào còn đáng sợ.
@@ -375,6 +386,9 @@ print(max((5 - (x + 2) ** 2, x) for x in range(-10, 11)))
 ```
 
 ```output
+1.0
+21
+(5, -2)
 ```
 ````
 

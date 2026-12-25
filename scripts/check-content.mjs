@@ -23,7 +23,7 @@ import remarkMath from 'remark-math'
 import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
-import { attribute } from '../src/lib/content/markdown.ts'
+import { attribute, hasFlag } from '../src/lib/content/markdown.ts'
 import { parseExercise, referenceCode } from '../src/lib/content/exercise.ts'
 import { parseFormulaTopic } from '../src/lib/content/formulas.ts'
 import { parseProblemSet } from '../src/lib/content/problemSet.ts'
@@ -214,13 +214,18 @@ async function runJobs() {
   )
 }
 
+/** Khối code cùng output ngay sau nó, đúng như viết trong file Markdown. */
+const withOutput = (node, output) =>
+  ['```' + ['python', node.meta].filter(Boolean).join(' '), node.value, '```', '', '```output', ...(output ? [output] : []), ''].join('\n')
+
 let snippetNumber = 0
 /** Chạy một khối và so với output trong bài. MLflow và PyTorch ghi log vào stderr, nên khối `no-run` được phép. */
-async function runSnippet({ code, meta, expected, noRun }, fail, onOutput) {
+async function runSnippet({ code, prelude, meta, expected, noRun }, fail, onOutput) {
   const file = join(workDir, `snippet-${(snippetNumber += 1)}.py`)
   writeFileSync(file, code)
+  if (prelude) writeFileSync(`${file}.prelude`, prelude)
   const stdin = attribute(meta, 'stdin')
-  const { ok, stdout, stderr } = await python('run_snippet.py', [file, ...(stdin === undefined ? [] : stdin.split('|'))])
+  const { ok, stdout, stderr } = await python('run_snippet.py', [file, prelude ? `${file}.prelude` : '', ...(stdin === undefined ? [] : stdin.split('|'))])
   total.ran += 1
   if (!ok) return fail(`khối ${meta} lỗi:\n${stderr}`)
   if (stderr && !noRun) fail(`khối ${meta} in cảnh báo:\n${stderr}`)
@@ -252,6 +257,7 @@ function checkLesson({ id: slug, path, text }) {
   const sections = []
   const kinds = new Set()
   const outputs = []
+  let chain = []
 
   const onCode = (node, next) => {
     kinds.add(node.lang)
@@ -264,23 +270,32 @@ function checkLesson({ id: slug, path, text }) {
     if (node.lang === 'visualizer' && !visualizers.includes(node.value.trim())) fail(`không có visualizer "${node.value}"`)
     if (node.lang !== 'python') return
     checkCodeWidth(node.value, fail)
-    if (!runsPython) return
     const meta = node.meta ?? ''
     const hasOutput = next?.type === 'code' && next.lang === 'output'
-    const noRun = /(^|\s)no-run(\s|$)/.test(meta)
+    const noRun = hasFlag(meta, 'no-run')
+    const continues = hasFlag(meta, 'tiep')
+    if (continues && (noRun || chain.length === 0)) fail(`khối "${meta}" ghi "tiep" nhưng phía trên không có khối nào để chạy tiếp`)
+    if (!continues && !noRun) chain = []
+    const prelude = continues ? chain.join('\n\n') : ''
+    if (!noRun) chain = [...chain, node.value]
+    if (!runsPython) return
     if (noRun && !(allPython && hasOutput)) {
       total.skipped += 1
       return
     }
     if (!hasOutput) return fail(`khối "${meta}" thiếu output`)
     jobs.push(() =>
-      runSnippet({ code: node.value, meta, expected: next.value, noRun }, fail, (actual) =>
-        outputs.push({ before: `\`\`\`python ${meta}\n${node.value}\n\`\`\`\n\n\`\`\`output\n${next.value && `${next.value}\n`}`, after: `\`\`\`python ${meta}\n${node.value}\n\`\`\`\n\n\`\`\`output\n${actual && `${actual}\n`}` }),
+      runSnippet({ code: node.value, prelude, meta, expected: next.value, noRun }, fail, (actual) =>
+        outputs.push({ before: withOutput(node, next.value), after: withOutput(node, actual) }),
       ),
     )
   }
   const read = (markdown) => {
+    // Lời giải được vẽ riêng trên trang, nên khối trong đó không nối với khối của bài.
+    const outside = chain
+    chain = []
     words += checkMarkdown(markdown, fail, onCode)
+    chain = outside
   }
   let words = 0
   words += checkMarkdown(text.replaceAll('\r\n', '\n'), fail, onCode, (heading) => {

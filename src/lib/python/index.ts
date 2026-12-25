@@ -21,8 +21,8 @@ function submit(runner: PythonRunner, request: JobRequest, onEvent: (event: RunE
 }
 
 /** Chạy một đoạn Python độc lập; Pyodide chỉ được tải ở lần gọi đầu tiên. Trả về hàm dừng. */
-export const runPython = (code: string, stdin: string, onEvent: (event: RunEvent) => void): (() => void) =>
-  submit(lessons, { type: 'run', code, stdin }, onEvent)
+export const runPython = (code: string, stdin: string, onEvent: (event: RunEvent) => void, prelude = ''): (() => void) =>
+  submit(lessons, { type: 'run', code, stdin, prelude }, onEvent)
 
 /** Bài làm sai có thể lặp vô hạn, nên việc chấm có giới hạn thời gian. */
 const JUDGE_TIMEOUT_MS = 15_000

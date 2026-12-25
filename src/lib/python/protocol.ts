@@ -5,6 +5,8 @@ export type JobRequest =
   | {
       type: 'run'
       code: string
+      /** Chạy trước trong cùng namespace, không hiện gì: các khối phía trên mà khối này dùng lại biến. */
+      prelude?: string
       /** Các dòng trả lời sẵn cho input(), theo thứ tự. */
       stdin?: string
       /** Có tên thì biến được giữ lại cho lần chạy sau cùng tên (notebook). Bỏ trống: mỗi lần chạy một namespace mới. */

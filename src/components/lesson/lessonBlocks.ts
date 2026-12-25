@@ -1,6 +1,6 @@
 import type { Code, Heading, Root } from 'mdast'
 import { SKIP, visit } from 'unist-util-visit'
-import { attribute } from '../../lib/content/markdown'
+import { attribute, hasFlag } from '../../lib/content/markdown'
 import { slugify } from '../../lib/text'
 import type { QuizQuestion } from './InteractiveQuiz'
 
@@ -10,7 +10,17 @@ import type { QuizQuestion } from './InteractiveQuiz'
   để LessonMarkdown vẽ bằng component tương ứng. Mô tả đầy đủ: docs/content-format.md.
 */
 export type LessonBlock =
-  | { kind: 'code'; code: string; language: string; title?: string; expectedOutput?: string; runnable: boolean; stdin?: string }
+  | {
+      kind: 'code'
+      code: string
+      language: string
+      title?: string
+      expectedOutput?: string
+      runnable: boolean
+      stdin?: string
+      /** Code của các khối phía trên mà khối này chạy tiếp, theo thứ tự. */
+      prelude?: string[]
+    }
   | { kind: 'math'; expression: string }
   | { kind: 'visualizer'; id: string }
   | { kind: 'video'; json: string }
@@ -36,7 +46,7 @@ function toBlock(node: Code, expectedOutput: string | undefined): LessonBlock {
         language: node.lang ?? 'text',
         title,
         expectedOutput,
-        runnable: !/(?:^|\s)no-run(?:\s|$)/.test(meta),
+        runnable: !hasFlag(meta, 'no-run'),
         // Các dòng trả lời cho input() viết liền nhau, ngăn bằng dấu |.
         stdin: attribute(meta, 'stdin')?.replaceAll('|', '\n'),
       }
@@ -61,6 +71,8 @@ export function remarkLessonBlocks({ idPrefix = '' }: { idPrefix?: string } = {}
       heading.data = { ...heading.data, hProperties: { id: count === 1 ? base : `${base}-${count}` } }
     })
 
+    // Khối Python có từ "tiep" dùng lại biến của các khối phía trên, lùi tới khối gần nhất không có từ đó.
+    let chain: string[] = []
     visit(tree, (node, index, parent) => {
       if (parent === undefined || index === undefined) return
       let block: LessonBlock
@@ -71,6 +83,11 @@ export function remarkLessonBlocks({ idPrefix = '' }: { idPrefix?: string } = {}
         const output = node.lang === 'python' && next?.type === 'code' && next.lang === 'output' ? next : undefined
         if (output) parent.children.splice(index + 1, 1)
         block = toBlock(node, output?.value)
+        if (node.lang === 'python' && block.kind === 'code' && block.runnable) {
+          if (hasFlag(node.meta, 'tiep')) block.prelude = chain
+          else chain = []
+          chain = [...chain, node.value]
+        }
       } else {
         return
       }

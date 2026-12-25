@@ -1,8 +1,8 @@
 import { Play, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { apply, determinant, eigen, IDENTITY, interpolate, type Eigen, type Matrix2, type Vec2 } from '../../lib/viz/linear'
+import { apply, determinant, eigen, IDENTITY, interpolate, rank, type Eigen, type Matrix2, type Vec2 } from '../../lib/viz/linear'
 import { Choices, Insight, NumberField, Slider, Stats } from './kit/controls'
-import { fixed } from './kit/format'
+import { fine, fixed } from './kit/format'
 import { prefersReducedMotion } from './kit/hooks'
 
 const SIZE = 480
@@ -17,7 +17,7 @@ const presets = [
   { id: 'stretch', label: 'Kéo giãn', matrix: { a: 2, b: 0, c: 0, d: 0.5 } },
   { id: 'symmetric', label: 'Đối xứng', matrix: { a: 2, b: 1, c: 1, d: 2 } },
   { id: 'shear', label: 'Trượt', matrix: { a: 1, b: 1, c: 0, d: 1 } },
-  { id: 'rotation', label: 'Xoay 60°', matrix: { a: 0.5, b: -0.87, c: 0.87, d: 0.5 } },
+  { id: 'rotation', label: 'Xoay 60°', matrix: { a: 0.5, b: -Math.sqrt(3) / 2, c: Math.sqrt(3) / 2, d: 0.5 } },
   { id: 'reflection', label: 'Phản xạ', matrix: { a: 0, b: 1, c: 1, d: 0 } },
   { id: 'singular', label: 'Suy biến', matrix: { a: 1, b: 2, c: 0.5, d: 1 } },
 ] as const satisfies readonly { id: string; label: string; matrix: Matrix2 }[]
@@ -192,7 +192,7 @@ export default function LinearTransformLab() {
       </div>
       <Stats
         items={[
-          { label: 'Định thức của A', value: fixed(finalDet) },
+          { label: 'Định thức của A', value: rank(matrix) < 2 ? '0' : fine(finalDet) },
           ...pairs.map(({ value, vector }, index) => ({
             label: (
               <>
@@ -209,7 +209,7 @@ export default function LinearTransformLab() {
         ]}
       />
       <Insight>
-        {describeDeterminant(finalDet)} {describeEigen(result)}
+        {describeDeterminant(matrix)} {describeEigen(result)}
       </Insight>
       <p className="text-sm text-muted">
         Kéo đầu mút của î và ĵ, hoặc sửa từng số trong ma trận. Hình bình hành là ảnh của ô vuông đơn vị; con số bên trong là diện tích có dấu.
@@ -220,12 +220,13 @@ export default function LinearTransformLab() {
 
 const EIGEN_COLORS = ['var(--s3)', 'var(--s4)']
 
-function describeDeterminant(det: number): ReactNode {
-  if (Math.abs(det) < 0.005) {
-    return 'Định thức bằng 0: cả mặt phẳng bị ép xuống một đường thẳng, nên A không có nghịch đảo.'
-  }
+function describeDeterminant(matrix: Matrix2): ReactNode {
+  const dimensions = rank(matrix)
+  if (dimensions === 0) return 'Ma trận 0 (rank 0): mọi vector đều bị ép về gốc tọa độ, nên A không có nghịch đảo.'
+  if (dimensions === 1) return 'Định thức bằng 0 (rank 1): cả mặt phẳng bị ép xuống một đường thẳng, nên A không có nghịch đảo.'
+  const det = determinant(matrix)
   const area =
-    Math.abs(Math.abs(det) - 1) < 0.02 ? 'Diện tích mọi hình được giữ nguyên' : `Diện tích mọi hình được nhân với ${fixed(Math.abs(det))}`
+    Math.abs(Math.abs(det) - 1) < 1e-9 ? 'Diện tích mọi hình được giữ nguyên' : `Diện tích mọi hình được nhân với ${fine(Math.abs(det))}`
   return det < 0 ? `${area}, và mặt phẳng bị lật (định thức âm).` : `${area}.`
 }
 

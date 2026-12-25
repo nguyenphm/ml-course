@@ -5,6 +5,7 @@ import {
   backward,
   descend,
   forward,
+  sigmoid,
   type Activation,
   type Forward,
   type Gradients,
@@ -14,7 +15,7 @@ import {
   type Params,
 } from '../../lib/viz/backprop'
 import { Choices, Insight, NumberField, Slider } from './kit/controls'
-import { fixed } from './kit/format'
+import { compact, fixed } from './kit/format'
 import { useWidth } from './kit/hooks'
 import { Tex } from './kit/Tex'
 
@@ -236,7 +237,7 @@ export default function BackpropStepper() {
                   step={0.1}
                   onChange={(value) => change({ params: { ...config.params, [id]: value } })}
                 />
-                <p className="mt-0.5 text-muted tabular-nums">{step >= backwardStep ? `∇ ${fixed(gradients[id], 3)}` : '∇ …'}</p>
+                <p className="mt-0.5 text-muted tabular-nums">{step >= backwardStep ? `∇ ${slim(gradients[id])}` : '∇ …'}</p>
               </div>
             ))}
           </div>
@@ -312,7 +313,7 @@ function Graph({ layout, config, values, gradients, step }: GraphProps) {
             </text>
             {revealed && (
               <text x={x} y={y + 13} className="fill-muted">
-                ∇ {fixed(gradients[edge.weight], 3)}
+                ∇ {slim(gradients[edge.weight])}
               </text>
             )}
           </g>
@@ -341,7 +342,7 @@ function Graph({ layout, config, values, gradients, step }: GraphProps) {
             </text>
             {gradient !== undefined && (
               <text x={x} y={y + 15} className="fill-muted">
-                ∇ {fixed(gradient, 3)}
+                ∇ {slim(gradient)}
               </text>
             )}
           </g>
@@ -360,10 +361,19 @@ interface StepDetailProps {
 }
 
 const partial = (of: string) => String.raw`\frac{\partial \mathcal{L}}{\partial ${of}}`
+/** Kết quả đứng sau dấu bằng thì không cần ngoặc. Số quá lớn hoặc quá nhỏ viết dạng a × 10ᵇ thay vì làm tròn thành 0. */
+const plain = (value: number): string => {
+  const size = Math.abs(value)
+  if (size !== 0 && (size < 5e-4 || size >= 1e4)) {
+    const [mantissa, exponent] = value.toExponential(1).split('e')
+    return String.raw`${mantissa} \times 10^{${Number(exponent)}}`
+  }
+  return (Number(value.toFixed(3)) + 0).toString()
+}
 /** Số âm đặt trong ngoặc để phép nhân dễ đọc. */
-const num = (value: number) => (Number(value.toFixed(3)) < 0 ? `(${plain(value)})` : plain(value))
-/** Kết quả đứng sau dấu bằng thì không cần ngoặc. */
-const plain = (value: number) => (Number(value.toFixed(3)) + 0).toString()
+const num = (value: number) => (value < 0 && plain(value) !== '0' ? `(${plain(value)})` : plain(value))
+/** Gradient hiện trong đồ thị: ba số thập phân, trừ khi con số vượt khỏi khung đó. */
+const slim = (value: number) => (value !== 0 && (Math.abs(value) < 5e-4 || Math.abs(value) >= 1e4) ? compact(value) : fixed(value, 3))
 
 function StepDetail({ step, config, values, gradients, previousLoss }: StepDetailProps) {
   const { params: p, inputs, target, activation, loss } = config
@@ -422,9 +432,13 @@ function StepDetail({ step, config, values, gradients, previousLoss }: StepDetai
       ],
     },
     9: {
-      note: loss === 'mse' ? 'ŷ bằng z nên gradient đi qua nguyên vẹn.' : 'Với sigmoid và BCE, tích này rút gọn thành ŷ − y.',
+      note:
+        loss === 'mse'
+          ? 'ŷ bằng z nên gradient đi qua nguyên vẹn.'
+          : 'Với sigmoid và BCE, tích này rút gọn thành ŷ − y. Framework tính thẳng bằng dạng rút gọn, vì khi ŷ sát 0 hoặc 1 thì nhân từng thừa số dễ ra 0 × ∞.',
       formulas: [
-        chain('z', loss === 'mse' ? '1' : String.raw`\hat{y}(1 - \hat{y})`, String.raw`\hat{y}`, loss === 'mse' ? 1 : values.yHat * (1 - values.yHat), gradients.yHat, gradients.z),
+        chain('z', loss === 'mse' ? '1' : String.raw`\hat{y}(1 - \hat{y})`, String.raw`\hat{y}`, loss === 'mse' ? 1 : sigmoid(values.z) * sigmoid(-values.z), gradients.yHat, gradients.z),
+        ...(loss === 'mse' ? [] : [String.raw`${partial('z')} = \sigma(z) - y = ${plain(gradients.z)}`]),
       ],
     },
     10: {

@@ -3,10 +3,11 @@ import { test } from 'node:test'
 import { attentionScores, softmax } from './attention.ts'
 import { backward, descend, forward, PARAM_IDS, type NetworkConfig } from './backprop.ts'
 import { density, map, mle, relativeLogLikelihood, type Family } from './bayes.ts'
+import { nearestIndex, neighbour, snap, valueAt, type ChartPoints } from './chart.ts'
 import { contourSegments } from './contour.ts'
-import { apply, determinant, eigen, interpolate } from './linear.ts'
-import { advance, startRunner, surfaces, type OptimizerId, type Point } from './optimizers.ts'
-import { featureCount, fit, makeDataset, meanLoss, polynomialFeatures, sigmoid, logit } from './polyLogistic.ts'
+import { apply, determinant, eigen, interpolate, rank } from './linear.ts'
+import { advance, saddleState, startRunner, surfaces, type OptimizerId, type Point } from './optimizers.ts'
+import { conflicting, featureCount, fit, makeDataset, meanLoss, polynomialFeatures, sigmoid, logit } from './polyLogistic.ts'
 import { sentences } from './sentences.ts'
 import { GIB, decodeCeiling, gpus, kvBytesPerToken, largestBatch, memory, type ServingConfig } from './serving.ts'
 
@@ -36,6 +37,32 @@ test('eigenvector thỏa Av = λv và giữ phương khi nội suy', () => {
   assert.deepEqual(eigen({ a: 0, b: -1, c: 1, d: 0 }), { kind: 'complex', re: 0, im: 1 })
   assert.equal(eigen({ a: 1, b: 1, c: 0, d: 1 }).kind, 'defective')
   assert.equal(eigen({ a: 3, b: 0, c: 0, d: 3 }).kind, 'scalar')
+})
+
+test('rank không phụ thuộc cỡ của ma trận', () => {
+  assert.equal(rank({ a: 0.05, b: 0, c: 0, d: 0.05 }), 2) // det = 0.0025 nhưng vẫn nghịch đảo được
+  assert.equal(rank({ a: 1e-4, b: 0, c: 0, d: 1e-4 }), 2)
+  assert.equal(rank({ a: 1, b: 2, c: 0.5, d: 1 }), 1)
+  assert.equal(rank({ a: 0.1, b: 0.2, c: 0.3, d: 0.6 }), 1) // det tính ra khác 0 một chút do sai số làm tròn
+  assert.equal(rank({ a: 0, b: 0, c: 0, d: 0 }), 0)
+  assert.equal(eigen({ a: 0, b: 0, c: 0, d: 0 }).kind, 'scalar')
+  // Nhỏ đi một triệu lần thì phép trượt vẫn là phép trượt.
+  assert.equal(eigen({ a: 1e-6, b: 1e-6, c: 0, d: 1e-6 }).kind, 'defective')
+})
+
+test('tooltip của đồ thị bám vào điểm có dữ liệu, không bám vào hai đầu của đường mốc', () => {
+  const truth: ChartPoints = [[0, 0.7], [100, 0.7]]
+  const history: ChartPoints = [[1, 1], [2, 0.5], [40, 0.6], [100, 0.71]]
+  assert.equal(snap([truth, history], 37), 40)
+  close(valueAt(truth, 40)!, 0.7)
+  assert.equal(valueAt(history, 40), 0.6)
+  close(valueAt(history, 21)!, 0.55)
+  assert.equal(valueAt(history, 0), undefined)
+  assert.equal(nearestIndex([], 3), -1)
+  assert.equal(snap([[]], 3), undefined)
+  assert.equal(neighbour([truth, history], 2, 1), 40)
+  assert.equal(neighbour([truth, history], 2, -1), 1)
+  assert.equal(neighbour([truth, history], 100, 1), undefined)
 })
 
 test('MLE và MAP là đỉnh của các đường cong đang vẽ, mật độ có tích phân bằng 1', () => {
@@ -96,6 +123,23 @@ test('optimizer: bước đầu đúng công thức, hội tụ và phân kỳ �
   // Độ cong lớn nhất là 10 nên SGD ổn định khi η < 2/10.
   assert.ok(Math.hypot(...run(0.19).position) < 1e-3)
   assert.ok(run(0.21).diverged)
+})
+
+test('chỉ báo kẹt ở saddle khi thật sự đứng quanh đó', () => {
+  const walk = (start: Point, learningRate: number, steps: number) => {
+    const path: Point[] = [start]
+    let runner = startRunner(start)
+    for (let i = 0; i < steps; i++) {
+      runner = advance('sgd', runner, surfaces.saddle.gradient(...runner.position), learningRate)
+      path.push(runner.position)
+    }
+    return path
+  }
+  assert.equal(saddleState(surfaces.saddle, walk([0, 0], 0.05, 31)), 'still')
+  assert.equal(saddleState(surfaces.saddle, walk([0.05, 0.01], 0.01, 31)), 'slow')
+  // Loss tại đây gần bằng loss của saddle, nhưng điểm này nằm cách xa saddle.
+  assert.equal(saddleState(surfaces.saddle, walk([0.73, 1], 0.001, 31)), null)
+  assert.equal(saddleState(surfaces.bowl, walk([0, 0], 0.05, 31)), null)
 })
 
 test('đường đồng mức nằm đúng trên mức cần vẽ', () => {
@@ -161,6 +205,26 @@ test('backward khớp sai phân với mọi tham số, và một bước descent
       assert.ok(forward(next).loss < forward(config).loss)
     }
   }
+})
+
+test('gradient của BCE vẫn hữu hạn và đúng khi sigmoid bão hòa', () => {
+  const params = Object.fromEntries(PARAM_IDS.map((id) => [id, 5])) as NetworkConfig['params']
+  for (const target of [0, 1]) {
+    const config: NetworkConfig = { inputs: [2, 2], target, activation: 'relu', loss: 'bce', params }
+    const values = forward(config)
+    assert.equal(values.yHat, 1) // đã làm tròn thành đúng 1
+    const gradients = backward(config, values)
+    for (const value of Object.values(gradients)) assert.ok(Number.isFinite(value))
+    close(gradients.z, 1 - target, 1e-12)
+    // Tích hai đạo hàm cục bộ vẫn ra đúng σ(z) − y.
+    const local = sigmoid(values.z) * sigmoid(-values.z)
+    close(local * gradients.yHat, gradients.z, 1e-12)
+  }
+})
+
+test('đếm đúng các điểm train chồng nhau nhưng khác nhãn', () => {
+  const at = (x: number, label: 0 | 1) => ({ x, y: 0, label, split: 'train' as const })
+  assert.equal(conflicting([at(0, 0), at(0.01, 1), at(0.5, 0), at(0.51, 0)]), 2)
 })
 
 test('attention: hàng cộng lại bằng 1, mask che token sau, câu mẫu đúng như lời giải thích', () => {

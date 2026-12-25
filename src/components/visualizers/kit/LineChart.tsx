@@ -1,4 +1,5 @@
-import { useState, type PointerEvent, type ReactNode } from 'react'
+import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { neighbour, snap, valueAt, type ChartPoints } from '../../../lib/viz/chart'
 import { compact, ticks } from './format'
 import { useWidth } from './hooks'
 
@@ -8,7 +9,7 @@ export interface Series {
   color: string
   dashed?: boolean
   /** Sắp xếp theo x tăng dần. */
-  points: readonly (readonly [x: number, y: number])[]
+  points: ChartPoints
 }
 
 export interface Marker {
@@ -37,20 +38,6 @@ interface LineChartProps {
 
 const MARGIN = { top: 10, right: 12, bottom: 24, left: 46 }
 
-const nearest = (points: Series['points'], x: number) => {
-  let low = 0
-  let high = points.length - 1
-  while (high - low > 1) {
-    const middle = (low + high) >> 1
-    if (points[middle]![0] < x) low = middle
-    else high = middle
-  }
-  const a = points[low]
-  const b = points[high]
-  if (!a || !b) return undefined
-  return x - a[0] < b[0] - x ? a : b
-}
-
 export function LineChart({
   title,
   xLabel,
@@ -65,7 +52,9 @@ export function LineChart({
   children,
 }: LineChartProps) {
   const [box, width] = useWidth<HTMLDivElement>()
-  const [hover, setHover] = useState<number>()
+  /** Hoành độ đang xem, luôn là một điểm có dữ liệu. `byKey` để chỉ đọc to khi người học dùng bàn phím. */
+  const [cursor, setCursor] = useState<{ x: number; byKey: boolean }>()
+  const hint = useId()
 
   const values = series.flatMap(({ points }) => points.map(([, y]) => y)).filter((y) => Number.isFinite(y) && (!log || y > 0))
   let [y0, y1] = yDomain ?? [Math.min(...values, log ? 1 : 0), Math.max(...values, log ? 1e-3 : 0)]
@@ -87,17 +76,37 @@ export function LineChart({
     : ticks(y0, y1, 4)
   const xTicks = dots ? Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i) : ticks(x0, x1, width < 420 ? 4 : 6)
 
+  const lines = series.map(({ points }) => points)
   const onPointer = (event: PointerEvent<SVGSVGElement>) => {
     const left = event.currentTarget.getBoundingClientRect().left
-    const x = x0 + ((event.clientX - left - MARGIN.left) / plotWidth) * (x1 - x0)
-    setHover(Math.min(x1, Math.max(x0, x)))
+    const x = snap(lines, x0 + ((event.clientX - left - MARGIN.left) / plotWidth) * (x1 - x0))
+    setCursor(x === undefined ? undefined : { x, byKey: false })
+  }
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') return setCursor(undefined)
+    const step = (direction: 1 | -1) =>
+      pickedX === undefined ? snap(lines, direction > 0 ? x0 : x1) : (neighbour(lines, pickedX, direction) ?? pickedX)
+    const next =
+      event.key === 'ArrowLeft' ? step(-1)
+      : event.key === 'ArrowRight' ? step(1)
+      : event.key === 'Home' ? snap(lines, x0)
+      : event.key === 'End' ? snap(lines, x1)
+      : undefined
+    if (next === undefined) return
+    event.preventDefault()
+    setCursor({ x: next, byKey: true })
   }
 
-  const picked = hover === undefined ? [] : series.flatMap((s) => {
-    const point = nearest(s.points, hover)
-    return point ? [{ series: s, point }] : []
-  })
-  const pickedX = picked[0]?.point[0]
+  // Dữ liệu có thể đổi trong lúc con trỏ còn nằm trên đồ thị, nên bám lại vào điểm gần nhất.
+  const pickedX = cursor && snap(lines, cursor.x)
+  const picked =
+    pickedX === undefined
+      ? []
+      : series.flatMap((s) => {
+          const y = valueAt(s.points, pickedX)
+          return y === undefined ? [] : [{ series: s, y }]
+        })
+  const reading = pickedX === undefined ? '' : `${xLabel} ${Number(pickedX.toFixed(2))}: ${picked.map(({ series: { label }, y }) => `${label} ${yFormat(y)}`).join(', ')}`
 
   return (
     <figure className="min-w-0">
@@ -105,7 +114,22 @@ export function LineChart({
         <span className="font-medium">{title}</span>
         {children}
       </figcaption>
-      <div ref={box} className="relative rounded bg-bg">
+      <div
+        ref={box}
+        className="relative rounded bg-bg"
+        tabIndex={0}
+        role="group"
+        aria-label={title}
+        aria-describedby={hint}
+        onKeyDown={onKeyDown}
+        onBlur={() => setCursor(undefined)}
+      >
+        <p id={hint} className="sr-only">
+          Phím mũi tên trái, phải để đọc từng điểm; Home, End để tới hai đầu.
+        </p>
+        <p className="sr-only" aria-live="polite">
+          {cursor?.byKey ? reading : ''}
+        </p>
         <svg
           width={width}
           height={height}
@@ -116,7 +140,7 @@ export function LineChart({
           className="block"
           onPointerMove={onPointer}
           onPointerDown={onPointer}
-          onPointerLeave={() => setHover(undefined)}
+          onPointerLeave={() => setCursor(undefined)}
         >
           {yTicks.map((y) => (
             <g key={y}>
@@ -160,23 +184,24 @@ export function LineChart({
                 points.map(([x, y]) => <circle key={x} cx={toX(x)} cy={toY(y)} r={markers.some((marker) => marker.x === x) ? 5 : 3.5} fill={color} />)}
             </g>
           ))}
-          {picked.map(({ series: { id, color }, point: [x, y] }) => (
-            <circle key={id} cx={toX(x)} cy={toY(y)} r={4.5} fill={color} className="stroke-bg" strokeWidth={2} />
+          {picked.map(({ series: { id, color }, y }) => (
+            <circle key={id} cx={toX(pickedX!)} cy={toY(y)} r={4.5} fill={color} className="stroke-bg" strokeWidth={2} />
           ))}
         </svg>
         {pickedX !== undefined && (
           <div
+            aria-hidden
             className="pointer-events-none absolute top-2 z-10 rounded border border-line bg-raised px-2.5 py-1.5 text-xs whitespace-nowrap"
             style={toX(pickedX) < width / 2 ? { left: toX(pickedX) + 10 } : { right: width - toX(pickedX) + 10 }}
           >
             <p className="text-muted">
               {xLabel} {Number(pickedX.toFixed(2))}
             </p>
-            {picked.map(({ series: { id, label, color }, point }) => (
+            {picked.map(({ series: { id, label, color }, y }) => (
               <p key={id} className="flex items-center gap-1.5">
                 <span aria-hidden className="size-2 rounded-full" style={{ background: color }} />
                 {label}
-                <span className="ml-auto pl-3 font-medium tabular-nums">{yFormat(point[1])}</span>
+                <span className="ml-auto pl-3 font-medium tabular-nums">{yFormat(y)}</span>
               </p>
             ))}
           </div>

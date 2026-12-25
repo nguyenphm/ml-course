@@ -29,7 +29,8 @@ export default function SelfAttentionLab() {
   const top = active.indexOf(Math.max(...active))
   // Hai token ngang nhau thì nêu cả hai, vì đó chính là lúc câu còn mơ hồ.
   const leaders = tokens.filter((_, index) => active[top]! - active[index]! < 0.01).map(({ text }) => text)
-  const query = (causal && tokens[row]!.qCausal) || tokens[row]!.q
+  const swapped = causal ? tokens[row]!.qCausal : undefined
+  const query = swapped ?? tokens[row]!.q
   const height = tokens.length * ROW
   const middle = (index: number) => (index + 0.5) * ROW
 
@@ -118,6 +119,11 @@ export default function SelfAttentionLab() {
                 : 'τ = 1 là công thức attention chuẩn.'}
           </p>
           <Toggle label="Causal mask của decoder" checked={causal} onChange={setCausal} />
+          {causal && (
+            <p className="text-sm text-muted">
+              Mask che mọi key đứng sau query. {swapped && `Query của “${tokens[row]!.text}” cũng đổi sang bản chưa đọc phần sau của câu, vì trong decoder các lớp phía dưới cũng bị che như vậy.`}
+            </p>
+          )}
           <Stats
             items={[
               { label: 'Chú ý nhiều nhất tới', value: `${leaders.join(' và ')} (${percent(active[top]!)})` },
@@ -128,7 +134,18 @@ export default function SelfAttentionLab() {
       </div>
 
       <Insight>
-        <span className="font-medium">{sentence.question}</span> {causal ? sentence.causalExplanation : sentence.explanation}
+        {sentence.about.includes(row) ? (
+          <>
+            <span className="font-medium">{sentence.question}</span> {causal ? sentence.causalExplanation : sentence.explanation}
+          </>
+        ) : (
+          <>
+            <span className="font-medium">“{tokens[row]!.text}” đang nhìn đâu?</span>{' '}
+            {causal && row === 0
+              ? 'Đây là token đầu tiên. Với causal mask nó chỉ nhìn được chính nó, nên dồn 100% vào đó.'
+              : `Nhiều nhất là ${leaders.map((text) => `“${text}”`).join(' và ')}, ${percent(active[top]!)}${leaders.length > 1 ? ' mỗi token' : ''}${causal ? `, trong ${row + 1} token đầu câu mà nó được phép thấy` : ''}. Chọn “${tokens[sentence.focus]!.text}” để quay lại từ mơ hồ của câu.`}
+          </>
+        )}
       </Insight>
 
       <div>
@@ -170,7 +187,7 @@ export default function SelfAttentionLab() {
               </tr>
             </thead>
             <tbody>
-              <VectorRow name={`q của “${tokens[row]!.text}”`} values={query} />
+              <VectorRow name={`q của “${tokens[row]!.text}”${swapped ? ' (chưa đọc phần sau)' : ''}`} values={query} />
               <VectorRow name={`k của “${tokens[top]!.text}”`} values={tokens[top]!.k} />
               <VectorRow name={`v của “${tokens[top]!.text}”`} values={tokens[top]!.v} />
               <VectorRow name="Đầu ra Σ αⱼvⱼ" values={attend(active, tokens)} strong />

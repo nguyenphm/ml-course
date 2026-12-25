@@ -35,6 +35,8 @@ export default function ProbabilityMleMapLab() {
   const [samples, setSamples] = useState<number[]>(() => drawSamples(setup, 5, 4))
   const { family, truth, priorMean, strength } = setup
   const { symbol, name, low, high, step } = families[family]
+  // Với ít mẫu, trung bình có thể văng ra ngoài khung của thanh trượt; nới trục để không mất vạch MLE và MAP.
+  const [axisLow, axisHigh] = useMemo(() => axis(family, samples), [family, samples])
 
   const restart = (next: Partial<Setup>, count = 0) => {
     const merged = { ...setup, ...next }
@@ -60,7 +62,7 @@ export default function ProbabilityMleMapLab() {
   const curves = useMemo(() => {
     const at = { n, sum }
     const shownPrior = { mean, strength: weight }
-    const xs = Array.from({ length: CURVE_POINTS + 1 }, (_, i) => low + ((high - low) * i) / CURVE_POINTS)
+    const xs = Array.from({ length: CURVE_POINTS + 1 }, (_, i) => axisLow + ((axisHigh - axisLow) * i) / CURVE_POINTS)
     const sample = (f: (x: number) => number | null) =>
       xs.flatMap((x) => {
         const y = f(x)
@@ -71,7 +73,7 @@ export default function ProbabilityMleMapLab() {
       prior: sample((x) => density(family, x, { n: 0, sum: 0 }, shownPrior)),
       posterior: sample((x) => density(family, x, at, shownPrior)),
     }
-  }, [family, low, high, n, sum, mean, weight])
+  }, [family, axisLow, axisHigh, n, sum, mean, weight])
 
   const history = useMemo(() => {
     let total = 0
@@ -88,7 +90,7 @@ export default function ProbabilityMleMapLab() {
     { x: truth },
     ...(bestMle === null ? [] : [{ x: sum / Math.max(n, 1e-6), color: 'var(--s1)', dashed: false }]),
     ...(bestMap === null ? [] : [{ x: (weight * mean + sum) / Math.max(weight + n, 1e-6), color: 'var(--s2)', dashed: false }]),
-  ].filter(({ x }) => x >= low && x <= high)
+  ].filter(({ x }) => x >= axisLow && x <= axisHigh)
 
   const densitySeries: Series[] = [
     { id: 'prior', label: 'Prior', color: 'var(--muted)', dashed: true, points: curves.prior },
@@ -132,13 +134,13 @@ export default function ProbabilityMleMapLab() {
           <LineChart
             title="Log-likelihood của dữ liệu, so với đỉnh"
             xLabel={symbol}
-            xDomain={[low, high]}
+            xDomain={[axisLow, axisHigh]}
             yDomain={[FLOOR, 0]}
             height={150}
             markers={markers}
             series={[{ id: 'likelihood', label: 'ℓ − ℓ(MLE)', color: 'var(--s1)', points: data.n === 0 ? [] : curves.likelihood }]}
           />
-          <LineChart title="Prior và posterior (mật độ)" xLabel={symbol} xDomain={[low, high]} height={190} markers={markers} series={densitySeries} />
+          <LineChart title="Prior và posterior (mật độ)" xLabel={symbol} xDomain={[axisLow, axisHigh]} height={190} markers={markers} series={densitySeries} />
           <p className="flex flex-wrap gap-x-5 gap-y-1">
             <LegendItem color="var(--s1)">Log-likelihood và MLE</LegendItem>
             <LegendItem color="var(--s2)">Posterior và MAP</LegendItem>
@@ -213,7 +215,7 @@ export default function ProbabilityMleMapLab() {
         title="MLE và MAP khi N tăng dần"
         xLabel="N"
         xDomain={[0, Math.max(10, data.n)]}
-        yDomain={[low, high]}
+        yDomain={[axisLow, axisHigh]}
         height={160}
         series={[
           { id: 'truth', label: 'Giá trị thật', color: 'var(--text)', dashed: true, points: [[0, truth], [Math.max(10, data.n), truth]] },
@@ -225,6 +227,21 @@ export default function ProbabilityMleMapLab() {
   )
 }
 
+/** Khung của trục tham số: khung mặc định, nới thêm khi trung bình của n mẫu đầu tiên nằm ngoài. */
+function axis(family: Family, samples: readonly number[]): readonly [low: number, high: number] {
+  const { low, high } = families[family]
+  if (family === 'bernoulli') return [low, high]
+  let total = 0
+  let lowest = low as number
+  let highest = high as number
+  samples.forEach((x, i) => {
+    total += x
+    lowest = Math.min(lowest, Math.floor(total / (i + 1) - 0.5))
+    highest = Math.max(highest, Math.ceil(total / (i + 1) + 0.5))
+  })
+  return [lowest, highest]
+}
+
 function describe({ family, strength }: Setup, { n, sum }: Data, best: number | null, posterior: number | null): string {
   if (n === 0) {
     return strength === 0
@@ -233,7 +250,9 @@ function describe({ family, strength }: Setup, { n, sum }: Data, best: number | 
   }
   if (strength === 0) return `Prior phẳng không ưu tiên giá trị nào, nên MAP trùng khít với MLE dù N là ${n} hay lớn hơn.`
   if (family === 'bernoulli' && (sum === 0 || sum === n)) {
-    return `Cả ${n} lần đều ra ${sum === n ? 'ngửa' : 'sấp'}, nên MLE kết luận mặt còn lại không bao giờ xuất hiện. Prior kéo MAP về ${fixed(posterior!)}, một kết luận dè dặt hơn khi dữ liệu còn ít.`
+    const claim = `Cả ${n} lần đều ra ${sum === n ? 'ngửa' : 'sấp'}, nên MLE kết luận mặt còn lại không bao giờ xuất hiện.`
+    if (Math.abs(posterior! - best!) < 5e-4) return `${claim} Prior bạn chọn cũng tin đúng như vậy, nên MAP trùng với MLE và không có gì kéo nó lại.`
+    return `${claim} Prior kéo MAP về ${fixed(posterior!)}, một kết luận dè dặt hơn khi dữ liệu còn ít.`
   }
   const share = Math.round((100 * strength) / (strength + n))
   if (strength > n) {

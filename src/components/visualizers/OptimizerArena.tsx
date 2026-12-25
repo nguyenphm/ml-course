@@ -1,15 +1,17 @@
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import { useCallback, useMemo, useReducer, useRef, useState } from 'react'
 import { contourSegments } from '../../lib/viz/contour'
-import { advance, startRunner, surfaces, type OptimizerId, type Point, type Runner, type Surface, type SurfaceId } from '../../lib/viz/optimizers'
+import { advance, saddleState, startRunner, surfaces, type OptimizerId, type Point, type Runner, type Surface, type SurfaceId } from '../../lib/viz/optimizers'
 import { createRandom, normal } from '../../lib/viz/random'
 import { Canvas, type Frame } from './kit/Canvas'
 import { Choices, Insight, NumberField, Slider } from './kit/controls'
 import { compact } from './kit/format'
-import { hexToRgb, useAnimationFrame, type ColorName } from './kit/hooks'
+import { hexToRgb, prefersReducedMotion, useAnimationFrame, type ColorName } from './kit/hooks'
 import { LineChart } from './kit/LineChart'
 
 const MAX_STEPS = 1500
+/** Số bước tính sẵn cho một tình huống khi người học tắt chuyển động, đủ để thấy kết cục. */
+const STILL_STEPS = 300
 /** Loss dưới mức này coi như đã tới đáy. */
 const SOLVED = 1e-3
 
@@ -190,8 +192,11 @@ export default function OptimizerArena() {
             const next = experiments.find((experiment) => experiment.id === id)!.setup
             setSetup(next)
             race.current = newRace(next)
+            // Người học tắt chuyển động thì hiện luôn kết quả thay vì tự phát hoạt ảnh.
+            const still = prefersReducedMotion()
+            for (let i = 0; still && i < STILL_STEPS && !isFinished(race.current); i++) stepRace(race.current, next)
             bump()
-            setPlaying(true)
+            setPlaying(!still)
           }}
         />
       </div>
@@ -412,7 +417,8 @@ const ShapeIcon = ({ shape, color }: { shape: Shape; color: string }) => (
   </svg>
 )
 
-function describe({ learningRate, noise }: Setup, { id, saddles, loss }: Surface, race: Race, shown: OptimizerId[]): string {
+function describe({ learningRate, noise }: Setup, surface: Surface, race: Race, shown: OptimizerId[]): string {
+  const { id } = surface
   const nameOf = (optimizer: OptimizerId) => optimizers.find((item) => item.id === optimizer)!.label
   const list = (ids: OptimizerId[]) => ids.map(nameOf).join(', ')
   if (shown.length === 0) return 'Bật lại ít nhất một optimizer trong bảng để xem quỹ đạo.'
@@ -425,12 +431,12 @@ function describe({ learningRate, noise }: Setup, { id, saddles, loss }: Surface
   if (diverged.length > 0) {
     return `${list(diverged)} đã phân kỳ: với η = ${learningRate}, mỗi bước nhảy qua đáy và rơi xuống một điểm còn cao hơn. Giảm η rồi chạy lại.`
   }
-  const stuck = saddles.length > 0 ? shown.filter((optimizer) => Math.abs(race.tracks[optimizer].losses.at(-1)! - loss(...saddles[0]!)) < 0.01) : []
-  if (stuck.length > 0) {
-    return noise === 0 && stuck.length === shown.length && race.steps > 30
-      ? 'Gradient tại saddle bằng đúng 0, nên không optimizer nào nhúc nhích. Tăng nhiễu hoặc dời điểm xuất phát một chút để thoát ra.'
-      : `${list(stuck)} đang chậm lại quanh saddle, nơi gradient gần bằng 0 theo mọi hướng.`
+  const still = shown.filter((optimizer) => saddleState(surface, race.tracks[optimizer].path) === 'still')
+  if (still.length > 0) {
+    return `${still.length === shown.length ? 'Không optimizer nào nhúc nhích' : `${list(still)} đứng yên`}: gradient tại saddle bằng đúng 0. Tăng nhiễu hoặc dời điểm xuất phát một chút để thoát ra.`
   }
+  const slow = shown.filter((optimizer) => saddleState(surface, race.tracks[optimizer].path) === 'slow')
+  if (slow.length > 0) return `${list(slow)} đang đi chậm lại quanh saddle, nơi gradient gần bằng 0 theo mọi hướng.`
   const arrivals = shown
     .map((optimizer) => ({ optimizer, step: race.tracks[optimizer].losses.findIndex((value) => value < SOLVED) }))
     .filter(({ step }) => step >= 0)

@@ -59,7 +59,7 @@ Hai loại này có thể ngược nhau. Mô hình gợi ý có AUC cao hơn có
 - **Guardrail**: những thứ không được phép xấu đi, ví dụ tỉ lệ đặt hàng, tốc độ, số khiếu nại.
 - **Offline metric**: để lọc bớt ứng viên trước khi đem thử thật.
 
-### A/B test: cách duy nhất để biết chắc
+### A/B test: cách đáng tin nhất để biết có ích thật không
 
 Chia ngẫu nhiên khách thành hai nhóm. Nhóm A dùng cách cũ, nhóm B dùng cách mới. Vì chia ngẫu nhiên, hai nhóm giống nhau ở mọi mặt khác, kể cả những mặt ta không nghĩ tới (mưa hay nắng đều rơi vào cả hai). Vậy chênh lệch chỉ còn hai khả năng: do thay đổi, hoặc do may rủi. [Kiểm định hai tỉ lệ](/lesson/thong-ke-suy-luan) tách hai khả năng đó:
 
@@ -135,6 +135,14 @@ Chỗ dễ sai nhất là lẫn hai mốc thời gian. Đơn đặt ngày 1 bị
 1. Ở hình phải, hai đầu của đường cong ứng với cách làm nào? Vì sao gọi tất cả lại đắt hơn không gọi ai?
 2. Theo (2), nếu tổng đài tự động làm giá cuộc gọi giảm một nửa, đáy của đường cong dời về đâu?
 3. Ở hình trái, tìm chỗ mà hai đường có thể tính cùng một đặc trưng theo hai cách khác nhau. Lỗi hay nấp ở đó.
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Đầu trái, ngưỡng 0, là gọi tất cả. Đầu phải, ngưỡng 1, là không gọi ai. Chỉ khoảng 12% số đơn bị bom, nên gọi tất cả thì mỗi cuộc cứu được trung bình $0{,}12 \times 0{,}5 \times 60 = 3{,}6$ nghìn mà tốn 6 nghìn. Phần lớn là gọi cho những khách đằng nào cũng nhận hàng.
+
+**Câu 2.** $t^* = \frac{3}{0{,}5 \times 60} = 0{,}1$. Đáy dời sang trái: gọi rẻ hơn thì nên gọi nhiều người hơn.
+
+**Câu 3.** Ở hai mũi tên đi ra từ kho đặc trưng. Nếu không có kho chung, đường batch tính bằng SQL trên toàn bộ lịch sử, còn đường online tính bằng code của ứng dụng. Chỉ cần khác nhau một chi tiết, như múi giờ hay có đếm đơn bị hủy hay không, là mô hình nhận một con số nó chưa từng thấy lúc học.
+````
 
 ```video
 {
@@ -314,7 +322,7 @@ isotonic: AUC 0.77, ngưỡng 0.2 tốn 6.15 mỗi đơn
 
 Bản chưa sửa nói 30% ở nhóm thứ ba mà thực tế chỉ 5%, nên ngưỡng 0,2 gọi nhầm hàng loạt. Sửa xong, hai hàng số gần như trùng nhau và chi phí từ 8,67 về 6,15, dù mô hình bên trong vẫn y nguyên. AUC không đổi vì thứ tự các đơn gần như không đổi.
 
-Trong thực tế, bạn dùng `CalibratedClassifierCV` của scikit-learn: nó có sẵn cả hai cách và tự chia dữ liệu. Mạng neural lớn cũng hay tự tin quá mức. Cách sửa quen thuộc ở đó là **temperature scaling**, tức Platt rút gọn còn một tham số: chia mọi logit cho cùng một số $T$, chọn $T$ trên tập validation.
+Trong thực tế, bạn dùng `CalibratedClassifierCV` của scikit-learn: nó có sẵn cả hai cách và tự chia dữ liệu. Mạng nơ-ron lớn cũng hay tự tin quá mức. Cách sửa quen thuộc ở đó là **temperature scaling**, tức Platt rút gọn còn một tham số: chia mọi logit cho cùng một số $T$, chọn $T$ trên tập validation.
 
 ### A/B test từ đầu
 
@@ -529,7 +537,7 @@ $$
 \chi^2 = \sum_{g=1}^{G} \frac{(O_g - E_g)^2}{E_g}
 $$
 
-- $\mathbf{O}$: $(G)$, số người đếm được ở mỗi nhóm. $\mathbf{E}$: $(G)$, số người đáng lẽ phải có. $\chi^2$ (đọc "khi bình phương"): một con số, càng lớn càng lệch, có $G - 1$ bậc tự do.
+- $\mathbf{O}$: $(G)$, số người đếm được ở mỗi nhóm. $\mathbf{E}$: $(G)$, số người đáng lẽ phải có. $\chi^2$ (đọc "khi bình phương"): một con số, càng lớn càng lệch. Nó có $G - 1$ [bậc tự do](/lesson/thong-ke-suy-luan?muc=khi-chi-co-vai-mau-phan-phoi-t): biết tổng số người và $G - 1$ nhóm đầu thì nhóm cuối không còn tự do nữa.
 
 Viết `check_ratio(counts, design)` trả về p-value. Dừng thí nghiệm nếu p-value dưới 0,001. Thử với (50.100, 49.900), (50.300, 49.000), và thiết kế 90/10 cho ra (90.200, 9.800).
 

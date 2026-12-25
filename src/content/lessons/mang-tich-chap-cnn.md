@@ -52,6 +52,8 @@ $$
 
 Mỗi ô của $\mathbf{Y}$ là một [tích vô hướng](/lesson/vector-va-ma-tran), nên nó lớn khi mảnh ảnh **giống** kernel. Điều hay là bạn không phải tự nghĩ ra kernel: mạng học chúng từ dữ liệu. PyTorch xếp cả mẻ ảnh theo thứ tự $(B, C, H, W)$.
 
+Một chi tiết về tên gọi, để bạn không ngạc nhiên khi đọc tài liệu khác. Trong toán, tích chập phải **lật** kernel (trên xuống dưới, trái sang phải) rồi mới trượt. Công thức (1) không lật, nên tên đúng của nó là **tương quan chéo** (cross-correlation). Các thư viện deep learning vẫn quen gọi là convolution. Có lật hay không cũng không khác gì, vì kernel do mạng tự học: cần bản lật thì nó học ra bản lật. Video của 3Blue1Brown ở dưới nói về bản có lật.
+
 ### Đầu ra to bao nhiêu?
 
 Ô $3 \times 3$ không thò ra ngoài mép được, nên đầu ra nhỏ hơn ảnh gốc. **Padding** viền thêm $p$ hàng số 0 quanh ảnh. **Stride** $s$ là mỗi lần trượt đi mấy điểm ảnh:
@@ -205,6 +207,14 @@ Hai feature map ở giữa đến từ **cùng một ảnh**, chỉ khác kernel
 2. Kernel $3 \times 3$ toàn số $\frac{1}{9}$ làm gì với ảnh? Kernel có 1 ở giữa và 0 ở chỗ khác thì sao?
 3. Trong hình, vì sao cả hai feature map gần như bằng 0 ở nền trống?
 
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Conv $3 \times 3$ với $p = 1$ giữ nguyên kích thước, max pool 2 giảm một nửa: $32 \to 32 \to 16 \to 16 \to 8$. Đầu ra là $8 \times 8$. Receptive field lần lượt là 3, 4, 8 rồi 10: mỗi ô cuối nhìn được một vùng $10 \times 10$ điểm ảnh gốc.
+
+**Câu 2.** Toàn số $\frac{1}{9}$ thì mỗi điểm ảnh thành trung bình của 9 điểm quanh nó, nên ảnh **mờ đi** và bớt hạt nhiễu. Có 1 ở giữa và 0 ở chỗ khác thì trả lại đúng ảnh cũ.
+
+**Câu 3.** Các số trong kernel dò cạnh cộng lại bằng 0. Nền trống có 9 điểm ảnh bằng nhau, nên phần dương và phần âm triệt tiêu hết.
+````
+
 ```video
 {
   "title": "CNN là gì? Trực giác & Toán học từ A đến Z",
@@ -277,7 +287,7 @@ from sklearn.datasets import load_digits
 
 def conv2d(X: np.ndarray, W: np.ndarray, stride: int = 1,
            padding: int = 0) -> np.ndarray:
-    """X: (C_in, H, Wd), W: (C_out, C_in, k, k)."""
+    """X: (C_in, H, Wd), W: (C_out, C_in, k, k), không lật kernel."""
     k = W.shape[-1]
     X = np.pad(X, ((0, 0), (padding, padding), (padding, padding)))
     height = (X.shape[1] - k) // stride + 1  # công thức (2)

@@ -162,6 +162,35 @@ $$
 
 - Mọi thứ trong (5) tới (8) là một con số cho mỗi cặp. $\log \pi(y \mid x)$ là tổng log xác suất của mọi token trong $y$.
 
+````solution title="Vì sao đáp án là (7), và từ (7) tới (8) đi thế nào?"
+Cố định một câu hỏi $x$ và viết gọn $\pi(y)$ thay cho $\pi(y \mid x)$. Dấu $\propto$ trong (7) nghĩa là còn phải chia cho một số $Z$ để tổng xác suất bằng 1:
+
+$$
+\pi^*(y) = \frac{1}{Z}\, \pi_{\mathrm{ref}}(y)\, e^{r(y)/\beta},
+\qquad
+Z = \sum_{y} \pi_{\mathrm{ref}}(y)\, e^{r(y)/\beta}
+$$
+
+- $Z$: một con số, chỉ phụ thuộc vào $x$.
+
+Lấy log hai vế rồi chuyển vế để tìm điểm $r$:
+
+$$
+r(y) = \beta \log \frac{\pi^*(y)}{\pi_{\mathrm{ref}}(y)} + \beta \log Z
+$$
+
+Thế vào (6). Hai chỗ có $\pi_{\mathrm{ref}}$ triệt tiêu nhau, còn lại:
+
+$$
+\mathbb{E}_{y \sim \pi}\left[r(y)\right] - \beta \operatorname{KL}\left(\pi \,\|\, \pi_{\mathrm{ref}}\right)
+= \beta \log Z - \beta \operatorname{KL}\left(\pi \,\|\, \pi^*\right)
+$$
+
+Số hạng đầu không phụ thuộc $\pi$. KL không bao giờ âm và chỉ bằng 0 khi hai phân phối trùng nhau. Vậy vế phải lớn nhất đúng khi $\pi = \pi^*$, và đó là (7).
+
+**Từ (7) tới (8).** Loss (5) chỉ dùng *hiệu* của hai điểm. Thế $r$ ở trên vào thì $\beta \log Z$ có mặt ở cả hai điểm nên bị trừ hết. Đây là chỗ khéo nhất của DPO: $Z$ là tổng trên mọi câu trả lời có thể có, không ai tính nổi, và ta không cần tính nó nữa. Thay $\pi^*$ bằng mô hình $\pi$ đang học, ta được (8).
+````
+
 Đọc: "hãy tăng xác suất câu thắng, giảm xác suất câu thua, so với bản gốc". DPO đơn giản nên thường là lựa chọn đầu tiên. Học tăng cường (reinforcement learning) vẫn mạnh ở những việc máy tự chấm được, như toán có đáp số hoặc code có bộ test. Các mô hình "biết suy nghĩ từng bước rồi mới trả lời" được luyện kiểu đó.
 
 ### Chọn token để viết ra
@@ -186,6 +215,14 @@ $\tau$ nhỏ thì luôn chọn từ chắc ăn nhất. $\tau$ lớn thì chịu 
 1. Ở hình phải, với mỗi temperature hãy ước lượng cần bao nhiêu token để tổng xác suất đạt 0,9. Đó là số token mà top-p = 0,9 giữ lại.
 2. Mở [mô phỏng Self-attention](/playground?id=self-attention) và kéo **Temperature**. Phép toán giống hệt (9), chỉ khác là ở đó nó chia điểm attention.
 3. Đọc số hóa đơn từ email thì nên để temperature bao nhiêu? Đặt tên cho quán cà phê thì sao?
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Cộng dồn chiều cao các cột từ trái sang. Với $\tau = 0{,}5$: $0{,}77 + 0{,}16$ đã quá 0,9, nên giữ 2 token. Với $\tau = 1$ phải giữ 4 token, với $\tau = 2$ phải giữ 6 token. Cùng một ngưỡng 0,9 mà số token tự co giãn.
+
+**Câu 2.** Kéo temperature xuống thì mỗi từ chỉ còn nhìn vào một hai từ khác. Kéo lên thì nó nhìn đều mọi từ, và cũng chẳng chú ý riêng tới từ nào.
+
+**Câu 3.** Số hóa đơn chỉ có một đáp án đúng, nên để 0 hoặc gần 0: ta muốn chạy lại vẫn ra kết quả như cũ. Đặt tên quán thì cần bất ngờ, hãy thử quanh 1, xin hai mươi cái tên một lúc rồi tự chọn.
+````
 
 ```video
 {
@@ -485,7 +522,7 @@ Các con số trên chưa tính các kết quả trung gian lúc huấn luyện.
 
 ### LoRA bằng PyTorch
 
-Ta mô phỏng việc tinh chỉnh trên một bài toán nhỏ. Mô hình gốc học đọc chữ số viết tay. Sau đó nó phải quen với ảnh bị **đổi hàng thành cột**, mà chỉ có 300 mẫu:
+Ta mô phỏng việc tinh chỉnh trên một bài toán nhỏ. Mô hình gốc học đọc chữ số viết tay. Sau đó nó phải quen với ảnh bị **đổi hàng thành cột**, mà chỉ có 300 mẫu. Trong code, `nn.Parameter` là một tensor được ghi danh là "cái này cần học", nên `model.parameters()` tự tìm thấy nó:
 
 ```python no-run title="So sánh ba cách fine-tune"
 import copy

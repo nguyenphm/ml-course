@@ -109,6 +109,14 @@ Nhánh bên phải chạy một lần sau mỗi epoch và **không bao giờ** g
 2. Trong hình, chuyển `zero_grad()` vào **giữa** `backward()` và `step()`. Tham số thay đổi thế nào?
 3. Mở [mô phỏng Backpropagation từng bước](/playground?id=backprop-stepper). Ba nút **Forward step**, **Backward step** và **Cập nhật trọng số** ứng với dòng nào của vòng lặp?
 
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** $1347 / 64 \approx 21{,}05$ nên mỗi epoch có 22 mẻ, 20 epoch là 440 lần cập nhật. Bỏ mẻ lẻ thì mỗi epoch còn 21 mẻ, tổng cộng 420 lần.
+
+**Câu 2.** Tham số không đổi chút nào, và cũng không có lỗi nào hiện ra. Gradient vừa tính xong đã bị xóa, nên tới `step()` thì optimizer không có gì để dùng. Bạn chỉ thấy loss đứng yên.
+
+**Câu 3.** Forward step là `loss = loss_fn(model(x), y)`, Backward step là `loss.backward()`, Cập nhật trọng số là `optimizer.step()`. Mô phỏng không có nút nào cho `zero_grad()`, vì nó tính lại gradient từ đầu ở mỗi vòng. PyTorch thì cộng dồn, nên bạn phải tự xóa.
+````
+
 ```video
 {
   "title": "Phần 1 - Giới thiệu thư viện Pytorch và các cú pháp cơ bản",
@@ -299,7 +307,9 @@ Loss là $\frac{1}{2}\lVert\mathbf{X}\mathbf{w}\rVert^2$ vì có hai mẫu, nên
 
 ### Vòng lặp huấn luyện hoàn chỉnh
 
-Đây là khung bạn sẽ dùng lại trong mọi dự án. Đọc `train_epoch` và `evaluate` thật kỹ, phần còn lại chỉ là chuẩn bị dữ liệu:
+Đây là khung bạn sẽ dùng lại trong mọi dự án. Đọc `train_epoch` và `evaluate` thật kỹ, phần còn lại chỉ là chuẩn bị dữ liệu.
+
+Hai class ở đầu ghi thêm một tên trong ngoặc: `class Digits(Dataset)` và `class MLP(nn.Module)`. Đó là [kế thừa](/lesson/python-cho-ml?muc=ke-thua-viet-them-len-mot-class-co-san): `MLP` nhận sẵn mọi thứ mà `nn.Module` làm được, ví dụ `.parameters()` và `.to(device)`, còn bạn chỉ viết phần riêng của mình. Dòng `super().__init__()` gọi phần chuẩn bị của `nn.Module` trước, thiếu nó là báo lỗi ngay:
 
 ```python no-run title="Dataset, nn.Module và vòng lặp có validation"
 import copy

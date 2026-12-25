@@ -41,7 +41,7 @@ $$
 
 - $n, w, o$: số nguyên, với $0 \le o < w < n$. $M$: số đoạn. Dấu $\lceil \cdot \rceil$ là làm tròn lên.
 
-Phần chồng để làm gì? Một câu nằm vắt qua chỗ cắt vẫn còn nguyên ở ít nhất một đoạn. Trong thực tế, nên cắt theo cấu trúc có sẵn trước (tiêu đề, điều khoản), rồi mới cắt theo độ dài.
+Phần chồng để làm gì? Để câu nằm vắt qua chỗ cắt không bị đứt. Câu nào không dài hơn phần chồng thì vẫn còn nguyên ở ít nhất một đoạn. Trong thực tế, nên cắt theo cấu trúc có sẵn trước (tiêu đề, điều khoản), rồi mới cắt theo độ dài.
 
 ### Tìm theo nghĩa
 
@@ -168,6 +168,14 @@ $\kappa = 1$ là đồng ý hoàn toàn. $\kappa = 0$ là không hơn gì tung �
 1. Chỉ trên hình: chatbot trả lời theo chính sách cũ dù tài liệu đã sửa. Lỗi nằm ở luồng nào?
 2. Trong vòng lặp agent, đặt bước "xin người duyệt" trước khi hoàn tiền ở mũi tên nào? Vì sao không thể chỉ dặn mô hình trong câu lệnh?
 3. Tính (7) với $p = 0{,}99$ và $n = 20$. Nâng độ tin cậy mỗi bước từ 95% lên 99% thì cả việc thay đổi ra sao?
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Ở luồng chuẩn bị sách. Tài liệu đã sửa nhưng chưa ai cắt đoạn và tính vector lại, nên trong kho vẫn là bản cũ. Luồng trả lời chỉ lấy đúng những gì có trong kho.
+
+**Câu 2.** Ở mũi tên từ "LLM đề nghị" tới "code chạy công cụ": đã biết nó muốn hoàn bao nhiêu tiền cho ai, mà tiền chưa đi. Lời dặn trong câu lệnh chỉ là lời khuyên. Mô hình có thể quên, hoặc bị một đoạn chữ cài sẵn trong tài liệu lừa. Còn `if` trong code thì không ai thuyết phục được.
+
+**Câu 3.** $0{,}99^{20} \approx 0{,}82$. Mỗi bước chỉ tốt thêm 4 điểm phần trăm, mà cả việc đi từ 36% lên 82%.
+````
 
 ```video
 {

@@ -154,6 +154,7 @@ $$
 - $\eta_t$ (đọc "ê-ta"): learning rate ở bước $t$, đếm từ 0. $\eta_{\mathrm{max}}$: mức cao nhất.
 - $T_w$: số bước warmup. $T$: tổng số bước. Mỗi cái là một con số.
 - Cộng 1 ở tử số để bước đầu tiên không bị learning rate bằng 0, tức là đi một bước vô ích.
+- Bài tập ở [bài gradient descent](/lesson/toi-uu-voi-gradient-descent) chia cho $W + 1$ thay vì $T_w$, nên chạm đỉnh muộn hơn một bước. Cả hai kiểu đều gặp ngoài đời, và một bước lệch không ảnh hưởng gì tới kết quả.
 
 ### Gradient clipping: dây an toàn
 
@@ -191,6 +192,14 @@ Trục dọc bên trái là thang log, nên đường thẳng dốc nghĩa là t
 1. Lớp ReLU có 1.024 đầu vào. Theo (2), độ lệch chuẩn của trọng số nên là bao nhiêu? Lấy nhầm $1/d$ thay cho $2/d$ thì sau 20 lớp, tín hiệu còn lại bao nhiêu phần?
 2. Mở [mô phỏng Backpropagation từng bước](/playground?id=backprop-stepper), chọn **Tanh bão hòa**. Đặt batch norm trước tanh thì $z_1$ thay đổi thế nào, và vì sao gradient quay trở lại?
 3. Mở [mô phỏng đường đi của các optimizer](/playground?id=optimizer-arena), chọn **Learning rate quá lớn**. Clipping có ngăn được chuyện bay đi không? Nó có đưa bạn tới đáy không?
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** $\sqrt{2 / 1024} \approx 0{,}044$. Lấy nhầm $1/d$ thì mỗi lớp làm $\mathbb{E}[h^2]$ còn một nửa. Sau 20 lớp, $\mathbb{E}[h^2]$ còn $2^{-20}$, tức là khoảng một phần triệu. Độ lớn của tín hiệu là căn bậc hai của số đó, còn khoảng một phần nghìn.
+
+**Câu 2.** $z_1$ không còn là 4,3 nữa, mà là "lệch bao nhiêu độ lệch chuẩn so với cả mẻ", thường nằm giữa $-2$ và 2. Đạo hàm của tanh ở $z = 1$ là 0,42 và ở $z = 2$ là 0,07, trong khi ở $z = 4{,}3$ chỉ có 0,0007. Mô phỏng chỉ có một mẫu, nên bạn phải tưởng tượng thêm các mẫu khác trong mẻ.
+
+**Câu 3.** Ngăn được: mỗi bước dài nhất chỉ bằng learning rate nhân $c$, nên không thể bay đi theo cấp số nhân. Nhưng không tới đáy: tới gần đáy thì gradient đã ngắn hơn $c$, clipping không còn tác dụng, và bước đi lại quá dài như cũ. Điểm cứ nhảy qua nhảy lại quanh đáy. Thử với bề mặt của mô phỏng, $\eta = 0{,}21$ và $c = 1$: sau 200 bước, $y$ vẫn nhảy giữa hai bên với độ lớn khoảng 0,1. Muốn tới đáy thì phải giảm learning rate.
+````
 
 ```video
 {

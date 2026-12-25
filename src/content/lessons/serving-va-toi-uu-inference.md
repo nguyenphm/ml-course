@@ -161,6 +161,12 @@ serving-memory
 2. **Quantize thì phục vụ thêm được mấy người?** Quay về batch 4 và đổi precision từ FP16 sang INT4. Batch tối đa trên RTX 4090 tăng từ 7 lên 18. Rồi nhìn A100 80 GiB: chỉ từ 63 lên 74. Vì sao GPU lớn hưởng lợi ít hơn?
 3. **Tắt GQA.** Kéo **Số head của key và value** từ 8 lên 32. KV cache gấp 4 lần, và batch tối đa trên GPU 24 GiB rơi từ 7 xuống 1.
 
+````solution title="Vì sao GPU lớn hưởng lợi ít hơn?"
+INT4 chỉ làm trọng số nhỏ đi, từ 14,9 xuống 3,7 GiB. GPU nào cũng trống thêm đúng 11,2 GiB, tức là thêm 11 chỗ ngồi, mỗi chỗ 1 GiB. RTX 4090 đang có 7 chỗ, thêm 11 là gấp hơn hai lần. A100 đang có 63 chỗ, thêm 11 chỉ là 17%.
+
+Muốn GPU lớn phục vụ thêm nhiều người thì phải làm nhỏ chỗ ngồi, tức là KV cache: rút ngắn context, hoặc lưu cache bằng số 8 bit.
+````
+
 ![Trái: static batching và continuous batching với bốn chỗ. Static để trống chỗ của yêu cầu đã xong cho tới khi yêu cầu dài nhất kết thúc, continuous đưa yêu cầu mới vào ngay. Phải: thời gian chờ theo mức sử dụng, tăng chậm tới khoảng 70% rồi dựng đứng khi gần 100%.](/images/batching-va-hang-doi.svg)
 
 ```video
@@ -336,6 +342,8 @@ Llama 3 70B    4   32.9 GiB   2.5 GiB             0                  -
 Các số trọng số, KV cache và sức chứa trùng với visualizer. Llama 3 70B không vừa GPU 24 GiB ở bất kỳ mức nào trong bảng. Cột cuối là trần lý thuyết từ (7): xuống INT4 vừa chứa thêm người, vừa giúp mỗi người nhận chữ nhanh hơn, vì có ít byte phải đọc hơn.
 
 ### Quantization từ đầu
+
+Dòng cuối của khối code dưới đây kiểm tra một con số hay gặp trong tài liệu: phương sai của sai số làm tròn bằng $\Delta^2/12$. Lý do là sau khi làm tròn, sai số nằm rải đều từ $-\Delta/2$ tới $\Delta/2$, và [phân phối đều](/lesson/phan-phoi-xac-suat) trên một đoạn dài $\Delta$ có phương sai đúng bằng $\Delta^2/12$.
 
 ```python title="INT8 và INT4 với ba cách chia nhóm"
 import numpy as np

@@ -135,6 +135,38 @@ $$
 
 Kiểm tra shape: $\mathbf{H}^\top \boldsymbol{\Delta}_2$ là $(m \times n)(n \times K) = (m \times K)$, khớp $\mathbf{W}_2$. Và $\boldsymbol{\Delta}_2 \mathbf{W}_2^\top$ là $(n \times K)(K \times m) = (n \times m)$, khớp $\mathbf{Z}_1$. Mạng sâu hơn chỉ lặp lại dòng 3 và 4 cho từng lớp.
 
+````solution title="Vì sao công thức (3) đúng? Nhìn từng ô một"
+Shape khớp chưa phải là bằng chứng. Hãy xét từng con số: nó đi tới loss theo những đường nào, rồi cộng các đường đó lại.
+
+**Dòng 2.** Gọi $w_{jk}$ là ô ở hàng $j$, cột $k$ của $\mathbf{W}_2$, tức là trọng số nối neuron $j$ với lớp $k$. Ở mẫu thứ $i$, nó chỉ góp vào đúng một con số:
+
+$$
+z_{ik} = \sum_{j=1}^{m} h_{ij} w_{jk} + b_k,
+\qquad
+\frac{\partial z_{ik}}{\partial w_{jk}} = h_{ij}
+$$
+
+- $h_{ij}$: ô $(i, j)$ của $\mathbf{H}$. $z_{ik}$ và $\delta_{ik}$: ô $(i, k)$ của $\mathbf{Z}_2$ và $\boldsymbol{\Delta}_2$. $b_k$: phần tử thứ $k$ của $\mathbf{b}_2$. Tất cả đều là vô hướng.
+
+Cả $n$ mẫu dùng chung một $w_{jk}$, nên phải cộng theo mẫu:
+
+$$
+\frac{\partial \mathcal{L}}{\partial w_{jk}} = \sum_{i=1}^{n} h_{ij}\,\delta_{ik}
+$$
+
+Vế phải là cột $j$ của $\mathbf{H}$ nhân vô hướng với cột $k$ của $\boldsymbol{\Delta}_2$, đúng bằng ô $(j, k)$ của $\mathbf{H}^\top\boldsymbol{\Delta}_2$. Với $b_k$ thì đạo hàm là 1 thay cho $h_{ij}$, nên chỉ còn tổng cột $k$ của $\boldsymbol{\Delta}_2$.
+
+**Dòng 3.** Con số $h_{ij}$ đi tới cả $K$ lớp của cùng mẫu $i$, nên phải cộng theo lớp:
+
+$$
+\frac{\partial \mathcal{L}}{\partial h_{ij}} = \sum_{k=1}^{K} \delta_{ik}\,w_{jk}
+$$
+
+Đó là ô $(i, j)$ của $\boldsymbol{\Delta}_2\mathbf{W}_2^\top$. Còn bản thân $h_{ij}$ chỉ phụ thuộc vào một con số duy nhất, là ô $(i, j)$ của $\mathbf{Z}_1$. Muốn lùi thêm một bước thì nhân với $\phi'$ tại đúng ô đó, vì vậy mới có phép nhân từng ô $\odot$.
+
+**Dòng 4** là dòng 2 lặp lại, với $\mathbf{X}$ đứng vào chỗ $\mathbf{H}$ và $\boldsymbol{\Delta}_1$ đứng vào chỗ $\boldsymbol{\Delta}_2$.
+````
+
 ### Tốn bao nhiêu?
 
 Lượt ngược tốn khoảng gấp đôi lượt xuôi, nên một bước huấn luyện tốn cỡ ba lần dự đoán. Nó còn cần lại $\mathbf{X}$, $\mathbf{H}$ và $\mathbf{Z}_1$, nên phải **giữ trong bộ nhớ** mọi giá trị trung gian. Đây là lý do huấn luyện hay báo hết bộ nhớ GPU trong khi dự đoán thì chạy ngon.
@@ -497,7 +529,7 @@ ReLU ở lớp cuối làm mọi điểm số không âm. Với câu hỏi có/k
     "options": [
       { "text": "Ở công thức $\\boldsymbol{\\Delta}_2$", "explanation": "$\\boldsymbol{\\Delta}_2$ dùng để tính cả $\\mathbf{W}_2$ và $\\mathbf{b}_2$. Nếu nó sai thì hai gradient này cũng phải sai." },
       { "text": "Ở bước tính $\\boldsymbol{\\Delta}_1$, ví dụ quên nhân $\\phi'(\\mathbf{Z}_1)$", "explanation": "Đúng. Đi ngược từ cuối, mọi thứ tới lớp 2 đều đúng, còn hai gradient sai cùng dùng chung $\\boldsymbol{\\Delta}_1$.", "correct": true },
-      { "text": "Ở lượt xuôi", "explanation": "Gradient check dùng chính lượt xuôi đó làm chuẩn, nên lượt xuôi có sai thì hai cách tính vẫn khớp nhau." }
+      { "text": "Ở lượt xuôi", "explanation": "Cũng có thể, nếu lượt xuôi và lượt ngược không khớp nhau, ví dụ quên ReLU ở lượt xuôi. Nhưng $\\mathbf{W}_2$ và $\\mathbf{b}_2$ đúng còn $\\mathbf{W}_1$ và $\\mathbf{b}_1$ sai thì chỗ nên soát đầu tiên vẫn là $\\boldsymbol{\\Delta}_1$." }
     ]
   }
 ]

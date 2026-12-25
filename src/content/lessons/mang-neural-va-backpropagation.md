@@ -143,6 +143,7 @@ backprop-stepper
 {
   "title": "Backpropagation, intuitively",
   "source": "3Blue1Brown, Neural networks",
+  "youtubeId": "Ilg3gGewQ5U",
   "searchQuery": "3Blue1Brown backpropagation intuitively deep learning chapter 3"
 }
 ```
@@ -151,6 +152,7 @@ backprop-stepper
 {
   "title": "The spelled-out intro to neural networks and backpropagation: building micrograd",
   "source": "Andrej Karpathy",
+  "youtubeId": "VMj-3S1tku0",
   "searchQuery": "Andrej Karpathy spelled-out intro to neural networks and backpropagation building micrograd"
 }
 ```
@@ -159,6 +161,7 @@ backprop-stepper
 {
   "title": "CS231n Lecture 4: Introduction to Neural Networks",
   "source": "Stanford University",
+  "youtubeId": "d14TUNcbn1k",
   "searchQuery": "Stanford CS231n Lecture 4 Introduction to Neural Networks backpropagation"
 }
 ```

@@ -2,6 +2,7 @@
   Hậu kiểm 5 lớp cho toàn khóa học. Chạy: npm run verify
 
     PYTHON=/đường/dẫn/python npm run verify     Python có NumPy, pandas, scikit-learn (docs/content-format.md)
+    NODE_USE_ENV_PROXY=1 npm run verify         khi mạng phải đi qua proxy, để lớp 4 gọi được YouTube
     npm run verify -- --layer 2 --layer 4       chỉ chạy vài lớp, không ghi báo cáo
 
   Mã thoát khác 0 khi có lớp không đạt. Khi chạy đủ 5 lớp, phần số liệu trong VERIFICATION_REPORT.md được ghi lại.
@@ -208,13 +209,16 @@ async function layer4(fail) {
   })
 
   let confirmed = 0
+  let unreachable = 0
   const withId = videos.filter((video) => video.youtubeId)
   await Promise.all(
     withId.map(async ({ slug, youtubeId }) => {
       const watch = encodeURIComponent(`https://www.youtube.com/watch?v=${youtubeId}`)
-      const status = await fetch(`https://www.youtube.com/oembed?url=${watch}&format=json`).then((response) => response.status, () => 'không kết nối được')
+      const status = await fetch(`https://www.youtube.com/oembed?url=${watch}&format=json`).then((response) => response.status, () => 0)
       if (status === 200) confirmed += 1
-      else fail(`${slug}: YouTube ID ${youtubeId} chưa xác nhận được (${status}); xóa ID để dùng searchQuery`)
+      // Không có mạng hoặc YouTube tạm từ chối thì chưa kết luận được gì về ID.
+      else if (status === 0 || status === 429 || status >= 500) unreachable += 1
+      else fail(`${slug}: YouTube ID ${youtubeId} không nhúng được (HTTP ${status}); xóa ID để dùng searchQuery`)
     }),
   )
   for (const { slug, searchQuery } of videos) if (!searchQuery?.trim()) fail(`${slug}: video thiếu searchQuery`)
@@ -222,6 +226,7 @@ async function layer4(fail) {
     'link nội bộ trong bài': links.length,
     'video': videos.length,
     'YouTube ID đã xác nhận': `${confirmed}/${withId.length}`,
+    ...(unreachable > 0 && { 'YouTube ID chưa kiểm tra được vì không kết nối được YouTube': unreachable }),
     'video dùng link tìm kiếm': videos.length - withId.length,
   }
 }

@@ -140,6 +140,7 @@ Hai thanh trên vẽ theo tỉ lệ bên trong mỗi nhóm, còn thanh dưới g
 {
   "title": "Bayes theorem, the geometry of changing beliefs",
   "source": "3Blue1Brown",
+  "youtubeId": "HZGCoVF3YvM",
   "searchQuery": "3Blue1Brown Bayes theorem the geometry of changing beliefs"
 }
 ```
@@ -148,6 +149,7 @@ Hai thanh trên vẽ theo tỉ lệ bên trong mỗi nhóm, còn thanh dưới g
 {
   "title": "Naive Bayes, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "O2L2Uv9pdDA",
   "searchQuery": "StatQuest Naive Bayes Clearly Explained"
 }
 ```
@@ -156,6 +158,7 @@ Hai thanh trên vẽ theo tỉ lệ bên trong mỗi nhóm, còn thanh dưới g
 {
   "title": "But what is the Central Limit Theorem?",
   "source": "3Blue1Brown",
+  "youtubeId": "zeJD6dqJ5lo",
   "searchQuery": "3Blue1Brown but what is the central limit theorem"
 }
 ```

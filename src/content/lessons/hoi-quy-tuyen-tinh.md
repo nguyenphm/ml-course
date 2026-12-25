@@ -175,6 +175,7 @@ Bên trái, phần dư được phóng to cho dễ nhìn. Đường hồi quy l�
 {
   "title": "Linear Regression, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "7ArmBVF2dCs",
   "searchQuery": "StatQuest Linear Regression Clearly Explained"
 }
 ```
@@ -191,6 +192,7 @@ Bên trái, phần dư được phóng to cho dễ nhìn. Đường hồi quy l�
 {
   "title": "Projections onto subspaces",
   "source": "MIT 18.06, Gilbert Strang",
+  "youtubeId": "Y_Ac6KiQ1t0",
   "searchQuery": "MIT 18.06 Gilbert Strang projections onto subspaces least squares"
 }
 ```

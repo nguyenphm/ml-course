@@ -34,6 +34,8 @@ async function boot(): Promise<Pyodide> {
   const pyodide = await loadPyodide({ indexURL: PYODIDE_URL })
   // Worker không có DOM nên matplotlib phải dùng backend không cần cửa sổ.
   pyodide.runPython("import os; os.environ['MPLBACKEND'] = 'AGG'")
+  // threadpoolctl (đi kèm scikit-learn) gọi một hàm cũ của Pyodide; cảnh báo đó không liên quan tới code của bài.
+  pyodide.runPython("import warnings; warnings.filterwarnings('ignore', message=r'JsProxy\\.as_object_map')")
   return pyodide
 }
 

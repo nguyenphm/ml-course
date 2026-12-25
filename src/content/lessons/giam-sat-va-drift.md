@@ -119,22 +119,25 @@ Cả khoảng nằm trên 0 thì rollback. Cận trên thấp hơn mức chấp 
 {
   "title": "Monitoring ML Models",
   "source": "Full Stack Deep Learning, Spring 2021",
+  "youtubeId": "NfnpPrW30Zo",
   "searchQuery": "Full Stack Deep Learning Spring 2021 lecture 11B monitoring ML models"
 }
 ```
 
 ```video
 {
-  "title": "MLOps Zoomcamp: model monitoring",
+  "title": "MLOps Zoomcamp 5.1: Intro to ML monitoring",
   "source": "DataTalksClub",
+  "youtubeId": "SQ0jBwd_3kk",
   "searchQuery": "DataTalksClub MLOps Zoomcamp model monitoring"
 }
 ```
 
 ```video
 {
-  "title": "The Kolmogorov-Smirnov test",
-  "source": "Tìm trên YouTube",
+  "title": "Kolmogorov-Smirnov test",
+  "source": "Matthew E. Clapham",
+  "youtubeId": "ZO2RmSkXK3c",
   "searchQuery": "two sample Kolmogorov-Smirnov test explained"
 }
 ```

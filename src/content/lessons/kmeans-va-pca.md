@@ -150,6 +150,7 @@ Dấu cộng là tâm cụm, đường mảnh là quãng đường tâm đã đi
 {
   "title": "StatQuest: K-means clustering",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "4b5d3muPQmA",
   "searchQuery": "StatQuest K-means clustering"
 }
 ```
@@ -158,14 +159,16 @@ Dấu cộng là tâm cụm, đường mảnh là quãng đường tâm đã đi
 {
   "title": "StatQuest: Principal Component Analysis (PCA), Step-by-Step",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "FgakZw6K1QQ",
   "searchQuery": "StatQuest Principal Component Analysis PCA Step-by-Step"
 }
 ```
 
 ```video
 {
-  "title": "Singular Value Decomposition and Principal Component Analysis",
+  "title": "Principal Component Analysis (PCA)",
   "source": "Steve Brunton",
+  "youtubeId": "fkf4IBRSeEc",
   "searchQuery": "Steve Brunton Principal Component Analysis PCA singular value decomposition"
 }
 ```

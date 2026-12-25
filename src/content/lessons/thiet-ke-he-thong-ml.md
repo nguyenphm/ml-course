@@ -136,24 +136,27 @@ Phân biệt hai mốc thời gian là chỗ dễ sai nhất. Đơn đặt ngày
 
 ```video
 {
-  "title": "Machine Learning Systems Design",
-  "source": "Stanford CS329S, Chip Huyen",
+  "title": "Principles of Good Machine Learning Systems Design",
+  "source": "Chip Huyen, NLP-OSS",
+  "youtubeId": "Su5f-HGcmC4",
   "searchQuery": "Chip Huyen designing machine learning systems lecture"
 }
 ```
 
 ```video
 {
-  "title": "Hypothesis testing and p-values",
+  "title": "p-values: What they are and how to interpret them",
   "source": "StatQuest",
+  "youtubeId": "vemZtEM63GY",
   "searchQuery": "StatQuest p-values what they are and how to interpret them"
 }
 ```
 
 ```video
 {
-  "title": "Full Stack Deep Learning: ML projects",
-  "source": "Full Stack Deep Learning",
+  "title": "Lecture 5: ML Projects",
+  "source": "Full Stack Deep Learning, Spring 2021",
+  "youtubeId": "pxisK6RMn1s",
   "searchQuery": "Full Stack Deep Learning lecture setting up machine learning projects"
 }
 ```

@@ -145,6 +145,7 @@ linear-transform
 {
   "title": "Linear transformations and matrices",
   "source": "3Blue1Brown, Essence of linear algebra",
+  "youtubeId": "kYB8IZa5AuE",
   "searchQuery": "3Blue1Brown linear transformations and matrices essence of linear algebra"
 }
 ```
@@ -153,14 +154,16 @@ linear-transform
 {
   "title": "Eigenvectors and eigenvalues",
   "source": "3Blue1Brown, Essence of linear algebra",
+  "youtubeId": "PFDu9oVAE-g",
   "searchQuery": "3Blue1Brown eigenvectors and eigenvalues essence of linear algebra"
 }
 ```
 
 ```video
 {
-  "title": "Singular Value Decomposition (SVD)",
+  "title": "Singular Value Decomposition (SVD): Overview",
   "source": "Steve Brunton, University of Washington",
+  "youtubeId": "gXbThCXjZFM",
   "searchQuery": "Steve Brunton singular value decomposition overview"
 }
 ```

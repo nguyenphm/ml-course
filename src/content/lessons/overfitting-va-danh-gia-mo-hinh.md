@@ -161,6 +161,7 @@ Hình trên dùng cùng một phân phối điểm số, chỉ đổi tỉ lệ 
 {
   "title": "Machine Learning Fundamentals: Bias and Variance",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "EuBBz3bI-aA",
   "searchQuery": "StatQuest Machine Learning Fundamentals Bias and Variance"
 }
 ```
@@ -169,6 +170,7 @@ Hình trên dùng cùng một phân phối điểm số, chỉ đổi tỉ lệ 
 {
   "title": "ROC and AUC, Clearly Explained!",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "4jRBRDbJemM",
   "searchQuery": "StatQuest ROC and AUC Clearly Explained"
 }
 ```

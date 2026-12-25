@@ -146,6 +146,7 @@ Mọi ranh giới đều ghép từ các đoạn ngang và dọc, vì mỗi câu
 {
   "title": "Decision and Classification Trees, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "_L39rN6gz7Y",
   "searchQuery": "StatQuest Decision and Classification Trees Clearly Explained"
 }
 ```
@@ -154,6 +155,7 @@ Mọi ranh giới đều ghép từ các đoạn ngang và dọc, vì mỗi câu
 {
   "title": "Gradient Boost Part 1: Regression Main Ideas",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "3CC4N4z3GJc",
   "searchQuery": "StatQuest Gradient Boost Part 1 Regression Main Ideas"
 }
 ```
@@ -423,7 +425,7 @@ nu = 0.1
 khớp sklearn (100 cây): True
 ```
 
-Với $\nu = 1$, test loss chạm đáy sau vài cây rồi tăng, vì các cây sau chỉ học nhiễu. Với $\nu = 0.1$ cần nhiều cây hơn, nhưng sai số thấp hơn hẳn và đường cong gần như phẳng quanh đáy. Nhiễu có phương sai 1, nên không mô hình nào xuống dưới 1 trên tập test một cách bền vững.
+Với $\nu = 1$, test loss chạm đáy sau vài cây rồi tăng, vì các cây sau chỉ học nhiễu. Với $\nu = 0.1$ cần nhiều cây hơn, nhưng sai số thấp hơn hẳn và đường cong gần như phẳng quanh đáy. Khi hai cách chia tốt ngang nhau, sai số làm tròn quyết định cây chọn cách nào, nên chạy trong trình duyệt có thể ra số hơi khác ở những dòng nhiều cây. Nhiễu có phương sai 1, nên không mô hình nào xuống dưới 1 trên tập test một cách bền vững.
 
 ### XGBoost và công thức của lá
 

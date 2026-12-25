@@ -88,16 +88,18 @@ Có lúc bạn chỉ cần mô hình mới **không tệ hơn đáng kể**, ví
 
 ```video
 {
-  "title": "MLOps Zoomcamp: experiment tracking với MLflow",
+  "title": "MLOps Zoomcamp 2.2: Getting started with MLflow",
   "source": "DataTalksClub",
+  "youtubeId": "cESCQE9J3ZE",
   "searchQuery": "DataTalksClub MLOps Zoomcamp experiment tracking MLflow"
 }
 ```
 
 ```video
 {
-  "title": "Versioning data with DVC",
+  "title": "Versioning Data with DVC (Hands-On Tutorial!)",
   "source": "DVC",
+  "youtubeId": "kLKBcPonMYw",
   "searchQuery": "DVC versioning data tutorial DVCorg"
 }
 ```

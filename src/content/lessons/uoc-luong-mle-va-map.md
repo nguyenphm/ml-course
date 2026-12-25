@@ -157,22 +157,25 @@ probability-mle-map
 {
   "title": "Maximum Likelihood, clearly explained!!!",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "XepXtl9YKwc",
   "searchQuery": "StatQuest Maximum Likelihood clearly explained"
 }
 ```
 
 ```video
 {
-  "title": "Probability is not Likelihood. Find out why!!!",
+  "title": "In Statistics, Probability is not Likelihood.",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "pYxNSUDSFH4",
   "searchQuery": "StatQuest Probability is not Likelihood find out why"
 }
 ```
 
 ```video
 {
-  "title": "Binomial distributions, probabilities of probabilities",
+  "title": "Binomial distributions, probabilities of probabilities, part 1",
   "source": "3Blue1Brown",
+  "youtubeId": "8idr1WZ1A7Q",
   "searchQuery": "3Blue1Brown binomial distributions probabilities of probabilities"
 }
 ```

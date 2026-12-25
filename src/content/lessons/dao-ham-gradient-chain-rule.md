@@ -161,6 +161,7 @@ Hình phải vẽ đúng hàm $\frac{1}{2}(x_1^2 + 3x_2^2)$ ở trên. Các mũi
 {
   "title": "Visualizing the chain rule and product rule",
   "source": "3Blue1Brown, Essence of calculus",
+  "youtubeId": "YG15m2VwSjA",
   "searchQuery": "3Blue1Brown visualizing the chain rule and product rule essence of calculus"
 }
 ```
@@ -169,6 +170,7 @@ Hình phải vẽ đúng hàm $\frac{1}{2}(x_1^2 + 3x_2^2)$ ở trên. Các mũi
 {
   "title": "The spelled-out intro to neural networks and backpropagation: building micrograd",
   "source": "Andrej Karpathy",
+  "youtubeId": "VMj-3S1tku0",
   "searchQuery": "Andrej Karpathy spelled-out intro to neural networks and backpropagation building micrograd"
 }
 ```

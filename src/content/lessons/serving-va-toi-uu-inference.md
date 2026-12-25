@@ -140,7 +140,8 @@ serving-memory
 ```video
 {
   "title": "Fast LLM Serving with vLLM and PagedAttention",
-  "source": "Anyscale, nhóm tác giả vLLM",
+  "source": "MLSys Singapore",
+  "youtubeId": "Oq2SN7uutbQ",
   "searchQuery": "Fast LLM Serving with vLLM and PagedAttention"
 }
 ```
@@ -149,14 +150,16 @@ serving-memory
 {
   "title": "Let's reproduce GPT-2 (124M): phần precision và tốc độ trên GPU",
   "source": "Andrej Karpathy",
+  "youtubeId": "l8pRSuU81PU",
   "searchQuery": "Andrej Karpathy Let's reproduce GPT-2 124M"
 }
 ```
 
 ```video
 {
-  "title": "Quantization for deep learning inference",
+  "title": "EfficientML.ai Lecture 5: Quantization (Part I)",
   "source": "MIT 6.5940 TinyML, Song Han",
+  "youtubeId": "TSc_BibWRhM",
   "searchQuery": "MIT 6.5940 TinyML Song Han quantization lecture"
 }
 ```

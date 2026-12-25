@@ -151,22 +151,25 @@ Trục tung bên trái là thang log, nên đường thẳng dốc nghĩa là gi
 {
   "title": "Building makemore Part 3: Activations & Gradients, BatchNorm",
   "source": "Andrej Karpathy",
+  "youtubeId": "P6sfmUTpUmc",
   "searchQuery": "Andrej Karpathy building makemore part 3 activations gradients batchnorm"
 }
 ```
 
 ```video
 {
-  "title": "CS231n: Training Neural Networks",
+  "title": "CS231n Lecture 6: Training Neural Networks I",
   "source": "Stanford University",
+  "youtubeId": "wEoyxE0GP2M",
   "searchQuery": "Stanford CS231n training neural networks initialization batch normalization lecture"
 }
 ```
 
 ```video
 {
-  "title": "Batch Normalization (C2W3L04)",
+  "title": "Normalizing Activations in a Network (C2W3L04)",
   "source": "DeepLearningAI, Andrew Ng",
+  "youtubeId": "tNIpEZLv_eg",
   "searchQuery": "Andrew Ng normalizing activations in a network batch normalization C2W3L04"
 }
 ```

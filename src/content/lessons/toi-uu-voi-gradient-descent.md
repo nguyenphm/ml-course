@@ -148,6 +148,7 @@ optimizer-arena
 {
   "title": "Gradient descent, how neural networks learn",
   "source": "3Blue1Brown",
+  "youtubeId": "IHZwWFHWa-w",
   "searchQuery": "3Blue1Brown gradient descent how neural networks learn"
 }
 ```
@@ -156,14 +157,16 @@ optimizer-arena
 {
   "title": "Stochastic Gradient Descent, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "vMh0zPT0tLI",
   "searchQuery": "StatQuest Stochastic Gradient Descent Clearly Explained"
 }
 ```
 
 ```video
 {
-  "title": "CS231n: Training Neural Networks, optimization",
+  "title": "CS231n Lecture 7: Training Neural Networks II",
   "source": "Stanford University",
+  "youtubeId": "_JB0AO7QxSA",
   "searchQuery": "Stanford CS231n training neural networks optimization momentum RMSProp Adam lecture"
 }
 ```

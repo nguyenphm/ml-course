@@ -92,8 +92,9 @@ Nhánh bên phải chạy một lần sau mỗi epoch và **không bao giờ** g
 
 ```video
 {
-  "title": "PyTorch Tutorials: Introduction to Autograd and Training",
+  "title": "The Fundamentals of Autograd",
   "source": "PyTorch",
+  "youtubeId": "M0fX15_-xrY",
   "searchQuery": "PyTorch official Introduction to PyTorch autograd training models tutorial"
 }
 ```
@@ -102,6 +103,7 @@ Nhánh bên phải chạy một lần sau mỗi epoch và **không bao giờ** g
 {
   "title": "Building makemore Part 2: MLP",
   "source": "Andrej Karpathy",
+  "youtubeId": "TCH_1BHY58I",
   "searchQuery": "Andrej Karpathy building makemore part 2 MLP"
 }
 ```

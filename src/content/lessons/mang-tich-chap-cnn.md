@@ -128,6 +128,7 @@ Hai feature map ở giữa đến từ **cùng một ảnh**, chỉ khác kernel
 {
   "title": "But what is a convolution?",
   "source": "3Blue1Brown",
+  "youtubeId": "KuXjwB4LzSA",
   "searchQuery": "3Blue1Brown but what is a convolution"
 }
 ```
@@ -136,14 +137,16 @@ Hai feature map ở giữa đến từ **cùng một ảnh**, chỉ khác kernel
 {
   "title": "Neural Networks Part 8: Image Classification with Convolutional Neural Networks",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "HGwBXDKFk9I",
   "searchQuery": "StatQuest image classification with convolutional neural networks CNNs"
 }
 ```
 
 ```video
 {
-  "title": "CS231n: Convolutional Neural Networks",
+  "title": "CS231n Lecture 5: Convolutional Neural Networks",
   "source": "Stanford University",
+  "youtubeId": "bNb2fEVKeEo",
   "searchQuery": "Stanford CS231n convolutional neural networks lecture"
 }
 ```

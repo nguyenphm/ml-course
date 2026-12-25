@@ -124,6 +124,7 @@ Toàn bộ câu nguồn, dài 5 hay 50 từ, phải chui qua một vector $m$ ch
 {
   "title": "Recurrent Neural Networks (RNNs), Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "AsNTP8Kwu80",
   "searchQuery": "StatQuest Recurrent Neural Networks RNNs clearly explained"
 }
 ```
@@ -132,6 +133,7 @@ Toàn bộ câu nguồn, dài 5 hay 50 từ, phải chui qua một vector $m$ ch
 {
   "title": "Long Short-Term Memory (LSTM), Clearly Explained",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "YCzL96nL7j0",
   "searchQuery": "StatQuest Long Short-Term Memory LSTM clearly explained"
 }
 ```

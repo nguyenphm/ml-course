@@ -145,6 +145,7 @@ Hình trái là công thức (4): mũi tên $\mathbf{a}$ tách thành phần n�
 {
   "title": "Dot products and duality",
   "source": "3Blue1Brown, Essence of linear algebra",
+  "youtubeId": "LyGKycYT2v0",
   "searchQuery": "3Blue1Brown dot products and duality essence of linear algebra"
 }
 ```
@@ -153,6 +154,7 @@ Hình trái là công thức (4): mũi tên $\mathbf{a}$ tách thành phần n�
 {
   "title": "Matrix multiplication as composition",
   "source": "3Blue1Brown, Essence of linear algebra",
+  "youtubeId": "XkY2DOUCWMU",
   "searchQuery": "3Blue1Brown matrix multiplication as composition essence of linear algebra"
 }
 ```

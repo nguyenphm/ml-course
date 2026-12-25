@@ -148,6 +148,7 @@ Biểu đồ bên phải giải thích vì sao không dùng MSE sau sigmoid. T�
 {
   "title": "StatQuest: Logistic Regression",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "yIYKR4sgzI8",
   "searchQuery": "StatQuest Logistic Regression"
 }
 ```
@@ -156,6 +157,7 @@ Biểu đồ bên phải giải thích vì sao không dùng MSE sau sigmoid. T�
 {
   "title": "Neural Networks Part 6: Cross Entropy",
   "source": "StatQuest with Josh Starmer",
+  "youtubeId": "6ArSys5qHAU",
   "searchQuery": "StatQuest Neural Networks Cross Entropy softmax"
 }
 ```

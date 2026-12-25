@@ -180,6 +180,9 @@ function checkMarkdown(markdown, fail, onCode = () => {}, onHeading = () => {}) 
     }
     if (node.type === 'link' && node.url.startsWith('http:')) fail(`link ngoài phải dùng https: ${node.url}`)
     if (node.type === 'image' && node.url.startsWith('/') && !existsSync(join(PUBLIC, node.url))) fail(`thiếu ảnh ${node.url}`)
+    // Trang và notebook tách bài theo từng khối và từng mục, nên thụt khối vào danh sách hay đặt định nghĩa ở mục khác thì hiện sai.
+    if (node.type === 'definition' || node.type === 'footnoteDefinition') fail(`viết link ngay tại chỗ, không dùng [${node.identifier}]:`)
+    if (node.type === 'code' && parent.type !== 'root') fail(`khối \`${node.lang ?? 'code'}\` phải đứng sát lề trái, không nằm trong danh sách hay trích dẫn`)
     if (node.type === 'code') onCode(node, parent.children[index + 1])
   })
   return words

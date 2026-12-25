@@ -40,7 +40,7 @@ export async function newPage(browser, name, errors) {
   const context = await browser.newContext({ ...options, acceptDownloads: true })
   // about:blank, trang dùng để buộc tải lại giữa hai route, không có localStorage.
   await context.addInitScript((value) => {
-    if (location.protocol === 'http:') localStorage.getItem('ml-course:theme') ?? localStorage.setItem('ml-course:theme', value)
+    if (location.protocol === 'http:' && localStorage.getItem('ml-course:theme') === null) localStorage.setItem('ml-course:theme', value)
   }, theme)
   // Ảnh bìa và trình phát của YouTube được thay bằng bản giả: lớp 4 đã hỏi YouTube về từng video, còn ở đây
   // chỉ kiểm tra trang của khóa học.

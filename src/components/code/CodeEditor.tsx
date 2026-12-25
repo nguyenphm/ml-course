@@ -50,7 +50,7 @@ export function CodeEditor({ value, onChange, label, onRun, autoFocus = false, c
       editor.current = undefined
     }
     // Đổi nhãn hay autoFocus không cần dựng lại editor.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {

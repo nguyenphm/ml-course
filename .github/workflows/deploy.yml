@@ -15,6 +15,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Đẩy thẳng lên main cũng phải qua đúng những kiểm tra của pull request rồi mới lên trang.
+  check:
+    uses: ./.github/workflows/check.yml
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -24,7 +28,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run build
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
@@ -34,7 +37,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

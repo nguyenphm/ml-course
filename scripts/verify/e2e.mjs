@@ -38,7 +38,7 @@ const ROUTES = [
 ]
 /** Trang mà link trong khóa học được phép trỏ tới, không kể phần sau dấu hỏi (check-content đã kiểm tra phần đó). */
 const known = new Set([
-  ...['/', '/practice', '/notebook', '/formulas', '/videos', '/playground', '/glossary', '/resources'],
+  '/', '/practice', '/notebook', '/formulas', '/videos', '/playground', '/glossary', '/resources',
   ...lessons.map(({ slug }) => `/lesson/${slug}`),
   ...index.exercises.map(({ id }) => `/practice/${id}`),
   ...index.problemSets.map(({ id }) => `/problems/${id}`),

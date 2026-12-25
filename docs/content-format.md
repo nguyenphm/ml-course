@@ -24,7 +24,7 @@ Xem mọi khối hoạt động thế nào: chạy `npm run dev` rồi mở `htt
 
 **Link nội bộ.** `[tên](/lesson/<slug>)`, `[tên](/practice/<id>)`, `[tên](/problems/<id>)`, `[tên](/playground?id=<id>)`, `[tên](/formulas?chuong=<id>)`. Link tới một mục trong cùng bài là `[tên](#id-muc)`, sang mục của bài khác là `/lesson/<slug>?muc=<id-muc>`. Id là tiêu đề bỏ dấu, viết thường, nối bằng gạch ngang: `## Câu hỏi kiểm tra` có id `cau-hoi-kiem-tra`.
 
-**Ảnh.** Đặt trong `public/images/`, viết `![mô tả](/images/ten-anh.svg)`. Base path của GitHub Pages được thêm tự động. Hình minh họa vẽ bằng `scripts/figures/*.py`, muốn sửa thì sửa script rồi chạy lại, đừng sửa thẳng file ảnh.
+**Ảnh.** Đặt trong `public/images/`, viết `![mô tả](/images/ten-anh.svg)`. Base path của GitHub Pages được thêm tự động. Hình minh họa vẽ bằng `scripts/figures/*.py`, muốn sửa thì sửa script rồi chạy lại, đừng sửa thẳng file ảnh. Bấm vào hình thì hình mở toàn màn hình ở cỡ thật, nên chữ trong hình không cần phóng to cho điện thoại.
 
 **Công thức.** Quy chuẩn đầy đủ nằm trong `CLAUDE.md`.
 
@@ -41,6 +41,8 @@ Mỗi bài có một mục trong `src/data/curriculum.json`. Trường `kind` qu
 Loại nào cũng phải có ít nhất 1.000 từ, một khối `video`, một `quiz` từ 3 câu trở lên và một khối `python`. Bài lý thuyết cần thêm một khối `solution`. Bài có `visualizerId` thì phải có khối `visualizer`, và ngược lại.
 
 ## Các khối trong bài
+
+Mọi khối đứng sát lề trái, không thụt vào trong danh sách hay trích dẫn. Link viết ngay tại chỗ, không dùng link tham chiếu (`[chữ][ten]`) hay chú thích cuối trang (`[^1]`): trang đọc bài theo từng mục một, nên định nghĩa đặt ở mục khác sẽ không được thấy.
 
 ### Công thức riêng dòng
 

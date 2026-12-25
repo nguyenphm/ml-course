@@ -6,7 +6,7 @@ Khóa học machine learning bằng tiếng Việt, bắt đầu từ câu "mach
 
 | Có gì | Số lượng |
 |---|---|
-| Bài học, chia 6 module | 50 bài, tổng khoảng 160 giờ nếu làm hết bài tập |
+| Bài học, chia 6 module | 50 bài: khoảng 63 giờ đọc và chạy code, 160 giờ nếu làm hết bài tập và hai dự án |
 | Video trong bài, tiếng Việt và tiếng Anh | 253, thêm 41 khóa học trọn bộ |
 | Khối code sửa và chạy được trong bài | 283 |
 | Bài tập code tự chấm (Python, thuật toán, NumPy, toán, ML, deep learning) | 137 |
@@ -35,6 +35,7 @@ Mở `http://localhost:5173`. Khi chạy ở chế độ này có thêm trang `/
 | `npm run build` | Kiểm tra TypeScript rồi build ra `dist/` |
 | `npm run preview` | Xem thử bản vừa build |
 | `npm run typecheck` | Chỉ kiểm tra TypeScript |
+| `npm run lint` | Soát lỗi hay gặp trong code bằng [oxlint](https://oxc.rs), quy tắc nằm trong `.oxlintrc.json` |
 | `npm test` | Test phần tính toán, bộ chấm đáp án, bộ đọc nội dung |
 | `npm run check` | Kiểm tra nội dung: cấu trúc bài, công thức, link, đáp án; chạy thật code Python và chấm lời giải của bài tập |
 | `npm run check:browser` | Bấm Chạy mọi khối code trong Chromium với Pyodide thật, cần `npm run build` trước |
@@ -61,7 +62,7 @@ Sửa một chỗ thì không cần chạy lại tất cả: `npm run check -- <
 ## Deploy lên GitHub Pages
 
 1. Trên GitHub, mở **Settings → Pages**, ở mục **Source** chọn **GitHub Actions**. Chỉ cần làm một lần.
-2. Push hoặc merge vào nhánh `main`. Workflow `.github/workflows/deploy.yml` tự build và deploy. Mỗi pull request còn được `.github/workflows/check.yml` build thử và chạy lại toàn bộ code Python trong bài.
+2. Push hoặc merge vào nhánh `main`. Workflow `.github/workflows/deploy.yml` build trang, đồng thời gọi `.github/workflows/check.yml` để lint, build thử và chạy lại toàn bộ code Python trong bài. Cả hai đạt thì mới deploy. Mỗi pull request cũng chạy đúng `check.yml` đó.
 3. Trang có ở `https://<tài-khoản>.github.io/<tên-repo>/`.
 
 Workflow đặt `VITE_BASE_PATH` theo tên repo. Để xem thử đúng đường dẫn đó trên máy:

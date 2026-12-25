@@ -160,6 +160,7 @@ export default function OptimizerArena() {
       context.stroke()
     },
     // tick đại diện cho nội dung của race.current.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     [surface, setup.start, visible, tick],
   )
 
@@ -181,6 +182,7 @@ export default function OptimizerArena() {
           }
         }),
     // tick đại diện cho nội dung của race.current.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     [visible, tick],
   )
 

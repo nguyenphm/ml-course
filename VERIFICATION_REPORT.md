@@ -54,6 +54,7 @@ Chạy lúc 2026-12-25 13:47 UTC bằng `npm run verify`.
 - **Đoạn trích của bài 5.5** được so từng ký tự với file trong `capstone/`. Dịch vụ này đã huấn luyện, chạy test, đóng gói Docker và đo tải thật.
 - **Notebook:** cả 50 file đã chạy trọn từ đầu tới cuối trong Jupyter, không ô nào lỗi, trừ 2 ô `input()` cần người ngồi gõ. File nào đổi code sau lần đó thì đã chạy lại. Một số ít con số lệch ở chữ số cuối vì Colab và Jupyter dùng phiên bản thư viện mới hơn.
 - **Báo cáo review nội dung:** đối chiếu từng mục với bài hiện tại. Phần cuối cùng được bổ sung là hiệu chuẩn xác suất ở bài 5.1.
+- **Ảnh bìa video:** tải được cả 278 ảnh khác nhau từ máy chủ của YouTube. Mở trang Video trong Chromium thì hiện đủ 243 ảnh của video theo bài và 41 ảnh của khóa học.
 - **Kiểm tra tự động trên GitHub:** mỗi pull request chạy lớp 1, 2 và 3 bằng `.github/workflows/check.yml`. Đã tập dượt đúng các bước đó trong một bản clone sạch, với Python chỉ có năm thư viện ghi trong file.
 - **Xem bằng mắt:** đủ 50 bài và mọi trang khác ở 1280px; các trang chính và một số bài ở 390px, cả nền tối lẫn nền sáng.
 - **Đường dẫn có dấu cách và chữ có dấu:** build, test, kiểm tra nội dung và lớp 5 chạy được trong một thư mục như vậy, trên Linux.
@@ -62,6 +63,5 @@ Chạy lúc 2026-12-25 13:47 UTC bằng `npm run verify`.
 
 - Trang đã deploy và link mở bằng Google Colab: tới lúc viết báo cáo này, bản mới chưa được merge vào `main`.
 - 52 link ở trang Nguồn học thêm: mạng của máy kiểm tra không cho mở các trang này. Lớp 4 sẽ thử lại khi chạy ở máy có mạng bình thường.
-- Ảnh bìa video lấy từ máy chủ của YouTube, cũng bị chặn ở máy kiểm tra.
 - Windows thật, Safari và Firefox.
 - Workflow CI mẫu trong bài 5.2 và trong `capstone/` chưa chạy trên GitHub.

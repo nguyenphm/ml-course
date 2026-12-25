@@ -96,13 +96,13 @@ async function checkNotebook(page) {
 // innerWidth giãn theo và phép so luôn ra 0.
 const overflow = async (page) => (await page.evaluate(() => document.documentElement.scrollWidth)) - page.viewportSize().width
 
-/** Khung cuộn mà bàn phím không tới được: không nhận focus và bên trong cũng không có gì nhận focus. */
+/** Khung cuộn mà bàn phím không tới được: không nhận focus và bên trong cũng không có gì nhận focus. Bỏ qua tràn từ 4px trở xuống như `ScrollArea`. */
 const unreachable = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('main *')]
       .filter((node) => {
         const { overflowX, overflowY } = getComputedStyle(node)
-        const scrolls = (/auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth) || (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight)
+        const scrolls = (/auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth + 4) || (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight + 4)
         return scrolls && node.tabIndex < 0 && !node.querySelector('a, button, input, textarea, [contenteditable="true"], [tabindex="0"]')
       })
       .map((node) => node.className),
@@ -396,10 +396,16 @@ const FEATURES = {
 
 async function drawerOnMobile(page, url) {
   await open(page, url, '/')
-  await page.getByRole('button', { name: 'Mở lộ trình khóa học' }).click()
-  await page.locator('dialog[open] a[href^="#/lesson/"]').first().click()
+  const lesson = page.locator('dialog[open] a[href^="#/lesson/"]').first()
+  const closed = () => page.waitForFunction(() => !document.querySelector('dialog[open]'))
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  await lesson.click()
   await page.waitForURL(/#\/lesson\//)
-  await page.waitForFunction(() => !document.querySelector('dialog[open]'))
+  await closed()
+  // Bấm vào chính bài đang mở thì địa chỉ không đổi, nhưng drawer vẫn phải đóng.
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  await lesson.click()
+  await closed()
 }
 
 // ---------------------------------------------------------------------------------------------

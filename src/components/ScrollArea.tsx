@@ -5,6 +5,9 @@ interface ScrollAreaProps extends ComponentProps<'div'> {
   label: string
 }
 
+/** Tràn vài pixel thường chỉ là phần rìa vô hình của KaTeX. Làm mờ mép vì chừng đó thì che mất chữ số cuối. */
+const TOLERANCE = 4
+
 /**
  * Khung cuộn được bằng bàn phím, mờ dần ở phía còn nội dung. Chỉ nhận focus khi nội dung thật sự tràn, để không thêm
  * điểm dừng Tab thừa.
@@ -16,7 +19,8 @@ export function ScrollArea({ label, className = '', children, ...props }: Scroll
   useEffect(() => {
     const element = box.current
     if (!element) return
-    const measure = () => setScrollable(element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)
+    const measure = () =>
+      setScrollable(element.scrollWidth > element.clientWidth + TOLERANCE || element.scrollHeight > element.clientHeight + TOLERANCE)
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     // Font tải xong làm chữ rộng ra mà không đổi kích thước khung, nên ResizeObserver không báo.

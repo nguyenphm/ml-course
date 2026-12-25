@@ -86,7 +86,8 @@
   --color-s1: var(--s1);
   --color-s2: var(--s2);
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+  /* Không dùng Georgia làm font tạm: bản trên Windows thiếu các chữ như ắ, ầ, nên dấu bị tách rời khỏi chữ. */
+  --font-serif: 'Source Serif 4 Variable', ui-serif, Cambria, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

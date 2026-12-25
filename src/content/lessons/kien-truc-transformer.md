@@ -1,58 +1,70 @@
 ## Trực giác
 
-Bàn phím điện thoại gợi ý từ tiếp theo khi bạn gõ "Hẹn gặp lại bạn vào ngày". Muốn đoán "mai", mô hình cần làm ba việc: biết từ nào đứng cạnh từ nào, gom thông tin từ các từ liên quan, rồi **suy luận** trên thông tin đã gom.
+Bạn gõ "Hẹn gặp lại bạn vào ngày", bàn phím điện thoại gợi ý ngay "mai". ChatGPT cũng chỉ làm đúng một việc đó: **đoán từ tiếp theo**, viết nó ra, rồi lại đoán từ tiếp theo nữa. Khác nhau ở chỗ nó đoán giỏi tới mức viết được cả bài luận.
 
-[Self-attention](/lesson/self-attention) chỉ làm tốt việc thứ hai. Nó là một phép trung bình có trọng số: rất giỏi chuyển thông tin giữa các vị trí, nhưng tự nó thiếu bốn thứ.
+Bên trong là một kiến trúc tên **Transformer**. Bạn đã có mảnh ghép khó nhất là [self-attention](/lesson/self-attention). Nhưng attention một mình chỉ giỏi *nghe ngóng*. Nó còn thiếu bốn thứ:
 
-| Còn thiếu | Bổ sung bằng |
-|---|---|
-| Thứ tự từ | Positional encoding |
-| Biến đổi phi tuyến trên từng token | Feed-forward network |
-| Đường đi cho gradient khi xếp nhiều lớp | Residual connection |
-| Thang giá trị ổn định | Layer normalization |
+| Còn thiếu | Bổ sung bằng | Đã gặp ở |
+|---|---|---|
+| Biết từ nào đứng trước, từ nào đứng sau | **Positional encoding** | bài này |
+| Suy nghĩ về những gì vừa nghe | **Feed-forward network** | [bài mạng nơ-ron](/lesson/mang-neural-va-backpropagation) |
+| Đường đi thẳng cho gradient | **Residual connection** | [bài CNN](/lesson/mang-tich-chap-cnn) |
+| Giữ các con số ở mức vừa phải | **Layer normalization** | [bài huấn luyện mạng sâu](/lesson/huan-luyen-mang-sau) |
 
-Hãy hình dung một nhóm làm báo cáo. Vòng một, mọi người **trao đổi**: ai cần gì thì hỏi người khác (attention). Vòng hai, mỗi người về bàn **tự xử lý** những gì vừa nghe (feed-forward). Ghi chú cũ không bị xóa mà được viết thêm vào (residual). Lặp lại vòng này 12 hay 80 lần, ta có một Transformer.
+Hãy hình dung một nhóm làm báo cáo. Vòng một, mọi người **trao đổi**: ai cần gì thì hỏi người khác. Đó là attention. Vòng hai, ai về bàn nấy, **tự suy nghĩ** về những gì vừa nghe. Đó là feed-forward. Ghi chú cũ không bị xóa mà chỉ viết thêm vào. Đó là residual. Lặp lại hai vòng này 12 lần, hay 80 lần, bạn có một Transformer.
 
-Hai trong bốn mảnh ghép đã có từ Module 3: residual connection ở [bài CNN](/lesson/mang-tich-chap-cnn) và layer norm ở [bài huấn luyện mạng sâu](/lesson/huan-luyen-mang-sau). Bài này thêm hai mảnh còn lại, rồi huấn luyện một GPT nhỏ biết làm phép cộng.
+Cuối bài, bạn sẽ huấn luyện một GPT tí hon biết làm phép cộng.
+
+```video
+{
+  "title": "Bàn về Attention is all you need trong kiến trúc Transformer - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "0COUd0-S37Q",
+  "searchQuery": "Mì AI Bàn về Attention is all you need trong kiến trúc Transformer - Mì AI",
+  "length": "6:53",
+  "lang": "vi",
+  "note": "Khởi động 7 phút: bài báo khai sinh ra Transformer nói gì."
+}
+```
 
 ## Nền tảng toán học
 
-### Bài toán: đoán token kế tiếp
+### Bài toán: đoán từ kế tiếp
 
-Mô hình ngôn ngữ gán xác suất cho một chuỗi bằng quy tắc nhân của [xác suất có điều kiện](/lesson/xac-suat-va-bayes):
+Xác suất của cả câu bằng tích xác suất của từng từ khi đã biết các từ trước nó, đúng quy tắc nhân ở [bài xác suất](/lesson/xac-suat-va-bayes):
 
 $$
 P(w_1, \dots, w_T) = \prod_{t=1}^{T} P(w_t \mid w_1, \dots, w_{t-1})
 \tag{1}
 $$
 
-Lấy âm log rồi chia trung bình, ta được loss huấn luyện, chính là cross-entropy trên $V$ lớp:
+Lấy âm log rồi chia trung bình, ta có loss. Đây chính là cross-entropy quen thuộc, chỉ là số lớp bằng số từ trong từ điển:
 
 $$
 \mathcal{L} = -\frac{1}{T} \sum_{t=1}^{T} \log P(w_t \mid w_1, \dots, w_{t-1})
 \tag{2}
 $$
 
-- $w_t$: số thứ tự của token trong từ vựng cỡ $V$. $T$: độ dài chuỗi. $\mathcal{L}$: vô hướng.
+- $w_t$: số thứ tự của từ thứ $t$ trong từ điển có $V$ từ. $T$: độ dài câu. $\mathcal{L}$: một con số.
 
-Không cần ai gán nhãn: đáp án là chính văn bản, dịch đi một vị trí.
+Điều tuyệt vời là không cần ai gán nhãn. Đáp án chính là văn bản đó, dịch đi một từ. Cả Internet trở thành bài tập có sẵn lời giải.
 
-### Positional encoding
+### Cho mỗi vị trí một dấu riêng
 
-Cách đơn giản nhất là cộng một vector riêng cho mỗi vị trí vào embedding:
+Attention không biết thứ tự, nên ta phải báo cho nó. Cách đơn giản nhất: cộng thêm vào vector của từ một vector riêng cho vị trí đó.
 
 $$
 \mathbf{x}_t = \mathbf{E}[w_t] + \mathbf{p}_t
 \tag{3}
 $$
 
-- $\mathbf{E}$: $(V \times d)$. $\mathbf{x}_t, \mathbf{p}_t$: $(d)$.
+- $\mathbf{E}$: $(V \times d)$, bảng embedding. $\mathbf{x}_t, \mathbf{p}_t$: $(d)$.
 
-Có ba cách tạo $\mathbf{p}_t$ phổ biến.
+Lấy $\mathbf{p}_t$ ở đâu ra? Có ba cách phổ biến.
 
-**Học được.** Một bảng $(T_{\mathrm{max}} \times d)$ học như embedding. GPT-2 và BERT dùng cách này. Nhược điểm: không có hàng nào cho vị trí vượt quá $T_{\mathrm{max}}$.
+**Cách 1: học luôn.** Làm một bảng, mỗi vị trí một hàng, để mô hình tự học. GPT-2 và BERT dùng cách này. Nhược điểm: học tới vị trí 1.024 thì vị trí 1.025 không có hàng nào.
 
-**Sin và cos.** Transformer gốc dùng công thức cố định, mỗi cặp chiều dao động ở một tần số:
+**Cách 2: sin và cos.** Bài báo gốc năm 2017 dùng công thức có sẵn, không cần học:
 
 $$
 p_{t, 2m} = \sin(t\,\omega_m),
@@ -63,11 +75,11 @@ p_{t, 2m+1} = \cos(t\,\omega_m),
 \tag{4}
 $$
 
-- $m = 0, \dots, d/2 - 1$ là số thứ tự của cặp chiều.
+- $m = 0, \dots, d/2 - 1$: số thứ tự của cặp chiều. $\omega_m$ (đọc "ô-mê-ga"): tốc độ quay của cặp đó.
 
-Nó giống đồng hồ nhiều kim: kim nhanh phân biệt hai vị trí sát nhau, kim chậm phân biệt đầu và cuối văn bản.
+Trông lạ, nhưng nó chỉ là một chiếc **đồng hồ nhiều kim**. Kim giây quay nhanh, phân biệt hai vị trí sát nhau. Kim giờ quay chậm, phân biệt đầu và cuối văn bản. Nhìn tất cả các kim là biết đang ở vị trí nào.
 
-**RoPE** (rotary position embedding). Phần lớn LLM mã nguồn mở hiện nay dùng cách này. Thay vì cộng vào embedding, RoPE **xoay** query và key một góc tỉ lệ với vị trí. Với cặp chiều thứ $m$:
+**Cách 3: RoPE** (rotary position embedding), cách mà phần lớn LLM mã nguồn mở hiện nay dùng. Thay vì cộng thêm, ta **xoay** query và key một góc tỉ lệ với vị trí. Mỗi cặp chiều xoay như một kim đồng hồ:
 
 $$
 \mathbf{R}(t\,\omega_m) =
@@ -82,9 +94,10 @@ $$
 \tag{5}
 $$
 
-- $\mathbf{R}_t$: $(d_k \times d_k)$, ghép từ $d_k/2$ khối xoay $(2 \times 2)$ trên đường chéo. $\mathbf{q}_t, \mathbf{k}_s$: $(d_k)$.
+- $\mathbf{R}(\cdot)$: $(2 \times 2)$, ma trận xoay ở [bài biến đổi tuyến tính](/lesson/bien-doi-tuyen-tinh-va-eigenvector). $\mathbf{R}_t$: $(d_k \times d_k)$, ghép từ $d_k/2$ khối xoay trên đường chéo.
+- $\mathbf{q}_t, \mathbf{k}_s$ và bản đã xoay $\tilde{\mathbf{q}}_t, \tilde{\mathbf{k}}_s$: $(d_k)$.
 
-Ma trận xoay thỏa $\mathbf{R}_t^\top \mathbf{R}_s = \mathbf{R}_{s-t}$, vì xoay ngược $t$ rồi xoay xuôi $s$ là xoay $s - t$. Do đó:
+Vì sao xoay lại hay? Hai kim đồng hồ cùng quay thêm 90 độ thì góc *giữa* chúng không đổi. Viết bằng ma trận, xoay ngược $t$ rồi xoay xuôi $s$ cũng là xoay $s - t$:
 
 $$
 \tilde{\mathbf{q}}_t^\top \tilde{\mathbf{k}}_s
@@ -93,21 +106,23 @@ $$
 \tag{6}
 $$
 
-Điểm attention chỉ phụ thuộc **khoảng cách** $s - t$, không phụ thuộc vị trí tuyệt đối. Cụm "hẹn gặp lại" được hiểu như nhau dù nằm ở đầu hay giữa văn bản. Phép xoay cũng không đổi độ dài vector nên không làm lệch thang điểm.
+- Cả ba vế là một con số.
 
-### Feed-forward network
+Điểm chỉ phụ thuộc **khoảng cách** giữa hai từ. "Hẹn gặp lại" được hiểu như nhau dù nằm ở đầu hay giữa văn bản.
+
+### Feed-forward: ai về bàn nấy
 
 $$
 \operatorname{FFN}(\mathbf{x}) = \mathbf{W}_2 \, \phi(\mathbf{W}_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2
 \tag{7}
 $$
 
-- $\mathbf{x}$: $(d)$. $\mathbf{W}_1$: $(d_{ff} \times d)$, $\mathbf{W}_2$: $(d \times d_{ff})$, $\mathbf{b}_1$: $(d_{ff})$, $\mathbf{b}_2$: $(d)$. Thường $d_{ff} = 4d$.
-- $\phi$ là hàm kích hoạt. GPT-2 dùng **GELU**, một bản trơn của ReLU: $\phi(z) = z\,\Phi(z)$, với $\Phi$ là hàm phân phối tích lũy của Gaussian chuẩn.
+- $\mathbf{x}$: $(d)$. $\mathbf{W}_1$: $(d_{\mathrm{ff}} \times d)$, $\mathbf{W}_2$: $(d \times d_{\mathrm{ff}})$, $\mathbf{b}_1$: $(d_{\mathrm{ff}})$, $\mathbf{b}_2$: $(d)$. Thường $d_{\mathrm{ff}} = 4d$.
+- $\phi$ (đọc "phi"): hàm kích hoạt. GPT-2 dùng **GELU**, một bản ReLU được bo tròn góc.
 
-Đây là một MLP hai lớp như ở [bài 3.1](/lesson/mang-neural-va-backpropagation), áp dụng cho **từng token riêng lẻ** với cùng trọng số. Attention trộn giữa các vị trí, FFN trộn giữa các đặc trưng. FFN chiếm khoảng hai phần ba số tham số của khối.
+Đây đúng là MLP hai lớp ở [bài mạng nơ-ron](/lesson/mang-neural-va-backpropagation), áp dụng cho **từng từ riêng lẻ** với cùng một bộ trọng số. Attention trộn thông tin *giữa các từ*. Feed-forward xử lý thông tin *trong một từ*. Phần này chiếm khoảng hai phần ba số tham số của mỗi khối.
 
-### Một khối Transformer
+### Ghép lại thành một khối
 
 $$
 \begin{aligned}
@@ -117,44 +132,46 @@ $$
 \tag{8}
 $$
 
-- $\mathbf{X}, \mathbf{H}, \mathbf{X}'$: $(T \times d)$. Đầu vào và đầu ra cùng shape nên xếp chồng bao nhiêu khối cũng được.
+- $\mathbf{X}, \mathbf{H}, \mathbf{X}'$: $(T \times d)$. $\operatorname{LN}$ là layer norm, $\operatorname{MHA}$ là multi-head attention.
 
-Đây là kiểu **pre-norm**: chuẩn hóa trước khi vào mỗi nhánh. Đường chính từ đầu tới cuối mạng chỉ gồm các phép cộng, nên gradient đi thẳng về lớp đầu. Bản gốc năm 2017 là post-norm, đặt layer norm sau phép cộng, khó huấn luyện hơn khi mạng sâu và thường cần warmup cẩn thận.
+Đọc thành lời: "chuẩn hóa, trao đổi, cộng vào ghi chú; chuẩn hóa, suy nghĩ, cộng vào ghi chú". Đầu vào và đầu ra cùng shape nên xếp chồng bao nhiêu khối cũng được. Kiểu chuẩn hóa *trước* mỗi nhánh gọi là **pre-norm**. Bài báo gốc chuẩn hóa *sau* phép cộng (post-norm), khó huấn luyện hơn khi mạng sâu.
 
-Sau $L$ khối là một layer norm cuối và một phép chiếu ra từ vựng:
+Sau $L$ khối, ta so vector của mỗi từ với toàn bộ bảng embedding để chấm điểm cho từ kế tiếp:
 
 $$
 \mathbf{Y} = \operatorname{LN}(\mathbf{X}^{(L)})\, \mathbf{E}^\top
 \tag{9}
 $$
 
-- $\mathbf{Y}$: $(T \times V)$, hàng $t$ là logit cho token ở vị trí $t + 1$.
+- $\mathbf{Y}$: $(T \times V)$. Hàng $t$ là điểm của mọi từ trong từ điển, cho vị trí $t + 1$.
 
-Dùng lại chính $\mathbf{E}$ ở đầu ra gọi là **weight tying**. Nó tiết kiệm $Vd$ tham số, với GPT-2 bản nhỏ là gần một phần ba mô hình.
+Dùng lại chính bảng $\mathbf{E}$ ở đầu ra gọi là **weight tying**. Với GPT-2 bản nhỏ, mẹo này tiết kiệm gần một phần ba số tham số.
 
-### Đếm tham số
+### Nhẩm số tham số
 
-Attention có $4d^2$ trọng số, FFN có $8d^2$. Bỏ qua bias và layer norm:
+Attention có $4d^2$, feed-forward có $8d^2$. Bỏ qua các phần lẻ:
 
 $$
 N \approx 12 L d^2 + V d
 \tag{10}
 $$
 
-Công thức này đủ để nhẩm kích thước mô hình trong một buổi họp. Phần code sẽ đếm chính xác cho GPT-2.
+- $N$: số tham số. $L$: số khối. $d$: độ dài vector mỗi từ. $V$: số từ trong từ điển.
 
-### Encoder, decoder và encoder-decoder
+GPT-2 bản nhỏ: $12 \times 12 \times 768^2 + 50257 \times 768 \approx 124$ triệu. Đúng con số người ta công bố.
 
-| | Encoder | Decoder | Encoder-decoder |
+### Ba họ Transformer
+
+| | Chỉ đọc (encoder) | Chỉ viết (decoder) | Đọc rồi viết (encoder-decoder) |
 |---|---|---|---|
-| Ví dụ | BERT | GPT, Llama | Transformer gốc, T5 |
-| Mask | Không, nhìn hai chiều | Causal | Encoder nhìn hai chiều, decoder causal và có cross-attention |
-| Học bằng cách | Đoán token bị che giữa câu | Đoán token kế tiếp | Sinh chuỗi đích từ chuỗi nguồn |
-| Hợp với | Phân loại, trích thực thể, embedding | Sinh văn bản, hội thoại | Dịch, tóm tắt |
+| Ví dụ | BERT | GPT, Llama | T5, Transformer gốc |
+| Được nhìn | Cả hai phía | Chỉ phía trước | Phần đọc nhìn hai phía, phần viết chỉ nhìn phía trước |
+| Học bằng cách | Điền từ bị che | Đoán từ kế tiếp | Viết câu đích từ câu nguồn |
+| Hợp với | Phân loại, tìm tên riêng, tạo embedding | Viết, trò chuyện | Dịch, tóm tắt |
 
-Nếu chỉ cần phân loại email hay tạo embedding, một encoder vài trăm triệu tham số thường rẻ và nhanh hơn nhiều so với gọi một LLM.
+Nếu chỉ cần phân loại email, một encoder vài trăm triệu tham số thường rẻ và nhanh hơn nhiều so với gọi một LLM.
 
-Các LLM hiện nay giữ nguyên khung (8) và thay vài chi tiết: RoPE thay vị trí học được, **RMSNorm** (layer norm bỏ bước trừ trung bình), **SwiGLU** (FFN có thêm cổng nhân), và **grouped-query attention** (nhiều head dùng chung key và value để tiết kiệm bộ nhớ khi sinh văn bản).
+Các LLM hiện nay vẫn giữ nguyên khung (8), chỉ thay vài linh kiện: RoPE thay bảng vị trí, **RMSNorm** (layer norm bỏ bước trừ trung bình), **SwiGLU** (feed-forward có thêm một cổng nhân), và **grouped-query attention** (nhiều đầu dùng chung key và value để đỡ tốn bộ nhớ lúc viết).
 
 ## Trực quan hóa và video
 
@@ -162,18 +179,31 @@ Các LLM hiện nay giữ nguyên khung (8) và thay vài chi tiết: RoPE thay 
 
 **Tự thử:**
 
-1. Ở hình trái, đi từ đầu vào lên đầu ra mà không vào nhánh nào. Bạn đi qua những phép toán gì? Đó là lý do gradient tới được lớp đầu.
-2. Ở hình phải, so hai hàng sát nhau rồi hai hàng cách xa nhau. Những cột nào giúp phân biệt mỗi trường hợp?
-3. Mở lại [Self-attention lab](/playground?id=self-attention) và bật causal mask. Hình dung mô phỏng đó là một head trong một lớp. GPT-2 bản nhỏ có 12 lớp, mỗi lớp 12 head, tức 144 bản đồ như vậy cho mỗi câu.
-
-### Video tham khảo
+1. Ở hình trái, đi từ đầu vào lên đầu ra mà không vào nhánh nào. Bạn chỉ gặp phép toán gì? Đó là lý do gradient tới được lớp đầu.
+2. Ở hình phải, so hai hàng sát nhau rồi hai hàng cách xa nhau. Những cột nào ("kim" nào) giúp phân biệt mỗi trường hợp?
+3. Mở lại [Self-attention lab](/playground?id=self-attention) và bật causal mask. Đó là *một* đầu trong *một* lớp. GPT-2 bản nhỏ có 12 lớp, mỗi lớp 12 đầu, tức 144 bảng như vậy cho mỗi câu.
 
 ```video
 {
-  "title": "Let's build GPT: from scratch, in code, spelled out.",
-  "source": "Andrej Karpathy",
-  "searchQuery": "Andrej Karpathy Let's build GPT from scratch in code spelled out",
-  "youtubeId": "kCc8FmEb1nY"
+  "title": "Tất cả những gì bạn cần biết về Transformer trong 35 phút",
+  "source": "Việt Nguyễn AI",
+  "youtubeId": "Gc0HXCWT0IA",
+  "searchQuery": "Việt Nguyễn AI Tất cả những gì bạn cần biết về Transformer trong 35 phút",
+  "length": "38:34",
+  "lang": "vi",
+  "note": "Trọn vẹn kiến trúc Transformer bằng tiếng Việt."
+}
+```
+
+```video
+{
+  "title": "Mì Transformer - tìm hiểu transformer theo cách dễ hiểu, dễ nhớ - Mì AI",
+  "source": "Mì AI",
+  "youtubeId": "DVouDUMNFDY",
+  "searchQuery": "Mì AI Mì Transformer - tìm hiểu transformer theo cách dễ hiểu, dễ nhớ - Mì AI",
+  "length": "1:12:09",
+  "lang": "vi",
+  "note": "Đi chậm hơn, từng khối một, hợp để xem lần hai."
 }
 ```
 
@@ -181,17 +211,23 @@ Các LLM hiện nay giữ nguyên khung (8) và thay vài chi tiết: RoPE thay 
 {
   "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
   "source": "3Blue1Brown",
-  "searchQuery": "3Blue1Brown Transformers the tech behind LLMs Deep Learning Chapter 5",
-  "youtubeId": "wjZofJX0v4M"
+  "youtubeId": "wjZofJX0v4M",
+  "searchQuery": "3Blue1Brown Transformers, the tech behind LLMs Deep Learning Chapter 5",
+  "length": "27:14",
+  "lang": "en",
+  "note": "Nhìn toàn cảnh một GPT bằng hình động."
 }
 ```
 
 ```video
 {
-  "title": "Transformer Neural Networks, ChatGPT's foundation, Clearly Explained!!!",
-  "source": "StatQuest with Josh Starmer",
-  "searchQuery": "StatQuest Transformer Neural Networks ChatGPT's foundation clearly explained",
-  "youtubeId": "zxQyTK8quyY"
+  "title": "Let's build GPT: from scratch, in code, spelled out.",
+  "source": "Andrej Karpathy",
+  "youtubeId": "kCc8FmEb1nY",
+  "searchQuery": "Andrej Karpathy Let's build GPT: from scratch, in code, spelled out.",
+  "length": "1:56:20",
+  "lang": "en",
+  "note": "Viết GPT từ dòng code đầu tiên. Dài, nhưng xem xong là hiểu tới tận gốc."
 }
 ```
 
@@ -242,11 +278,11 @@ t=  5, s=  4, cách 1:  -1.6954
 độ dài không đổi: True
 ```
 
-Ba cặp cách nhau 3 vị trí có cùng điểm, dù nằm ở đầu hay cuối văn bản.
+Ba cặp từ cùng cách nhau 3 vị trí có điểm y hệt, dù nằm ở đầu hay ở cuối văn bản.
 
 ### Một GPT bằng NumPy thuần
 
-Toàn bộ lượt xuôi, từ số thứ tự token tới logit. Trọng số còn ngẫu nhiên, vì ta đang kiểm tra cấu trúc chứ chưa huấn luyện.
+Toàn bộ đường đi từ số thứ tự của từ tới điểm số. Trọng số còn ngẫu nhiên, vì ta đang kiểm tra *cấu trúc*, chưa huấn luyện gì:
 
 ```python title="Lượt xuôi của GPT và đếm tham số GPT-2"
 import numpy as np
@@ -312,7 +348,7 @@ logits = gpt(ids, E, P, blocks, h)
 prob = softmax(logits)
 loss = -np.log(prob[np.arange(T - 1), ids[1:]]).mean()  # dịch 1 vị trí
 print("logit:", logits.shape)
-print(f"loss ban đầu {loss:.2f}, đoán đều ln(50) = {np.log(V):.2f}")
+print(f"loss ban đầu {loss:.2f}, đoán đều log(50) = {np.log(V):.2f}")
 
 other = ids.copy()
 other[6] = (other[6] + 1) % V  # sửa token 6
@@ -332,12 +368,15 @@ print(f"GPT-2 nhỏ: {exact:,} tham số, nhẩm theo (10): {rough:,}")
 
 ```output
 logit: (10, 50)
-loss ban đầu 3.87, đoán đều ln(50) = 3.91
+loss ban đầu 3.87, đoán đều log(50) = 3.91
 vị trí bị đổi: [6 7 8 9]
 GPT-2 nhỏ: 124,439,808 tham số, nhẩm theo (10): 123,532,032
 ```
 
-Hai phép thử này đáng làm với mọi mô hình mới. Loss ban đầu phải gần $\ln V$: cao hơn nhiều là khởi tạo quá lớn, thấp hơn là rò rỉ đáp án. Và sửa token 6 chỉ được phép đổi đầu ra từ vị trí 6 trở đi.
+Hai phép thử này nên làm với mọi mô hình mới:
+
+- Loss ban đầu phải gần $\log V$, vì chưa học thì chỉ biết đoán đều. Cao hơn nhiều là khởi tạo quá lớn. Thấp hơn hẳn là đáp án bị rò rỉ.
+- Sửa từ số 6 thì chỉ được đổi đầu ra từ vị trí 6 trở đi.
 
 ### Đối chiếu một khối với PyTorch
 
@@ -396,13 +435,13 @@ print("khớp:", np.allclose(block(x[0].numpy(), params, h), expected))
 khớp: True
 ```
 
-Tên lớp là "encoder", nhưng thêm causal mask thì nó chính là khối của GPT. Khác biệt giữa BERT và GPT ở mức kiến trúc chỉ là cái mask.
+Tên lớp là "encoder", nhưng thêm causal mask vào thì nó chính là khối của GPT. Về kiến trúc, BERT và GPT chỉ khác nhau cái mask.
 
-### Huấn luyện một GPT nhỏ biết cộng
+### Huấn luyện một GPT tí hon biết cộng
 
-Bài toán: cho chuỗi `27+58=`, sinh ra tổng. Mỗi ký tự là một token, từ vựng có 12 token. Đáp án viết **ngược** từ hàng đơn vị (`580` nghĩa là 085), để mô hình cộng có nhớ từ phải sang trái như ta làm trên giấy. Bài toán này nhỏ nhưng chấm điểm được chính xác, khác với sinh văn xuôi.
+Bài toán: đọc `27+58=`, viết ra tổng. Mỗi ký tự là một token, từ điển có đúng 12 token. Đáp án viết **ngược** từ hàng đơn vị (`580` nghĩa là 085), để mô hình cộng có nhớ từ phải sang trái như bạn làm trên giấy.
 
-Có 10.000 cặp số. Mô hình học 8.000 cặp và bị kiểm tra trên 2.000 cặp chưa từng thấy. Ta cũng thử bỏ từng thành phần để xem nó đóng góp gì.
+Có 10.000 cặp số. Mô hình học 8.000 cặp, rồi thi trên 2.000 cặp chưa từng thấy. Ta cũng thử tháo bớt từng linh kiện xem nó quan trọng tới đâu:
 
 ```python no-run title="Mini GPT: huấn luyện, sinh chuỗi và bỏ bớt thành phần"
 import torch
@@ -504,27 +543,31 @@ bỏ vị trí    loss 0.322, đúng cả tổng 82.9%
 bỏ residual  loss 2.110, đúng cả tổng 0.9%
 ```
 
-Bản đầy đủ cộng đúng mọi cặp số chưa từng thấy, tức nó học được quy tắc chứ không học thuộc. Dòng cuối dùng 4 lớp, vì residual chỉ thật sự cần khi mạng sâu. Thử 5 seed, mô hình 4 lớp không có residual lần nào cũng chỉ đúng dưới 1%, còn khi có residual thì 4 trong 5 lần đúng từ 99,9% trở lên. Với 2 lớp, bỏ residual vẫn thường học được: 4 trong 5 lần đúng trên 98%.
+Bản đầy đủ cộng đúng mọi cặp số chưa từng thấy. Nó học được **quy tắc**, chứ không học thuộc lòng.
 
-Kết quả bỏ vị trí mới đáng ngẫm: vẫn đúng 83%, và nếu huấn luyện 2.000 bước thay vì 1.000 thì nó cũng đạt 100%. Con số ở 1.000 bước đổi nhiều theo seed, từ 25% tới 83% trong 5 lần thử, vì mô hình đang học dở. Lý do nó học được là **causal mask để lộ vị trí**. Token đầu nhìn thấy 1 token, token thứ năm nhìn thấy 5, nên mô hình tự suy ra được thứ tự. Kết luận "attention không biết thứ tự" chỉ đúng hoàn toàn khi không có mask. Positional encoding ở đây giúp học nhanh hơn, còn với encoder như BERT thì nó là bắt buộc.
+**Bỏ residual** thì hỏng hẳn. Dòng cuối dùng 4 lớp, vì residual chỉ thật sự cần khi mạng sâu. Mình thử 5 lần khởi tạo khác nhau: không có residual thì lần nào cũng đúng dưới 1%, có residual thì 4 trong 5 lần đúng từ 99,9% trở lên. Với mạng 2 lớp, bỏ residual vẫn thường học được.
+
+**Bỏ vị trí** mới bất ngờ: vẫn đúng 83%. Con số này rất dao động, 5 lần khởi tạo cho từ 25% tới 83%, và phiên bản PyTorch khác lại ra số khác, vì ở 1.000 bước mô hình đang học dở. Cho học 2.000 bước thì cả 5 lần đều đạt 100%.
+
+Không có vị trí mà sao vẫn học được? Vì **causal mask để lộ vị trí**. Từ đầu tiên chỉ nhìn thấy 1 từ, từ thứ năm nhìn thấy 5 từ, nên mô hình tự suy ra thứ tự. Câu "attention không biết thứ tự" chỉ đúng hẳn khi không có mask, như ở BERT.
 
 ## Bẫy thường gặp trong production
 
 ### Dịch nhãn hai lần, hoặc quên dịch
 
-Logit ở vị trí $t$ dự đoán token $t + 1$, nên nhãn phải dịch một vị trí. Một số thư viện, như lớp mô hình ngôn ngữ của Hugging Face Transformers, **tự dịch** khi bạn truyền `labels`. Nếu dataset của bạn cũng đã dịch, mô hình học cách đoán token cách hai vị trí: loss vẫn giảm, chỉ là chất lượng kém khó hiểu. Còn nếu không ai dịch, mô hình chỉ việc chép đầu vào và loss rơi nhanh về 0. Hãy in ra một mẫu cặp đầu vào và nhãn dưới dạng chữ trước khi huấn luyện.
+Điểm ở vị trí $t$ là để đoán từ $t + 1$, nên nhãn phải dịch đi một từ. Một số thư viện, như Hugging Face Transformers, **tự dịch** khi bạn truyền `labels`. Nếu dữ liệu của bạn cũng đã dịch sẵn, mô hình sẽ học đoán từ cách *hai* vị trí: loss vẫn giảm, chỉ là viết dở một cách khó hiểu. Còn nếu không ai dịch, mô hình chỉ việc chép lại đầu vào và loss rơi nhanh về 0. Trước khi huấn luyện, hãy in một cặp đầu vào và nhãn ra dưới dạng chữ rồi đọc bằng mắt.
 
-### Sai vị trí khi dùng KV-cache
+### Sai vị trí khi dùng KV cache
 
-Lúc sinh văn bản, ta lưu key và value của các token cũ (**KV-cache**) để không tính lại. Mỗi bước chỉ đưa vào **một** token mới, và rất dễ gán cho nó vị trí 0 thay vì vị trí thật. Khi đó văn bản vài từ đầu có vẻ ổn rồi rối dần. Đệm bên trái trong batch cũng gây lỗi tương tự nếu vị trí đếm cả token đệm. Phép thử: logit khi dùng cache phải trùng với logit khi chạy lại cả chuỗi. Bài tập cuối bài làm đúng phép thử này.
+Khi viết từng từ, ta lưu lại key và value của các từ cũ để khỏi tính lại, gọi là **KV cache**. Mỗi bước chỉ đưa vào *một* từ mới, và rất dễ gán nhầm cho nó vị trí 0. Kết quả: vài từ đầu đọc còn ổn, sau đó rối dần. Phép thử: kết quả có cache phải trùng với kết quả chạy lại cả câu. Bài tập cuối bài làm đúng việc này.
 
-### Vượt quá độ dài đã huấn luyện
+### Vượt quá độ dài đã học
 
-Bảng vị trí học được báo lỗi ngay khi vượt $T_{\mathrm{max}}$. RoPE thì không: nó tính được góc cho mọi vị trí, nên mô hình vẫn chạy nhưng chất lượng giảm mạnh ở vùng chưa từng gặp. Lỗi im lặng này hay xuất hiện khi người dùng dán tài liệu dài hơn dữ liệu thử nghiệm của bạn. Hãy chặn độ dài ở tầng API, và đo chất lượng theo từng khoảng độ dài.
+Bảng vị trí học được sẽ báo lỗi ngay khi vượt quá. RoPE thì không: vị trí nào nó cũng xoay được, nên mô hình vẫn chạy, chỉ là chất lượng tụt mạnh ở vùng chưa từng gặp. Lỗi này hay xuất hiện khi khách dán một tài liệu dài hơn mọi thứ bạn từng thử. Hãy chặn độ dài ở API, và đo chất lượng theo từng khoảng độ dài.
 
-### Quên `eval()` khi sinh văn bản
+### Quên `eval()` khi viết
 
-Dropout còn bật làm mỗi token được sinh từ một mạng con ngẫu nhiên. Hệ quả là kết quả khác nhau giữa các lần chạy ngay cả khi luôn chọn token có logit lớn nhất, và một token lệch kéo cả đoạn sau lệch theo. Gọi `model.eval()` và `torch.inference_mode()` trước khi sinh.
+Dropout còn bật thì mỗi từ được viết bởi một mạng khác nhau. Cùng một câu hỏi cho kết quả khác nhau, kể cả khi luôn chọn từ có điểm cao nhất. Gọi `model.eval()` và bọc trong `torch.inference_mode()` trước khi viết.
 
 ## Kiểm tra hiểu bài
 
@@ -532,40 +575,40 @@ Dropout còn bật làm mỗi token được sinh từ một mạng con ngẫu n
 [
   {
     "id": "loss-ban-dau",
-    "prompt": "GPT mới khởi tạo có từ vựng 32.000 token. Trước khi cập nhật bước nào, loss là 0,9. Kết luận nào hợp lý nhất?",
+    "prompt": "Một GPT mới khởi tạo có từ điển 32.000 token. Chưa cập nhật bước nào mà loss đã là 0,9. Kết luận nào hợp lý nhất?",
     "options": [
-      { "text": "Khởi tạo rất tốt, tiếp tục huấn luyện", "explanation": "Mô hình chưa học gì thì không thể tốt hơn đoán đều. Khởi tạo tốt cho loss gần $\\ln 32000$." },
-      { "text": "Có rò rỉ, vì đoán đều phải cho loss khoảng 10,4", "explanation": "Đúng. $\\ln 32000 \\approx 10.4$. Loss 0,9 mà chưa học thường do nhãn chưa được dịch: weight tying cùng residual khiến mô hình thiên về lặp lại token đầu vào, và nhãn lại chính là token đó.", "correct": true },
-      { "text": "Learning rate quá lớn", "explanation": "Chưa có bước cập nhật nào nên learning rate chưa có tác dụng." },
-      { "text": "Từ vựng quá lớn so với mô hình", "explanation": "Từ vựng lớn làm loss ban đầu cao hơn, không thấp đi." }
+      { "text": "Khởi tạo rất tốt, cứ huấn luyện tiếp", "explanation": "Chưa học gì thì không thể giỏi hơn đoán đều. Khởi tạo tốt cho loss gần $\\log 32000 \\approx 10{,}4$." },
+      { "text": "Đáp án bị rò rỉ, vì đoán đều phải cho loss khoảng 10,4", "explanation": "Đúng. Thường là do nhãn chưa được dịch: mô hình mới khởi tạo có xu hướng lặp lại từ đầu vào, và nhãn lại chính là từ đó.", "correct": true },
+      { "text": "Learning rate quá lớn", "explanation": "Chưa có bước cập nhật nào nên learning rate chưa có tác dụng gì." },
+      { "text": "Từ điển quá lớn so với mô hình", "explanation": "Từ điển lớn làm loss ban đầu cao hơn, không thấp đi." }
     ]
   },
   {
     "id": "gap-doi-d",
-    "prompt": "Bạn có ngân sách tăng số tham số của các khối lên khoảng 4 lần. Phương án nào đúng?",
+    "prompt": "Bạn được phép tăng số tham số của các khối lên khoảng 4 lần. Phương án nào đúng?",
     "options": [
-      { "text": "Tăng $d$ lên 4 lần, giữ $L$", "explanation": "Số tham số tỉ lệ với $d^2$, nên $d$ gấp 4 làm tham số gấp 16." },
-      { "text": "Tăng số head lên 4 lần, giữ $d$ và $L$", "explanation": "Head chia nhỏ $d$ chứ không thêm tham số." },
-      { "text": "Tăng $d$ lên 2 lần, giữ $L$", "explanation": "Đúng. Theo (10), phần khối là $12Ld^2$, nên $d$ gấp 2 thì tham số gấp 4. Tăng $L$ lên 4 lần cũng đạt con số đó nhưng độ trễ tăng, vì các lớp phải chạy nối tiếp.", "correct": true }
+      { "text": "Tăng $d$ lên 4 lần, giữ $L$", "explanation": "Số tham số tỉ lệ với $d^2$, nên $d$ gấp 4 thì tham số gấp 16." },
+      { "text": "Tăng số đầu lên 4 lần, giữ $d$ và $L$", "explanation": "Các đầu chia nhau $d$ chứ không thêm tham số." },
+      { "text": "Tăng $d$ lên 2 lần, giữ $L$", "explanation": "Đúng. Theo (10), phần khối là $12Ld^2$. Tăng $L$ lên 4 lần cũng đạt con số đó, nhưng các lớp phải chạy nối tiếp nên chậm hơn.", "correct": true }
     ]
   },
   {
     "id": "bert-hay-gpt",
-    "prompt": "Cần gán một trong 12 nhãn cho 5 triệu tin nhắn mỗi ngày, có 20.000 mẫu đã gán nhãn. Lựa chọn khởi đầu hợp lý?",
+    "prompt": "Cần gán một trong 12 nhãn cho 5 triệu tin nhắn mỗi ngày, có 20.000 mẫu đã gán nhãn. Bắt đầu với gì?",
     "options": [
-      { "text": "Fine-tune một encoder nhỏ kiểu BERT", "explanation": "Đúng. Phân loại cần đọc cả câu theo hai chiều và chỉ cần một lượt xuôi. Encoder nhỏ chạy rẻ ở khối lượng lớn, và 20.000 mẫu là đủ để fine-tune.", "correct": true },
-      { "text": "Huấn luyện một GPT từ đầu trên 20.000 mẫu", "explanation": "20.000 mẫu quá ít để học ngôn ngữ từ đầu. Causal mask cũng là một ràng buộc không cần thiết cho phân loại." },
-      { "text": "Dùng mô hình encoder-decoder vì có nhiều thành phần nhất", "explanation": "Decoder dùng để sinh chuỗi. Đầu ra ở đây chỉ là một nhãn, nên phần đó gây tốn thêm mà không giúp gì." }
+      { "text": "Tinh chỉnh (fine-tune) một encoder nhỏ kiểu BERT", "explanation": "Đúng. Phân loại cần đọc cả câu theo hai phía và chỉ cần một lượt tính. Encoder nhỏ chạy rẻ ở khối lượng lớn, và 20.000 mẫu là đủ để tinh chỉnh.", "correct": true },
+      { "text": "Huấn luyện một GPT từ đầu trên 20.000 mẫu", "explanation": "20.000 mẫu quá ít để học ngôn ngữ từ con số 0. Việc chỉ được nhìn phía trước cũng là ràng buộc không cần thiết khi phân loại." },
+      { "text": "Dùng encoder-decoder vì có nhiều thành phần nhất", "explanation": "Phần viết dùng để sinh ra cả câu. Ở đây đầu ra chỉ là một nhãn, nên phần đó tốn thêm mà không giúp gì." }
     ]
   },
   {
     "id": "cache-sai",
-    "prompt": "Dịch vụ sinh văn bản cho kết quả tốt khi tắt KV-cache. Khi bật cache, token đầu tiên vẫn đúng nhưng các token sau kém dần. Kiểm tra gì trước?",
+    "prompt": "Dịch vụ viết văn bản cho kết quả tốt khi tắt KV cache. Bật lên thì từ đầu tiên vẫn đúng, các từ sau dở dần. Kiểm tra gì trước?",
     "options": [
-      { "text": "Vị trí của token mới: có thể mỗi bước đều bị gán vị trí 0", "explanation": "Đúng. Token đầu tiên được sinh từ lượt xử lý cả prompt nên vị trí đúng. Từ bước thứ hai, đầu vào chỉ có một token, và chỉ số vị trí phải bằng độ dài cache.", "correct": true },
+      { "text": "Vị trí của từ mới: có thể bước nào cũng bị gán vị trí 0", "explanation": "Đúng. Từ đầu tiên được viết sau lượt đọc cả câu hỏi nên vị trí đúng. Từ bước thứ hai, đầu vào chỉ có một từ, và vị trí của nó phải bằng độ dài cache.", "correct": true },
       { "text": "Temperature quá cao", "explanation": "Temperature ảnh hưởng như nhau dù bật hay tắt cache." },
-      { "text": "GPU thiếu bộ nhớ cho cache", "explanation": "Thiếu bộ nhớ gây lỗi dừng chương trình, không làm chất lượng giảm từ từ." },
-      { "text": "Cache làm mất độ chính xác vì lưu số đã tính", "explanation": "Key và value của token cũ không đổi nhờ causal mask, nên cache về mặt toán học cho đúng kết quả cũ. Sai khác làm tròn rất nhỏ." }
+      { "text": "GPU thiếu bộ nhớ cho cache", "explanation": "Thiếu bộ nhớ thì chương trình báo lỗi và dừng, không phải dở đi từ từ." },
+      { "text": "Cache làm mất độ chính xác vì lưu số đã tính", "explanation": "Nhờ causal mask, key và value của từ cũ không bao giờ đổi, nên về mặt toán học cache cho đúng kết quả cũ. Sai số làm tròn rất nhỏ." }
     ]
   }
 ]
@@ -573,7 +616,7 @@ Dropout còn bật làm mỗi token được sinh từ một mạng con ngẫu n
 
 ### Bài tập
 
-Nhờ causal mask, key và value của token cũ không bao giờ đổi khi có token mới. Viết `step(x, cache)` cho một lớp attention một head có RoPE: nhận **một** token, trả về đầu ra của token đó và cache mới.
+Nhờ causal mask, key và value của các từ cũ không đổi khi có từ mới. Viết `step(x, cache)` cho một lớp attention một đầu có RoPE: nhận **một** từ, trả về đầu ra của từ đó và cache mới.
 
 $$
 \mathbf{z}_t = \operatorname{softmax}\left(\frac{\tilde{\mathbf{q}}_t^\top \tilde{\mathbf{K}}_{\le t}^\top}{\sqrt{d_k}}\right) \mathbf{V}_{\le t}
@@ -581,7 +624,7 @@ $$
 
 - $\tilde{\mathbf{q}}_t$: $(d_k)$. $\tilde{\mathbf{K}}_{\le t}, \mathbf{V}_{\le t}$: $((t + 1) \times d_k)$, gồm key đã xoay và value của các vị trí từ 0 tới $t$. $\mathbf{z}_t$: $(d_k)$.
 
-Kiểm tra rằng kết quả trùng với lượt xuôi trên cả chuỗi. Rồi cố ý gán vị trí 0 cho mọi token mới và xem sai từ đâu.
+Kiểm tra rằng kết quả trùng với lượt chạy trên cả câu. Rồi cố ý gán vị trí 0 cho mọi từ mới và xem nó sai từ đâu.
 
 ````solution title="Lời giải"
 Độ dài của cache chính là vị trí của token mới. Không cần mask, vì cache chỉ chứa quá khứ.
@@ -656,10 +699,9 @@ số hàng K phải tính cho 1000 token: không cache 500,500, có cache 1,000
 Token đầu tiên luôn đúng vì vị trí của nó đúng là 0, nên một phép thử chỉ sinh một token sẽ bỏ sót lỗi này. Cache đổi tính toán lấy bộ nhớ: mỗi lớp giữ $2Td$ số cho mỗi chuỗi. Bài [Serving](/lesson/serving-va-toi-uu-inference) tính con số đó cho các mô hình thật.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm:
 
-- Một khối gồm attention trộn giữa các vị trí và FFN xử lý từng vị trí, mỗi nhánh có layer norm và residual.
-- RoPE xoay query và key để điểm chỉ phụ thuộc khoảng cách.
-- Tham số của các khối xấp xỉ $12Ld^2$. Loss ban đầu phải gần $\ln V$.
+- Viết code có máy chấm: [mã hóa vị trí](/practice/ma-hoa-vi-tri), [RoPE](/practice/rope), [layer norm](/practice/layernorm), [KV cache](/practice/kv-cache).
+- [Bộ đề attention và Transformer](/problems/attention-transformer): đếm tham số một khối, tính bộ nhớ KV cache.
 
-Mini GPT ở trên có cùng kiến trúc với các mô hình hàng tỉ tham số. Khác biệt nằm ở dữ liệu, quy mô và cách huấn luyện tiếp theo. Bài [LLM và fine-tuning](/lesson/llm-va-fine-tuning) đi vào ba điều đó.
+GPT tí hon của bạn có cùng kiến trúc với những mô hình hàng tỉ tham số. Khác nhau ở dữ liệu, quy mô và cách dạy tiếp theo. Bài [LLM và fine-tuning](/lesson/llm-va-fine-tuning) nói về ba điều đó.

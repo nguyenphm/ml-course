@@ -123,11 +123,11 @@ Ví dụ $(1, 2)$ và $(2, 4)$ thì phụ thuộc, vì cái sau gấp đôi cái
 **Hạng** của $\mathbf{A}$, viết $\operatorname{rank}(\mathbf{A})$, là số cột độc lập tuyến tính nhiều nhất chọn ra được. Nó cũng đúng bằng số hàng độc lập, và bằng số phần tử trụ sau khi khử Gauss. Vài tính chất hay dùng:
 
 $$
-\operatorname{rank}(\mathbf{A}) \le \min(m, d)
-\qquad
-\operatorname{rank}(\mathbf{A}\mathbf{B}) \le \min(\operatorname{rank}\mathbf{A}, \operatorname{rank}\mathbf{B})
-\qquad
-\operatorname{rank}(\mathbf{A}^\top \mathbf{A}) = \operatorname{rank}(\mathbf{A})
+\begin{aligned}
+\operatorname{rank}(\mathbf{A}) &\le \min(m, d) \\
+\operatorname{rank}(\mathbf{A}\mathbf{B}) &\le \min(\operatorname{rank}\mathbf{A}, \operatorname{rank}\mathbf{B}) \\
+\operatorname{rank}(\mathbf{A}^\top \mathbf{A}) &= \operatorname{rank}(\mathbf{A})
+\end{aligned}
 $$
 
 Bất đẳng thức ở giữa đáng nhớ: nhân thêm ma trận không tạo ra thông tin mới. Nếu ép dữ liệu 1000 chiều qua một lớp chỉ có 10 nơ-ron rồi phóng lại lên 1000 chiều, kết quả vẫn chỉ có hạng tối đa 10.

@@ -50,10 +50,13 @@ $$
 ### Bảng đạo hàm cơ bản
 
 $$
-(x^n)' = nx^{n-1}, \quad (e^x)' = e^x, \quad (a^x)' = a^x\log a, \quad (\log x)' = \frac{1}{x}, \quad (\sin x)' = \cos x, \quad (\cos x)' = -\sin x
+\begin{aligned}
+(x^n)' &= nx^{n-1} & (e^x)' &= e^x & (a^x)' &= a^x\log a \\
+(\log x)' &= \frac{1}{x} & (\sin x)' &= \cos x & (\cos x)' &= -\sin x
+\end{aligned}
 $$
 
-Sáu dòng này cộng với quy tắc tích và quy tắc chuỗi đủ để tính hầu hết đạo hàm trong ML.
+Sáu đạo hàm này cộng với quy tắc tích và quy tắc chuỗi đủ để tính hầu hết đạo hàm trong ML.
 
 ### Đạo hàm các hàm kích hoạt
 

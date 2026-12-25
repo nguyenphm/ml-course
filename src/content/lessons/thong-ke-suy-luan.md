@@ -66,9 +66,10 @@ Con số ở bước 2 là **p-value**: xác suất thấy kết quả **ít nh�
 So hai tỉ lệ thì tính như sau. Nếu $H_0$ đúng, gộp cả hai nhóm lại để ước lượng tỉ lệ chung $\hat{p} = \frac{100 + 118}{4000} = 0{,}0545$:
 
 $$
-\text{SE} = \sqrt{\hat{p}(1 - \hat{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)} \approx 0{,}00718
-\qquad
-z = \frac{\hat{p}_2 - \hat{p}_1}{\text{SE}} = \frac{0{,}009}{0{,}00718} \approx 1{,}25
+\begin{aligned}
+\text{SE} &= \sqrt{\hat{p}(1 - \hat{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)} \approx 0{,}00718 \\
+z &= \frac{\hat{p}_2 - \hat{p}_1}{\text{SE}} = \frac{0{,}009}{0{,}00718} \approx 1{,}25
+\end{aligned}
 $$
 
 Chênh lệch chỉ cách 0 có 1,25 lần sai số chuẩn. Tra phân phối chuẩn, p-value hai phía khoảng 0,21: hai nút giống hệt nhau cũng tạo ra chênh lệch cỡ này trong một phần năm số lần. **Chưa đủ bằng chứng.**

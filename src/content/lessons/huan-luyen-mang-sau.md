@@ -617,11 +617,12 @@ Lịch có 10.000 bước nhưng `scheduler.step()` lại được gọi mỗi e
 Transformer ở Module 4 đặt layer norm ở mọi khối. Hãy viết lượt xuôi và lượt ngược cho nó:
 
 $$
-\mathbf{Y} = \boldsymbol{\gamma}^\top \odot \hat{\mathbf{Z}} + \boldsymbol{\beta}^\top,
-\qquad
+\begin{gathered}
 \hat{Z}_{ij} = \frac{Z_{ij} - \mu_i}{s_i},
 \qquad
-s_i = \sqrt{\tfrac{1}{m}\textstyle\sum_{j}(Z_{ij} - \mu_i)^2 + \epsilon}
+s_i = \sqrt{\tfrac{1}{m}\textstyle\sum_{j}(Z_{ij} - \mu_i)^2 + \epsilon} \\
+\mathbf{Y} = \boldsymbol{\gamma}^\top \odot \hat{\mathbf{Z}} + \boldsymbol{\beta}^\top
+\end{gathered}
 $$
 
 - $\mathbf{Z}, \hat{\mathbf{Z}}, \mathbf{Y}$: $(B \times m)$. $\boldsymbol{\gamma}, \boldsymbol{\beta}$: $(m)$. $\mu_i, s_i$: mỗi hàng một con số.

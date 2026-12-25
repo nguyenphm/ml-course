@@ -144,9 +144,10 @@ Hội chợ có vòng quay may mắn, 20 nghìn một lượt. Xác suất 10% t
 Chơi 100 lượt thì khoảng 10 lượt được 100 nghìn và 30 lượt được 20 nghìn, tổng 1.600 nghìn, trung bình 16 nghìn mỗi lượt. Bỏ ra 20 để nhận về trung bình 16 thì lỗ. Con số 16 đó gọi là **kỳ vọng** (expectation). Còn **phương sai** (variance) đo kết quả dao động quanh kỳ vọng mạnh hay nhẹ:
 
 $$
-\mathbb{E}[X] = \sum_x x\, P(X = x),
-\qquad
-\operatorname{Var}(X) = \mathbb{E}\bigl[(X - \mathbb{E}[X])^2\bigr] = \mathbb{E}[X^2] - \mathbb{E}[X]^2
+\begin{aligned}
+\mathbb{E}[X] &= \sum_x x\, P(X = x) \\
+\operatorname{Var}(X) &= \mathbb{E}\bigl[(X - \mathbb{E}[X])^2\bigr] = \mathbb{E}[X^2] - \mathbb{E}[X]^2
+\end{aligned}
 \tag{6}
 $$
 

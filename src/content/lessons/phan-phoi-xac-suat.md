@@ -46,15 +46,19 @@ Kỳ vọng $\mu$ là trung bình về lâu dài. Phương sai $\sigma^2$ đo đ
 **Bernoulli** $(p)$: một lần thử có hoặc không. Khách có gọi bánh không, thư này có phải rác không.
 
 $$
-P(X = 1) = p, \quad P(X = 0) = 1 - p
-\qquad \mathbb{E}[X] = p \qquad \operatorname{Var}(X) = p(1-p)
+\begin{gathered}
+P(X = 1) = p, \qquad P(X = 0) = 1 - p \\
+\mathbb{E}[X] = p, \qquad \operatorname{Var}(X) = p(1-p)
+\end{gathered}
 $$
 
 **Nhị thức** (binomial) $(n, p)$: số lần "có" trong $n$ lần thử độc lập. Trong 100 khách, bao nhiêu người gọi bánh.
 
 $$
-P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}
-\qquad \mathbb{E}[X] = np \qquad \operatorname{Var}(X) = np(1-p)
+\begin{gathered}
+P(X = k) = \binom{n}{k} p^k (1-p)^{n-k} \\
+\mathbb{E}[X] = np, \qquad \operatorname{Var}(X) = np(1-p)
+\end{gathered}
 $$
 
 Đọc công thức: chọn xem $k$ lần "có" nằm ở đâu, nhân với xác suất của một dãy cụ thể như vậy.

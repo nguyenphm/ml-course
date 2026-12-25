@@ -479,9 +479,10 @@ $$
 Lấy log, đặt $k = \sum_i x_i$ và bỏ các phần không chứa $r$:
 
 $$
-\ell(r) = k \log r - n r,
-\qquad
-\ell(r) + \log p(r) = (k + a - 1)\log r - (n + b)\,r
+\begin{aligned}
+\ell(r) &= k \log r - n r \\
+\ell(r) + \log p(r) &= (k + a - 1)\log r - (n + b)\,r
+\end{aligned}
 $$
 
 Cho đạo hàm theo $r$ của từng biểu thức bằng 0:

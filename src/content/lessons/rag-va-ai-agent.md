@@ -96,9 +96,10 @@ $$
 Chuẩn bị một bộ câu hỏi $\mathcal{Q}$ mà ta biết trước đoạn nào chứa đáp án, rồi đo:
 
 $$
-\operatorname{Recall@}k = \frac{1}{\lvert \mathcal{Q} \rvert} \sum_{q \in \mathcal{Q}} \mathbb{1}\left[\operatorname{rank}(q) \le k\right],
-\qquad
-\operatorname{MRR} = \frac{1}{\lvert \mathcal{Q} \rvert} \sum_{q \in \mathcal{Q}} \frac{1}{\operatorname{rank}(q)}
+\begin{aligned}
+\operatorname{Recall@}k &= \frac{1}{\lvert \mathcal{Q} \rvert} \sum_{q \in \mathcal{Q}} \mathbb{1}\left[\operatorname{rank}(q) \le k\right] \\
+\operatorname{MRR} &= \frac{1}{\lvert \mathcal{Q} \rvert} \sum_{q \in \mathcal{Q}} \frac{1}{\operatorname{rank}(q)}
+\end{aligned}
 \tag{6}
 $$
 

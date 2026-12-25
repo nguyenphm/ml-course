@@ -227,7 +227,10 @@ AUC = 0.76
 Mỗi hình thang: chiều rộng nhân trung bình hai cạnh đứng.
 
 $$
-0{,}2 \cdot \frac{0 + 0{,}6}{2} + 0{,}3 \cdot \frac{0{,}6 + 0{,}9}{2} + 0{,}5 \cdot \frac{0{,}9 + 1}{2} = 0{,}06 + 0{,}225 + 0{,}475 = 0{,}76
+\begin{aligned}
+&0{,}2 \cdot \frac{0 + 0{,}6}{2} + 0{,}3 \cdot \frac{0{,}6 + 0{,}9}{2} + 0{,}5 \cdot \frac{0{,}9 + 1}{2} \\
+&= 0{,}06 + 0{,}225 + 0{,}475 = 0{,}76
+\end{aligned}
 $$
 
 Đây đúng là cách `sklearn.metrics.roc_auc_score` tính.

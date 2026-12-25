@@ -698,8 +698,10 @@ Hai hàm NumPy giúp viết gọn:
 Viết cả hai bước thành một công thức:
 
 $$
-Y_{c,i,j} = \sum_{c'} Q_{c,c'} \sum_{u,v} D_{c',u,v}\, X_{c',\,i+u,\,j+v}
-= \sum_{c'}\sum_{u,v} \underbrace{Q_{c,c'}\, D_{c',u,v}}_{W_{c,c',u,v}}\, X_{c',\,i+u,\,j+v}
+\begin{aligned}
+Y_{c,i,j} &= \sum_{c'} Q_{c,c'} \sum_{u,v} D_{c',u,v}\, X_{c',\,i+u,\,j+v} \\
+&= \sum_{c'}\sum_{u,v} \underbrace{Q_{c,c'}\, D_{c',u,v}}_{W_{c,c',u,v}}\, X_{c',\,i+u,\,j+v}
+\end{aligned}
 $$
 
 - $\mathbf{Y}$: $(C_{\text{out}} \times H \times W)$. $\mathbf{W}$: $(C_{\text{out}} \times C_{\text{in}} \times k \times k)$.

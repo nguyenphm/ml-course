@@ -200,7 +200,11 @@ Trừ số lớn nhất trước khi lấy mũ để không bị tràn số. M�
 ### Lượng giác cần nhớ
 
 $$
-\sin^2 x + \cos^2 x = 1, \qquad \sin(a + b) = \sin a \cos b + \cos a \sin b, \qquad \cos(a + b) = \cos a \cos b - \sin a \sin b
+\begin{aligned}
+\sin^2 x + \cos^2 x &= 1 \\
+\sin(a + b) &= \sin a \cos b + \cos a \sin b \\
+\cos(a + b) &= \cos a \cos b - \sin a \sin b
+\end{aligned}
 $$
 
 Hai công thức cộng giải thích vì sao mã hóa vị trí sin–cos cho phép dịch vị trí bằng một phép quay.

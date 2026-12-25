@@ -88,7 +88,10 @@ $f(g(x))$ nghĩa là đưa $x$ qua $g$ trước, lấy kết quả đưa tiếp 
 ### Quy tắc lũy thừa
 
 $$
-a^m \cdot a^n = a^{m+n} \qquad \frac{a^m}{a^n} = a^{m-n} \qquad (a^m)^n = a^{mn} \qquad a^0 = 1 \qquad a^{-n} = \frac{1}{a^n} \qquad a^{1/2} = \sqrt{a}
+\begin{gathered}
+a^m \cdot a^n = a^{m+n} \qquad \frac{a^m}{a^n} = a^{m-n} \qquad (a^m)^n = a^{mn} \\[6pt]
+a^0 = 1 \qquad a^{-n} = \frac{1}{a^n} \qquad a^{1/2} = \sqrt{a}
+\end{gathered}
 $$
 
 Đừng học thuộc, hãy viết ra: $2^3 \cdot 2^2$ là $(2\cdot 2\cdot 2)(2 \cdot 2)$, đếm được 5 số 2, nên là $2^5$. Muốn quy tắc chia cho kết quả $a^{3-3} = a^0$ khớp với $\frac{a^3}{a^3} = 1$ thì $a^0$ buộc phải bằng 1.

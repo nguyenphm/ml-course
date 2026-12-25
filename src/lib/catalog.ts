@@ -1,4 +1,5 @@
 import index from 'virtual:content-index'
+import rawPlaylists from '../data/playlists.json'
 import rawPractice from '../data/practice.json'
 import type { ExerciseMeta } from './content/exercise'
 import type { ProblemSetMeta } from './content/problemSet'
@@ -46,3 +47,18 @@ export const lessonVideos: LessonVideos[] = lessonEntries.flatMap((entry) => {
 })
 export const videoCount = lessonVideos.reduce((sum, { videos }) => sum + videos.length, 0)
 
+/** Khóa học trọn bộ trên YouTube. Chỉ thêm ID đã được oEmbed của YouTube xác nhận, như với video lẻ. */
+export interface Playlist {
+  id: string
+  topic: string
+  title: string
+  source: string
+  lang: 'vi' | 'en'
+  videos: number
+  /** Tổng số giờ, làm tròn. Bỏ trống khi không đếm được hết. */
+  hours?: number
+  /** ID của video dùng làm ảnh bìa. */
+  cover: string
+  description: string
+}
+export const playlists = rawPlaylists as Playlist[]

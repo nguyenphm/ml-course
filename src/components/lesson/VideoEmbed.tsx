@@ -18,9 +18,11 @@ export const youtubeUrl = ({ youtubeId, searchQuery }: Pick<VideoData, 'youtubeI
     ? `https://www.youtube.com/watch?v=${youtubeId}`
     : `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery)}`
 
+const LANGUAGES = { vi: 'tiếng Việt', en: 'tiếng Anh' }
+
 /** "3Blue1Brown, 9:52, tiếng Anh" */
-export const videoFacts = ({ source, length, lang }: VideoData): string =>
-  [source, length, lang === 'vi' ? 'tiếng Việt' : lang === 'en' ? 'tiếng Anh' : undefined].filter(Boolean).join(', ')
+export const videoFacts = ({ source, length, lang }: Pick<VideoData, 'source' | 'length' | 'lang'>): string =>
+  [source, length, lang && LANGUAGES[lang]].filter(Boolean).join(', ')
 
 /** Ảnh bìa của video. Ảnh không tải được thì để trống, nút phát vẫn nằm đúng chỗ. */
 export function VideoThumbnail({ youtubeId, className = '' }: { youtubeId: string; className?: string }) {
@@ -39,11 +41,14 @@ export function VideoThumbnail({ youtubeId, className = '' }: { youtubeId: strin
   )
 }
 
-export function VideoPlayer({ youtubeId, title }: { youtubeId: string; title: string }) {
+type PlayerProps = { title: string } & ({ youtubeId: string } | { playlistId: string })
+
+export function VideoPlayer({ title, ...target }: PlayerProps) {
+  const path = 'playlistId' in target ? `videoseries?list=${target.playlistId}&` : `${target.youtubeId}?`
   return (
     <iframe
       className="size-full"
-      src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&hl=vi&cc_load_policy=1&cc_lang_pref=vi`}
+      src={`https://www.youtube-nocookie.com/embed/${path}autoplay=1&hl=vi&cc_load_policy=1&cc_lang_pref=vi`}
       title={title}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen

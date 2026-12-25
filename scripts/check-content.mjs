@@ -59,6 +59,8 @@ const json = (path) => JSON.parse(readFileSync(join(ROOT, 'src/data', path), 'ut
 const curriculum = json('curriculum.json')
 const lessons = new Map(curriculum.modules.flatMap((module) => module.lessons.map((lesson) => [lesson.slug, lesson])))
 const practice = json('practice.json')
+const glossary = json('glossary.json')
+const termAnchors = glossary.map(({ term }) => slugify(term))
 const files = Object.fromEntries(['lessons', 'exercises', 'problem-sets', 'formulas'].map((folder) => [folder, readContent(folder)]))
 const visualizers = [...readFileSync(join(ROOT, 'src/components/visualizers/registry.ts'), 'utf8').matchAll(/^ {4}id: '([\w-]+)'/gm)].map((match) => match[1])
 
@@ -127,9 +129,11 @@ function linkWorks(url) {
     }
     case 'notebook':
       return id === undefined && allowed(['bai']) && (!params.has('bai') || lessons.has(params.get('bai')))
-    case '':
     case 'videos':
+      return id === undefined && ['', 'loai=khoa-hoc'].includes(query)
     case 'glossary':
+      return id === undefined && allowed(['muc']) && (query === '' || termAnchors.includes(params.get('muc')))
+    case '':
     case 'resources':
       return id === undefined && query === ''
     default:
@@ -416,14 +420,19 @@ function checkData() {
   for (const { id, exercises } of practice.tracks) for (const name of exercises) if (!has('exercises', name)) fail(`chủ đề ${id}: không có bài tập "${name}"`)
   for (const id of practice.formulas) if (!has('formulas', id)) fail(`không có chương công thức "${id}"`)
 
-  const terms = json('glossary.json')
-  const anchors = terms.map(({ term }) => slugify(term))
-  terms.forEach(({ term, meaning, lesson }, index) => {
-    if (anchors.indexOf(anchors[index]) !== index) fail(`thuật ngữ trùng: ${term}`)
+  glossary.forEach(({ term, meaning, lesson }, index) => {
+    if (termAnchors.indexOf(termAnchors[index]) !== index) fail(`thuật ngữ trùng: ${term}`)
     if (lesson && !lessons.has(lesson)) fail(`thuật ngữ "${term}": không có bài "${lesson}"`)
     if (countWords(meaning) < 6) fail(`thuật ngữ "${term}" thiếu lời giải thích`)
   })
-  for (const { url } of [...json('playlists.json'), ...json('resources.json').flatMap(({ items }) => items)]) if (!url.startsWith('https://')) fail(`link phải là https: ${url}`)
+  const playlists = json('playlists.json')
+  if (new Set(playlists.map(({ id }) => id)).size !== playlists.length) fail('playlists.json: có khóa học bị trùng')
+  for (const { id, title, lang, videos, cover } of playlists) {
+    if (!/^PL[\w-]+$/.test(id) || !/^[\w-]{11}$/.test(cover) || !['vi', 'en'].includes(lang) || !(videos > 0)) fail(`playlists.json: khóa "${title}" thiếu hoặc sai trường`)
+  }
+  const links = json('resources.json').flatMap(({ items }) => items)
+  if (new Set(links.map(({ url }) => url)).size !== links.length) fail('resources.json: có link bị trùng')
+  for (const { url } of links) if (!url.startsWith('https://')) fail(`link phải là https: ${url}`)
 }
 
 const known = Object.values(files).flat()

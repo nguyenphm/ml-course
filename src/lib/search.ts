@@ -1,6 +1,6 @@
 import { visualizers } from '../components/visualizers/registry'
 import glossary from '../data/glossary.json'
-import { exercises, formulaTopics, lessonVideos, problemSets } from './catalog'
+import { exercises, formulaTopics, lessonVideos, playlists, problemSets } from './catalog'
 import { lessonEntries, moduleColor, splitTitle } from './curriculum'
 import { fold, slugify } from './text'
 
@@ -135,6 +135,17 @@ const items: Item[] = [
       ],
     })),
   ),
+  ...playlists.map(({ id, title, source, videos, description }): Item => ({
+    key: `playlist/${id}`,
+    kind: 'Video',
+    title,
+    detail: `Khóa trọn bộ của ${source}, ${videos} video`,
+    to: '/videos?loai=khoa-hoc',
+    fields: [
+      { text: fold(`${title} khóa học`), weight: 5 },
+      { text: fold(`${source} ${description}`), weight: 2 },
+    ],
+  })),
 ]
 
 const LIMIT = 40

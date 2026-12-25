@@ -1,1 +1,415 @@
-[]
+[
+  {
+    "id": "luyen-code",
+    "title": "Luyện thuật toán",
+    "description": "Làm xong nhóm Thuật toán ở trang Luyện tập rồi sang đây. Mỗi ngày một, hai bài đều đặn hơn hẳn mười bài vào cuối tuần.",
+    "items": [
+      {
+        "title": "LeetCode 75",
+        "url": "https://leetcode.com/studyplan/leetcode-75/",
+        "by": "LeetCode",
+        "lang": "en",
+        "use": "75 bài dễ và vừa, chia theo kỹ thuật: hai con trỏ, cửa sổ trượt, cây, đồ thị, quy hoạch động. Nên bắt đầu từ đây."
+      },
+      {
+        "title": "Top Interview 150",
+        "url": "https://leetcode.com/studyplan/top-interview-150/",
+        "by": "LeetCode",
+        "lang": "en",
+        "use": "150 bài hay gặp khi phỏng vấn. Làm sau khi xong LeetCode 75."
+      },
+      {
+        "title": "NeetCode 150",
+        "url": "https://neetcode.io/practice",
+        "by": "NeetCode",
+        "lang": "en",
+        "use": "Danh sách 150 bài xếp theo lộ trình, mỗi bài có video chữa. Hợp khi bí mà không muốn chỉ đọc lời giải."
+      },
+      {
+        "title": "VNOI Online Judge",
+        "url": "https://oj.vnoi.info",
+        "by": "Cộng đồng VNOI",
+        "lang": "vi",
+        "use": "Đề bài tiếng Việt, chấm tự động, có đề thi học sinh giỏi và các kỳ thi lập trình trong nước."
+      },
+      {
+        "title": "VNOI Wiki",
+        "url": "https://wiki.vnoi.info",
+        "by": "Cộng đồng VNOI",
+        "lang": "vi",
+        "use": "Bài viết giải thích từng thuật toán bằng tiếng Việt. Mở khi gặp một thuật toán lạ."
+      },
+      {
+        "title": "HackerRank Python",
+        "url": "https://www.hackerrank.com/domains/python",
+        "by": "HackerRank",
+        "lang": "en",
+        "use": "Bài rất ngắn về cú pháp Python. Hợp khi vừa học xong bốn bài Python của Module 0."
+      },
+      {
+        "title": "Exercism Python",
+        "url": "https://exercism.org/tracks/python/exercises",
+        "by": "Exercism",
+        "lang": "en",
+        "use": "Bài tập nhỏ có test sẵn, làm trên web hoặc trên máy. Có người thật góp ý code miễn phí."
+      }
+    ]
+  },
+  {
+    "id": "luyen-du-lieu",
+    "title": "Luyện NumPy, pandas và code ML",
+    "description": "Đây là phần phỏng vấn ML hay hỏi mà LeetCode không có.",
+    "items": [
+      {
+        "title": "Deep-ML",
+        "url": "https://www.deep-ml.com/problems",
+        "by": "Deep-ML",
+        "lang": "en",
+        "use": "Giống LeetCode nhưng cho ML: tự viết softmax, backprop, attention rồi máy chấm. Làm song song với Module 2 tới Module 4."
+      },
+      {
+        "title": "100 NumPy exercises",
+        "url": "https://github.com/rougier/numpy-100",
+        "by": "Nicolas Rougier",
+        "lang": "en",
+        "use": "Một trăm câu ngắn từ dễ tới khó, có gợi ý và lời giải. Làm sau bài NumPy."
+      },
+      {
+        "title": "30 Days of Pandas",
+        "url": "https://leetcode.com/studyplan/30-days-of-pandas/",
+        "by": "LeetCode",
+        "lang": "en",
+        "use": "Bài tập pandas chấm tự động: lọc, gom nhóm, ghép bảng."
+      },
+      {
+        "title": "Tensor Puzzles",
+        "url": "https://github.com/srush/Tensor-Puzzles",
+        "by": "Sasha Rush",
+        "lang": "en",
+        "use": "Viết lại các hàm quen thuộc chỉ bằng broadcasting. Khó, nhưng làm xong thì hết sợ shape."
+      },
+      {
+        "title": "Bài tập CS231n",
+        "url": "https://cs231n.github.io/",
+        "by": "Đại học Stanford",
+        "lang": "en",
+        "use": "Bộ bài tập lớn: tự viết KNN, softmax, mạng nhiều lớp, batch norm, CNN bằng NumPy. Rất đáng làm sau Module 3."
+      },
+      {
+        "title": "Kaggle Learn",
+        "url": "https://www.kaggle.com/learn",
+        "by": "Kaggle",
+        "lang": "en",
+        "use": "Các khóa mini có notebook chạy ngay trên web: Python, pandas, ML nhập môn, feature engineering."
+      }
+    ]
+  },
+  {
+    "id": "bai-tap-toan",
+    "title": "Đề bài tập toán của các trường",
+    "description": "Khi 231 bài trong trang Luyện tập chưa đủ. Cứ chọn đúng chương đang học, không cần làm hết.",
+    "items": [
+      {
+        "title": "Giải tích 1, Bách khoa Hà Nội",
+        "url": "https://fami.hust.edu.vn/wp-content/uploads/DHCQ-MI1111-De-cuong-Bai-tap-GT1-2017.pdf",
+        "by": "Đại học Bách khoa Hà Nội",
+        "lang": "vi",
+        "use": "Khoảng 70 bài: đạo hàm, tích phân, hàm nhiều biến. Không kèm đáp số, hãy tự kiểm tra bằng code."
+      },
+      {
+        "title": "Xác suất thống kê, Bách khoa Hà Nội",
+        "url": "https://fami.hust.edu.vn/wp-content/uploads/2023_MI2020_Baitap_Xacsuatthongke_DHCQ.pdf",
+        "by": "Đại học Bách khoa Hà Nội",
+        "lang": "vi",
+        "use": "Khoảng 200 bài: xác suất, biến ngẫu nhiên, ước lượng, kiểm định. Đề tiếng Việt, nhiều bài gần với đời thường."
+      },
+      {
+        "title": "Kho tài liệu Khoa Toán - Tin, Bách khoa Hà Nội",
+        "url": "https://fami.hust.edu.vn/de-cuong-mon-hoc/",
+        "by": "Đại học Bách khoa Hà Nội",
+        "lang": "vi",
+        "use": "Trang tổng hợp tài liệu của các môn Đại số, Giải tích 1, 2, 3, Xác suất thống kê, Phương pháp tính. Tìm bài tập đại số tuyến tính ở đây."
+      },
+      {
+        "title": "Đại số tuyến tính, PiMA",
+        "url": "https://pimavn.github.io/pdf/2018/lectures-and-projects/linearalgebra.pdf",
+        "by": "Trại hè PiMA",
+        "lang": "vi",
+        "use": "Giáo trình tiếng Việt viết cho người sắp học ML, có bài tập cuối mỗi mục."
+      },
+      {
+        "title": "Xác suất và phân phối, PiMA",
+        "url": "https://pimavn.github.io/pdf/2018/lectures-and-projects/probability_distribution.pdf",
+        "by": "Trại hè PiMA",
+        "lang": "vi",
+        "use": "Từ xác suất cơ bản tới MLE, MAP và naive Bayes, mỗi chương có bài tập. Trùng gần khớp với phần xác suất của Module 1."
+      },
+      {
+        "title": "MIT 18.01SC, giải tích một biến",
+        "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+        "by": "MIT OpenCourseWare",
+        "lang": "en",
+        "use": "Đề bài tập và đề thi có lời giải từng bước. Hợp với bài giới hạn, đạo hàm, tích phân."
+      },
+      {
+        "title": "MIT 18.02SC, giải tích nhiều biến",
+        "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/resources/problem-sets/",
+        "by": "MIT OpenCourseWare",
+        "lang": "en",
+        "use": "Đạo hàm riêng, gradient, nhân tử Lagrange. Có lời giải."
+      },
+      {
+        "title": "MIT 18.06SC, đại số tuyến tính",
+        "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/resources/problem-sets/",
+        "by": "MIT OpenCourseWare",
+        "lang": "en",
+        "use": "Bài tập đi kèm khóa của Gilbert Strang, có lời giải. Hợp với năm bài đại số tuyến tính của Module 1."
+      },
+      {
+        "title": "MIT 18.05, xác suất và thống kê",
+        "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/problem-sets/",
+        "by": "MIT OpenCourseWare",
+        "lang": "en",
+        "use": "Đề có lời giải, nhiều bài mô phỏng bằng máy tính, có cả Bayes và bootstrap."
+      },
+      {
+        "title": "Harvard Stat 110, luyện tập theo chủ đề",
+        "url": "https://stat110.hsites.harvard.edu/strategic-practice-problems",
+        "by": "Đại học Harvard",
+        "lang": "en",
+        "use": "Mười một bộ đề xác suất có lời giải đầy đủ. Khó hơn bài trong khóa này một bậc."
+      },
+      {
+        "title": "Paul's Online Math Notes",
+        "url": "https://tutorial.math.lamar.edu/",
+        "by": "Đại học Lamar",
+        "lang": "en",
+        "use": "Rất nhiều ví dụ giải từng bước cho đại số và giải tích. Mở khi cần thêm ví dụ của đúng một dạng bài."
+      },
+      {
+        "title": "Khan Academy tiếng Việt",
+        "url": "https://vi.khanacademy.org/",
+        "by": "Khan Academy",
+        "lang": "vi",
+        "use": "Ôn toán phổ thông từ đầu, có bài tập chấm ngay. Dùng khi bài ôn toán vẫn thấy nhanh."
+      }
+    ]
+  },
+  {
+    "id": "sach",
+    "title": "Sách đọc miễn phí",
+    "description": "Đọc theo chương khi cần đào sâu, không cần đọc từ đầu tới cuối.",
+    "items": [
+      {
+        "title": "Machine Learning cơ bản",
+        "url": "https://machinelearningcoban.com/",
+        "by": "Vũ Hữu Tiệp",
+        "lang": "vi",
+        "use": "Blog tiếng Việt nổi tiếng nhất về ML, suy ra công thức từng bước và có code. Ebook tải miễn phí ở trang Ebook của blog."
+      },
+      {
+        "title": "Machine Learning cho dữ liệu dạng bảng",
+        "url": "https://machinelearningcoban.com/tabml_book/index.html",
+        "by": "Vũ Hữu Tiệp",
+        "lang": "vi",
+        "use": "Xử lý dữ liệu, mã hóa đặc trưng, hệ gợi ý. Hợp với Module 2."
+      },
+      {
+        "title": "Đắm mình vào học sâu",
+        "url": "https://vi.d2l.ai/",
+        "by": "Nhóm tác giả D2L",
+        "lang": "vi",
+        "use": "Bản tiếng Việt của Dive into Deep Learning, có code chạy được và bài tập. Hợp với Module 3 và Module 4."
+      },
+      {
+        "title": "Mathematics for Machine Learning",
+        "url": "https://mml-book.github.io/",
+        "by": "Deisenroth, Faisal, Ong",
+        "lang": "en",
+        "use": "Đúng phần toán mà ML cần, có bài tập cuối chương. Cuốn nên mở đầu tiên khi muốn học kỹ Module 1."
+      },
+      {
+        "title": "Introduction to Applied Linear Algebra",
+        "url": "https://web.stanford.edu/~boyd/vmls/",
+        "by": "Boyd, Vandenberghe",
+        "lang": "en",
+        "use": "Đại số tuyến tính qua ứng dụng: phân cụm, bình phương tối thiểu, dự báo. Có thêm một tập bài tập riêng."
+      },
+      {
+        "title": "An Introduction to Statistical Learning",
+        "url": "https://www.statlearning.com",
+        "by": "James, Witten, Hastie, Tibshirani, Taylor",
+        "lang": "en",
+        "use": "ML cổ điển giải thích bằng ít toán, bản Python. Đi cùng Module 2 rất khớp."
+      },
+      {
+        "title": "Understanding Deep Learning",
+        "url": "https://udlbook.github.io/udlbook/",
+        "by": "Simon Prince",
+        "lang": "en",
+        "use": "Sách deep learning mới, hình vẽ rất rõ, kèm notebook thực hành."
+      },
+      {
+        "title": "Interpretable Machine Learning",
+        "url": "https://christophm.github.io/interpretable-ml-book/",
+        "by": "Christoph Molnar",
+        "lang": "en",
+        "use": "Cách giải thích vì sao mô hình đoán như vậy: SHAP, permutation importance, phản chứng."
+      },
+      {
+        "title": "Think Python",
+        "url": "https://allendowney.github.io/ThinkPython",
+        "by": "Allen Downey",
+        "lang": "en",
+        "use": "Sách Python cho người chưa từng lập trình, chạy được từng ô code ngay trên web."
+      }
+    ]
+  },
+  {
+    "id": "khoa-hoc",
+    "title": "Khóa học có bài tập chấm điểm",
+    "description": "Trang Thư viện video có 41 khóa để xem. Những khóa dưới đây thì phải làm bài.",
+    "items": [
+      {
+        "title": "Machine Learning Crash Course",
+        "url": "https://developers.google.com/machine-learning/crash-course/?hl=vi",
+        "by": "Google",
+        "lang": "vi",
+        "use": "Mười hai phần ngắn có hình động và bài tập tương tác. Bản tiếng Việt do máy dịch nên đôi chỗ hơi lạ."
+      },
+      {
+        "title": "Khóa học LLM của Hugging Face",
+        "url": "https://huggingface.co/learn/nlp-course/vi/chapter1/1",
+        "by": "Hugging Face",
+        "lang": "vi",
+        "use": "Dùng và tinh chỉnh Transformer có sẵn, có notebook. Phần đầu đã dịch sang tiếng Việt."
+      },
+      {
+        "title": "Practical Deep Learning for Coders",
+        "url": "https://course.fast.ai/",
+        "by": "fast.ai",
+        "lang": "en",
+        "use": "Làm ra sản phẩm trước, học lý thuyết sau. Hợp nếu bạn thấy học lý thuyết trước dễ nản."
+      },
+      {
+        "title": "MLOps Zoomcamp",
+        "url": "https://datatalks.club/courses/mlops-zoomcamp",
+        "by": "DataTalks.Club",
+        "lang": "en",
+        "use": "Khóa MLOps miễn phí có bài tập về nhà và dự án cuối khóa. Đi cùng Module 5."
+      },
+      {
+        "title": "Made With ML",
+        "url": "https://madewithml.com/courses/mlops/",
+        "by": "Goku Mohandas",
+        "lang": "en",
+        "use": "Đi trọn một dự án từ thiết kế tới triển khai, code gọn và có test."
+      }
+    ]
+  },
+  {
+    "id": "du-lieu",
+    "title": "Dữ liệu và cuộc thi để làm dự án",
+    "description": "Dữ liệu thật luôn bẩn hơn dữ liệu trong bài học. Đó là lý do nên tập với chúng.",
+    "items": [
+      {
+        "title": "Titanic",
+        "url": "https://www.kaggle.com/competitions/titanic",
+        "by": "Kaggle",
+        "lang": "en",
+        "use": "Cuộc thi nhập môn, dữ liệu nhỏ, hàng nghìn notebook để học theo. Làm sau Module 2."
+      },
+      {
+        "title": "House Prices",
+        "url": "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques",
+        "by": "Kaggle",
+        "lang": "en",
+        "use": "Dự đoán giá nhà với 79 đặc trưng. Bước tiếp theo tự nhiên của dự án giá thuê nhà."
+      },
+      {
+        "title": "UCI Machine Learning Repository",
+        "url": "https://archive.ics.uci.edu/datasets",
+        "by": "Đại học California, Irvine",
+        "lang": "en",
+        "use": "Hàng trăm bộ dữ liệu nhỏ, có mô tả từng cột. Tốt để tập từ đầu tới cuối trong một buổi."
+      },
+      {
+        "title": "Hugging Face Datasets",
+        "url": "https://huggingface.co/datasets",
+        "by": "Hugging Face",
+        "lang": "en",
+        "use": "Kho dữ liệu văn bản, ảnh, âm thanh, có cả tiếng Việt. Nhớ đọc giấy phép trước khi dùng."
+      },
+      {
+        "title": "Phản hồi của sinh viên Việt Nam",
+        "url": "https://huggingface.co/datasets/uitnlp/vietnamese_students_feedback",
+        "by": "Đại học Công nghệ Thông tin, ĐHQG-HCM",
+        "lang": "vi",
+        "use": "Khoảng 16.000 câu góp ý có nhãn cảm xúc và chủ đề. Một đề tài tiếng Việt vừa sức cho dự án tổng kết."
+      }
+    ]
+  },
+  {
+    "id": "tra-cuu",
+    "title": "Tra cứu và bài viết hay",
+    "description": "Để sẵn trong thanh dấu trang.",
+    "items": [
+      {
+        "title": "NumPy cho người mới",
+        "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+        "by": "NumPy",
+        "lang": "en",
+        "use": "Hướng dẫn chính thức, có hình vẽ cho từng thao tác."
+      },
+      {
+        "title": "10 minutes to pandas",
+        "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+        "by": "pandas",
+        "lang": "en",
+        "use": "Mọi thao tác hay dùng trong một trang."
+      },
+      {
+        "title": "Hướng dẫn sử dụng scikit-learn",
+        "url": "https://scikit-learn.org/stable/user_guide.html",
+        "by": "scikit-learn",
+        "lang": "en",
+        "use": "Không chỉ là tài liệu hàm: mỗi mô hình có phần giải thích và lời khuyên khi dùng."
+      },
+      {
+        "title": "PyTorch, Learn the Basics",
+        "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+        "by": "PyTorch",
+        "lang": "en",
+        "use": "Tám bài ngắn chính thức. Xem kèm bài PyTorch và training loop."
+      },
+      {
+        "title": "The Illustrated Transformer",
+        "url": "https://jalammar.github.io/illustrated-transformer/",
+        "by": "Jay Alammar",
+        "lang": "en",
+        "use": "Transformer bằng hình vẽ, từng bước một. Đọc trước khi vào Module 4."
+      },
+      {
+        "title": "The Annotated Transformer",
+        "url": "https://nlp.seas.harvard.edu/annotated-transformer/",
+        "by": "Harvard NLP",
+        "lang": "en",
+        "use": "Bài báo gốc về Transformer kèm code PyTorch từng dòng. Đọc sau khi xong Module 4."
+      },
+      {
+        "title": "Rules of Machine Learning",
+        "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+        "by": "Martin Zinkevich, Google",
+        "lang": "en",
+        "use": "43 lời khuyên từ người đã làm hệ thống ML thật. Đọc trước dự án tổng kết."
+      },
+      {
+        "title": "Introduction to Machine Learning Interviews",
+        "url": "https://huyenchip.com/ml-interviews-book/",
+        "by": "Chip Huyen",
+        "lang": "en",
+        "use": "Quy trình phỏng vấn và ngân hàng câu hỏi ML. Mở khi bắt đầu nộp hồ sơ."
+      }
+    ]
+  }
+]

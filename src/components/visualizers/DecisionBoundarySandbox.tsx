@@ -1,10 +1,10 @@
 import { Eraser, Shuffle } from 'lucide-react'
 import { useCallback, useDeferredValue, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { compact, fixed } from '../../lib/number'
 import { contourSegments } from '../../lib/viz/contour'
 import { conflicting, fit, logit, makeDataset, meanLoss, polynomialFeatures, featureCount, sigmoid, type DatasetId, type Label, type Sample } from '../../lib/viz/polyLogistic'
 import { Canvas, type Frame } from './kit/Canvas'
 import { Choices, Insight, LegendItem, Slider, Stats, Toggle } from './kit/controls'
-import { compact } from './kit/format'
 import { hexToRgb } from './kit/hooks'
 import { LineChart } from './kit/LineChart'
 
@@ -179,7 +179,7 @@ export default function DecisionBoundarySandbox() {
             min={0}
             max={0.3}
             step={0.01}
-            display={data.dataset ? data.noise.toFixed(2) : 'chưa chọn bộ dữ liệu'}
+            display={data.dataset ? fixed(data.noise) : 'chưa chọn bộ dữ liệu'}
             disabled={!data.dataset}
             onChange={(noise) => regenerate({ noise })}
           />

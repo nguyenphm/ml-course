@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import { fixed } from '../../lib/number'
 import { attend, attentionScores, D_K, entropy, softmax } from '../../lib/viz/attention'
 import { sentences } from '../../lib/viz/sentences'
 import { ScrollArea } from '../ScrollArea'
 import { Choices, Insight, Slider, Stats, Toggle } from './kit/controls'
-import { fixed } from './kit/format'
 import { useWidth } from './kit/hooks'
 
 const ROW = 38
@@ -110,7 +110,7 @@ export default function SelfAttentionLab() {
         </div>
 
         <div className="space-y-4">
-          <Slider label="Temperature τ" value={temperature} min={0.1} max={5} step={0.1} display={temperature.toFixed(1)} onChange={setTemperature} />
+          <Slider label="Temperature τ" value={temperature} min={0.1} max={5} step={0.1} display={fixed(temperature, 1)} onChange={setTemperature} />
           <p className="text-sm text-muted">
             {temperature < 0.5
               ? 'τ nhỏ: softmax gần như chỉ chọn một token.'

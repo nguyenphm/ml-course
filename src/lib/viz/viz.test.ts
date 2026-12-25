@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { compact, exact, fine, fixed } from '../number.ts'
 import { attentionScores, softmax } from './attention.ts'
 import { backward, descend, forward, PARAM_IDS, type NetworkConfig } from './backprop.ts'
 import { density, map, mle, relativeLogLikelihood, type Family } from './bayes.ts'
 import { nearestIndex, neighbour, snap, valueAt, type ChartPoints } from './chart.ts'
 import { contourSegments } from './contour.ts'
 import { apply, determinant, eigen, interpolate, rank } from './linear.ts'
-import { advance, saddleState, startRunner, surfaces, type OptimizerId, type Point } from './optimizers.ts'
+import { advance, LAST_NOTCH, notchOf, rateAt, saddleState, startRunner, surfaces, type OptimizerId, type Point } from './optimizers.ts'
 import { conflicting, featureCount, fit, makeDataset, meanLoss, polynomialFeatures, sigmoid, logit } from './polyLogistic.ts'
 import { sentences } from './sentences.ts'
 import { GIB, decodeCeiling, gpus, kvBytesPerToken, largestBatch, memory, type ServingConfig } from './serving.ts'
@@ -123,6 +124,24 @@ test('optimizer: bước đầu đúng công thức, hội tụ và phân kỳ �
   // Độ cong lớn nhất là 10 nên SGD ổn định khi η < 2/10.
   assert.ok(Math.hypot(...run(0.19).position) < 1e-3)
   assert.ok(run(0.21).diverged)
+})
+
+test('thanh learning rate: nấc nào cũng ra số lớn hơn nấc trước, và từ số tìm lại được nấc', () => {
+  let previous = 0
+  for (let notch = 0; notch <= LAST_NOTCH; notch++) {
+    const rate = rateAt(notch)
+    assert.ok(rate > previous, `nấc ${notch}`)
+    assert.equal(notchOf(rate), notch)
+    previous = rate
+  }
+  assert.deepEqual([rateAt(0), rateAt(notchOf(0.05)), rateAt(LAST_NOTCH)], [0.001, 0.05, 1])
+})
+
+test('số kiểu Việt Nam: dấu phẩy thập phân, dấu chấm hàng nghìn, dấu trừ thật', () => {
+  assert.deepEqual([exact(8192), exact(-0.05), exact(1234567.5)], ['8.192', '−0,05', '1.234.567,5'])
+  assert.deepEqual([fixed(0.714), fixed(-0.001), fixed(1234.5, 0)], ['0,71', '0,00', '1.235'])
+  assert.deepEqual([compact(0), compact(0.0012), compact(0.00001234), compact(12345)], ['0', '0,0012', '1,2e−5', '1,2e4'])
+  assert.deepEqual([fine(0.0123), fine(0.5)], ['0,0123', '0,50'])
 })
 
 test('chỉ báo kẹt ở saddle khi thật sự đứng quanh đó', () => {

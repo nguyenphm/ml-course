@@ -127,3 +127,15 @@ export function advance(id: OptimizerId, runner: Runner, gradient: Point, learni
     diverged: !(Math.abs(x) < DIVERGED && Math.abs(y) < DIVERGED),
   }
 }
+
+/**
+ * Các nấc của thanh learning rate: mọi số có hai chữ số có nghĩa từ 0,001 tới 1, mỗi bậc mười 90 nấc. Chia đều theo log
+ * rồi làm tròn thì có nấc ra lại đúng số cũ, và phím mũi tên kẹt ở đó.
+ */
+const NOTCHES_PER_DECADE = 90
+export const LAST_NOTCH = 3 * NOTCHES_PER_DECADE
+export const rateAt = (notch: number): number => Number(`${10 + (notch % NOTCHES_PER_DECADE)}e${Math.floor(notch / NOTCHES_PER_DECADE) - 4}`)
+export function notchOf(rate: number): number {
+  const [digits, exponent] = rate.toExponential(1).split('e')
+  return (Number(exponent) + 3) * NOTCHES_PER_DECADE + Math.round(Number(digits) * 10) - 10
+}

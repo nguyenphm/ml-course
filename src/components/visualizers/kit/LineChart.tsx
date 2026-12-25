@@ -1,6 +1,6 @@
 import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { neighbour, snap, valueAt, type ChartPoints } from '../../../lib/viz/chart'
-import { compact, ticks } from './format'
+import { compact, exact } from '../../../lib/number'
+import { neighbour, snap, ticks, valueAt, type ChartPoints } from '../../../lib/viz/chart'
 import { useWidth } from './hooks'
 
 export interface Series {
@@ -106,7 +106,7 @@ export function LineChart({
           const y = valueAt(s.points, pickedX)
           return y === undefined ? [] : [{ series: s, y }]
         })
-  const reading = pickedX === undefined ? '' : `${xLabel} ${Number(pickedX.toFixed(2))}: ${picked.map(({ series: { label }, y }) => `${label} ${yFormat(y)}`).join(', ')}`
+  const reading = pickedX === undefined ? '' : `${xLabel} ${exact(Number(pickedX.toFixed(2)))}: ${picked.map(({ series: { label }, y }) => `${label} ${yFormat(y)}`).join(', ')}`
 
   return (
     <figure className="min-w-0">
@@ -152,7 +152,7 @@ export function LineChart({
           ))}
           {xTicks.map((x) => (
             <text key={x} x={toX(x)} y={height - 8} textAnchor="middle" className="fill-muted text-[0.75rem] tabular-nums">
-              {x}
+              {exact(x)}
             </text>
           ))}
           {markers.map(({ x, color = 'var(--text)', dashed = true }, index) => (
@@ -195,7 +195,7 @@ export function LineChart({
             style={toX(pickedX) < width / 2 ? { left: toX(pickedX) + 10 } : { right: width - toX(pickedX) + 10 }}
           >
             <p className="text-muted">
-              {xLabel} {Number(pickedX.toFixed(2))}
+              {xLabel} {exact(Number(pickedX.toFixed(2)))}
             </p>
             {picked.map(({ series: { id, label, color }, y }) => (
               <p key={id} className="flex items-center gap-1.5">

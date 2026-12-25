@@ -1,5 +1,6 @@
 import { ArrowDownToLine, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
+import { compact, exact, fixed } from '../../lib/number'
 import {
   activationSlope,
   backward,
@@ -15,7 +16,6 @@ import {
   type Params,
 } from '../../lib/viz/backprop'
 import { Choices, Insight, NumberField, Slider } from './kit/controls'
-import { compact, fixed } from './kit/format'
 import { useWidth } from './kit/hooks'
 import { Tex } from './kit/Tex'
 
@@ -205,7 +205,7 @@ export default function BackpropStepper() {
             setStep(FORWARD_END)
           }}
         >
-          <ArrowDownToLine size={15} aria-hidden /> Cập nhật trọng số với η = {LEARNING_RATE}
+          <ArrowDownToLine size={15} aria-hidden /> Cập nhật trọng số với η = {exact(LEARNING_RATE)}
         </button>
       )}
 
@@ -247,6 +247,15 @@ export default function BackpropStepper() {
   )
 }
 
+/** Đầu mũi tên. Mỗi màu cần một marker riêng: Safari không hiểu fill="context-stroke" và tô thành màu đen. */
+function ArrowHead({ id, color }: { id: string; color: string }) {
+  return (
+    <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill={color} />
+    </marker>
+  )
+}
+
 interface GraphProps {
   layout: Layout
   config: NetworkConfig
@@ -273,9 +282,8 @@ function Graph({ layout, config, values, gradients, step }: GraphProps) {
   return (
     <svg viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label="Đồ thị tính toán của mạng 2 đầu vào, 2 neuron ẩn, 1 đầu ra" className="block w-full">
       <defs>
-        <marker id="backprop-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M0 0L10 5L0 10Z" fill="context-stroke" />
-        </marker>
+        <ArrowHead id="backprop-head" color="var(--control)" />
+        <ArrowHead id="backprop-head-active" color={color} />
       </defs>
       {edges.map((edge) => {
         const [x1, y1] = positions[edge.from]
@@ -289,8 +297,8 @@ function Graph({ layout, config, values, gradients, step }: GraphProps) {
             d={`M${from.join(' ')}L${to.join(' ')}`}
             stroke={active ? color : 'var(--control)'}
             strokeWidth={active ? 3 : 1.5}
-            markerEnd={active && isBackward ? undefined : 'url(#backprop-head)'}
-            markerStart={active && isBackward ? 'url(#backprop-head)' : undefined}
+            markerEnd={active ? (isBackward ? undefined : 'url(#backprop-head-active)') : 'url(#backprop-head)'}
+            markerStart={active && isBackward ? 'url(#backprop-head-active)' : undefined}
           />
         )
       })}
@@ -361,14 +369,16 @@ interface StepDetailProps {
 }
 
 const partial = (of: string) => String.raw`\frac{\partial \mathcal{L}}{\partial ${of}}`
+/** Dấu phẩy thập phân nằm trong {} để KaTeX không chèn khoảng trắng sau nó. */
+const texNumber = (value: number) => exact(value).replace(',', '{,}')
 /** Kết quả đứng sau dấu bằng thì không cần ngoặc. Số quá lớn hoặc quá nhỏ viết dạng a × 10ᵇ thay vì làm tròn thành 0. */
 const plain = (value: number): string => {
   const size = Math.abs(value)
   if (size !== 0 && (size < 5e-4 || size >= 1e4)) {
     const [mantissa, exponent] = value.toExponential(1).split('e')
-    return String.raw`${mantissa} \times 10^{${Number(exponent)}}`
+    return String.raw`${texNumber(Number(mantissa))} \times 10^{${Number(exponent)}}`
   }
-  return (Number(value.toFixed(3)) + 0).toString()
+  return texNumber(Number(value.toFixed(3)) + 0)
 }
 /** Số âm đặt trong ngoặc để phép nhân dễ đọc. */
 const num = (value: number) => (value < 0 && plain(value) !== '0' ? `(${plain(value)})` : plain(value))

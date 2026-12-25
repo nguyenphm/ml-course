@@ -1,9 +1,9 @@
 import { Plus, RotateCcw } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { exact, fixed } from '../../lib/number'
 import { density, map, mle, relativeLogLikelihood, type Data, type Family } from '../../lib/viz/bayes'
 import { createRandom, normal } from '../../lib/viz/random'
 import { Choices, Insight, LegendItem, Slider, Stats } from './kit/controls'
-import { fixed } from './kit/format'
 import { useTween } from './kit/hooks'
 import { LineChart, type Series } from './kit/LineChart'
 
@@ -203,7 +203,7 @@ export default function ProbabilityMleMapLab() {
 
       <Stats
         items={[
-          { label: 'Số mẫu N', value: data.n },
+          { label: 'Số mẫu N', value: exact(data.n) },
           ...(family === 'bernoulli' ? [{ label: 'Số lần ngửa', value: data.sum }] : []),
           { label: 'MLE', value: bestMle === null ? 'chưa có' : fixed(bestMle, 3) },
           { label: 'MAP', value: bestMap === null ? 'chưa có' : fixed(bestMap, 3) },
@@ -248,9 +248,9 @@ function describe({ family, strength }: Setup, { n, sum }: Data, best: number | 
       ? 'Chưa có dữ liệu và prior phẳng, nên chưa có gì để ước lượng. Bấm +1 để lấy mẫu đầu tiên.'
       : 'Chưa có dữ liệu nên posterior trùng với prior, và MAP nằm ngay đỉnh của prior. Bấm +1 để lấy mẫu đầu tiên.'
   }
-  if (strength === 0) return `Prior phẳng không ưu tiên giá trị nào, nên MAP trùng khít với MLE dù N là ${n} hay lớn hơn.`
+  if (strength === 0) return `Prior phẳng không ưu tiên giá trị nào, nên MAP trùng khít với MLE dù N là ${exact(n)} hay lớn hơn.`
   if (family === 'bernoulli' && (sum === 0 || sum === n)) {
-    const claim = `Cả ${n} lần đều ra ${sum === n ? 'ngửa' : 'sấp'}, nên MLE kết luận mặt còn lại không bao giờ xuất hiện.`
+    const claim = `Cả ${exact(n)} lần đều ra ${sum === n ? 'ngửa' : 'sấp'}, nên MLE kết luận mặt còn lại không bao giờ xuất hiện.`
     if (Math.abs(posterior! - best!) < 5e-4) return `${claim} Prior bạn chọn cũng tin đúng như vậy, nên MAP trùng với MLE và không có gì kéo nó lại.`
     return `${claim} Prior kéo MAP về ${fixed(posterior!)}, một kết luận dè dặt hơn khi dữ liệu còn ít.`
   }
@@ -259,5 +259,5 @@ function describe({ family, strength }: Setup, { n, sum }: Data, best: number | 
     return `Prior nặng bằng ${strength} mẫu trong khi mới có ${n} mẫu thật, nên prior chiếm ${share}% tiếng nói và giữ MAP ở gần nó.`
   }
   if (share > 10) return `Dữ liệu đã nặng hơn prior: prior còn ${share}% tiếng nói. Lấy thêm mẫu và xem MAP tiến về phía MLE.`
-  return `Với N = ${n}, prior chỉ còn ${share}% tiếng nói. MAP gần trùng MLE (${fixed(best!)}), và cả hai đường cong đều hẹp lại quanh giá trị thật.`
+  return `Với N = ${exact(n)}, prior chỉ còn ${share}% tiếng nói. MAP gần trùng MLE (${fixed(best!)}), và cả hai đường cong đều hẹp lại quanh giá trị thật.`
 }

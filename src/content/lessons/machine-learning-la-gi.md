@@ -134,6 +134,8 @@ w = 0.20  lệch trung bình 4.00 triệu
 Căn 70 m2 với w = 0.13: 11.1 triệu
 ```
 
+![Trái: năm căn nhà là năm chấm trắng, ba đường thẳng ứng với w bằng 0,05, 0,10 và 0,13; đường 0,13 đi sát các chấm nhất. Phải: độ sai trung bình theo w có hình chữ V, thấp nhất ở khoảng 0,13.](/images/van-num-w.svg)
+
 $w = 0{,}13$ lệch trung bình chỉ khoảng 0,2 triệu, tốt nhất trong bốn số đã thử. Bạn vừa huấn luyện mô hình bằng tay. Các bài sau sẽ dạy cách để máy tự biết nên vặn theo hướng nào, thay vì thử mò. Cách đó tên là **gradient descent**, và nó nằm sau gần như mọi thứ trong khóa học này.
 
 ### Học thuộc lòng không phải là học
@@ -160,6 +162,8 @@ Các mô hình ngôn ngữ lớn còn dùng một mẹo hay: lấy câu chữ c�
 ## AI, ML, deep learning: từ nào nằm trong từ nào?
 
 Báo chí dùng ba từ này lẫn lộn. Thật ra chúng lồng vào nhau như ba vòng tròn:
+
+![Bốn khung lồng nhau. Ngoài cùng là AI, bên trong là machine learning, trong nữa là deep learning, và trong cùng là LLM.](/images/ai-ml-deep-learning.svg)
 
 - **AI** (trí tuệ nhân tạo) là vòng ngoài cùng: mọi cách làm cho máy làm được việc cần tới trí khôn. Một chương trình chơi cờ caro viết hoàn toàn bằng quy tắc cũng là AI.
 - **Machine learning** nằm trong AI: những cách làm mà quy tắc được học từ dữ liệu.

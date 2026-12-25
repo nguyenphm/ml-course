@@ -307,6 +307,8 @@ print(a, c)
 [1, 2, 3, 4] [1, 2, 3, 4, 99]
 ```
 
+![Trái: hai tên a và b cùng trỏ vào một danh sách. Phải: sau khi copy, a và c trỏ vào hai danh sách riêng.](/images/hai-ten-mot-danh-sach.svg)
+
 `b = a` chỉ dán thêm một tờ giấy tên `b` lên **cùng một danh sách**. Sửa qua tên nào thì tên kia cũng thấy. Hai vợ chồng dùng chung một tài khoản: người này rút tiền thì người kia mở ra cũng thấy hụt.
 
 Số và chuỗi không gặp chuyện này vì chúng không sửa được, chỉ thay được bằng cái mới. Với list và dict, hễ truyền đi chỗ khác mà sợ bị sửa thì dùng `.copy()`.

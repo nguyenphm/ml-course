@@ -16,6 +16,8 @@ Bạn đặt một tô bún bò qua ứng dụng. Màn hình ghi "giao trong 28 
 
 **7. Trông nom.** Ba tháng sau trường học nghỉ hè, đường vắng, mô hình bắt đầu đoán dư giờ. Phải có người thấy chuyện đó, huấn luyện lại, rồi quay về bước 2.
 
+![Bảy bước nối thành vòng: nêu vấn đề, tìm dữ liệu, baseline, huấn luyện, đưa vào sản phẩm, thử với ít người, trông nom, rồi quay lại bước tìm dữ liệu khi thực tế thay đổi.](/images/vong-doi-du-an-ml.svg)
+
 Bảy bước này gọi là **vòng đời một dự án ML** (ML lifecycle). Nó là một vòng tròn chứ không phải đường thẳng. Để ý là huấn luyện mô hình chỉ là một bước trong bảy.
 
 ```video

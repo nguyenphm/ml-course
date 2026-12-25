@@ -81,6 +81,8 @@ Người ta viết $O(n)$ để nói "số bước tăng cùng nhịp với $n$"
 
 $\log n$ ở đây là số lần chia đôi $n$ cho tới khi còn 1. Một triệu chia đôi khoảng 20 lần là hết.
 
+![Số bước theo số phần tử n từ 1 tới 40. Đường n bình phương vọt lên khỏi khung, n log n tăng vừa, n và log n gần như nằm sát đáy.](/images/so-buoc-theo-n.svg)
+
 Quy đổi ra thời gian cho dễ hình dung: Python thuần làm được cỡ vài chục triệu bước đơn giản mỗi giây. Vậy $O(n^2)$ với $n$ bằng một triệu cần khoảng nửa ngày tới một ngày, còn $O(n \log n)$ chỉ cần một hai giây.
 
 ### Ba cách nhìn nhanh ra Big-O

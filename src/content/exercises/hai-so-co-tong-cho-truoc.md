@@ -46,7 +46,7 @@ def two_sum(nums: list[int], target: int) -> list[int]:
         need = target - x
         if need in seen:
             return [seen[need], j]
-        seen[x] = j                    # ghi sau khi kiểm tra, để không ghép số với chính nó
+        seen[x] = j                    # ghi sau khi đã kiểm tra
     return []
 ```
 

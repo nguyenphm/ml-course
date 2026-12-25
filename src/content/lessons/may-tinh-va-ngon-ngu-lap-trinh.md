@@ -152,6 +152,8 @@ Python đứng ở giữa. Khi bạn chạy một file Python, bốn việc xả
 3. **Chạy từng lệnh bytecode.** Một chương trình tên là **trình thông dịch** (interpreter) đọc từng lệnh và làm theo. Lỗi xảy ra lúc này, ví dụ chia cho 0, chỉ hiện khi chạy tới đúng dòng đó.
 4. **Gọi lệnh CPU thật.** Bản thân trình thông dịch được viết bằng C và đã biên dịch sẵn thành lệnh máy.
 
+![Năm ô nối tiếp: code bạn viết, kiểm tra ngữ pháp, bytecode, trình thông dịch, CPU. Bên trái là thứ người đọc được, bên phải là thứ chỉ máy hiểu.](/images/tu-code-toi-cpu.svg)
+
 Bạn có thể xem tận mắt bước 2:
 
 ```python title="Python dịch một dòng code thành những gì?"

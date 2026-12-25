@@ -331,6 +331,7 @@ Thêm hai bẫy nữa cho đủ bộ:
   "note": "List, tuple và set, đi qua gần hết các phương thức hay dùng."
 }
 ```
+
 ```video
 {
   "title": "Python Tutorial for Beginners 5: Dictionaries - Working with Key-Value Pairs",
@@ -342,6 +343,7 @@ Thêm hai bẫy nữa cho đủ bộ:
   "note": "Dict trong 10 phút, có phần get và items."
 }
 ```
+
 ```video
 {
   "title": "Python Lists vs Tuples vs Sets - Visually Explained",

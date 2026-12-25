@@ -198,6 +198,7 @@ Còn một điểm yếu khó thấy hơn: **mô hình học cả định kiến
   "note": "Giải thích lại ML là gì bằng ví dụ khác, hợp để xem lần hai sau khi đọc bài."
 }
 ```
+
 ```video
 {
   "title": "Tổng hợp 25 khái niệm AI & Machine Learning trong 10 phút",
@@ -209,6 +210,7 @@ Còn một điểm yếu khó thấy hơn: **mô hình học cả định kiến
   "note": "Điểm nhanh 25 từ hay gặp. Chưa cần nhớ hết, xem để quen tai."
 }
 ```
+
 ```video
 {
   "title": "Machine Learning Explained in 100 Seconds",
@@ -220,6 +222,7 @@ Còn một điểm yếu khó thấy hơn: **mô hình học cả định kiến
   "note": "Hai phút rưỡi, nhịp nhanh, tóm đúng các bước dữ liệu, mô hình, loss, dự đoán."
 }
 ```
+
 ```video
 {
   "title": "Large Language Models explained briefly",

@@ -167,6 +167,7 @@ Naive Bayes cho ranh giới đơn giản nhất vì giả định của nó đơ
   "note": "KNN bằng tiếng Việt trong chưa tới 10 phút, có tính tay."
 }
 ```
+
 ```video
 {
   "title": "Naive Bayes, Clearly Explained!!!",
@@ -178,6 +179,7 @@ Naive Bayes cho ranh giới đơn giản nhất vì giả định của nó đơ
   "note": "Naive Bayes qua ví dụ lọc thư rác, tính từng con số."
 }
 ```
+
 ```video
 {
   "title": "Tự học Machine Learning | 11.4. Naive Bayes cho phân loại | Thân Quang Khoát",
@@ -189,6 +191,7 @@ Naive Bayes cho ranh giới đơn giản nhất vì giả định của nó đơ
   "note": "Bài giảng đầy đủ về naive Bayes cho phân loại, của một giảng viên đại học."
 }
 ```
+
 ```video
 {
   "title": "Support Vector Machines Part 1 (of 3): Main Ideas!!!",
@@ -200,6 +203,7 @@ Naive Bayes cho ranh giới đơn giản nhất vì giả định của nó đơ
   "note": "SVM phần 1: vì sao cần lề mềm và support vector."
 }
 ```
+
 ```video
 {
   "title": "The Kernel Trick in Support Vector Machine (SVM)",
@@ -211,6 +215,7 @@ Naive Bayes cho ranh giới đơn giản nhất vì giả định của nó đơ
   "note": "Kernel trick bằng hình động, hơn 3 phút."
 }
 ```
+
 ```video
 {
   "title": "The Curse of Dimensionality",

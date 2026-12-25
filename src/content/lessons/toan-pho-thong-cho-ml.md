@@ -307,6 +307,7 @@ Kinh nghiệm đọc công thức lạ: **chép ra giấy, thay bằng 2 hoặc 
   "note": "Hơn một giờ rưỡi chỉ nói về logarit, rất hay nếu bạn muốn thật sự nắm chắc."
 }
 ```
+
 ```video
 {
   "title": "Danh sách 145 ký hiệu toán học",

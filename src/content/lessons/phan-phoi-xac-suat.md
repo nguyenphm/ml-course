@@ -150,6 +150,7 @@ Nhìn hình rồi tự gán câu chuyện cho từng ô: số bánh bán đượ
   "note": "Phân phối nhị thức qua câu hỏi: nên tin người bán có 10 đánh giá tốt hay 200 đánh giá?"
 }
 ```
+
 ```video
 {
   "title": "But what is the Central Limit Theorem?",
@@ -161,6 +162,7 @@ Nhìn hình rồi tự gán câu chuyện cho từng ô: số bánh bán đượ
   "note": "Định lý giới hạn trung tâm bằng hình động tuyệt đẹp."
 }
 ```
+
 ```video
 {
   "title": "Định lý giới hạn trung tâm (Central Limit Theorem) | Phân Tích Thống Kê 12 | Learn to do SCIENCE",
@@ -172,6 +174,7 @@ Nhìn hình rồi tự gán câu chuyện cho từng ô: số bánh bán đượ
   "note": "Định lý giới hạn trung tâm giải thích chậm bằng tiếng Việt, có ví dụ nghiên cứu."
 }
 ```
+
 ```video
 {
   "title": "An Introduction to the Poisson Distribution",
@@ -183,6 +186,7 @@ Nhìn hình rồi tự gán câu chuyện cho từng ô: số bánh bán đượ
   "note": "Phân phối Poisson và điều kiện để dùng nó."
 }
 ```
+
 ```video
 {
   "title": "Multivariate Normal (Gaussian) Distribution Explained",

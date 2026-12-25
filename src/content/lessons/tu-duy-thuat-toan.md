@@ -226,6 +226,7 @@ Muốn làm nhiều hơn thì [danh sách NeetCode 150](https://neetcode.io/prac
   "note": "Big O bằng hình chuyển động, dễ nhìn ra vì sao bậc hai tăng nhanh như vậy."
 }
 ```
+
 ```video
 {
   "title": "Binary Search Algorithm in 100 Seconds",
@@ -237,6 +238,7 @@ Muốn làm nhiều hơn thì [danh sách NeetCode 150](https://neetcode.io/prac
   "note": "Tìm kiếm nhị phân trong hai phút."
 }
 ```
+
 ```video
 {
   "title": "Big-O Notation - For Coding Interviews",

@@ -147,6 +147,7 @@ Bạn đã gặp KKT mà không biết. Hồi quy ridge, "nhỏ nhất $\text{MS
   "note": "Ba định nghĩa của hàm lồi và vì sao chúng tương đương."
 }
 ```
+
 ```video
 {
   "title": "Giải tích 3.5 Cực trị Có điều kiện: Phương pháp Nhân tử Lagrange - Cực trị Hàm nhiều biến",
@@ -158,6 +159,7 @@ Bạn đã gặp KKT mà không biết. Hồi quy ridge, "nhỏ nhất $\text{MS
   "note": "Nhân tử Lagrange theo chương trình đại học Việt Nam, giải mẫu từ đầu tới cuối."
 }
 ```
+
 ```video
 {
   "title": "Understanding Lagrange Multipliers Visually",
@@ -169,6 +171,7 @@ Bạn đã gặp KKT mà không biết. Hồi quy ridge, "nhỏ nhất $\text{MS
   "note": "Nhìn hai gradient cùng phương trên bản đồ đường đồng mức."
 }
 ```
+
 ```video
 {
   "title": "Visually Explained: Newton's Method in Optimization",
@@ -180,6 +183,7 @@ Bạn đã gặp KKT mà không biết. Hồi quy ridge, "nhỏ nhất $\text{MS
   "note": "Phương pháp Newton bằng hình: thay hàm bằng parabol rồi nhảy tới đáy."
 }
 ```
+
 ```video
 {
   "title": "The Karush–Kuhn–Tucker (KKT) Conditions and the Interior Point Method for Convex Optimization",
@@ -191,6 +195,7 @@ Bạn đã gặp KKT mà không biết. Hồi quy ridge, "nhỏ nhất $\text{MS
   "note": "Điều kiện KKT, xem khi bạn muốn đi sâu hơn."
 }
 ```
+
 ```video
 {
   "title": "What Is Mathematical Optimization?",

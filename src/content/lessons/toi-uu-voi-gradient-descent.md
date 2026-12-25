@@ -424,6 +424,7 @@ for t in range(1, 101):
 print("torch.optim:", [round(value, 4) for value in p.tolist()])
 print("khớp bản tự viết:", torch.allclose(p.detach(), q))
 ```
+
 ```output
 torch.optim: [0.4254, 0.1598]
 khớp bản tự viết: True

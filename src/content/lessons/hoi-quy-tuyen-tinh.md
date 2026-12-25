@@ -429,6 +429,7 @@ learned = torch.cat([model.weight[0], model.bias]).detach().numpy()
 print("PyTorch:", learned.round(3))
 print("lstsq:  ", exact.round(3))
 ```
+
 ```output
 PyTorch: [ 2.101 -1.031  0.46  10.078]
 lstsq:   [ 2.101 -1.031  0.46  10.078]

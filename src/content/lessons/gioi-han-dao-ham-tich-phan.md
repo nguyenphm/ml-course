@@ -182,6 +182,7 @@ Ba hình ứng với ba ý chính. Hình giữa đáng nhìn lâu nhất: đa th
   "note": "Ý nghĩa hình học của đạo hàm, có liên hệ với vận tốc trong vật lý."
 }
 ```
+
 ```video
 {
   "title": "The essence of calculus",
@@ -193,6 +194,7 @@ Ba hình ứng với ba ý chính. Hình giữa đáng nhìn lâu nhất: đa th
   "note": "Tập mở đầu loạt phim về giải tích nổi tiếng nhất. Bắt đầu từ diện tích hình tròn."
 }
 ```
+
 ```video
 {
   "title": "Derivative formulas through geometry | Chapter 3, Essence of calculus",
@@ -204,6 +206,7 @@ Ba hình ứng với ba ý chính. Hình giữa đáng nhìn lâu nhất: đa th
   "note": "Vì sao đạo hàm của x bình phương là 2x, nhìn bằng hình vuông lớn dần."
 }
 ```
+
 ```video
 {
   "title": "Integration and the fundamental theorem of calculus | Chapter 8, Essence of calculus",
@@ -215,6 +218,7 @@ Ba hình ứng với ba ý chính. Hình giữa đáng nhìn lâu nhất: đa th
   "note": "Tích phân và định lý cơ bản, kể bằng câu chuyện chiếc xe chạy."
 }
 ```
+
 ```video
 {
   "title": "Taylor series | Chapter 11, Essence of calculus",

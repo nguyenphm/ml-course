@@ -131,6 +131,7 @@ Hình trái là định nghĩa của khoảng tin cậy: giá trị thật đứ
   "note": "p-value từng bước với ví dụ về thuốc."
 }
 ```
+
 ```video
 {
   "title": "Confidence Intervals, Clearly Explained!!!",
@@ -142,6 +143,7 @@ Hình trái là định nghĩa của khoảng tin cậy: giá trị thật đứ
   "note": "Khoảng tin cậy dựng bằng bootstrap, rất dễ hình dung."
 }
 ```
+
 ```video
 {
   "title": "Bootstrapping Main Ideas!!!",
@@ -153,6 +155,7 @@ Hình trái là định nghĩa của khoảng tin cậy: giá trị thật đứ
   "note": "Ý tưởng chính của bootstrap trong chín phút."
 }
 ```
+
 ```video
 {
   "title": "Statistical Power, Clearly Explained!!!",

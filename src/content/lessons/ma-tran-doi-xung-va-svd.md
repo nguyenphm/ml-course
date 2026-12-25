@@ -134,6 +134,7 @@ Bạn có thể kéo từng con số của ma trận $2 \times 2$ trong [visuali
   "note": "Xoay, kéo giãn, xoay: SVD bằng hình động, xem xong là hiểu công thức (2)."
 }
 ```
+
 ```video
 {
   "title": "Symmetric Matrices and the Positive Definiteness",
@@ -145,6 +146,7 @@ Bạn có thể kéo từng con số của ma trận $2 \times 2$ trong [visuali
   "note": "Ma trận đối xứng và xác định dương trong sáu phút."
 }
 ```
+
 ```video
 {
   "title": "Singular Value Decomposition (SVD): Overview",

@@ -126,6 +126,7 @@ Hình giữa đáng ghi vào đầu: từ 0,9 lên 0,99 loss giảm không đán
   "note": "Entropy, cross-entropy và KL trong 10 phút, qua ví dụ dự báo thời tiết."
 }
 ```
+
 ```video
 {
   "title": "Intuitively Understanding the KL Divergence",
@@ -137,6 +138,7 @@ Hình giữa đáng ghi vào đầu: từ 0,9 lên 0,99 loss giảm không đán
   "note": "Trực giác về KL qua việc so hai đồng xu."
 }
 ```
+
 ```video
 {
   "title": "Solving Wordle using information theory",
@@ -148,6 +150,7 @@ Hình giữa đáng ghi vào đầu: từ 0,9 lên 0,99 loss giảm không đán
   "note": "Giải trò Wordle bằng entropy, rất vui và rất đúng trọng tâm."
 }
 ```
+
 ```video
 {
   "title": "Lý Thuyết Thông Tin - ENTROPY - PTIT",

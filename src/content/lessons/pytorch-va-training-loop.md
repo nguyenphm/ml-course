@@ -286,6 +286,7 @@ shared = torch.from_numpy(array)  # dùng chung bộ nhớ với array
 array[0] = 7
 print("from_numpy:", shared.tolist(), shared.dtype)
 ```
+
 ```output
 loss: 4.25 | nút cuối: MeanBackward0
 autograd: [-9.0, -13.0] | tay: [-9.0, -13.0]
@@ -398,6 +399,7 @@ model.load_state_dict(best_state)
 test_loss, test_acc = evaluate(model, test_loader, loss_fn, device)
 print(f"bản tốt nhất ở epoch {best_epoch}: test acc {test_acc:.3f}")
 ```
+
 ```output
 tham số: 26122
 val loss trước khi học: 2.307
@@ -439,6 +441,7 @@ print(f"mô hình đúng:        {overfit_one_batch(nn.Identity()):.4f}")
 print(f"thừa softmax cuối:   {overfit_one_batch(nn.Softmax(dim=1)):.4f}")
 print(f"thừa ReLU cuối:      {overfit_one_batch(nn.ReLU()):.4f}")
 ```
+
 ```output
 mô hình đúng:        0.0002
 thừa softmax cuối:   0.9049
@@ -497,6 +500,7 @@ for complete in (True, False):
     name = "đủ trạng thái" if complete else "chỉ trọng số"
     print(f"5 + 5 epoch, {name}: {run(model, optimizer, loader, 5):.6f}")
 ```
+
 ```output
 chạy liền 10 epoch:        0.146147
 5 + 5 epoch, đủ trạng thái: 0.146147
@@ -526,6 +530,7 @@ with torch.no_grad():  # no_grad KHÔNG tắt dropout
 print("train():", noisy)
 print("eval(): ", stable)
 ```
+
 ```output
 train(): [0.534, 0.591, 0.55, 0.577, 0.568]
 eval():  {0.555}
@@ -577,6 +582,7 @@ optimizer.step()
 for (name, p), old in zip(model.named_parameters(), before):
     print(f"{name:8s} được cập nhật: {not torch.equal(p, old)}")
 ```
+
 ```output
 0.weight được cập nhật: True
 0.bias   được cập nhật: True

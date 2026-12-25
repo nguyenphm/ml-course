@@ -104,6 +104,7 @@ Hình phải cho thấy năm người cùng tung một loại đồng xu. Ở 10
   "note": "Hoán vị, chỉnh hợp, tổ hợp giải thích từ bản chất, xem xong khỏi học thuộc công thức."
 }
 ```
+
 ```video
 {
   "title": "Luật Số Lớn: Tại Sao Càng Cá Cược Nhiều, Càng Dễ Thua Lỗ?",
@@ -115,6 +116,7 @@ Hình phải cho thấy năm người cùng tung một loại đồng xu. Ở 10
   "note": "Luật số lớn và lý do nhà cái luôn thắng về lâu dài."
 }
 ```
+
 ```video
 {
   "title": "Lecture 1: Probability and Counting | Statistics 110",

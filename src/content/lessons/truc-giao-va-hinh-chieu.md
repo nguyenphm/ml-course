@@ -133,6 +133,7 @@ Trong bài [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh) bạn sẽ gặ
   "note": "Quy trình Gram–Schmidt trong sáu phút, làm trên ví dụ số."
 }
 ```
+
 ```video
 {
   "title": "[LÝ THUYẾT] BÌNH PHƯƠNG TỐI THIỂU",
@@ -144,6 +145,7 @@ Trong bài [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh) bạn sẽ gặ
   "note": "Bình phương tối thiểu nhìn từ đại số tuyến tính."
 }
 ```
+
 ```video
 {
   "title": "Projection into Subspaces",
@@ -155,6 +157,7 @@ Trong bài [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh) bạn sẽ gặ
   "note": "Một bài tập mẫu của MIT: chiếu lên không gian con, tính tay tới đáp số."
 }
 ```
+
 ```video
 {
   "title": "16. Projection Matrices and Least Squares",

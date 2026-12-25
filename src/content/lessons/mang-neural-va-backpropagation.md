@@ -367,6 +367,7 @@ for name, tensor, grad in zip(("W1", "b1", "W2", "b2"), tensors, manual):
     same = np.allclose(tensor.grad.numpy(), grad)
     print(f"{name}: shape {tuple(tensor.grad.shape)}, khớp: {same}")
 ```
+
 ```output
 W1: shape (4, 5), khớp: True
 b1: shape (5,), khớp: True

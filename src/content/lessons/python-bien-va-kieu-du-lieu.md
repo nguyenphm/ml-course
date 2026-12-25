@@ -332,6 +332,7 @@ Thử thêm: nhà hàng giảm 10% trên tiền món trước khi tính phí ph�
   "note": "Biến và bốn kiểu dữ liệu trong 13 phút, ví dụ chậm và rõ."
 }
 ```
+
 ```video
 {
   "title": "Khóa học Lập trình Python cơ bản cho người mới bắt đầu",

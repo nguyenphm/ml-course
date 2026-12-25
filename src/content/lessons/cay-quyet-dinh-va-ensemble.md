@@ -546,6 +546,7 @@ model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
 mse = np.mean((y_test - model.predict(X_test)) ** 2)
 print(f"tốt nhất ở {model.best_iteration + 1} cây, MSE test = {mse:.3f}")
 ```
+
 ```output
 lá 196 mẫu: -G/(H + lambda) = 11.0263, XGBoost = 11.0263
 lá 204 mẫu: -G/(H + lambda) = 16.4078, XGBoost = 16.4078

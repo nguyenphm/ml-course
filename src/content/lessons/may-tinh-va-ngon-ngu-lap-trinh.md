@@ -296,6 +296,7 @@ Card đồ họa 8 GB không chứa nổi, còn card 24 GB thì được. Từ b
   "note": "Bốn phút về CPU, bộ nhớ, thiết bị nhập và xuất."
 }
 ```
+
 ```video
 {
   "title": "BỘ VI XỬ LÝ TRUNG TÂM (CPU) HOẠT ĐỘNG NHƯ THẾ NÀO - KHOA HỌC MÁY TÍNH TẬP 7 | Tri thức nhân loại",
@@ -307,6 +308,7 @@ Card đồ họa 8 GB không chứa nổi, còn card 24 GB thì được. Từ b
   "note": "CPU làm việc bên trong ra sao, giải thích bằng tiếng Việt."
 }
 ```
+
 ```video
 {
   "title": "The Central Processing Unit (CPU): Crash Course Computer Science #7",
@@ -318,6 +320,7 @@ Card đồ họa 8 GB không chứa nổi, còn card 24 GB thì được. Từ b
   "note": "Xây một CPU từng bước, rất hợp để xem sau khi nghịch CPU tí hon ở trên."
 }
 ```
+
 ```video
 {
   "title": "How do CPUs read machine code? — 6502 part 2",

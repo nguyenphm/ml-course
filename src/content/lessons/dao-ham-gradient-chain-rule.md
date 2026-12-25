@@ -343,6 +343,7 @@ loss = (torch.sigmoid(w * x + b) - y) ** 2  # lượt xuôi, đồ thị đượ
 loss.backward()  # lượt ngược, kết quả nằm trong .grad
 print(f"dL/dw = {w.grad.item():.6f}, dL/db = {b.grad.item():.6f}")
 ```
+
 ```output
 dL/dw = -0.592583, dL/db = -0.296292
 ```
@@ -411,6 +412,7 @@ safe = torch.where(x > 0, x, torch.ones(2))  # thay đầu vào TRƯỚC log
 torch.where(x > 0, torch.log(safe), zero).sum().backward()
 print("grad sau khi sửa:", x.grad.tolist())
 ```
+
 ```output
 loss: 0.0 | grad: [nan, 1.0]
 grad sau khi sửa: [0.0, 1.0]

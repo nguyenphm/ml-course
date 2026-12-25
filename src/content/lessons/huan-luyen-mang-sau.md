@@ -1,46 +1,63 @@
 ## Trực giác
 
-Trò chơi truyền tin: ba mươi người đứng thành hàng, người đầu thì thầm một câu, mỗi người nhắc lại cho người kế tiếp. Nếu ai cũng nói nhỏ hơn một chút so với những gì mình nghe, tới người thứ mười chỉ còn hơi thở. Nếu ai cũng nói to hơn một chút, cuối hàng là tiếng hét chói tai không còn nghe ra chữ. Muốn câu nói đi hết hàng, mỗi người phải giữ âm lượng **gần đúng bằng** mức mình nhận được.
+Trò chơi truyền tin: ba mươi người đứng thành hàng, người đầu thì thầm một câu, mỗi người nói lại cho người bên cạnh. Nếu ai cũng nói *nhỏ hơn* một chút so với những gì mình nghe, thì tới người thứ mười chỉ còn hơi thở. Nếu ai cũng nói *to hơn* một chút, thì cuối hàng là tiếng hét không còn nghe ra chữ. Muốn câu nói đi hết hàng, mỗi người phải giữ âm lượng **gần đúng bằng** mức mình nhận được.
 
-Mạng nơ-ron sâu là hàng người đó, và tín hiệu phải đi hai lần: giá trị đi xuôi, gradient đi ngược. Mỗi lớp nhân tín hiệu với một ma trận. Nhân 0,7 lần qua 30 lớp còn khoảng $2 \cdot 10^{-5}$. Nhân 1,5 lần qua 30 lớp thành khoảng 190.000. Trường hợp đầu là **vanishing gradient** (gradient tiêu biến): loss đứng yên. Trường hợp sau là **exploding gradient** (gradient bùng nổ): loss thành `nan`.
+Mạng nơ-ron sâu chính là hàng người đó. Tín hiệu phải đi hai lượt: giá trị đi xuôi, gradient đi ngược. Mỗi lớp nhân tín hiệu lên một chút hoặc xuống một chút, và nhân nhiều lần thì rất đáng sợ:
 
-Các công cụ trong bài đều nhằm giữ quá trình học ổn định, mỗi thứ ở một chỗ:
+- Nhân 0,7 qua 30 lớp thì chỉ còn khoảng 0,00002. Loss đứng yên vì lớp đầu không nghe thấy gì. Đây là **vanishing gradient** (gradient tiêu biến).
+- Nhân 1,5 qua 30 lớp thì thành khoảng 190.000. Loss biến thành `nan`. Đây là **exploding gradient** (gradient bùng nổ).
+
+Bài này gom các món đồ nghề giúp mạng sâu học êm:
 
 - **Khởi tạo** chọn âm lượng ban đầu cho từng người.
-- **Normalization** đặt giữa hàng những người chỉnh lại âm lượng.
-- **Lịch learning rate**, **gradient clipping** giữ cho mỗi bước cập nhật không quá đà.
-- **Dropout** xử lý một chuyện khác: mạng học thuộc lòng.
+- **Normalization** xếp thêm vào giữa hàng những người chuyên chỉnh lại âm lượng.
+- **Lịch learning rate** và **gradient clipping** giữ cho mỗi bước cập nhật không quá đà.
+- **Dropout** chữa một bệnh khác: học vẹt.
 
-Cuối bài là một quy trình chẩn đoán khi loss không giảm.
+Cuối bài có một quy trình để dò bệnh khi loss không chịu giảm. Nhiều người dùng nó hằng ngày.
+
+```video
+{
+  "title": "AI Talk Việt | Ep34 – Vì sao Deep Learning cần Normalization?",
+  "source": "AI Talk Việt",
+  "youtubeId": "OS3Jsr-cJOk",
+  "searchQuery": "AI Talk Việt AI Talk Việt Ep34 – Vì sao Deep Learning cần Normalization",
+  "length": "12:13",
+  "lang": "vi",
+  "note": "Vì sao deep learning cần normalization, 12 phút tiếng Việt."
+}
+```
 
 ## Nền tảng toán học
 
-### Phương sai đi qua một lớp
+### Âm lượng thay đổi ra sao qua một lớp?
 
-Xét một neuron $z = \sum_{j=1}^{d} w_j h_j$. Các $w_j$ độc lập, trung bình 0, phương sai $\operatorname{Var}(w)$, và độc lập với đầu vào. Khi đó
+Đo "âm lượng" bằng phương sai. Xét một neuron cộng $d$ đầu vào: $z = \sum_{j=1}^{d} w_j h_j$. Nếu các trọng số được chọn ngẫu nhiên, độc lập, có trung bình 0, thì:
 
 $$
 \operatorname{Var}(z) = d \cdot \operatorname{Var}(w) \cdot \mathbb{E}[h^2]
 \tag{1}
 $$
 
-- $z$: vô hướng. $\mathbf{w}, \mathbf{h}$: $(d)$, với $d$ là số đầu vào của lớp, còn gọi là **fan-in**.
+- $z$: một con số. $\mathbf{w}, \mathbf{h}$: $(d)$. Số đầu vào $d$ còn có tên **fan-in**.
 
-Qua nhiều lớp, thừa số $d \cdot \operatorname{Var}(w)$ được nhân lặp lại. Muốn tín hiệu giữ nguyên độ lớn thì thừa số đó phải bằng đúng một con số, tùy hàm kích hoạt:
+Đọc: càng nhiều đầu vào thì tổng càng to, trọng số càng lớn thì tổng càng to. Qua nhiều lớp, thừa số $d \cdot \operatorname{Var}(w)$ được nhân lặp đi lặp lại, nên nó phải vừa đúng:
 
-- Với hàm gần như đồng nhất quanh 0 như tanh, $\mathbb{E}[h^2] \approx \operatorname{Var}(z_{\text{prev}})$, nên cần $\operatorname{Var}(w) = 1/d$. Bản **Xavier** (hay Glorot) lấy trung bình của hai chiều xuôi và ngược: $\operatorname{Var}(w) = 2 / (d_{\text{in}} + d_{\text{out}})$.
-- ReLU bỏ đi nửa âm, nên $\mathbb{E}[h^2] = \frac{1}{2}\operatorname{Var}(z_{\text{prev}})$. Bù lại bằng cách gấp đôi. Đó là khởi tạo **He** (hay Kaiming):
+- Với tanh, cần $\operatorname{Var}(w) = 1/d$. Đây là ý của khởi tạo **Xavier**.
+- ReLU xóa mất nửa âm, tức là mất một nửa năng lượng, nên phải bù gấp đôi. Đây là khởi tạo **He**:
 
 $$
 w \sim \mathcal{N}\!\left(0,\ \frac{2}{d}\right)
 \tag{2}
 $$
 
-Đây chính là `np.sqrt(2 / d)` đã dùng ở bài 3.1. Với $d = 256$, độ lệch chuẩn đúng là khoảng $0.088$. Lấy $0.05$ hay $0.15$ trông cũng hợp lý, nhưng sau 30 lớp thì khác nhau một trời một vực.
+- $\mathcal{N}(0, \frac{2}{d})$: phân phối chuẩn có trung bình 0, phương sai $\frac{2}{d}$, xem [bài phân phối](/lesson/phan-phoi-xac-suat).
 
-### Batch normalization
+Bạn đã dùng nó rồi: `np.sqrt(2 / d)` trong [mạng nơ-ron tự viết](/lesson/mang-neural-va-backpropagation) chính là đây. Với $d = 256$, độ lệch chuẩn đúng là khoảng 0,088. Lấy 0,05 hay 0,15 nghe cũng hợp lý, nhưng sau 30 lớp thì khác nhau một trời một vực. Khối code đầu tiên sẽ cho bạn thấy.
 
-Khởi tạo chỉ đúng ở bước 0. Sau đó trọng số thay đổi. **Batch normalization** (BN) chuẩn hóa lại ở mọi bước. Với một batch $\mathbf{Z}$, tính trung bình và phương sai **của từng đặc trưng, dọc theo batch**:
+### Batch normalization: chỉnh lại âm lượng ở mỗi bước
+
+Khởi tạo chỉ đúng ở bước đầu tiên, sau đó trọng số thay đổi. **Batch normalization** (BN) chuẩn hóa lại ở *mọi* bước. Nó làm đúng việc bạn vẫn làm với dữ liệu: trừ trung bình, chia độ lệch chuẩn, cho từng cột, tính trên mẻ hiện tại:
 
 $$
 \begin{aligned}
@@ -54,35 +71,49 @@ s_j^2 = \frac{1}{B}\sum_{i=1}^{B} (Z_{ij} - \mu_j)^2 \\
 \tag{3}
 $$
 
-- $\mathbf{Z}, \hat{\mathbf{Z}}$: $(B \times m)$. $\boldsymbol{\mu}, \mathbf{s}^2, \boldsymbol{\gamma}, \boldsymbol{\beta}$: $(m)$. $\epsilon$: hằng số nhỏ, thường $10^{-5}$.
-- $\boldsymbol{\gamma}$ và $\boldsymbol{\beta}$ được học, để mạng tự chọn lại thang đo và vị trí nếu cần.
+- $\mathbf{Z}, \hat{\mathbf{Z}}$: $(B \times m)$, mỗi hàng một mẫu, mỗi cột một neuron.
+- $\boldsymbol{\mu}, \mathbf{s}^2$: $(m)$, trung bình và phương sai của từng cột.
+- $\boldsymbol{\gamma}, \boldsymbol{\beta}$ (đọc "gam-ma", "bê-ta"): $(m)$, hai núm vặn được học, để mạng tự chọn lại âm lượng nếu cần.
+- $\epsilon$: số rất nhỏ như $10^{-5}$, để không chia cho 0.
 
-Khi dự đoán, ta không muốn kết quả của một mẫu phụ thuộc vào các mẫu đi cùng, và nhiều khi chỉ có một mẫu. Vì vậy lúc huấn luyện, BN giữ thêm trung bình trượt của $\boldsymbol{\mu}$ và $\mathbf{s}^2$:
+Lúc dùng thật thì rắc rối: có khi chỉ có *một* ảnh, lấy đâu ra trung bình của mẻ? Vì vậy lúc huấn luyện, BN ghi sổ một trung bình trượt:
 
 $$
-\boldsymbol{\mu}_{\text{run}} \leftarrow 0.9\,\boldsymbol{\mu}_{\text{run}} + 0.1\,\boldsymbol{\mu}
+\boldsymbol{\mu}_{\mathrm{run}} \leftarrow 0{,}9\,\boldsymbol{\mu}_{\mathrm{run}} + 0{,}1\,\boldsymbol{\mu}
 \tag{4}
 $$
 
-- Mọi vector: $(m)$. $\mathbf{s}^2$ được cập nhật tương tự. Hệ số 0,1 là tham số `momentum` của PyTorch.
+- Cả hai vector: $(m)$. $\mathbf{s}^2$ cũng được ghi sổ tương tự.
 
-Ở chế độ `eval()`, BN dùng các giá trị đã lưu. Như vậy BN có **hai hành vi khác nhau**, và đó là nguồn của rất nhiều lỗi.
+Ở chế độ `eval()`, BN dùng con số trong sổ. Như vậy nó có **hai cách cư xử khác nhau**, và đó là nguồn của rất nhiều lỗi.
 
-### Layer normalization
+```video
+{
+  "title": "32. Cơ chế hoạt động của Batch Norm - [Improving Deep Neural Networks]",
+  "source": "namkuner",
+  "youtubeId": "YFwyHcJ8je8",
+  "searchQuery": "namkuner 32. Cơ chế hoạt động của Batch Norm - [Improving Deep Neural Networks]",
+  "length": "11:40",
+  "lang": "vi",
+  "note": "Batch norm hoạt động thế nào, bản tiếng Việt theo khóa của Andrew Ng."
+}
+```
 
-**Layer normalization** (LN) dùng cùng công thức nhưng tính trung bình **theo từng mẫu, dọc theo các đặc trưng**. Với hàng $i$, $\mu_i = \frac{1}{m}\sum_j Z_{ij}$.
+### Layer normalization: mỗi mẫu tự lo
+
+**Layer normalization** (LN) dùng cùng công thức nhưng tính trung bình **theo hàng**: mỗi mẫu tự chuẩn hóa bằng các con số của chính nó.
 
 | | Batch norm | Layer norm |
 |---|---|---|
-| Tính thống kê trên | cột, qua các mẫu | hàng, qua các đặc trưng |
-| Phụ thuộc mẫu khác trong batch | Có | Không |
-| Train khác eval | Có | Không |
-| Batch nhỏ, chuỗi dài ngắn khác nhau | Kém ổn định | Không ảnh hưởng |
-| Dùng nhiều ở | CNN | Transformer, RNN |
+| Lấy trung bình trên | cột, qua các mẫu | hàng, qua các neuron |
+| Có phụ thuộc mẫu khác không | có | không |
+| Lúc học khác lúc dùng | có | không |
+| Mẻ nhỏ | kém ổn định | không sao |
+| Hay dùng ở | mạng cho ảnh | Transformer, RNN |
 
-### Dropout
+### Dropout: cho nghỉ ngẫu nhiên
 
-**Dropout** tắt ngẫu nhiên mỗi neuron với xác suất $p$ trong lúc huấn luyện. Neuron không thể trông cậy vào một "đồng nghiệp" cố định, nên mạng khó học thuộc các tổ hợp quá riêng biệt:
+Bài trước đã giới thiệu: lúc huấn luyện, mỗi neuron có xác suất $p$ bị cho nghỉ. Không ai được ỷ lại vào một "ngôi sao", nên mạng khó học vẹt:
 
 $$
 \tilde{h}_j = \frac{r_j}{1 - p}\, h_j,
@@ -91,86 +122,109 @@ r_j \sim \operatorname{Bernoulli}(1 - p)
 \tag{5}
 $$
 
-- $\mathbf{h}, \mathbf{r}, \tilde{\mathbf{h}}$: $(m)$. $p \in [0, 1)$: vô hướng.
+- $\mathbf{h}, \mathbf{r}, \tilde{\mathbf{h}}$: $(m)$. $r_j$ bằng 0 thì nghỉ, bằng 1 thì đi làm.
 
-Phép chia cho $1 - p$ giữ $\mathbb{E}[\tilde{h}_j] = h_j$, nên lúc dự đoán chỉ cần bỏ dropout đi. Dropout là regularization: nó thường làm train loss cao hơn để đổi lấy khoảng cách train và validation nhỏ hơn. Nếu mạng còn underfitting, dropout làm mọi thứ tệ hơn.
+Vì sao chia cho $1 - p$? Có 30% người nghỉ thì những người còn lại phải gánh thêm, để tổng công việc trung bình vẫn như cũ. Nhờ vậy lúc dùng thật chỉ cần bỏ dropout đi, không phải chỉnh gì. Nhớ rằng dropout chữa học *vẹt*. Nếu mạng còn học *chưa tới* thì nó làm mọi thứ tệ hơn.
 
-### Lịch learning rate và gradient clipping
+```video
+{
+  "title": "06. Dropout: Kỹ thuật chính quy hóa mạng nơ-ron - [Improving Deep Neural Networks]",
+  "source": "namkuner",
+  "youtubeId": "Z8poZtNyF8E",
+  "searchQuery": "namkuner 06. Dropout: Kỹ thuật chính quy hóa mạng nơ-ron - [Improving Deep Neural Networks]",
+  "length": "9:26",
+  "lang": "vi",
+  "note": "Dropout giải thích trong 9 phút."
+}
+```
 
-Lúc đầu trọng số còn ngẫu nhiên, và ước lượng của Adam chưa đáng tin, nên bước dài rất nguy hiểm. Về cuối, bước dài khiến ta nhảy quanh đáy. **Learning rate schedule** phổ biến nhất hiện nay là **warmup** tuyến tính rồi **cosine decay**:
+### Lịch learning rate: đi chậm, chạy nhanh, rồi dừng
+
+Lúc mới bắt đầu, trọng số còn ngẫu nhiên, bước dài rất dễ ngã. Về cuối, bước dài làm ta nhảy qua nhảy lại quanh đáy. Vì vậy lịch phổ biến nhất hiện nay là **warmup** (tăng dần) rồi **cosine decay** (giảm dần theo đường cong cosine):
 
 $$
 \eta_t =
 \begin{cases}
-\eta_{\mathrm{max}}\, \dfrac{t}{T_w} & t < T_w \\[2ex]
+\eta_{\mathrm{max}}\, \dfrac{t + 1}{T_w} & t < T_w \\[2ex]
 \eta_{\mathrm{max}}\, \dfrac{1}{2}\left(1 + \cos\left(\pi\, \dfrac{t - T_w}{T - T_w}\right)\right) & t \ge T_w
 \end{cases}
 \tag{6}
 $$
 
-- $t$: bước hiện tại. $T_w$: số bước warmup. $T$: tổng số bước. $\eta_t$: vô hướng.
+- $\eta_t$ (đọc "ê-ta"): learning rate ở bước $t$, đếm từ 0. $\eta_{\mathrm{max}}$: mức cao nhất.
+- $T_w$: số bước warmup. $T$: tổng số bước. Mỗi cái là một con số.
+- Cộng 1 ở tử số để bước đầu tiên không bị learning rate bằng 0, tức là đi một bước vô ích.
 
-**Gradient clipping** giới hạn độ dài của gradient trước khi cập nhật. Gom mọi gradient thành một vector $\mathbf{g}$:
+### Gradient clipping: dây an toàn
+
+Thỉnh thoảng có một mẻ dữ liệu xấu làm gradient vọt lên. **Gradient clipping** cắt ngắn nó trước khi cập nhật. Gom mọi gradient thành một vector dài $\mathbf{g}$:
 
 $$
 \mathbf{g} \leftarrow \mathbf{g} \cdot \min\!\left(1,\ \frac{c}{\lVert \mathbf{g} \rVert_2}\right)
 \tag{7}
 $$
 
-- $\mathbf{g}$: $(p)$, với $p$ là tổng số tham số. $c$: ngưỡng, thường là 1.
+- $\mathbf{g}$: $(p)$, với $p$ là số tham số. $c$: độ dài tối đa cho phép, thường là 1.
 
-Hướng giữ nguyên, chỉ độ dài bị cắt. Clipping cứu bạn khỏi một batch xấu, nhưng không chữa được gradient tiêu biến.
+Hướng giữ nguyên, chỉ độ dài bị cắt. Clipping cứu bạn khỏi một mẻ xấu, nhưng không chữa được gradient tiêu biến.
 
-### Mixed precision
+### Mixed precision: tính nhanh bằng số ngắn
 
-GPU hiện đại tính số 16 bit nhanh hơn số 32 bit đáng kể và chỉ tốn một nửa bộ nhớ cho giá trị trung gian. **Mixed precision** chạy các phép nhân ma trận bằng 16 bit, nhưng giữ bản gốc của trọng số ở 32 bit để không mất các cập nhật nhỏ.
+GPU tính số 16 bit nhanh hơn số 32 bit nhiều và tốn một nửa bộ nhớ. **Mixed precision** nhân ma trận bằng 16 bit, nhưng giữ bản gốc của trọng số ở 32 bit.
 
-| Kiểu | Lớn nhất | Số chuẩn nhỏ nhất | Chữ số có nghĩa |
+| Kiểu | Số lớn nhất | Số nhỏ nhất còn chính xác | Chữ số đáng tin |
 |---|---|---|---|
-| `float32` | $3.4 \cdot 10^{38}$ | $1.2 \cdot 10^{-38}$ | khoảng 7 |
-| `float16` | 65504 | $6.1 \cdot 10^{-5}$ | khoảng 3 |
-| `bfloat16` | $3.4 \cdot 10^{38}$ | $1.2 \cdot 10^{-38}$ | khoảng 2 |
+| `float32` | $3{,}4 \cdot 10^{38}$ | $1{,}2 \cdot 10^{-38}$ | khoảng 7 |
+| `float16` | 65.504 | $6{,}1 \cdot 10^{-5}$ | khoảng 3 |
+| `bfloat16` | $3{,}4 \cdot 10^{38}$ | $1{,}2 \cdot 10^{-38}$ | khoảng 2 |
 
-Nhiều phần tử của gradient nhỏ hơn $10^{-8}$, mức mà `float16` làm tròn về 0. Cách chữa là **loss scaling**: nhân loss với một số lớn $S$ như $2^{16}$, tính gradient, rồi chia lại cho $S$ ở 32 bit. `bfloat16` có cùng phạm vi với `float32` nên không cần mẹo này, và là lựa chọn mặc định nếu phần cứng hỗ trợ.
+Gradient thường rất nhỏ, và `float16` làm tròn số quá nhỏ thành 0. Cách chữa là **loss scaling**: nhân loss với một số lớn như $2^{16}$, tính gradient, rồi chia trả lại. `bfloat16` có tầm số như `float32` nên không cần mẹo này. Phần cứng của bạn hỗ trợ thì cứ chọn nó.
 
 ## Trực quan hóa và video
 
 ![Trái: độ lệch chuẩn của activation qua 30 lớp ReLU trên thang log. Khởi tạo quá nhỏ giảm về gần 0, quá lớn tăng vọt, còn khởi tạo He đi ngang. Phải: learning rate tăng tuyến tính trong giai đoạn warmup rồi giảm theo đường cosine về 0.](/images/khoi-tao-va-lich-learning-rate.svg)
 
-Trục tung bên trái là thang log, nên đường thẳng dốc nghĩa là giảm hoặc tăng theo **cấp số nhân**. Độ lệch chuẩn của trọng số ở đường cao nhất chỉ gấp ba lần đường thấp nhất.
+Trục dọc bên trái là thang log, nên đường thẳng dốc nghĩa là tăng hoặc giảm theo **cấp số nhân**. Vậy mà độ lệch chuẩn của trọng số ở đường cao nhất chỉ gấp ba lần đường thấp nhất.
 
 **Tự thử:**
 
-1. Lớp ReLU có 1024 đầu vào. Theo (2), độ lệch chuẩn của trọng số nên là bao nhiêu? Nếu lấy nhầm $1/d$ thay cho $2/d$ thì sau 20 lớp, độ lệch chuẩn của tín hiệu còn lại bao nhiêu phần?
-2. Mở [Backprop Stepper](/playground?id=backprop-stepper), chọn **Tanh bão hòa**. Batch normalization đặt trước tanh sẽ thay đổi $z_1$ thế nào, và vì sao gradient quay trở lại?
-3. Mở [Optimizer Arena](/playground?id=optimizer-arena), chọn **Learning rate quá lớn**. Gradient clipping có ngăn được phân kỳ ở đây không? Nó có đưa bạn tới đáy không?
-
-### Video tham khảo
+1. Lớp ReLU có 1.024 đầu vào. Theo (2), độ lệch chuẩn của trọng số nên là bao nhiêu? Lấy nhầm $1/d$ thay cho $2/d$ thì sau 20 lớp, tín hiệu còn lại bao nhiêu phần?
+2. Mở [Backprop Stepper](/playground?id=backprop-stepper), chọn **Tanh bão hòa**. Đặt batch norm trước tanh thì $z_1$ thay đổi thế nào, và vì sao gradient quay trở lại?
+3. Mở [Optimizer Arena](/playground?id=optimizer-arena), chọn **Learning rate quá lớn**. Clipping có ngăn được chuyện bay đi không? Nó có đưa bạn tới đáy không?
 
 ```video
 {
   "title": "Building makemore Part 3: Activations & Gradients, BatchNorm",
   "source": "Andrej Karpathy",
   "youtubeId": "P6sfmUTpUmc",
-  "searchQuery": "Andrej Karpathy building makemore part 3 activations gradients batchnorm"
-}
-```
-
-```video
-{
-  "title": "CS231n Lecture 6: Training Neural Networks I",
-  "source": "Stanford University",
-  "youtubeId": "wEoyxE0GP2M",
-  "searchQuery": "Stanford CS231n training neural networks initialization batch normalization lecture"
+  "searchQuery": "Andrej Karpathy Building makemore Part 3: Activations & Gradients, BatchNorm",
+  "length": "1:55:58",
+  "lang": "en",
+  "note": "Karpathy mở từng lớp của mạng ra xem tín hiệu, rồi chữa bằng khởi tạo và batch norm. Rất đáng xem."
 }
 ```
 
 ```video
 {
   "title": "Normalizing Activations in a Network (C2W3L04)",
-  "source": "DeepLearningAI, Andrew Ng",
+  "source": "DeepLearningAI",
   "youtubeId": "tNIpEZLv_eg",
-  "searchQuery": "Andrew Ng normalizing activations in a network batch normalization C2W3L04"
+  "searchQuery": "DeepLearningAI Normalizing Activations in a Network (C2W3L04)",
+  "length": "8:55",
+  "lang": "en",
+  "note": "Andrew Ng giải thích batch norm trong 9 phút."
+}
+```
+
+```video
+{
+  "title": "Lecture 6 | Training Neural Networks I",
+  "source": "Stanford University School of Engineering",
+  "youtubeId": "wEoyxE0GP2M",
+  "searchQuery": "Stanford University School of Engineering Lecture 6 Training Neural Networks I",
+  "length": "1:20:20",
+  "lang": "en",
+  "note": "Bài giảng Stanford về hàm kích hoạt, khởi tạo và batch norm."
 }
 ```
 
@@ -229,7 +283,7 @@ class BatchNorm:
         self.momentum, self.training = momentum, True
 
     def __call__(self, Z: np.ndarray) -> np.ndarray:
-        """Z: (B, m). Thống kê lấy dọc theo trục 0."""
+        """Z: (B, m). Lúc huấn luyện cần ít nhất 2 mẫu."""
         if self.training:
             mean, var = Z.mean(axis=0), Z.var(axis=0)  # shape: (m,)
             k, B = self.momentum, len(Z)
@@ -274,11 +328,11 @@ train, một mẫu:    [[0. 0. 0.]]
 layer norm:        [[-0.68  1.41 -0.73]]
 ```
 
-Đặc trưng thứ ba có std 0,95 thay vì 1, vì phương sai gốc của nó chỉ là $10^{-4}$ nên $\epsilon = 10^{-5}$ bắt đầu có ảnh hưởng.
+Cột thứ ba có độ lệch chuẩn 0,95 thay vì 1, vì phương sai gốc của nó nhỏ tới mức $\epsilon$ bắt đầu có ảnh hưởng.
 
-Ở chế độ train với một mẫu, trung bình của batch chính là mẫu đó, nên kết quả luôn là 0: mọi thông tin biến mất. PyTorch báo lỗi trong trường hợp này. Batch 2 hay 4 mẫu thì không báo lỗi, chỉ cho thống kê rất nhiễu.
+Ở chế độ huấn luyện mà chỉ có một mẫu, trung bình của mẻ chính là mẫu đó. Trừ đi thì ra 0 hết: mọi thông tin biến mất. PyTorch báo lỗi trong trường hợp này. Mẻ 2 hay 4 mẫu thì không báo lỗi, chỉ cho con số rất nhiễu.
 
-### Warmup và cosine
+### Warmup, cosine và dropout
 
 ```python title="Công thức (6) và dropout (5)"
 import math
@@ -289,7 +343,7 @@ import numpy as np
 def learning_rate(t: int, warmup: int, total: int, top: float) -> float:
     """Tăng tuyến tính, rồi giảm theo nửa chu kỳ cosine."""
     if t < warmup:
-        return top * t / warmup
+        return top * (t + 1) / warmup
     progress = (t - warmup) / (total - warmup)  # từ 0 tới 1
     return top * 0.5 * (1 + math.cos(math.pi * progress))
 
@@ -304,7 +358,7 @@ print(f"tắt {np.mean(dropped == 0):.1%}, trung bình {dropped.mean():.2f}")
 ```
 
 ```output
-{0: '0.0e+00', 50: '1.5e-04', 100: '3.0e-04', 325: '2.6e-04', 550: '1.5e-04', 775: '4.4e-05', 1000: '0.0e+00'}
+{0: '3.0e-06', 50: '1.5e-04', 100: '3.0e-04', 325: '2.6e-04', 550: '1.5e-04', 775: '4.4e-05', 1000: '0.0e+00'}
 tắt 29.9%, trung bình 2.00
 ```
 
@@ -364,16 +418,21 @@ for name, std, norm in (("std 0.05", 0.05, False), ("He", None, False),
 
 ```output
 std 0.05       |grad| lớp 1: 6e-12, loss 2.301, test 0.102
-He             |grad| lớp 1: 2e-01, loss 0.991, test 0.644
-std 0.05 + BN  |grad| lớp 1: 6e+01, loss 0.069, test 0.969
-He + BN        |grad| lớp 1: 2e+01, loss 0.126, test 0.942
+He             |grad| lớp 1: 2e-01, loss 1.258, test 0.598
+std 0.05 + BN  |grad| lớp 1: 6e+01, loss 0.022, test 0.969
+He + BN        |grad| lớp 1: 2e+01, loss 0.169, test 0.951
+
 ```
 
-Với `std 0.05`, loss đứng ở $\ln 10 \approx 2.30$. Mạng không học được gì vì tín hiệu đã tắt trước khi tới lớp cuối. He giữ được gradient nên mạng bắt đầu học, nhưng 600 bước vẫn chưa đủ. Batch norm cứu được cả khởi tạo xấu và học nhanh hơn hẳn. Máy của bạn có thể cho số khác ở ba dòng cuối, vì sai số làm tròn đổi theo số luồng CPU và được khuếch đại qua 20 lớp, nhưng kết luận vẫn vậy.
+- `std 0.05`: loss đứng im ở $\log 10 \approx 2{,}30$. Mạng không học được gì, vì tín hiệu đã tắt trước khi tới lớp cuối.
+- **He**: mạng bắt đầu học, nhưng rất thất thường. Mình chạy lại với 8 seed khác nhau, điểm test nhảy từ 0,57 tới 0,95.
+- **Có batch norm**: 16 lần chạy (8 seed, hai kiểu khởi tạo) đều nằm trong khoảng 0,92 tới 0,97, kể cả khi khởi tạo tệ.
 
-Để ý cột gradient của hai dòng cuối: ở bước 0, gradient của lớp đầu lại rất lớn. Batch norm giữ ổn định chiều xuôi, còn chiều ngược có thể lớn dần qua từng lớp. Đó là một lý do mạng sâu còn cần warmup và residual connection của [bài sau](/lesson/mang-tich-chap-cnn).
+Số của bạn sẽ khác đôi chút, vì sai số làm tròn được khuếch đại qua 20 lớp. Để ý cột gradient của hai dòng cuối: ở bước 0, gradient của lớp đầu lại rất lớn. Batch norm giữ yên chiều xuôi, còn chiều ngược vẫn có thể lớn dần. Đó là một lý do mạng sâu cần thêm warmup, và cần residual connection của [bài sau](/lesson/mang-tich-chap-cnn).
 
 ### Một bước huấn luyện đầy đủ
+
+Gộp mọi thứ lại đúng thứ tự: lượt xuôi ở 16 bit, lượt ngược, cắt gradient, cập nhật, rồi mới chuyển lịch sang bước kế:
 
 ```python no-run title="AdamW, clipping, warmup và bfloat16 đúng thứ tự"
 import math
@@ -400,7 +459,7 @@ total, warmup = 400, 40
 def factor(t: int) -> float:
     """Công thức (6) chia cho eta_max."""
     if t < warmup:
-        return (t + 1) / warmup  # tránh learning rate bằng 0 ở bước đầu
+        return (t + 1) / warmup
     return 0.5 * (1 + math.cos(math.pi * (t - warmup) / (total - warmup)))
 
 
@@ -416,43 +475,45 @@ for step in range(total):
     loss.backward()  # nằm ngoài autocast
     norm = nn.utils.clip_grad_norm_(model.parameters(), 1.0)  # (7)
     optimizer.step()
-    scheduler.step()  # theo bước, không theo epoch
     if step in (0, 40, 399):
+        lr = scheduler.get_last_lr()[0]  # learning rate của bước này
         print(f"bước {step:3d}: loss {loss.item():.3f}, "
-              f"|g| {norm.item():.2f}, lr {scheduler.get_last_lr()[0]:.1e}")
+              f"|g| {norm.item():.2f}, lr {lr:.1e}")
+    scheduler.step()  # chuyển sang bước kế, gọi mỗi bước một lần
 print("logit:", logits.dtype, "| trọng số:", model[0].weight.dtype)
 ```
 
 ```output
 có decay: 2 | không decay: 4
-bước   0: loss 0.741, |g| 0.66, lr 1.5e-04
-bước  40: loss 0.639, |g| 0.42, lr 3.0e-03
-bước 399: loss 0.098, |g| 0.43, lr 0.0e+00
+bước   0: loss 0.741, |g| 0.66, lr 7.5e-05
+bước  40: loss 0.639, |g| 0.43, lr 3.0e-03
+bước 399: loss 0.097, |g| 0.43, lr 5.7e-08
 logit: torch.bfloat16 | trọng số: torch.float32
+
 ```
 
-`clip_grad_norm_` trả về độ dài **trước khi** cắt. Hãy ghi log con số này: nó tăng vọt trước khi loss thành `nan`, nên là tín hiệu báo sớm tốt nhất. Với `float16`, thêm `torch.amp.GradScaler` và gọi `scaler.unscale_(optimizer)` trước khi cắt.
+`clip_grad_norm_` trả về độ dài **trước khi** cắt. Hãy ghi lại con số này: nó vọt lên trước khi loss thành `nan`, nên là tín hiệu báo sớm tốt nhất. Dùng `float16` thì thêm `torch.amp.GradScaler`, và gọi `scaler.unscale_(optimizer)` trước khi cắt.
 
 ## Bẫy thường gặp trong production
 
-### Quy trình khi loss không giảm
+### Loss không giảm thì dò theo thứ tự nào?
 
-Đừng đổi năm thứ cùng lúc. Đi theo thứ tự này, vì mỗi bước loại trừ một nhóm nguyên nhân:
+Đừng đổi năm thứ cùng lúc. Đi từng bước, mỗi bước loại trừ một nhóm nguyên nhân:
 
-1. **Loss ở bước 0.** Có gần $\ln K$ không? Không thì xem lại lớp cuối, khởi tạo và chuẩn hóa đầu vào.
-2. **Học thuộc một batch**, như ở [bài 3.2](/lesson/pytorch-va-training-loop). Không được thì có lỗi trong code, chưa phải lúc chỉnh siêu tham số.
-3. **Norm gradient từng lớp.** Lớp đầu nhỏ hơn lớp cuối nhiều bậc là vanishing gradient. Có `None` là lớp bị bỏ quên.
-4. **Learning rate.** Thử $10^{-5}$ tới $10^{-1}$, mỗi lần gấp 10, mỗi mức vài trăm bước. Chọn mức lớn nhất mà loss vẫn giảm đều, rồi lùi lại vài lần.
-5. **Nhìn dữ liệu ngay trước khi vào mô hình.** In vài mẫu cùng nhãn sau mọi bước tiền xử lý.
+1. **Loss ở bước 0.** Có gần $\log K$ không, với $K$ là số lớp? Không thì xem lại lớp cuối, khởi tạo và chuẩn hóa đầu vào.
+2. **Học thuộc một mẻ**, như ở [bài PyTorch](/lesson/pytorch-va-training-loop). Không được thì code có lỗi, chưa phải lúc chỉnh thiết lập.
+3. **Độ dài gradient của từng lớp.** Lớp đầu nhỏ hơn lớp cuối hàng nghìn lần là gradient tiêu biến. Có `None` là lớp bị bỏ quên.
+4. **Learning rate.** Thử từ $10^{-5}$ tới $10^{-1}$, mỗi lần gấp 10, mỗi mức vài trăm bước. Chọn mức lớn nhất mà loss vẫn giảm đều, rồi lùi lại vài lần.
+5. **Nhìn tận mắt dữ liệu** ngay trước khi vào mô hình. In vài mẫu cùng nhãn ra xem.
 
 | Dấu hiệu | Nghi ngờ đầu tiên |
 |---|---|
-| Loss đứng ở $\ln K$ từ đầu | Gradient tiêu biến, nhãn bị xáo lệch, learning rate quá nhỏ |
-| Loss giảm rồi vọt lên `nan` | Learning rate quá lớn, thiếu clipping, tràn số `float16` |
-| Train giảm, validation tăng | Overfitting: thêm dữ liệu, augmentation, dropout, dừng sớm |
-| Train tốt, `eval()` trên chính tập train lại tệ | Trung bình trượt của batch norm chưa đúng |
+| Loss đứng ở $\log K$ từ đầu | gradient tiêu biến, nhãn bị xáo lệch, learning rate quá nhỏ |
+| Loss giảm rồi vọt lên `nan` | learning rate quá lớn, thiếu clipping, tràn số `float16` |
+| Train giảm, validation tăng | học vẹt: thêm dữ liệu, dropout, dừng sớm |
+| Train tốt, `eval()` trên chính tập train lại tệ | sổ ghi trung bình của batch norm chưa đúng |
 
-### Batch norm với batch nhỏ
+### Batch norm với mẻ nhỏ
 
 ```python no-run title="Sai số giữa train và eval theo batch size"
 import torch
@@ -476,9 +537,9 @@ batch  64: lệch trung bình 0.121
 batch 512: lệch trung bình 0.042
 ```
 
-Batch 2 cho sai số trung bình bằng ba phần tư độ lệch chuẩn của chính dữ liệu. Khi bộ nhớ chỉ cho phép vài ảnh mỗi GPU, hãy dùng `GroupNorm` hoặc `LayerNorm`. Gradient accumulation **không** giúp được, vì BN vẫn chỉ thấy từng phần nhỏ.
+Mẻ 2 mẫu cho sai số bằng ba phần tư độ lệch chuẩn của chính dữ liệu. Khi bộ nhớ chỉ đủ vài ảnh mỗi mẻ, hãy dùng `GroupNorm` hoặc `LayerNorm`. Gradient accumulation **không** giúp được, vì BN vẫn chỉ thấy từng phần nhỏ.
 
-### float16 âm thầm làm tròn gradient về 0
+### float16 lặng lẽ làm tròn gradient về 0
 
 ```python title="Underflow, overflow và loss scaling"
 import numpy as np
@@ -501,11 +562,11 @@ có loss scaling:      1.00e-08
 1000 + 0.2 ở float16:  1000.0
 ```
 
-Dòng cuối cho thấy vì sao trọng số gốc phải ở `float32`: cập nhật nhỏ cộng vào số lớn bị mất hoàn toàn. Loss scaling cũng tạo ra một lỗi thứ tự hay gặp: nếu cắt gradient **trước khi** chia lại cho $S$, ngưỡng 1 được so với gradient lớn gấp 65.536 lần, và mọi bước đều bị cắt gần như về 0.
+Dòng cuối cho thấy vì sao trọng số gốc phải ở `float32`: cộng một số nhỏ vào số lớn thì mất luôn. Loss scaling cũng sinh ra một lỗi thứ tự hay gặp: cắt gradient **trước khi** chia trả lại thì ngưỡng 1 bị đem so với gradient lớn gấp 65.536 lần, và bước nào cũng bị cắt gần như về 0.
 
-### Gọi scheduler sai nhịp
+### Gọi lịch learning rate sai nhịp
 
-Lịch có `total=10_000` bước nhưng `scheduler.step()` lại được gọi mỗi epoch một lần. Sau 30 epoch, lịch mới ở bước 30, vẫn trong giai đoạn warmup với learning rate gần 0. Chiều ngược lại cũng xảy ra: lịch tính theo epoch nhưng gọi theo bước, nên learning rate về 0 ngay trong epoch đầu. Hãy ghi log learning rate cùng với loss. Nhìn đồ thị là thấy ngay.
+Lịch có 10.000 bước nhưng `scheduler.step()` lại được gọi mỗi epoch một lần. Sau 30 epoch, lịch mới ở bước 30, learning rate vẫn gần 0. Chiều ngược lại cũng có: lịch tính theo epoch mà gọi theo bước, nên learning rate về 0 ngay trong epoch đầu. Hãy ghi learning rate vào log cùng với loss, nhìn đồ thị là thấy ngay.
 
 ## Kiểm tra hiểu bài
 
@@ -515,37 +576,37 @@ Lịch có `total=10_000` bước nhưng `scheduler.step()` lại được gọi
     "id": "train-tot-eval-te",
     "prompt": "Mô hình có batch norm, batch size 4. Loss lúc huấn luyện là 0,1. Chạy `model.eval()` trên **chính tập train** thì loss là 1,9. Nguyên nhân khả dĩ nhất?",
     "options": [
-      { "text": "Overfitting", "explanation": "Overfitting thể hiện ở dữ liệu mới. Ở đây dữ liệu là chính tập train, nên phải tìm khác biệt giữa hai chế độ của mô hình." },
-      { "text": "Trung bình trượt của batch norm không khớp với thống kê mà mạng thấy lúc huấn luyện", "explanation": "Đúng. Khi train, mỗi lớp chuẩn hóa bằng thống kê rất nhiễu của 4 mẫu. Khi eval, nó dùng trung bình trượt. Batch quá nhỏ làm hai con số khác xa nhau. Hãy tăng batch hoặc đổi sang group norm, layer norm.", "correct": true },
-      { "text": "Quên `torch.no_grad()`", "explanation": "`no_grad()` chỉ ảnh hưởng tới bộ nhớ và tốc độ, không đổi giá trị đầu ra." },
+      { "text": "Học vẹt", "explanation": "Học vẹt chỉ lộ ra ở dữ liệu mới. Ở đây là chính tập train, nên phải tìm khác biệt giữa hai chế độ của mô hình." },
+      { "text": "Con số trong sổ của batch norm không khớp với con số mạng thấy lúc huấn luyện", "explanation": "Đúng. Lúc học, mỗi lớp chuẩn hóa bằng thống kê rất nhiễu của 4 mẫu. Lúc đánh giá, nó dùng trung bình trượt. Hãy tăng batch size hoặc đổi sang group norm, layer norm.", "correct": true },
+      { "text": "Quên `torch.no_grad()`", "explanation": "`no_grad()` chỉ ảnh hưởng tới bộ nhớ và tốc độ, không đổi kết quả." },
       { "text": "Learning rate quá nhỏ", "explanation": "Learning rate không tham gia vào lúc đánh giá, và loss huấn luyện đã thấp." }
     ]
   },
   {
     "id": "loss-ket-lnk",
-    "prompt": "Mạng 25 lớp ReLU, không có normalization, 5 lớp đầu ra. Loss đứng ở 1,609 suốt 2.000 bước. Norm gradient của lớp cuối là $10^{-1}$, của lớp đầu là $10^{-9}$. Làm gì trước?",
+    "prompt": "Mạng 25 lớp ReLU, không có normalization, phân loại 5 lớp. Loss đứng ở 1,609 suốt 2.000 bước. Độ dài gradient của lớp cuối là $10^{-1}$, của lớp đầu là $10^{-9}$. Làm gì trước?",
     "options": [
-      { "text": "Tăng dropout để mạng tổng quát tốt hơn", "explanation": "Mạng chưa học được gì trên tập train, nên regularization chỉ làm tệ thêm." },
+      { "text": "Tăng dropout", "explanation": "Mạng chưa học được gì trên tập train, nên thêm dropout chỉ làm tệ thêm." },
       { "text": "Thêm gradient clipping với ngưỡng 1", "explanation": "Clipping chỉ cắt gradient quá lớn. Gradient $10^{-9}$ đi qua nguyên vẹn." },
-      { "text": "Dùng khởi tạo He và thêm normalization hoặc residual connection", "explanation": "Đúng. $1.609 \\approx \\ln 5$ là mức của mô hình chưa biết gì, và chênh lệch 8 bậc giữa hai đầu là vanishing gradient. Cả ba công cụ đều giữ độ lớn tín hiệu qua các lớp.", "correct": true }
+      { "text": "Dùng khởi tạo He và thêm normalization", "explanation": "Đúng. $1{,}609 \\approx \\log 5$ là mức của mô hình chưa biết gì, và chênh lệch trăm triệu lần giữa hai đầu là gradient tiêu biến.", "correct": true }
     ]
   },
   {
     "id": "clip-moi-buoc",
-    "prompt": "Bạn cắt gradient ở ngưỡng $c = 1$. Log cho thấy norm trước khi cắt là khoảng 40 ở **mọi** bước, từ đầu tới cuối. Nhận xét nào đúng?",
+    "prompt": "Bạn cắt gradient ở ngưỡng 1. Log cho thấy độ dài trước khi cắt là khoảng 40 ở **mọi** bước, từ đầu tới cuối. Nhận xét nào đúng?",
     "options": [
-      { "text": "Mọi bước đều bị cắt, nên ngưỡng đang quyết định độ dài bước thay cho gradient", "explanation": "Đúng. Clipping nên là lưới an toàn cho vài batch hiếm. Bị cắt liên tục nghĩa là ngưỡng quá thấp so với mô hình, hoặc bạn đang cắt trước khi `unscale_`. Hãy kiểm tra thứ tự, rồi chọn ngưỡng theo phân phối norm thật.", "correct": true },
-      { "text": "Tốt, clipping đang bảo vệ mô hình", "explanation": "Nếu mọi bước đều cần bảo vệ thì đó không còn là ngoại lệ. Thông tin về độ lớn của gradient đang bị bỏ hết." },
-      { "text": "Gradient tiêu biến ở lớp đầu", "explanation": "Norm 40 là lớn. Hơn nữa norm tổng không cho biết gì về từng lớp riêng lẻ." }
+      { "text": "Bước nào cũng bị cắt, nên ngưỡng đang quyết định độ dài bước thay cho gradient", "explanation": "Đúng. Clipping nên là dây an toàn cho vài mẻ hiếm hoi. Bị cắt liên tục nghĩa là ngưỡng quá thấp, hoặc bạn đang cắt trước khi `unscale_`.", "correct": true },
+      { "text": "Tốt, clipping đang bảo vệ mô hình", "explanation": "Nếu bước nào cũng cần bảo vệ thì đó không còn là ngoại lệ nữa." },
+      { "text": "Gradient tiêu biến ở lớp đầu", "explanation": "Độ dài 40 là lớn. Hơn nữa con số tổng không cho biết gì về từng lớp." }
     ]
   },
   {
     "id": "dropout-underfit",
-    "prompt": "Train accuracy 71%, validation 70%, mục tiêu là 90%. Đồng nghiệp đề nghị tăng dropout từ 0,1 lên 0,5. Bạn trả lời sao?",
+    "prompt": "Mô hình đúng 71% trên train, 70% trên validation, mục tiêu là 90%. Đồng nghiệp đề nghị tăng dropout từ 0,1 lên 0,5. Bạn trả lời sao?",
     "options": [
-      { "text": "Đồng ý, vì dropout luôn cải thiện validation", "explanation": "Dropout chỉ giúp khi khoảng cách train và validation lớn. Ở đây khoảng cách chỉ là 1 điểm." },
-      { "text": "Không, mô hình đang underfitting. Hãy giảm dropout, tăng kích thước mạng hoặc huấn luyện lâu hơn", "explanation": "Đúng. Train accuracy còn cách mục tiêu 19 điểm. Trước hết phải làm cho mô hình học được tập train, rồi mới lo tổng quát hóa.", "correct": true },
-      { "text": "Đồng ý, nhưng phải tắt batch norm trước", "explanation": "Vấn đề không nằm ở tương tác giữa hai lớp này. Thêm dropout vẫn làm train accuracy giảm." }
+      { "text": "Đồng ý, vì dropout luôn cải thiện validation", "explanation": "Dropout chỉ giúp khi train và validation cách xa nhau. Ở đây chỉ cách 1 điểm." },
+      { "text": "Không, mô hình đang học chưa tới. Hãy giảm dropout, tăng kích thước mạng hoặc huấn luyện lâu hơn", "explanation": "Đúng. Trước hết phải học được tập train, rồi mới lo chuyện học vẹt.", "correct": true },
+      { "text": "Đồng ý, nhưng phải tắt batch norm trước", "explanation": "Vấn đề không nằm ở chỗ hai lớp này ở cạnh nhau. Thêm dropout vẫn làm điểm train giảm." }
     ]
   }
 ]
@@ -563,7 +624,7 @@ $$
 s_i = \sqrt{\tfrac{1}{m}\textstyle\sum_{j}(Z_{ij} - \mu_i)^2 + \epsilon}
 $$
 
-- $\mathbf{Z}, \hat{\mathbf{Z}}, \mathbf{Y}$: $(B \times m)$. $\boldsymbol{\gamma}, \boldsymbol{\beta}$: $(m)$. $\mu_i, s_i$: vô hướng cho từng hàng.
+- $\mathbf{Z}, \hat{\mathbf{Z}}, \mathbf{Y}$: $(B \times m)$. $\boldsymbol{\gamma}, \boldsymbol{\beta}$: $(m)$. $\mu_i, s_i$: mỗi hàng một con số.
 
 Cho trước $\boldsymbol{\Delta}_Y = \partial\mathcal{L}/\partial\mathbf{Y}$, tìm gradient theo $\boldsymbol{\gamma}$, $\boldsymbol{\beta}$, $\mathbf{Z}$ và kiểm tra bằng sai phân. Chú ý: mỗi $Z_{ij}$ ảnh hưởng tới **cả hàng** $i$ của đầu ra, qua $\mu_i$ và $s_i$.
 
@@ -634,10 +695,6 @@ tổng gradient mỗi hàng bằng 0: True
 Dòng cuối kiểm chứng nhận xét ở trên: cộng một hằng số vào cả hàng không đổi đầu ra, nên gradient theo hướng đó bằng 0. Khi tự suy ra một gradient, tìm những tính chất như vậy là cách kiểm tra thứ hai, độc lập với sai phân.
 ````
 
-### Mang theo sang bài sau
+Luyện thêm có máy chấm: [batch norm](/practice/batchnorm), [layer norm](/practice/layernorm), [dropout](/practice/dropout), [Adam một bước](/practice/adam-mot-buoc).
 
-- Mạng sâu nhân tín hiệu nhiều lần. Khởi tạo He và normalization giữ thừa số mỗi lớp gần 1.
-- Batch norm có hai chế độ và cần batch đủ lớn. Layer norm thì không.
-- Khi loss không giảm: loss ban đầu, học thuộc một batch, norm gradient từng lớp, rồi mới tới learning rate.
-
-Tới giờ ảnh vẫn bị trải thành một vector dài, và mạng không biết hai pixel nào nằm cạnh nhau. Bài [Mạng tích chập cho ảnh](/lesson/mang-tich-chap-cnn) đưa cấu trúc không gian vào mô hình, cùng residual connection để đi sâu hơn nữa.
+Tới giờ ảnh vẫn bị trải thành một hàng số dài, và mạng không biết hai điểm ảnh nào nằm cạnh nhau. Bài [mạng tích chập cho ảnh](/lesson/mang-tich-chap-cnn) sửa điều đó.

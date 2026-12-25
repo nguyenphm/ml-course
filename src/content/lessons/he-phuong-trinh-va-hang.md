@@ -180,6 +180,7 @@ Hình trái là cách nhìn theo hàng, hình phải là cách nhìn theo cột.
   "note": "Tổ hợp tuyến tính, span và cơ sở bằng hình động. Nên xem bằng được."
 }
 ```
+
 ```video
 {
   "title": "Inverse matrices, column space and null space | Chapter 7, Essence of linear algebra",
@@ -191,6 +192,7 @@ Hình trái là cách nhìn theo hàng, hình phải là cách nhìn theo cột.
   "note": "Nghịch đảo, không gian cột và hạt nhân: ma trận hạng thấp ép bẹp không gian ra sao."
 }
 ```
+
 ```video
 {
   "title": "Đại số 2.2 Hệ véc-tơ độc lập, phụ thuộc tuyến tính",
@@ -202,6 +204,7 @@ Hình trái là cách nhìn theo hàng, hình phải là cách nhìn theo cột.
   "note": "Độc lập và phụ thuộc tuyến tính theo giáo trình đại học Việt Nam, có bài tập mẫu."
 }
 ```
+
 ```video
 {
   "title": "The Gaussian Algorithm Visualized",
@@ -213,6 +216,7 @@ Hình trái là cách nhìn theo hàng, hình phải là cách nhìn theo cột.
   "note": "Phép khử Gauss nhìn bằng các mặt phẳng trong không gian ba chiều."
 }
 ```
+
 ```video
 {
   "title": "2. Elimination with Matrices.",

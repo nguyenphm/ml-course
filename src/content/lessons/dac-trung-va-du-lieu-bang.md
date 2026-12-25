@@ -149,6 +149,7 @@ Hình trái là kết quả của khối code thứ ba bên dưới. Bước nh�
   "note": "One-hot, target và k-fold target encoding, giải thích bằng ví dụ rất nhỏ."
 }
 ```
+
 ```video
 {
   "title": "Data Leakage Explained Visually | How Models Cheat Without You Realizing",
@@ -160,6 +161,7 @@ Hình trái là kết quả của khối code thứ ba bên dưới. Bước nh�
   "note": "Rò rỉ dữ liệu bằng hình ảnh: vì sao điểm số quá đẹp là dấu hiệu đáng lo."
 }
 ```
+
 ```video
 {
   "title": "Hướng Dẫn Các Bước Tiền Xử Lý Dữ Liệu bằng Scikit-Learn",
@@ -171,6 +173,7 @@ Hình trái là kết quả của khối code thứ ba bên dưới. Bước nh�
   "note": "Tiền xử lý từng bước bằng scikit-learn, làm theo trên máy được."
 }
 ```
+
 ```video
 {
   "title": "Handling Imbalanced Dataset in Machine Learning: Easy Explanation for Data Science Interviews",

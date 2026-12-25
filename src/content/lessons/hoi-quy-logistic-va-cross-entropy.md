@@ -435,6 +435,7 @@ print(f"đưa logit:    {F.cross_entropy(perfect, target).item():.4f}")
 twice = F.cross_entropy(perfect.softmax(dim=1), target)
 print(f"đưa xác suất: {twice.item():.4f}")
 ```
+
 ```output
 tự viết: 1.501093
 PyTorch: 1.501093

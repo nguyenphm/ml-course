@@ -158,6 +158,7 @@ Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toá
   "note": "Quay lại cả một ngày làm việc tại công ty nhỏ, thấy rõ phần lớn thời gian là xử lý dữ liệu và gỡ lỗi."
 }
 ```
+
 ```video
 {
   "title": "What I *actually* do as a Machine Learning Engineer (salary, job, reality)",

@@ -57,7 +57,7 @@ Với từng module: `npx tsc --noEmit` 0 lỗi, mọi công thức qua `katex.r
 
 Khối `no-run` dùng PyTorch và XGBoost trong Module 1, 2, 3 và 4 đã chạy riêng bằng PyTorch 2.15.0 (CPU) và XGBoost 3.4.2, khớp output. Khối `no-run` của Module 5 đã chạy riêng bằng MLflow 3.19.0, PyTorch 2.15.0, ONNX Runtime 1.32.0 và FastAPI 0.168.4; phần DVC chạy bằng DVC 3.67.1. Phase 4 đã build và chạy thật `Dockerfile` (bài 5.3). Workflow CI mẫu (bài 5.2) mới qua `actionlint`, chưa chạy trên GitHub.
 
-Mọi video đang dùng `searchQuery`, chưa có `youtubeId`: môi trường soạn bài không truy cập được youtube.com để xác nhận ID.
+Video: xem số liệu trong [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md). `youtubeId` chỉ có ở video đã được oEmbed trả về 200; các video còn lại dùng `searchQuery`.
 
 ## Phase 4: Hậu kiểm
 

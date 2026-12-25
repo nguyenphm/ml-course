@@ -133,6 +133,7 @@ Hai quy tắc ẩn trong bố cục này. Dữ liệu đi một chiều, từ `r
 {
   "title": "Git and GitHub for Beginners - Crash Course",
   "source": "freeCodeCamp",
+  "youtubeId": "RGOj5yH7evk",
   "searchQuery": "freeCodeCamp Git and GitHub for Beginners Crash Course"
 }
 ```
@@ -141,6 +142,7 @@ Hai quy tắc ẩn trong bố cục này. Dữ liệu đi một chiều, từ `r
 {
   "title": "Lecture 2: Development Infrastructure & Tooling",
   "source": "Full Stack Deep Learning 2022",
+  "youtubeId": "BPYOsDCZbno",
   "searchQuery": "Full Stack Deep Learning 2022 lecture 2 development infrastructure and tooling"
 }
 ```

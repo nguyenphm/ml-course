@@ -151,7 +151,8 @@ Vector trong mô phỏng được thiết kế tay với $d_k = 4$, để bạn 
 {
   "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
   "source": "3Blue1Brown",
-  "searchQuery": "3Blue1Brown Attention in transformers step-by-step Deep Learning Chapter 6"
+  "searchQuery": "3Blue1Brown Attention in transformers step-by-step Deep Learning Chapter 6",
+  "youtubeId": "eMlx5fFNoYc"
 }
 ```
 
@@ -159,7 +160,8 @@ Vector trong mô phỏng được thiết kế tay với $d_k = 4$, để bạn 
 {
   "title": "Attention for Neural Networks, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
-  "searchQuery": "StatQuest Attention for Neural Networks clearly explained"
+  "searchQuery": "StatQuest Attention for Neural Networks clearly explained",
+  "youtubeId": "PSs6nxngL6k"
 }
 ```
 

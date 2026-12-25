@@ -137,9 +137,10 @@ $\kappa = 1$ là đồng ý hoàn toàn, $\kappa = 0$ là không hơn gì ngẫu
 
 ```video
 {
-  "title": "Stanford CS25: Retrieval Augmented Language Models",
+  "title": "Stanford CS25: V3 I Retrieval Augmented Language Models",
   "source": "Stanford Online, Douwe Kiela",
-  "searchQuery": "Stanford CS25 Retrieval Augmented Language Models Douwe Kiela"
+  "searchQuery": "Stanford CS25 Retrieval Augmented Language Models Douwe Kiela",
+  "youtubeId": "mE7IDf2SmJg"
 }
 ```
 
@@ -147,15 +148,17 @@ $\kappa = 1$ là đồng ý hoàn toàn, $\kappa = 0$ là không hơn gì ngẫu
 {
   "title": "Tips for building AI agents",
   "source": "Anthropic",
-  "searchQuery": "Anthropic Tips for building AI agents"
+  "searchQuery": "Anthropic Tips for building AI agents",
+  "youtubeId": "LP5OCa20Zpg"
 }
 ```
 
 ```video
 {
-  "title": "LLM evals: cách xây bộ đánh giá cho ứng dụng LLM",
-  "source": "Hamel Husain và Shreya Shankar",
-  "searchQuery": "Hamel Husain Shreya Shankar LLM evals"
+  "title": "Why AI evals are the hottest new skill for product builders",
+  "source": "Lenny's Podcast, Hamel Husain và Shreya Shankar",
+  "searchQuery": "Why AI evals are the hottest new skill for product builders Hamel Husain Shreya Shankar",
+  "youtubeId": "BsWxPI9UM4c"
 }
 ```
 

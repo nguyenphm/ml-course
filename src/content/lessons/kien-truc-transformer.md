@@ -172,7 +172,8 @@ Các LLM hiện nay giữ nguyên khung (8) và thay vài chi tiết: RoPE thay 
 {
   "title": "Let's build GPT: from scratch, in code, spelled out.",
   "source": "Andrej Karpathy",
-  "searchQuery": "Andrej Karpathy Let's build GPT from scratch in code spelled out"
+  "searchQuery": "Andrej Karpathy Let's build GPT from scratch in code spelled out",
+  "youtubeId": "kCc8FmEb1nY"
 }
 ```
 
@@ -180,7 +181,8 @@ Các LLM hiện nay giữ nguyên khung (8) và thay vài chi tiết: RoPE thay 
 {
   "title": "Transformers, the tech behind LLMs | Deep Learning Chapter 5",
   "source": "3Blue1Brown",
-  "searchQuery": "3Blue1Brown Transformers the tech behind LLMs Deep Learning Chapter 5"
+  "searchQuery": "3Blue1Brown Transformers the tech behind LLMs Deep Learning Chapter 5",
+  "youtubeId": "wjZofJX0v4M"
 }
 ```
 
@@ -188,7 +190,8 @@ Các LLM hiện nay giữ nguyên khung (8) và thay vài chi tiết: RoPE thay 
 {
   "title": "Transformer Neural Networks, ChatGPT's foundation, Clearly Explained!!!",
   "source": "StatQuest with Josh Starmer",
-  "searchQuery": "StatQuest Transformer Neural Networks ChatGPT's foundation clearly explained"
+  "searchQuery": "StatQuest Transformer Neural Networks ChatGPT's foundation clearly explained",
+  "youtubeId": "zxQyTK8quyY"
 }
 ```
 

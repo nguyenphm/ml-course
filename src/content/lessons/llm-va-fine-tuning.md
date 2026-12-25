@@ -156,7 +156,8 @@ $$
 {
   "title": "Deep Dive into LLMs like ChatGPT",
   "source": "Andrej Karpathy",
-  "searchQuery": "Andrej Karpathy Deep Dive into LLMs like ChatGPT"
+  "searchQuery": "Andrej Karpathy Deep Dive into LLMs like ChatGPT",
+  "youtubeId": "7xTGNNLPyMI"
 }
 ```
 
@@ -164,7 +165,8 @@ $$
 {
   "title": "Let's build the GPT Tokenizer",
   "source": "Andrej Karpathy",
-  "searchQuery": "Andrej Karpathy Let's build the GPT Tokenizer"
+  "searchQuery": "Andrej Karpathy Let's build the GPT Tokenizer",
+  "youtubeId": "zduSFxRajkE"
 }
 ```
 

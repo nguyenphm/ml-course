@@ -55,7 +55,7 @@ Với từng module: `npx tsc --noEmit` 0 lỗi, mọi công thức qua `katex.r
 
 Khối `no-run` dùng PyTorch và XGBoost trong Module 1, 2, 3 và 4 đã chạy riêng bằng PyTorch 2.15.0 (CPU) và XGBoost 3.4.2, khớp output.
 
-Mọi video đang dùng `searchQuery`, chưa có `youtubeId`: môi trường soạn bài không truy cập được youtube.com để xác nhận ID.
+Module 4 có 10/12 video với `youtubeId` đã được oEmbed trả về 200; 2 video Stanford còn lại không cho nhúng nên giữ `searchQuery`. Video của các module 0 tới 3 vẫn chỉ dùng `searchQuery`: lúc soạn, môi trường không truy cập được youtube.com.
 
 ## Phase 4: Hậu kiểm
 

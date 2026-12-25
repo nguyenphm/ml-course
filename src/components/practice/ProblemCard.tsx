@@ -179,7 +179,7 @@ function AnswerInput({ answer, typed, verdict, onChange }: AnswerInputProps) {
       </span>
       <div
         className={`grid gap-1.5 ${single || !answer.ordered ? '' : 'border-x-2 border-control px-2'}`}
-        style={{ gridTemplateColumns: `repeat(${columns}, ${single ? 'minmax(0, 14rem)' : '6rem'})` }}
+        style={{ gridTemplateColumns: `repeat(${columns}, ${single ? 'minmax(0, 14rem)' : 'minmax(0, 6rem)'})` }}
       >
         {typed.map((cell, k) => (
           <span key={k} className="relative">

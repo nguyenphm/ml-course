@@ -2,6 +2,7 @@ import { ArrowLeft, BookOpen } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ContentBoundary } from '../components/ContentBoundary'
+import { SectionsButton } from '../components/layout/SectionsButton'
 import { TableOfContents } from '../components/layout/TableOfContents'
 import { ProblemCard } from '../components/practice/ProblemCard'
 import { useContent } from '../hooks/useContent'
@@ -61,6 +62,7 @@ function ProblemSetView({ meta }: { meta: ProblemSetMeta }) {
           </div>
         )}
       </nav>
+      {items.length > 0 && <SectionsButton items={items} activeId={activeId} title="Trong bộ đề này" />}
     </div>
   )
 }

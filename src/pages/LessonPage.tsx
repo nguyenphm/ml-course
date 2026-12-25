@@ -1,10 +1,10 @@
-import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Clock, Dumbbell, ExternalLink, List, NotebookPen, Sigma, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Clock, Dumbbell, ExternalLink, NotebookPen, Sigma } from 'lucide-react'
 import { use, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ContentBoundary } from '../components/ContentBoundary'
-import { Dialog } from '../components/Dialog'
 import { LessonDot } from '../components/LessonDot'
 import { DoneMark, LevelTag } from '../components/Tag'
+import { SectionsButton } from '../components/layout/SectionsButton'
 import { TableOfContents } from '../components/layout/TableOfContents'
 import { LessonMarkdown } from '../components/lesson/LessonMarkdown'
 import { LessonNotes } from '../components/lesson/LessonNotes'
@@ -127,7 +127,7 @@ function LessonView({ entry }: { entry: LessonEntry }) {
           </div>
         )}
       </nav>
-      {items.length > 0 && <SectionsButton items={items} activeId={activeId} />}
+      {items.length > 0 && <SectionsButton items={items} activeId={activeId} title="Trong bài này" />}
     </div>
   )
 }
@@ -162,39 +162,6 @@ function ResumeLink({ slug, items }: { slug: string; items: TocItem[] }) {
         </Link>
       </span>
     </p>
-  )
-}
-
-/** Màn hình hẹp không có cột mục lục, nên có nút nổi để nhảy giữa các mục ở bất cứ chỗ nào trong bài. */
-function SectionsButton({ items, activeId }: { items: TocItem[]; activeId: string | undefined }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="xl:hidden">
-      <button
-        type="button"
-        className="btn fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 rounded-full bg-bg px-4 shadow-lg"
-        onClick={() => setOpen(true)}
-      >
-        <List size={16} aria-hidden /> Mục lục
-      </button>
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        label="Mục lục của bài"
-        className="mx-auto mt-auto mb-0 max-h-[75dvh] w-full max-w-[32rem] overflow-y-auto rounded-t-xl border border-line bg-bg shadow-2xl sm:mb-6 sm:rounded-xl"
-      >
-        <div className="sticky top-0 flex items-center justify-between bg-bg py-2 pr-2 pl-5">
-          <p className="font-medium">Trong bài này</p>
-          <button type="button" className="btn btn-icon" aria-label="Đóng mục lục" onClick={() => setOpen(false)}>
-            <X size={20} aria-hidden />
-          </button>
-        </div>
-        {/* Bấm một mục là đóng hộp thoại, trang cuộn tới mục đó ngay phía sau. */}
-        <nav aria-label="Mục lục" className="px-5 pb-6" onClick={(event) => event.target instanceof HTMLAnchorElement && setOpen(false)}>
-          <TableOfContents items={items} activeId={activeId} />
-        </nav>
-      </Dialog>
-    </div>
   )
 }
 

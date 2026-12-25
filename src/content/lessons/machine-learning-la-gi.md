@@ -48,7 +48,7 @@ Gói lại thành một câu: **machine learning là cách làm ra chương trì
 
 Dưới đây là một mô hình thật, học từ đúng 8 tin nhắn. Bấm **Chạy**. Chưa cần hiểu từng dòng, chỉ cần để ý: không có dòng nào nói "trúng thưởng nghĩa là rác". Máy tự suy ra điều đó.
 
-Lần chạy đầu tiên, trình duyệt phải tải Python về, khoảng 6 MB. Mạng nhanh thì mất vài giây, mạng chậm có thể hơn một phút, và trang luôn hiện đã tải tới đâu. Các lần sau thì có sẵn rồi, bấm là chạy.
+Trên trang web này, lần chạy đầu tiên phải tải Python về trình duyệt, khoảng 6 MB. Mạng nhanh thì mất vài giây, mạng chậm có thể hơn một phút, và trang luôn hiện đã tải tới đâu. Các lần sau thì có sẵn rồi, bấm là chạy.
 
 ```python title="Bộ lọc tin rác học từ 8 ví dụ"
 from collections import Counter

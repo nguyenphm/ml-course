@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fromIpynb, toIpynb } from '../ipynb.ts'
+import type { CellOutput } from '../python/output.ts'
 import { createRandom } from '../viz/random.ts'
 import { exampleFrom } from './examples.ts'
 import { parseExercise, referenceCode } from './exercise.ts'
@@ -134,4 +135,20 @@ test('.ipynb: thêm ô tải dữ liệu và thư viện, đọc lại được'
   assert.equal(fromIpynb(JSON.stringify(toIpynb([{ type: 'code', source: 'x = 1', outputs: [] }]))).length, 1)
   assert.throws(() => fromIpynb('không phải JSON'), /không phải JSON/)
   assert.throws(() => fromIpynb('{}'), /danh sách ô/)
+})
+
+test('.ipynb: hình và bảng nằm trong file tải về, mở lại thì hình chỉ còn chỗ trống', () => {
+  const outputs: CellOutput[] = [
+    { type: 'text', text: 'trước\n' },
+    { type: 'figure', png: 'iVBORw0KGgo=' },
+    { type: 'figure' },
+    { type: 'table', table: { columns: ['tên', 'giá'], index: ['0', '1'], rows: [['táo', '5'], ['ổi', '12']], shape: [2, 2] } },
+    { type: 'error', text: 'ValueError: sai' },
+  ]
+  const file = toIpynb([{ type: 'code', source: 've()', outputs }]) as { cells: { outputs: { output_type: string; name?: string; data?: Record<string, unknown> }[] }[] }
+  const [text, figure, table, error, ...rest] = file.cells[0]!.outputs
+  assert.equal(rest.length, 0)
+  assert.deepEqual([text!.name, figure!.data!['image/png'], error!.name], ['stdout', 'iVBORw0KGgo=', 'stderr'])
+  assert.deepEqual((table!.data!['text/plain'] as string[]).slice(0, 3), ['   tên  giá\n', '0  táo    5\n', '1   ổi   12\n'])
+  assert.deepEqual(fromIpynb(JSON.stringify(file))[0]!.outputs.map(({ type }) => type), ['text', 'figure', 'text'])
 })

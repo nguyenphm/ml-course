@@ -3,6 +3,7 @@
   Không dùng gì của trình duyệt, vì scripts/make-notebooks.mjs cũng gọi tới.
 */
 import type { CellOutput } from './python/output.ts'
+import type { TableData } from './python/protocol.ts'
 import { SITE_URL } from './site.ts'
 
 export interface Cell {
@@ -49,6 +50,29 @@ function setupCell(code: string): string | undefined {
   ].join('\n')
 }
 
+/** Bảng viết bằng chữ, các cột thẳng hàng như khi Python in ra. */
+function tableText({ columns, index, rows, shape }: TableData): string {
+  const lines = [['', ...columns], ...rows.map((row, i) => [index[i]!, ...row])]
+  const widths = lines[0]!.map((_, column) => Math.max(...lines.map((line) => line[column]!.length)))
+  const text = lines.map((line) => line.map((cell, column) => cell.padStart(widths[column]!)).join('  '))
+  return [...text, '', `[${shape[0]} hàng × ${shape[1]} cột]`].join('\n')
+}
+
+/** Một kết quả theo nbformat. Hình đã bị bỏ lúc lưu notebook thì không còn gì để ghi. */
+function toOutput(output: CellOutput): object[] {
+  const display = (data: Record<string, unknown>) => [{ output_type: 'display_data', data, metadata: {} }]
+  switch (output.type) {
+    case 'text':
+      return [{ output_type: 'stream', name: 'stdout', text: splitLines(output.text) }]
+    case 'error':
+      return [{ output_type: 'stream', name: 'stderr', text: splitLines(output.text) }]
+    case 'table':
+      return display({ 'text/plain': splitLines(tableText(output.table)) })
+    case 'figure':
+      return output.png === undefined ? [] : display({ 'image/png': output.png, 'text/plain': ['<Figure>'] })
+  }
+}
+
 export function toIpynb(cells: readonly Pick<Cell, 'type' | 'source' | 'outputs'>[]): object {
   const setup = setupCell(cells.flatMap(({ type, source }) => (type === 'code' ? [source] : [])).join('\n'))
   // Ô chuẩn bị nằm ngay sau phần giới thiệu ở đầu notebook.
@@ -64,13 +88,7 @@ export function toIpynb(cells: readonly Pick<Cell, 'type' | 'source' | 'outputs'
     cells: all.map((cell, index) => {
       const base = { id: `o-${index + 1}`, metadata: {}, source: splitLines(cell.source) }
       if (cell.type === 'markdown') return { cell_type: 'markdown', ...base }
-      const text = cell.outputs.flatMap((output) => (output.type === 'text' || output.type === 'error' ? [output.text] : [])).join('')
-      return {
-        cell_type: 'code',
-        ...base,
-        execution_count: null,
-        outputs: text === '' ? [] : [{ output_type: 'stream', name: 'stdout', text: splitLines(text) }],
-      }
+      return { cell_type: 'code', ...base, execution_count: null, outputs: cell.outputs.flatMap(toOutput) }
     }),
   }
 }
@@ -87,11 +105,24 @@ export function fromIpynb(text: string): Cell[] {
   return data.cells.filter(isRecord).map((cell) => {
     const source = joinLines(cell.source)
     if (cell.cell_type !== 'code') return newCell('markdown', source)
-    const outputs = Array.isArray(cell.outputs) ? cell.outputs.filter(isRecord) : []
-    const plain = outputs
-      .map((output) => joinLines(output.text) || (isRecord(output.data) ? joinLines(output.data['text/plain']) : ''))
-      .filter((part) => part !== '')
-      .join('\n')
-    return { ...newCell('code', source), outputs: plain === '' ? [] : [{ type: 'text', text: plain.slice(0, SAVED_TEXT) }] }
+    return { ...newCell('code', source), outputs: Array.isArray(cell.outputs) ? readOutputs(cell.outputs.filter(isRecord)) : [] }
   })
+}
+
+/** Chỉ đọc phần chữ. Hình không vừa bộ nhớ của trình duyệt nên chỉ giữ chỗ, để nhắc người học chạy lại ô. */
+function readOutputs(raw: Record<string, unknown>[]): CellOutput[] {
+  const outputs: CellOutput[] = []
+  for (const { text, data } of raw) {
+    if (isRecord(data) && 'image/png' in data) {
+      outputs.push({ type: 'figure' })
+      continue
+    }
+    const plain = joinLines(text) || (isRecord(data) ? joinLines(data['text/plain']) : '')
+    if (plain === '') continue
+    const last = outputs.at(-1)
+    const joined = last?.type === 'text' ? `${last.text}\n${plain}` : plain
+    if (last?.type === 'text') outputs.pop()
+    outputs.push({ type: 'text', text: joined.slice(0, SAVED_TEXT) })
+  }
+  return outputs
 }

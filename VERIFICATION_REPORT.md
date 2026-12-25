@@ -3,15 +3,15 @@
 Bảng dưới do `npm run verify` tự ghi. Các phần sau bảng viết tay.
 
 <!-- verify:start -->
-Chạy lúc 2026-12-25 13:23 UTC bằng `npm run verify`.
+Chạy lúc 2026-12-25 13:36 UTC bằng `npm run verify`.
 
 | Lớp | Kết quả | Số liệu |
 |---|---|---|
 | 1. Build, type safety, GitHub Pages | **PASS** | lỗi TypeScript: 0<br>bản build thành công: 2/2<br>địa chỉ file tĩnh trong HTML và CSS: 194 |
-| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 50/50<br>từ trong bài học: 87720<br>công thức KaTeX: 6205<br>câu quiz: 199<br>bài tập code: 136<br>bài toán có lời giải: 231<br>thẻ công thức: 289<br>thuật ngữ: 353<br>link nội bộ: 363<br>notebook cho Colab khớp với bài học: đạt |
+| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 50/50<br>từ trong bài học: 87748<br>công thức KaTeX: 6205<br>câu quiz: 199<br>bài tập code: 136<br>bài toán có lời giải: 231<br>thẻ công thức: 289<br>thuật ngữ: 353<br>link nội bộ: 363<br>notebook cho Colab khớp với bài học: đạt |
 | 3. Python và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 324<br>khối đã chạy và khớp output: 283<br>khối `no-run` không chạy trong lệnh này: 41<br>bài tập code có lời giải đạt mọi test: 136<br>phép đối soát của 6 công thức: 29/29<br>unit test: 35 |
 | 4. Video và link ngoài | **PASS** | video trong bài học: 253<br>khóa học trọn bộ: 41<br>địa chỉ YouTube đã xác nhận nhúng được: 284/284<br>nguồn học thêm mở được từ máy này: 0/52 |
-| 5. E2E bằng Playwright | **PASS** | lượt mở trang: 711<br>link kiểm tra trên trang: 69147<br>lượt trả lời quiz: 597<br>ảnh đã tải: 132<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 15<br>chức năng cần Python thật: 5 |
+| 5. E2E bằng Playwright | **PASS** | lượt mở trang: 711<br>link kiểm tra trên trang: 69147<br>lượt trả lời quiz: 597<br>ảnh đã tải: 132<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 15<br>chức năng cần Python thật: 6 |
 <!-- verify:end -->
 
 ## Đối soát 6 công thức trọng yếu

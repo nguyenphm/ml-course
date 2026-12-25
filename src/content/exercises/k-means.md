@@ -57,4 +57,8 @@ def k_means(X: np.ndarray, tam: np.ndarray, so_vong: int) -> tuple:
                 tam[c] = X[nhan == c].mean(axis=0)
     return tam, gan()
 ```
+
+Mỗi vòng có hai nửa: gán điểm về tâm gần nhất, rồi dời tâm về trung bình. Nửa nào cũng làm tổng bình phương khoảng cách giảm hoặc giữ nguyên, nên thuật toán luôn dừng. Nhưng nó có thể dừng ở một cách chia chưa phải tốt nhất.
+
+Ba chỗ dễ sai: sửa thẳng vào mảng `tam` của người gọi, lấy trung bình của một cụm rỗng (ra `nan`), và trả về nhãn của vòng trước thay vì nhãn theo các tâm cuối cùng.
 ````

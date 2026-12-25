@@ -45,4 +45,8 @@ def co_mau(p1: float, p2: float) -> int:
     phuong_sai = p1 * (1 - p1) + p2 * (1 - p2)
     return math.ceil((1.96 + 0.8416) ** 2 * phuong_sai / (p1 - p2) ** 2)
 ```
+
+Làm tròn **lên**, vì thiếu một khách là power tụt xuống dưới 80%. Thứ quyết định nhất là chênh lệch: nó nằm ở mẫu số và được bình phương, nên muốn thấy chênh lệch nhỏ bằng một nửa thì cần khoảng bốn lần số khách.
+
+Lỗi hay gặp là hiểu kết quả là tổng số khách. Đây là số khách của **mỗi nhóm**: đi từ 10% lên 12% cần 3.839 khách mỗi nhóm, tức là gần 7.700 khách.
 ````

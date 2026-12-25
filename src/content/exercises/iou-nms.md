@@ -48,4 +48,8 @@ def nms(khung: list, diem: list[float], nguong: float) -> list[int]:
         con = [i for i in con if iou(khung[dau], khung[i]) <= nguong]
     return giu
 ```
+
+`max(0, ...)` là chỗ quan trọng nhất của `iou`. Hai khung rời nhau cho chiều rộng và chiều cao âm, mà âm nhân âm lại ra một diện tích **dương** không có thật.
+
+`nms` là thuật toán tham lam: khung điểm cao nhất còn lại chắc chắn được giữ, vì không còn khung nào đủ mạnh để loại nó. Hệ thống thật chạy `nms` riêng cho từng loại vật thể. Nếu gộp chung, con mèo nằm kín trên ghế có thể làm mất luôn cái ghế.
 ````

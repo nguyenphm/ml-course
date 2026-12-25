@@ -50,4 +50,8 @@ def kl(p: np.ndarray, q: np.ndarray) -> float:
         return float("inf")
     return float((p[co] * np.log(p[co] / q[co])).sum())
 ```
+
+Cả hai hàm lọc `p > 0` trước, vì máy tính $0 \cdot \log 0$ ra `nan` chứ không ra 0. KL cũng chỉ cần xét những chỗ `p > 0`: nơi `p` bằng 0 không đóng góp gì, dù `q` bằng bao nhiêu.
+
+Đổi chỗ `p` và `q` thì ra số khác (0,368 và 0,511 trong test), nên KL không phải là khoảng cách. KL bằng vô cực khi `q` nói "không thể" về một việc vẫn xảy ra. Đó là lý do mô hình ngôn ngữ không được phép cho từ nào xác suất đúng bằng 0.
 ````

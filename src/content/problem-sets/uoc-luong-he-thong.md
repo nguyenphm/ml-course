@@ -109,7 +109,7 @@ Tỉ lệ trúng cache = 0.7826
 ```
 
 ````solution
-$0{,}6 \cdot 5 + 0{,}4 \cdot 120 = 51$ ms. $5h + 120(1 - h) = 30$ cho $h = \frac{90}{115} \approx 0{,}783$. Lưu ý p99 vẫn là 120 ms trong mọi trường hợp, cache không cứu được những yêu cầu chậm nhất.
+$0{,}6 \cdot 5 + 0{,}4 \cdot 120 = 51$ ms. $5h + 120(1 - h) = 30$ cho $h = \frac{90}{115} \approx 0{,}783$. Lưu ý p99 vẫn là 120 ms ở cả hai trường hợp: chừng nào tỉ lệ trúng còn dưới 99% thì 1% chậm nhất vẫn toàn là những yêu cầu trượt cache.
 ````
 
 ## Nối tiếp và dự phòng {#do-san-sang van-dung}

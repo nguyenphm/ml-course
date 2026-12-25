@@ -51,7 +51,7 @@ $$
 \bar{t} = h\,t_{\text{hit}} + (1 - h)\,t_{\text{miss}}
 $$
 
-$h$ là tỉ lệ trúng cache. Cache kéo trung bình xuống nhưng không cứu được p99.
+$h$ là tỉ lệ trúng cache. Cache kéo trung bình xuống, nhưng không cứu được p99 khi tỉ lệ trúng còn dưới 99%.
 
 ### Định luật Amdahl
 

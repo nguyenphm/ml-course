@@ -62,4 +62,8 @@ def kiem_tra(hang: dict, quy_tac: dict) -> list[str]:
             loi.append(f"{cot}: ngoài khoảng")
     return loi
 ```
+
+Hai cái bẫy đều đến từ Python. Thứ nhất, `bool` là một loại `int`, nên `True` lọt qua phép kiểm tra số nếu không loại riêng. Thứ hai, `nan < 0` và `nan > 1000` đều là `False`, nên viết `x < thap` thì `nan` được coi là hợp lệ. Hỏi ngược lại bằng `not x >= thap` thì `nan` bị chặn.
+
+Hàm trả về **mọi** lỗi thay vì dừng ở lỗi đầu tiên, để người gửi dữ liệu sửa một lần là xong.
 ````

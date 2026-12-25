@@ -54,4 +54,8 @@ def doanh_thu(don: pd.DataFrame) -> pd.DataFrame:
         aggfunc="sum", fill_value=0,
     )
 ```
+
+`pivot_table` làm ba việc một lúc: nhóm theo tháng và cửa hàng, cộng tiền, rồi xoay cửa hàng thành cột. Viết từng bước thì là `groupby(["thang", "cua_hang"])["tien"].sum().unstack(fill_value=0)`, và ra cùng một bảng.
+
+Hai tham số hay bị quên. Bỏ `aggfunc` thì pandas lấy **trung bình** chứ không lấy tổng. Bỏ `fill_value` thì tháng không bán được gì hiện `NaN`. Còn `assign` tạo cột mới trên một bản sao, nên bảng của người gọi không bị sửa.
 ````

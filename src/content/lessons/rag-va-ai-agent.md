@@ -56,7 +56,7 @@ $$
 
 - $\mathbf{D}$: $(M \times d)$, hàng $i$ là vector $\mathbf{d}_i$ của đoạn $i$. $\mathbf{q}$: $(d)$, vector của câu hỏi. $\mathbf{s}$: $(M)$, điểm của mọi đoạn.
 
-Khi có hàng triệu đoạn, quét hết thì chậm. **Vector database** tìm gần đúng: chỉ xem một phần nhỏ những vector có khả năng gần nhất, chấp nhận thỉnh thoảng bỏ sót.
+Khi có hàng triệu đoạn, quét hết thì chậm. **Vector database** tìm gần đúng: chỉ xem một phần nhỏ những vector có khả năng gần nhất, chấp nhận thỉnh thoảng bỏ sót. Cách phổ biến nhất tên là **HNSW**: nối mỗi vector với vài hàng xóm gần nó, rồi lần theo các đường nối, giống như hỏi đường từ người này sang người khác.
 
 ### Tìm theo từ khóa
 
@@ -128,6 +128,8 @@ Agent gồm một LLM, một danh sách công cụ, và một vòng lặp:
 3. Nếu là lời gọi, **chương trình của bạn** kiểm tra rồi chạy hàm, nối kết quả vào lịch sử, quay lại bước 1.
 
 Điểm quan trọng nhất: mô hình không tự chạy được gì cả. Nó chỉ *đề nghị*. Code của bạn quyết định có làm hay không, nên mọi kiểm soát an toàn nằm ở bước 3.
+
+Mỗi công cụ mà phải viết riêng một đoạn nối thì rất mệt. Vì vậy có một quy ước chung tên là **MCP** (Model Context Protocol): công cụ nào theo quy ước này thì nhiều ứng dụng AI cùng cắm vào dùng được.
 
 Vòng lặp dài thì sai sót cộng dồn. Nếu mỗi bước đúng với xác suất $p$ và các bước độc lập, việc $n$ bước thành công với xác suất:
 

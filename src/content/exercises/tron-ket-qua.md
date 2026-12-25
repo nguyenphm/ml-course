@@ -38,4 +38,8 @@ def rrf(bang: list[list[str]], k: int = 60) -> list[str]:
             diem[d] += 1 / (k + hang)
     return sorted(diem, key=lambda d: (-diem[d], d))
 ```
+
+Chỉ nhìn **thứ hạng** nên không phải đưa hai thang điểm về cùng một mức. Hằng số `k = 60` làm các hạng đầu không quá cách biệt: hạng 1 được 1/61, hạng 2 được 1/62. Với `k` rất nhỏ, đứng đầu một bảng là gần như đủ để thắng.
+
+Khi sắp xếp, dấu trừ trước điểm giúp điểm cao đứng trước mà tên vẫn theo thứ tự chữ cái. Dùng `reverse=True` thì thứ tự tên cũng bị đảo theo.
 ````

@@ -76,4 +76,8 @@ def doan(mo_hinh, tu: list[str]) -> str:
 
     return max(dem, key=diem)
 ```
+
+Cộng logarit thay vì nhân xác suất: tích của 500 số nhỏ hơn 1 bị tràn về 0, và khi đó lớp nào cũng 0 điểm. Lấy log không làm đổi thứ tự hơn thua, nên kết quả vẫn đúng.
+
+Cộng 1 vào mỗi số đếm để một từ chưa có trong lớp không kéo cả tích về 0. Đã cộng 1 cho từng từ thì mẫu số phải cộng $V$, nếu không tổng xác suất vượt quá 1. Lỗi hay gặp: lấy $V$ là số từ của riêng một lớp, trong khi phải là số từ khác nhau của **toàn bộ** dữ liệu.
 ````

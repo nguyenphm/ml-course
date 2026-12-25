@@ -42,4 +42,8 @@ def cap_nhat(truoc: float, nhay: float, bao_nham: float,
         lich_su.append(p)
     return lich_su
 ```
+
+Mỗi lần thử là một lần dùng công thức Bayes. Tử số là "có bệnh và ra kết quả này", mẫu số là tổng mọi cách ra kết quả này. Kết quả của lần này trở thành xác suất ban đầu của lần sau.
+
+Được phép nối chuỗi như vậy là nhờ đề cho các lần độc lập khi đã biết có bệnh hay không. Ngoài đời, người có cơ địa dễ dương tính giả thì thử lại cũng dễ dương tính giả. Khi đó 78% sau hai lần dương tính là con số quá lạc quan.
 ````

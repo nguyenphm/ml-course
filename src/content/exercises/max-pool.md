@@ -36,4 +36,8 @@ def max_pool(X: np.ndarray, k: int) -> np.ndarray:
     H, W = X.shape
     return X.reshape(H // k, k, W // k, k).max(axis=(1, 3))
 ```
+
+Mẹo nằm ở bước `reshape` thành bốn chiều: ô thứ mấy theo hàng, hàng nào trong ô, ô thứ mấy theo cột, cột nào trong ô. Các số của cùng một ô khi đó nằm ở chiều 1 và chiều 3, lấy max theo hai chiều này là xong.
+
+Viết `reshape(H // k, W // k, k, k)` rồi lấy max theo hai chiều cuối thì shape vẫn đúng mà số sai, vì `reshape` đọc ảnh theo từng hàng chứ không đọc theo từng ô.
 ````

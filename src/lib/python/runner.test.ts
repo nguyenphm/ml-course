@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, mock, test } from 'node:test'
-import { explainError } from './errorHelp.ts'
+import { explainError, helpFor } from './errorHelp.ts'
 import type { WorkerRequest, WorkerResponse } from './protocol.ts'
 import { PythonRunner, type RunEvent, type WorkerLike } from './runner.ts'
 
@@ -151,4 +151,13 @@ test('đọc được loại lỗi, thông báo và số dòng từ traceback', 
   assert.equal(explainError('  File "<exec>", line 1\n    x = = 2\n        ^\nSyntaxError: invalid syntax')!.line, 1)
   assert.equal(explainError('numpy.linalg.LinAlgError: Singular matrix')!.type, 'LinAlgError')
   assert.equal(explainError('chỉ là chữ bình thường'), null)
+})
+
+test('trang bài tập không khuyên điền ô "Dữ liệu nhập", vì ở đó không có ô này', () => {
+  const eof = 'EOFError: EOF when reading a line'
+  assert.match(explainError(eof)!.help!, /Dữ liệu nhập/)
+  for (const help of [explainError(eof, true)!.help!, helpFor(eof)!]) {
+    assert.doesNotMatch(help, /Dữ liệu nhập/)
+    assert.match(help, /tham số/)
+  }
 })

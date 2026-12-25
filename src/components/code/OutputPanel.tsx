@@ -21,10 +21,12 @@ interface OutputPanelProps {
   status: RunStatus
   progress?: DownloadProgress
   outputs: readonly CellOutput[]
+  /** Đang ở trang bài tập, nơi vài lỗi cần lời khuyên khác. */
+  inExercise?: boolean
 }
 
 /** Dòng trạng thái và mọi kết quả của một lần chạy: chữ, bảng, hình, lỗi kèm lời giải thích. */
-export function OutputPanel({ status, progress, outputs }: OutputPanelProps) {
+export function OutputPanel({ status, progress, outputs, inExercise = false }: OutputPanelProps) {
   if (status === 'idle' && outputs.length === 0) return null
   const failed = status === 'python-error' || status === 'unavailable' || status === 'timeout'
   const silent = status === 'done' && outputs.length === 0
@@ -38,14 +40,14 @@ export function OutputPanel({ status, progress, outputs }: OutputPanelProps) {
       {status === 'loading' && progress && <DownloadBar {...progress} />}
       <div className="space-y-3 pt-2 pb-4">
         {outputs.map((output, index) => (
-          <Output key={index} output={output} />
+          <Output key={index} output={output} inExercise={inExercise} />
         ))}
       </div>
     </div>
   )
 }
 
-function Output({ output }: { output: CellOutput }) {
+function Output({ output, inExercise }: { output: CellOutput; inExercise: boolean }) {
   switch (output.type) {
     case 'text':
       return (
@@ -54,6 +56,9 @@ function Output({ output }: { output: CellOutput }) {
         </ScrollArea>
       )
     case 'figure':
+      if (output.png === undefined) {
+        return <p className="px-4 text-sm text-muted">Ở đây từng có một hình. Hình quá nặng để lưu trong trình duyệt, chạy lại ô này để vẽ lại.</p>
+      }
       // Hình do matplotlib vẽ có nền trắng, nên đặt trong khung trắng để không bị lạc giữa giao diện tối.
       return (
         <div className="px-4">
@@ -63,12 +68,12 @@ function Output({ output }: { output: CellOutput }) {
     case 'table':
       return <DataTable table={output.table} />
     case 'error':
-      return <ErrorOutput text={output.text} />
+      return <ErrorOutput text={output.text} inExercise={inExercise} />
   }
 }
 
-function ErrorOutput({ text }: { text: string }) {
-  const explained = explainError(text)
+function ErrorOutput({ text, inExercise }: { text: string; inExercise: boolean }) {
+  const explained = explainError(text, inExercise)
   return (
     <>
       <ScrollArea label="Thông báo lỗi" className="code max-h-96 overflow-auto px-4">

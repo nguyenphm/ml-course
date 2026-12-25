@@ -83,7 +83,7 @@ export function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
           </button>
         </div>
         <CodeEditor value={code} onChange={edit} onRun={grade} label="Bài làm" className="min-h-48" />
-        <OutputPanel status={status} progress={progress} outputs={outputs} />
+        <OutputPanel status={status} progress={progress} outputs={outputs} inExercise />
         {judging !== 'idle' && (
           <p aria-live="polite" className={`border-t border-line px-4 py-3 text-sm ${grading ? 'text-muted' : 'text-bad'}`}>
             {JUDGING_TEXT[judging]}

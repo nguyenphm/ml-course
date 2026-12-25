@@ -534,15 +534,15 @@ def pagerank(
 
 web = {"A": ["B", "C"], "B": ["C"], "C": ["A"], "D": ["C"]}
 for page, share in sorted(pagerank(web).items(), key=lambda x: -x[1]):
-    print(f"{page}: {share:.3f}")
+    print(f"{page}: {share:.4f}")
 print("tổng:", round(sum(pagerank(web).values()), 6))
 ```
 
 ```output
-C: 0.394
-A: 0.373
-B: 0.196
-D: 0.038
+C: 0.3941
+A: 0.3725
+B: 0.1958
+D: 0.0375
 tổng: 1.0
 ```
 

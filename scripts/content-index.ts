@@ -29,7 +29,7 @@ export function readContent(folder: string): { id: string; path: string; text: s
   return readdirSync(directory)
     .filter((name) => name.endsWith('.md'))
     .sort()
-    .map((name) => ({ id: name.slice(0, -3), path: join(directory, name), text: readFileSync(join(directory, name), 'utf8') }))
+    .map((name) => ({ id: name.slice(0, -3), path: join(directory, name), text: readFileSync(join(directory, name), 'utf8').replaceAll('\r\n', '\n') }))
 }
 
 /** Thêm tên file vào thông báo lỗi, để biết phải sửa ở đâu. */

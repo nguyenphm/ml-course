@@ -222,8 +222,8 @@ Vì phần nặng không do Python làm. Các thư viện như NumPy và PyTorch
 import time
 import numpy as np
 
-so = list(range(1_000_000))
-mang = np.arange(1_000_000)
+so = [0.5] * 1_000_000             # danh sách gồm 1 triệu số
+mang = np.array(so)               # cùng dữ liệu, chép sang mảng NumPy
 
 t0 = time.perf_counter()
 tong = 0

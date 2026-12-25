@@ -420,6 +420,7 @@ const PYTHON_FEATURES = {
   'chạy khối code trong bài, ra đúng kết quả đã ghi': (page, url) => runBlock(page, url, 'python-list-dict-chuoi', page.locator('figure')),
   'chạy khối tiếp nối: các khối phía trên được chạy lại trước, dữ liệu tải từ trang': (page, url) =>
     runBlock(page, url, 'du-an-du-lieu-bang', page.locator('figure', { hasText: 'chạy tiếp từ khối phía trên' })),
+  'chạy khối có input(): đọc các dòng gõ sẵn': (page, url) => runBlock(page, url, 'python-bien-va-kieu-du-lieu', page.locator('figure', { hasText: 'input(' })),
   'chấm bài tập: khung trống thì trượt, lời giải thì đạt, vòng lặp vô tận thì bị dừng': async (page, url) => {
     const { id } = index.exercises.find(({ track }) => track === 'thuat-toan')
     await open(page, url, `/practice/${id}`)

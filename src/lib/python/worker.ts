@@ -38,6 +38,9 @@ const HOME = '/home/pyodide'
 
 const post = (message: WorkerResponse) => self.postMessage(message)
 
+/** Các dòng người học gõ sẵn cho input(), chưa đọc tới. */
+let typed: string[] = []
+
 /** Lượt chạy hiện tại, để hàm display() và plt.show() của Python biết gửi hình về đâu. */
 let current = 0
 /** Đang chạy lại các khối phía trên: giữ biến, bỏ kết quả. */
@@ -47,7 +50,7 @@ let ready: Promise<Pyodide> | undefined
 const kernels = new Map<string, PyProxy>()
 
 const SETUP = `
-import builtins, json, os, sys, warnings
+import builtins, functools, json, os, sys, warnings
 # Worker không có DOM nên matplotlib phải dùng backend không cần cửa sổ.
 os.environ["MPLBACKEND"] = "AGG"
 # threadpoolctl (đi kèm scikit-learn) gọi một hàm cũ của Pyodide; cảnh báo đó không liên quan tới code của bài.
@@ -71,6 +74,42 @@ def _display(*values):
         else:
             print(repr(value))
 
+def _input(prompt=""):
+    line = _page.line()
+    print(prompt, end="")
+    if line is None:
+        raise EOFError("EOF when reading a line")
+    # Hiện lại dòng vừa đọc, giống như gõ nó trong terminal.
+    print(line)
+    return line
+
+def _raise_on_nan(np, name, message):
+    original = getattr(np.linalg, name)
+    @functools.wraps(original)
+    def checked(*args, **kwargs):
+        result = original(*args, **kwargs)
+        if np.isnan(result).any() and all(np.isfinite(value).all() for value in args):
+            raise np.linalg.LinAlgError(message)
+        return result
+    for module in (np.linalg, np.linalg._linalg):
+        setattr(module, name, checked)
+
+_numpy_patched = False
+def _patch_numpy():
+    # WebAssembly không có cờ lỗi của phép tính số thực. Ma trận suy biến khi đó cho ra toàn nan trong im lặng,
+    # còn NumPy trên máy thường thì báo LinAlgError.
+    global _numpy_patched
+    if _numpy_patched:
+        return
+    try:
+        import numpy as np
+    except ImportError:
+        return
+    _numpy_patched = True
+    _raise_on_nan(np, "inv", "Singular matrix")
+    _raise_on_nan(np, "solve", "Singular matrix")
+    _raise_on_nan(np, "cholesky", "Matrix is not positive definite")
+
 def _patch_matplotlib():
     # Chỉ có tác dụng khi code của người học đã nạp gói matplotlib.
     try:
@@ -80,6 +119,7 @@ def _patch_matplotlib():
     plt.show = _show_figures
 
 builtins.display = _display
+builtins.input = _input
 
 async def _run_cell(code, space):
     from pyodide.code import eval_code_async
@@ -97,6 +137,7 @@ async function boot(): Promise<Pyodide> {
   pyodide.registerJsModule('_page', {
     figure: (png: string) => muted || post({ id: current, type: 'figure', png }),
     table: (json: string) => muted || post({ id: current, type: 'table', table: JSON.parse(json) as TableData }),
+    line: () => typed.shift(),
   })
   pyodide.FS.mkdirTree('/lib/ml-course')
   pyodide.FS.writeFile('/lib/ml-course/_harness.py', harness)
@@ -104,9 +145,9 @@ async function boot(): Promise<Pyodide> {
   return pyodide
 }
 
-/** Bỏ các dòng nội bộ của Pyodide, chỉ giữ phần thuộc code của bài. */
+/** Bỏ các dòng nội bộ của Pyodide và của trang, chỉ giữ phần thuộc code của bài. */
 const cleanTraceback = (message: string) =>
-  message.replace(/(Traceback \(most recent call last\):\n)[\s\S]*?(?= {2}File "<exec>")/, '$1')
+  message.replace(/(Traceback \(most recent call last\):\n)[\s\S]*?(?= {2}File "<exec>")/, '$1').replace(/^ {2}File "<page>".*\n(?: {4}.*\n)*/gm, '')
 
 /** Tên gói trong các dòng %pip install của notebook, và code đã bỏ những dòng đó. */
 function extractInstalls(code: string): { code: string; names: string[] } {
@@ -124,6 +165,7 @@ async function prepare(pyodide: Pyodide, code: string, installs: string[]) {
   const failures: string[] = []
   const options: PackageOptions = { messageCallback: () => {}, errorCallback: (message) => failures.push(message) }
   await pyodide.loadPackagesFromImports(code, options)
+  pyodide.runPython('_patch_numpy()')
   if (installs.length > 0) {
     await pyodide.loadPackage(['micropip'], options)
     await pyodide.runPythonAsync(`import micropip\nawait micropip.install(${JSON.stringify(installs)})`)
@@ -164,18 +206,9 @@ function connectStreams(pyodide: Pyodide, id: number, stdin: string) {
   }
   pyodide.setStdout(stream())
   pyodide.setStderr(stream())
-  const lines = stdin === '' ? [] : stdin.replace(/\n$/, '').split('\n')
-  pyodide.setStdin({
-    isatty: false,
-    stdin: () => {
-      const line = lines.shift()
-      if (line === undefined) return null
-      // Hiện lại dòng vừa đọc, giống như người dùng gõ nó trong terminal.
-      pyodide.runPython('sys.stdout.flush()')
-      emit(`${line}\n`)
-      return line
-    },
-  })
+  typed = stdin === '' ? [] : stdin.replace(/\n$/, '').split('\n')
+  // input() đi đường riêng ở trên; cái này dành cho code đọc thẳng sys.stdin.
+  pyodide.setStdin({ isatty: false, stdin: () => typed.shift() ?? null })
 }
 
 /** Chạy lại các khối phía trên để có biến, bỏ mọi thứ chúng in ra. */

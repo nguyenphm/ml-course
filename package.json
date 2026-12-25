@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
     "check": "node scripts/check-content.mjs",
+    "check:browser": "node scripts/verify/pyodide.mjs",
+    "notebooks": "node scripts/make-notebooks.mjs",
     "verify": "node scripts/verify-all.mjs"
   },
   "overrides": {

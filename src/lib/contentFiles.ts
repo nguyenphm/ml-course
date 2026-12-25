@@ -24,7 +24,9 @@ export function loadContent(folder: Folder, id: string): Promise<string> {
   const key = `${folder}/${id}`
   const cached = cache.get(key)
   if (cached) return cached.promise
-  const promise = loaderFor(folder, id)?.() ?? Promise.reject(new Error(`Không có nội dung ${key}`))
+  const load = loaderFor(folder, id)
+  // File lưu bằng trình soạn thảo trên Windows có thể xuống dòng bằng CRLF.
+  const promise = load ? load().then((text) => text.replaceAll('\r\n', '\n')) : Promise.reject(new Error(`Không có nội dung ${key}`))
   const entry = { promise, failed: false }
   cache.set(key, entry)
   promise.catch(() => {

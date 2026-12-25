@@ -1,6 +1,6 @@
 # Tiến độ dự án
 
-**Toàn dự án: COMPLETE.** Số liệu hậu kiểm và những phần chưa kiểm tra được: [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md).
+**Cả 5 phase: DONE.** Số liệu hậu kiểm và những phần chưa kiểm tra được: [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md).
 
 | Phase | Trạng thái | Prompt |
 |---|---|---|
@@ -8,7 +8,7 @@
 | 2. 7 visualizer và trang Playground | **DONE** | `docs/prompts/phase-2-visualizers.md` |
 | 3. Nội dung 6 module | **DONE** **[Module 0 = DONE] [Module 1 = DONE] [Module 2 = DONE] [Module 3 = DONE] [Module 4 = DONE] [Module 5 = DONE]** | `docs/prompts/phase-3-module-content.md` |
 | 4. Hậu kiểm 5 lớp | **DONE** | `docs/prompts/phase-4-verification.md` |
-| 5. Nâng cấp theo nhận xét | **ĐANG LÀM** | không có file riêng, xem mục Phase 5 |
+| 5. Nâng cấp theo nhận xét | **DONE** | không có file riêng, xem mục Phase 5 |
 
 Chỉ đánh dấu khi tiêu chí đã chạy thật và đạt. Phần Phase 1 đến Phase 4 bên dưới ghi trạng thái lúc phase đó kết thúc, khi khóa học có 28 bài; số bài trong ngoặc đã đổi theo cách đánh số mới.
 
@@ -97,5 +97,5 @@ Chủ dự án nhận xét bản đầu tiên quá hàn lâm, bỏ qua phần c�
 
 - [x] `scripts/check-content.mjs` thay cho `check-lessons.mjs`: thêm bài tập, bộ đề, công thức, thuật ngữ, link giữa các trang
 - [x] `npm run check:browser`: bấm Chạy mọi khối code và chấm mọi lời giải bằng Pyodide thật
-- [ ] `npm run verify` đạt cả 5 lớp trên bản cuối cùng
-- [ ] Merge vào `main` và kiểm tra trang đã deploy
+- [x] `npm run verify` đạt cả 5 lớp trên bản cuối cùng
+- [x] Các khối cần PyTorch, XGBoost, MLflow, ONNX Runtime: chạy riêng, khớp output

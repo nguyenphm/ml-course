@@ -492,7 +492,7 @@ logit: torch.bfloat16 | trọng số: torch.float32
 
 ```
 
-`clip_grad_norm_` trả về độ dài **trước khi** cắt. Hãy ghi lại con số này: nó vọt lên trước khi loss thành `nan`, nên là tín hiệu báo sớm tốt nhất. Dùng `float16` thì thêm `torch.amp.GradScaler`, và gọi `scaler.unscale_(optimizer)` trước khi cắt.
+`clip_grad_norm_` trả về độ dài **trước khi** cắt. Hãy ghi lại con số này: nó vọt lên trước khi loss thành `nan`, nên là tín hiệu báo sớm tốt nhất. (Chữ số cuối trên máy bạn có thể khác, vì máy có số nhân CPU khác thì cộng theo thứ tự khác.) Dùng `float16` thì thêm `torch.amp.GradScaler`, và gọi `scaler.unscale_(optimizer)` trước khi cắt.
 
 ## Bẫy thường gặp trong production
 

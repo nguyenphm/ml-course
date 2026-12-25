@@ -475,6 +475,8 @@ residual=True : loss bước đầu 2.34, cuối 0.017
 
 Hai mạng có cùng số tham số, cùng dữ liệu, chỉ khác một phép cộng. Và đây là loss trên tập **train**: mạng không có đường tắt kém hơn vì khó huấn luyện, không phải vì học vẹt.
 
+Số của bạn sẽ khác đôi chút, vì mạng sâu khuếch đại cả sai số làm tròn. Khoảng cách giữa hai dòng thì không đổi: mình chạy lại với 8 seed khác, không có đường tắt thì loss cuối dao động từ 0,6 tới 1,7, còn có đường tắt thì lần nào cũng dưới 0,05.
+
 ### Transfer learning với 50 ảnh có nhãn
 
 Ta mô phỏng ở cỡ nhỏ, không cần tải gì, với hai tình huống. Cả hai chỉ có 50 ảnh có nhãn cho việc mới:

@@ -428,9 +428,13 @@ async function drawerOnMobile(page, url) {
   await closed()
 }
 
-/** Chữ trong hình rất nhỏ ở 390px, nên phải mở lớn được ít nhất tới cỡ thật. */
+/** Chữ trong hình rất nhỏ ở 390px, nên phải mở lớn được ít nhất tới cỡ thật. Mạng chậm, bấm trước khi hình về cũng phải mở. */
 async function enlargeFigure(page, url) {
   const { slug } = lessons.find((lesson) => contentOf('lessons', lesson.slug).includes('](/images/'))
+  await page.route('**/images/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    await route.continue()
+  })
   await open(page, url, `/lesson/${slug}`)
   await page.getByRole('button', { name: 'Phóng to hình' }).first().click()
   const image = page.locator('dialog[open] img')
@@ -442,6 +446,24 @@ async function enlargeFigure(page, url) {
   assert(shown >= natural - 1, `hình phóng to rộng ${shown}px, cỡ thật là ${natural}px`)
   await page.getByRole('button', { name: 'Đóng', exact: true }).click()
   await image.waitFor({ state: 'detached' })
+}
+
+/** Nút Mục lục nổi trên trang: ẩn lúc đọc xuống để không che chữ, hiện lại khi cuộn lên, bấm một mục thì nhảy tới đó. */
+async function sectionsButton(page, url) {
+  for (const path of [`/lesson/${lessons[0].slug}`, `/problems/${index.problemSets[0].id}`]) {
+    await open(page, url, path)
+    const button = page.getByRole('button', { name: 'Mục lục', exact: true })
+    const scrollThen = async (pixels, opacity) => {
+      await page.evaluate((y) => window.scrollBy(0, y), pixels)
+      await page.waitForFunction(([node, wanted]) => getComputedStyle(node).opacity === wanted, [await button.elementHandle(), opacity])
+    }
+    await scrollThen(800, '0')
+    await scrollThen(-200, '1')
+    await button.click()
+    await page.locator('dialog[open] nav a').last().click()
+    await page.waitForURL(/muc=/)
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'))
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -555,6 +577,7 @@ export async function testBuild({ base, outDir, full, only = '' }) {
       ...Object.entries(FEATURES).map(([label, action]) => feature('desktop', label, action)),
       feature('mobile', 'drawer trên mobile', drawerOnMobile),
       feature('mobile', 'phóng to hình trên mobile', enlargeFigure),
+      feature('mobile', 'nút Mục lục trên mobile', sectionsButton),
       // Chặn mạng thì trang phải báo lỗi tải file, nên không tính các lỗi đó.
       feature('desktop', 'nút Chạy khi không có mạng', runOffline, { ignoreErrors: true }),
     ])

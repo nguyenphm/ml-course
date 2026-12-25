@@ -10,8 +10,12 @@ export function Figure({ src, alt }: { src: string; alt: string }) {
   /** Cỡ thật của hình khi đang mở lớn, tính bằng pixel. */
   const [size, setSize] = useState<{ width: number; height: number }>()
   const close = () => setSize(undefined)
-  const enlarge = () => {
-    if (image.current?.naturalWidth) setSize({ width: image.current.naturalWidth, height: image.current.naturalHeight })
+  const enlarge = async () => {
+    const node = image.current
+    if (!node) return
+    // Mạng chậm thì có khi bấm lúc hình chưa về, mà phải có hình mới biết cỡ thật.
+    if (!node.naturalWidth) await node.decode().catch(() => {})
+    if (node.naturalWidth) setSize({ width: node.naturalWidth, height: node.naturalHeight })
   }
 
   return (

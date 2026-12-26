@@ -26,6 +26,8 @@ def loi_the(diem: np.ndarray, de: np.ndarray, eps: float = 1e-6
 ```
 
 ```tests
+import numpy as np
+
 case(loi_the, np.array([1.0, 5.0, 0.0, 1.0]), np.array([0, 1, 0, 1]), 0.5, expected=np.array([0.5, 0.8, -0.5, -0.8]), tol=1e-9)
 case(loi_the, np.array([1.0, 0, 0, 1.0]), np.array([0, 0, 0, 0]), expected=np.array([1.0, -1, -1, 1.0]), tol=1e-4, label="hai đúng hai sai")
 case(loi_the, np.array([1.0, 0, 0, 0]), np.array([7, 7, 7, 7]), expected=np.array([1.732051, -0.57735, -0.57735, -0.57735]), tol=1e-4, label="một câu đúng giữa ba câu sai")

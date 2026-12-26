@@ -780,6 +780,39 @@
           "group": "Chuyên đề: học biểu diễn và mô hình sinh",
           "tags": ["diffusion", "DDPM", "DDIM", "flow matching", "guidance", "Stable Diffusion"],
           "concepts": ["rắc nhiễu và khử nhiễu", "dự đoán nhiễu", "DDPM và DDIM", "flow matching", "classifier-free guidance", "latent diffusion", "chép lại dữ liệu huấn luyện"]
+        },
+        {
+          "id": "3.10",
+          "slug": "hoc-tang-cuong",
+          "title": "Học tăng cường: bandit, Bellman và Q-learning (Reinforcement Learning)",
+          "description": "Không có đáp án, chỉ có điểm thưởng: từ chọn quán ăn tới tìm đường và DQN, kèm những cái bẫy làm máy học sai điều bạn muốn.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["suy-luan-bayes", "monte-carlo-va-chuoi-markov", "pytorch-va-training-loop"],
+          "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
+          "tags": ["reinforcement learning", "bandit", "Q-learning", "SARSA", "DQN"],
+          "concepts": ["thăm dò và khai thác", "độ tiếc", "UCB và Thompson sampling", "MDP", "phương trình Bellman", "Q-learning và SARSA", "DQN"]
+        },
+        {
+          "id": "3.11",
+          "slug": "policy-gradient",
+          "title": "Policy gradient và PPO: dạy thẳng cách hành động",
+          "description": "Từ mẹo đạo hàm của log tới REINFORCE, actor-critic, GAE và PPO, thuật toán đứng sau cách dạy trợ lý AI bằng phản hồi.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["hoc-tang-cuong", "huan-luyen-mang-sau"],
+          "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
+          "tags": ["reinforcement learning", "policy gradient", "REINFORCE", "actor-critic", "PPO"],
+          "concepts": ["mẹo đạo hàm của log", "mốc và lợi thế", "actor-critic", "GAE", "PPO và clip"]
+        },
+        {
+          "id": "3.12",
+          "slug": "mang-do-thi",
+          "title": "Mạng cho đồ thị: khi dữ liệu là các mối quan hệ (Graph Neural Networks)",
+          "description": "Đoán một người qua bạn bè của họ: ma trận kề, truyền tin, GCN tự viết, GAT, và vì sao nghe quá nhiều vòng thì ai cũng giống ai.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["pytorch-va-training-loop", "hoc-khi-it-nhan"],
+          "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
+          "tags": ["graph neural network", "GCN", "GAT", "GraphSAGE", "message passing"],
+          "concepts": ["ma trận kề", "truyền tin giữa hàng xóm", "chuẩn hóa theo bậc", "oversmoothing", "dự đoán nút, cạnh, đồ thị"]
         }
       ]
     },

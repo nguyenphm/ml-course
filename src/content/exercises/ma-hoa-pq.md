@@ -29,6 +29,8 @@ def cham(q: np.ndarray, ma: np.ndarray, mau: np.ndarray) -> np.ndarray:
 ```
 
 ```tests
+import numpy as np
+
 MAU = np.array([[[0, 0], [1, 0]], [[0, 1], [1, 1]]], dtype=float)
 case(lambda: ma_hoa(np.array([[1.0, 0.0, 0.2, 0.9], [0.1, 0.1, 0.9, 1.2]]), MAU).tolist(), expected=[[1, 0], [0, 1]])
 case(lambda: ma_hoa(np.array([[1.0, 0.0, 0.2, 0.9]]), MAU).dtype == np.uint8, expected=True, label="mỗi mã đúng một byte")

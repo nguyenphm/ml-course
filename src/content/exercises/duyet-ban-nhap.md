@@ -32,6 +32,8 @@ def duyet(nhap: list[int], p: np.ndarray, q: np.ndarray,
 ```
 
 ```tests
+import numpy as np
+
 P = np.array([[0.8, 0.2], [0.5, 0.5], [0.3, 0.7]])
 Q = np.array([[0.5, 0.5], [0.5, 0.5]])
 P3 = np.array([[0.6, 0.3, 0.1], [0.1, 0.1, 0.8], [0.2, 0.5, 0.3]])

@@ -29,6 +29,8 @@ def dice_iou(A: np.ndarray, B: np.ndarray) -> tuple[float, float]:
 ```
 
 ```tests
+import numpy as np
+
 case(dice_iou, [[1, 1], [0, 0]], [[1, 0], [1, 0]], expected=(0.5, 0.3333333333333333), tol=1e-9)
 case(dice_iou, np.eye(4), np.ones((4, 4)), expected=(0.4, 0.25), tol=1e-9, label="đường chéo so với cả ô vuông")
 case(dice_iou, [[1, 0]], [[0, 1]], expected=(0.0, 0.0), tol=1e-9, label="không chạm nhau")

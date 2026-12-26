@@ -31,6 +31,8 @@ def loss_nua_kho(Z: np.ndarray, nhan: np.ndarray, m: float) -> float:
 ```
 
 ```tests
+import numpy as np
+
 def tren_vong(*do):
     g = np.radians(do)
     return np.c_[np.cos(g), np.sin(g)]

@@ -32,6 +32,8 @@ def ddim(x: np.ndarray, mang: Callable, a_bar: list[float],
 ```
 
 ```tests
+import numpy as np
+
 _a = [0.99, 0.8, 0.5, 0.1, 0.01]
 case(ddim, np.array([1.0, -2.0]), lambda x, t: 0.0 * x, _a, [4, 2, 0], expected=np.array([10.0, -20.0]), tol=1e-6, label="mạng luôn nói không có nhiễu")
 case(ddim, np.array([1.0, -2.0]), lambda x, t: 0.5 * x, _a, [4, 2, 0], expected=np.array([3.5795836, -7.1591671]), tol=1e-6, label="mạng đoán nửa x là nhiễu")

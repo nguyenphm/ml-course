@@ -29,6 +29,8 @@ def chia_viec(diem: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
 ```
 
 ```tests
+import numpy as np
+
 A = np.array([[2.0, 0.0, 2.0, 1.0], [0.0, 3.0, 1.0, 2.0]])
 rng = np.random.default_rng(0)
 B = rng.normal(size=(200, 8))

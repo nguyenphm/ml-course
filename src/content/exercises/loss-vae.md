@@ -31,6 +31,8 @@ def loss_vae(x: np.ndarray, x_hat: np.ndarray, mu: np.ndarray,
 ```
 
 ```tests
+import numpy as np
+
 case(loss_vae, np.array([[1.0, 0.0]]), np.array([[0.5, 0.5]]), np.zeros((1, 1)), np.zeros((1, 1)), 1.0, expected=(1.3862943, 0.0, 1.3862943), tol=1e-6)
 case(loss_vae, np.array([[1.0, 0.0], [0.0, 1.0]]), np.array([[0.9, 0.2], [0.4, 0.7]]), np.array([[2.0, 0.0], [0.0, 0.0]]), np.array([[0.0, 0.0], [0.0, np.log(9.0)]]), 0.5, expected=(0.5980023, 2.4506939, 1.8233492), tol=1e-6, label="hai ảnh, hai chiều ẩn")
 case(loss_vae, np.array([[1.0, 0.0]]), np.array([[1.0, 0.0]]), np.array([[1.0]]), np.array([[-1.0]]), 1.0, expected=(0.0000002, 0.6839397, 0.6839399), tol=1e-6, label="dựng lại hoàn hảo thì không được ra nan")

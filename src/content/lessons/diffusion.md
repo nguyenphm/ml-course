@@ -112,7 +112,7 @@ Cách này tên là **classifier-free guidance**. Nó tốn gấp đôi: mỗi b
 
 ## Trực quan hóa và video
 
-@@HINH@@
+![Ba hình. Trên: một ảnh đi từ nhiễu thuần ở t = 1 tới số 2 rõ nét ở t = 0, hàng dưới là ảnh cuối mà mạng đoán ở từng lúc, ban đầu là một vệt mờ hình số 2 rồi nét dần. Dưới bên trái: đường đi của 26 điểm từ nhiễu tới hình trái tim, cách đoán nhiễu đi theo đường cong, cách đoán hướng đi gần thẳng. Dưới bên phải: yêu cầu vẽ các số 0 tới 5 với độ nghe lời 0, 1, 3 và 8, ở mức 0 ảnh không theo yêu cầu, ở mức 1 đúng phần lớn nhưng có chữ xấu, từ mức 3 thì đúng hết và nét đậm dần.](images/diffusion.svg)
 
 **Tự thử:** với $\bar{\alpha}_t = 0{,}25$, một điểm ảnh có $x_0 = 0{,}8$ và nhiễu bốc được $\epsilon = -1$. Tính $x_t$. Rồi giả sử mạng đoán nhầm nhiễu là $-0{,}9$: ảnh đoán $\hat{x}_0$ lệch bao nhiêu? Lặp lại câu hỏi đó với $\bar{\alpha}_t = 0{,}0001$.
 
@@ -392,7 +392,7 @@ Khoảng cách bằng 0: cả 100 ảnh vẽ ra là bản chép nguyên si của
 
 ### Vẽ đúng chữ số được yêu cầu
 
-Cuối cùng là một mô hình vẽ ảnh thật: U-Net nhỏ, học trên MNIST, có guidance.
+Cuối cùng là một mô hình vẽ ảnh thật: U-Net nhỏ, học trên MNIST theo kiểu đường thẳng (5), có guidance. Để chấm, mình nhờ một máy đọc số đơn giản (tìm ảnh thật giống nhất) xem ảnh vẽ ra có đúng chữ số đã yêu cầu không.
 
 ```python no-run title="U-Net nhỏ, vẽ chữ số theo yêu cầu"
 import copy
@@ -418,8 +418,6 @@ def tai(ten: str, dau: int) -> np.ndarray:
 X = torch.tensor(tai("train-images-idx3-ubyte.gz", 16))
 X = X.view(-1, 1, 28, 28) / 127.5 - 1  # từ −1 tới 1
 y = torch.tensor(tai("train-labels-idx1-ubyte.gz", 8)).long()
-T = 500
-a_bar = torch.cumprod(1 - torch.linspace(1e-4, 0.04, T), 0)
 
 
 class Khoi(nn.Module):
@@ -450,7 +448,7 @@ class UNet(nn.Module):
         self.ra = nn.Conv2d(c, 1, 1)
 
     def forward(self, x, t, so):
-        g = t[:, None] * torch.logspace(0, -4, 64)
+        g = 1000 * t[:, None] * torch.logspace(0, -4, 64)
         e = self.gio(torch.cat([g.sin(), g.cos()], 1)) + self.so(so)
         a = self.xuong1(x, e)  # (n, 32, 28, 28)
         b = self.xuong2(F.max_pool2d(a, 2), e)  # (n, 64, 14, 14)
@@ -466,11 +464,12 @@ mang = UNet()
 em = copy.deepcopy(mang)  # trung bình trượt của trọng số, dùng để vẽ
 toi_uu = torch.optim.Adam(mang.parameters(), 1e-3)
 for buoc in range(1, 1501):
-    i, t = torch.randint(len(X), (128,)), torch.randint(T, (128,))
+    i, eps = torch.randint(len(X), (128,)), torch.randn(128, 1, 28, 28)
+    t = torch.sigmoid(torch.randn(128))  # tập nhiều hơn ở quãng giữa
     so = torch.where(torch.rand(128) < 0.1, 10, y[i])  # 10% thì giấu nhãn
-    eps, a = torch.randn(128, 1, 28, 28), a_bar[t].view(-1, 1, 1, 1)
-    doan = mang(a.sqrt() * X[i] + (1 - a).sqrt() * eps, t, so)
-    loss = F.mse_loss(doan, eps)
+    tt = t.view(-1, 1, 1, 1)
+    v = mang((1 - tt) * X[i] + tt * eps, t, so)  # công thức (5)
+    loss = F.mse_loss(v, eps - X[i])
     toi_uu.zero_grad()
     loss.backward()
     toi_uu.step()
@@ -479,21 +478,17 @@ for buoc in range(1, 1501):
             p.lerp_(q, 0.01)
     if buoc in (1, 100, 500, 1500):
         print(f"bước {buoc:4d}: loss {loss.item():.3f}")
+torch.save(em.state_dict(), "unet-chu-so.pt")
 
 
 @torch.no_grad()
 def ve(so: torch.Tensor, w: float, so_buoc: int) -> torch.Tensor:
     x, trong = torch.randn(len(so), 1, 28, 28), torch.full_like(so, 10)
-    moc = torch.linspace(T - 1, 0, so_buoc).round().long().tolist()
-    for k, sau in zip(moc, [*moc[1:], None]):
-        t = torch.full_like(so, k)
+    for k in range(so_buoc, 0, -1):  # từ nhiễu (t = 1) về ảnh (t = 0)
+        t = torch.full((len(so),), k / so_buoc)
         co, khong = em(x, t, so), em(x, t, trong)
-        e = khong + w * (co - khong)  # guidance, công thức (6)
-        a = a_bar[k]
-        goc = ((x - (1 - a).sqrt() * e) / a.sqrt()).clamp(-1, 1)
-        if sau is None:
-            return goc
-        x = a_bar[sau].sqrt() * goc + (1 - a_bar[sau]).sqrt() * e
+        x = x - (khong + w * (co - khong)) / so_buoc  # guidance (6)
+    return x.clamp(-1, 1)
 
 
 doc_so = KNeighborsClassifier(1).fit(X[:20000].flatten(1), y[:20000])
@@ -510,13 +505,39 @@ print("\nđổi độ nghe lời, 25 bước")
 for w in (0, 1, 3, 8):
     print(f"  w = {w}: {cham(ve(yeu_cau, w, 25))}")
 print("đổi số bước, w = 1")
-for b in (3, 5, 10, 50):
+for b in (1, 3, 10, 50):
     print(f"  {b:2d} bước: {cham(ve(yeu_cau, 1, b))}")
-that = torch.stack([X[y == c][:30] for c in range(10)], 1).flatten(0, 1)
+X2, y2 = X[20000:], y[20000:]  # ảnh thật mà máy đọc số chưa thấy
+that = torch.stack([X2[y2 == c][:30] for c in range(10)], 1).flatten(0, 1)
 print(f"ảnh thật: {cham(that)}")
 ```
 
-@@UNET@@
+```output
+bước    1: loss 1.788
+bước  100: loss 0.292
+bước  500: loss 0.177
+bước 1500: loss 0.164
+
+đổi độ nghe lời, 25 bước
+  w = 0: đúng số   8%, độ đa dạng 0.36
+  w = 1: đúng số  85%, độ đa dạng 0.30
+  w = 3: đúng số 100%, độ đa dạng 0.25
+  w = 8: đúng số 100%, độ đa dạng 0.21
+đổi số bước, w = 1
+   1 bước: đúng số  93%, độ đa dạng 0.16
+   3 bước: đúng số  84%, độ đa dạng 0.27
+  10 bước: đúng số  81%, độ đa dạng 0.29
+  50 bước: đúng số  81%, độ đa dạng 0.30
+ảnh thật: đúng số  96%, độ đa dạng 0.31
+```
+
+Đọc từ trên xuống:
+
+- **Độ nghe lời.** Ở $w = 0$ máy vẽ tự do nên chỉ trúng 8%, đúng bằng đoán bừa. Ở $w = 1$ được 85%, từ $w = 3$ trở lên thì đúng hết. Cái giá nằm ở cột bên phải: độ đa dạng tụt từ 0,30 xuống 0,21, trong khi ảnh thật là 0,31. Các số vẽ ra ngày càng giống nhau và nét đậm hẳn lên.
+- **Số bước.** Vẽ đúng **một** bước mà được 93%, cao nhất nhóm! Nhưng độ đa dạng chỉ 0,16, bằng nửa ảnh thật: đó là những vệt mờ, trung bình của mọi số 3, mọi số 7. Máy đọc số vẫn đọc ra, còn người thì chê. Chỉ nhìn một thước đo là bạn đã chọn nhầm mô hình tệ nhất.
+- **Từ 3 bước trở lên** thì thêm bước không giúp gì thêm, vì đường đi gần thẳng.
+
+Có một chuyện mình muốn kể lại, vì nó đáng giá hơn mọi con số ở trên. Ban đầu mình viết khối này theo công thức (2), cho mạng đoán **nhiễu**. Cùng mạng, cùng 1.500 lượt học, ảnh ra toàn nét nguệch ngoạc, ở $w = 1$ chỉ 34% đọc đúng. Đổi sang cho mạng đoán **hướng đi** thì được 85%. Lý do nằm ở công thức (3): lúc gần như toàn nhiễu, nó phải chia cho $\sqrt{\bar{\alpha}_t}$ rất nhỏ, nên mạng sai một li thì ảnh đi một dặm. Mạng lớn học thật lâu thì vượt qua được, mạng nhỏ thì không. *Hỏi mạng câu gì* quan trọng không kém mạng to cỡ nào.
 
 ## Bẫy thường gặp trong production
 

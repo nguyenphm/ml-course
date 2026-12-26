@@ -31,6 +31,8 @@ def frechet(A: np.ndarray, B: np.ndarray) -> float:
 ```
 
 ```tests
+import numpy as np
+
 _A = np.array([[0.0, 0.0], [2.0, 0.0], [0.0, 2.0], [2.0, 2.0]])
 case(frechet, _A, _A + 3, expected=18.0, tol=1e-6, label="chỉ dời đi, không đổi hình")
 case(frechet, _A, _A * 2, expected=4.6666667, tol=1e-6, label="phóng to gấp đôi")

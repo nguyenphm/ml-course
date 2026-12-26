@@ -28,6 +28,8 @@ def clip_loss(I: np.ndarray, T: np.ndarray, tau: float) -> float:
 ```
 
 ```tests
+import numpy as np
+
 case(clip_loss, np.eye(2), np.eye(2), 1.0, expected=0.31326168751822286, tol=1e-9, label="hai cặp khớp hoàn hảo, nhiệt độ cao")
 case(clip_loss, np.array([[3.0, 0], [0, 2]]), np.array([[1.0, 1], [0, 1]]), 0.5, expected=0.3700611229307954, tol=1e-9, label="phải chuẩn hóa độ dài")
 case(clip_loss, np.ones((4, 3)), np.ones((4, 3)), 0.07, expected=np.log(4), tol=1e-9, label="mọi thứ giống nhau thì chỉ đoán bừa")

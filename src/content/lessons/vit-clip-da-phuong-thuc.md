@@ -97,6 +97,8 @@ $$
 
 - $S, D, I$: số từ bị thay, bị bỏ sót và bị chèn thêm, đếm theo cách sửa ít nhất. $M$: số từ của câu đúng. WER có thể vượt 100% nếu máy chèn quá nhiều.
 
+Sóng âm thành phổ bằng cách nào, và vì sao máy chép được cả câu mà không ai phải chỉ chữ nào nằm ở đâu, là chuyện của [bài kế tiếp](/lesson/am-thanh-va-giong-noi).
+
 ## Trực quan hóa và video
 
 ![Phía trên: ảnh mặt một con mèo kẻ thành lưới 7 × 7, mũi tên chỉ sang một dãy token gồm một ô trống màu cam tên là gom, rồi các mảnh số 1, 2, 3 tới 49. Phía dưới: hai bảng điểm của CLIP, mỗi bảng 8 ảnh và 8 câu. Với câu tiếng Anh, đường chéo sáng rõ và ảnh nào cũng chọn đúng câu của nó. Với câu tiếng Việt, cả bảng gần như một màu, chỉ 3 ảnh chọn đúng, còn mèo và mặt trăng đều bị gọi là đồng xu.](/images/vit-va-clip.svg)
@@ -618,4 +620,4 @@ print(tim_anh(I, 3 * I[42] + 0.1 * rng.normal(size=16), 3)[0])
 `argsort` xếp cả một triệu số trong khi ta chỉ cần 10. `argpartition` chỉ tách nhóm cao nhất ra, thời gian tỉ lệ với $n$ thay vì $n \log n$. Khi số ảnh lên hàng chục triệu thì cả cách này cũng chậm, lúc đó dùng [chỉ mục tìm gần đúng](/lesson/rag-nang-cao).
 ````
 
-Luyện thêm có chấm tự động: [cắt ảnh thành mảnh](/practice/anh-thanh-manh), [loss ghép đôi của CLIP](/practice/clip-loss) và [tỉ lệ lỗi từ](/practice/ti-le-loi-tu). Tiếp theo là dự án cuối của module: [trợ lý hỏi đáp tài liệu](/lesson/du-an-tro-ly-tai-lieu).
+Luyện thêm có chấm tự động: [cắt ảnh thành mảnh](/practice/anh-thanh-manh), [loss ghép đôi của CLIP](/practice/clip-loss) và [tỉ lệ lỗi từ](/practice/ti-le-loi-tu). Tiếp theo: [âm thanh và giọng nói](/lesson/am-thanh-va-giong-noi), từ sóng âm tới một máy nghe được bốn lệnh.

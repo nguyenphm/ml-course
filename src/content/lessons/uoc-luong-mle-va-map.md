@@ -149,6 +149,22 @@ $$
 
 Lấy log rồi làm y như trên, ta được tổng trị tuyệt đối của sai số, tức loss **MAE**. Tóm lại, **mỗi hàm loss là một lời giả định về sai lệch.**
 
+### Đỉnh nhọn hay đỉnh tù: ước lượng chắc tới đâu?
+
+Hai bạn cùng ước lượng $\hat{p} = 0{,}7$. Một bạn tung 10 lần, một bạn tung 1.000 lần. Đỉnh của log-likelihood nằm cùng một chỗ, chỉ khác **độ nhọn**: tung 1.000 lần thì lệch khỏi 0,7 một chút là likelihood rơi thẳng đứng. Đo độ nhọn bằng đạo hàm bậc hai:
+
+$$
+I(\theta) = -\,\mathbb{E}\!\left[ \frac{d^2 \ell}{d\theta^2} \right],
+\qquad
+\operatorname{Var}(\hat{\theta}) \approx \frac{1}{I(\hat{\theta})}
+$$
+
+- $I(\theta)$: **thông tin Fisher** của cả mẫu, một con số. Có $d$ tham số thì nó là ma trận $(d \times d)$.
+
+Với đồng xu, $I(p) = \dfrac{n}{p(1 - p)}$, nên phương sai của $\hat{p}$ là $\dfrac{p(1 - p)}{n}$, đúng công thức bạn sẽ gặp lại ở [bài thống kê suy luận](/lesson/thong-ke-suy-luan). Tung 10 lần: $0{,}7 \pm 0{,}145$. Tung 1.000 lần: $0{,}7 \pm 0{,}0145$.
+
+**Bất đẳng thức Cramér–Rao** nói thêm: mọi cách ước lượng không lệch đều có phương sai từ $1 / I(\theta)$ trở lên. Khi dữ liệu nhiều, MLE chạm tới mức đó, nên khó có cách nào chắc hơn nó. Cột "sai số chuẩn" mà phần mềm thống kê in cạnh từng hệ số cũng được tính từ đây.
+
 ### MAP: thêm kinh nghiệm có sẵn
 
 Theo Bayes, niềm tin sau khi thấy dữ liệu tỉ lệ với likelihood nhân với niềm tin trước (prior). MAP tìm đỉnh của nó:

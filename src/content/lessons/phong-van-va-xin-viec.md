@@ -64,6 +64,25 @@ tinh chỉnh   học ở: 4.3, 4.6, 4.7
 
 Làm vậy với mười tin rồi đếm. Món nào xuất hiện ở bảy tin trở lên mà bạn chưa chắc, đó là việc của tuần này.
 
+### Những cái tên làm bạn hoang mang
+
+Tin tuyển dụng hay kể một dãy công cụ. Phần lớn chỉ là tên riêng của thứ bạn đã học. Biết nó nằm ở ngăn nào là trả lời được câu "bạn dùng X chưa?": *mình chưa dùng X, nhưng đã làm đúng việc đó bằng Y*.
+
+| Ngăn | Những tên hay gặp | Học ở bài |
+|---|---|---|
+| Lên lịch dây chuyền | Airflow, Prefect, Dagster, Kubeflow Pipelines | [5.2](/lesson/pipeline-va-experiment-tracking) |
+| Sổ thí nghiệm | MLflow, Weights & Biases | [5.2](/lesson/pipeline-va-experiment-tracking) |
+| Phiên bản dữ liệu | DVC, lakeFS, Delta Lake | [5.2](/lesson/pipeline-va-experiment-tracking) |
+| Kho đặc trưng | Feast, Tecton | [5.1](/lesson/thiet-ke-he-thong-ml) |
+| Dữ liệu lớn | Spark, BigQuery, Snowflake, Databricks | [5.8](/lesson/du-lieu-lon) |
+| Dữ liệu chảy liên tục | Kafka, Flink | [5.8](/lesson/du-lieu-lon) |
+| Chia việc cho nhiều máy bằng Python | Ray, Dask | [5.10](/lesson/huan-luyen-phan-tan) |
+| Phục vụ mô hình | vLLM, Triton, KServe, BentoML | [5.3](/lesson/serving-va-toi-uu-inference) |
+| Hạ tầng | Docker, Kubernetes, Helm, Terraform | [5.9](/lesson/docker-cloud-kubernetes) |
+| Theo dõi | Prometheus, Grafana, Evidently | [5.4](/lesson/giam-sat-va-drift) |
+| Kho vector | FAISS, Qdrant, Milvus, pgvector | [4.9](/lesson/rag-nang-cao) |
+| Đám mây cho ML | SageMaker, Vertex AI, Azure Machine Learning | [5.9](/lesson/docker-cloud-kubernetes) |
+
 ### Viết một dòng kinh nghiệm
 
 Mỗi dòng trả lời ba câu: **làm gì, cho ai, kết quả đo được là bao nhiêu**.

@@ -206,6 +206,20 @@ Vậy dùng cái nào? Gợi ý để bắt đầu:
 }
 ```
 
+### Sao scikit-learn không hỏi learning rate?
+
+Gọi `LogisticRegression()` bạn không phải chọn $\eta$ nào cả, vì nó dùng cả *độ cong*. **Phương pháp Newton** coi quanh chỗ đang đứng là một cái bát rồi nhảy thẳng xuống đáy bát đó:
+
+$$
+\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \mathbf{H}^{-1}\, \nabla \mathcal{L}(\boldsymbol{\theta})
+$$
+
+- $\mathbf{H}$: $(d \times d)$, Hessian tại chỗ đang đứng. $\nabla \mathcal{L}$ và $\boldsymbol{\theta}$: $(d)$.
+
+Hướng cong nhiều thì bước ngắn, hướng thoải thì bước dài, nên khe hẹp không còn làm khó. Cái giá là phải lập và giải một bảng $d \times d$. Một nghìn tham số thì được, một triệu tham số thì bảng có $10^{12}$ ô.
+
+**L-BFGS** đi đường vòng: nhớ khoảng mười bước gần nhất, xem gradient đã đổi thế nào qua từng bước, rồi đoán độ cong từ đó. Đây là lựa chọn mặc định của scikit-learn cho hồi quy logistic, và rất hợp khi tính được gradient trên **toàn bộ** dữ liệu. Mạng nơ-ron học theo từng mẻ, gradient rung lắc nên độ cong đoán được không đáng tin. Ở đó Adam vẫn thắng.
+
 ## Trực quan hóa và video
 
 ```visualizer

@@ -1036,6 +1036,17 @@
         },
         {
           "id": "4.13",
+          "slug": "am-thanh-va-giong-noi",
+          "title": "Âm thanh và giọng nói: Fourier, phổ và CTC (Speech Recognition)",
+          "description": "Đổi sóng âm thành một bức ảnh bằng Fourier và thang mel, dạy máy nghe bốn lệnh từ giọng của hàng trăm người thật, rồi hiểu vì sao máy chép được cả câu mà không ai phải chỉ chữ nào nằm ở đâu.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["mang-tich-chap-cnn", "kien-truc-transformer", "tu-duy-thuat-toan"],
+          "group": "Chuyên đề: không chỉ có chữ",
+          "tags": ["speech", "Fourier", "spectrogram", "CTC"],
+          "concepts": ["tốc độ lấy mẫu và aliasing", "biến đổi Fourier", "phổ log-mel", "CTC", "chuyển chữ thành tiếng"]
+        },
+        {
+          "id": "4.14",
           "slug": "du-an-tro-ly-tai-lieu",
           "title": "Dự án: trợ lý trả lời theo tài liệu",
           "description": "Bảy ngày làm một trợ lý đọc sổ tay cửa hàng và trả lời khách, có trích nguồn, biết nói không biết. Tự viết phần tìm kiếm, phần kiểm tra câu trả lời, bộ chấm 60 câu, API và test. Chạy trên máy cá nhân, không cần khóa API.",

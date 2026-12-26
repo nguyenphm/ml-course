@@ -106,6 +106,18 @@ $$
 
 Khi dạy LLM, trạng thái là đề bài và phần đã viết, hành động là token tiếp theo, thưởng đến từ một mô hình chấm điểm hoặc từ việc đáp số đúng hay sai. GRPO ở [bài căn chỉnh](/lesson/can-chinh-va-suy-luan) chính là công thức (4) với mốc là điểm trung bình của các câu cùng đề, khỏi cần nuôi thêm một mạng chấm khổng lồ.
 
+### Những nhánh khác của học tăng cường
+
+| Nhánh | Ý chính | Hay gặp ở |
+|---|---|---|
+| A2C, A3C | người diễn và người chấm, nhiều ván chơi song song cho gradient đỡ rung | tiền thân của PPO |
+| SAC, TD3 | hành động là **số thực** như góc lái, lực kéo; học lại được từ dữ liệu cũ | robot |
+| Có mô hình (model-based) | biết hoặc tự học cách môi trường vận hành, rồi nghĩ trước vài nước | AlphaZero biết sẵn luật cờ, MuZero tự học luật |
+| Học từ nhật ký (offline RL) | không được thử, chỉ có dữ liệu đã ghi | y tế, nơi thử sai là nguy hiểm |
+| Bắt chước (imitation learning) | học có giám sát từ người giỏi làm mẫu | lái xe, robot gắp đồ |
+
+Trước khi chọn nhánh nào, hãy hỏi *có cách nào đơn giản hơn không*. Quyết định hôm nay không ảnh hưởng tới ngày mai thì [bandit](/lesson/hoc-tang-cuong) là đủ. Có người làm mẫu thì thử bắt chước trước.
+
 ## Trực quan hóa và video
 
 ![Bốn hình. Trên trái: chín lần học không có mốc, xác suất chọn kiểu tốt nhất nhảy lên 100% hoặc rơi xuống 0% gần như ngẫu nhiên. Trên phải: chín lần học có mốc, đều tăng êm từ 33% lên hơn 90%. Dưới trái: hàm mục tiêu của PPO theo tỉ số xác suất mới chia cũ, với việc tốt thì đi ngang sau 1,2, với việc dở thì đi ngang dưới 0,8. Dưới phải: điểm CartPole của ba hạt giống, có clip thì cả ba kết thúc ở 500, bỏ clip thì kết thúc ở 404, 261 và 172.](images/policy-gradient.svg)

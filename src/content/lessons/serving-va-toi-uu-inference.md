@@ -600,6 +600,20 @@ Một máy không kham nổi thì chạy nhiều bản sao giống hệt nhau, v
 
 Với LLM thì đừng tự viết vòng lặp sinh token. Các công cụ như vLLM hay SGLang đã có continuous batching, quản lý KV cache, và API giống của OpenAI. Việc của bạn là chọn mô hình, độ chính xác, giới hạn độ dài, rồi đo.
 
+### Chạy ở đâu thì dùng gì?
+
+| Nơi chạy | Công cụ hay gặp | Ghi chú |
+|---|---|---|
+| Máy chủ CPU, mô hình nhỏ | ONNX Runtime, hoặc chính scikit-learn sau FastAPI | đủ cho phần lớn mô hình dữ liệu bảng |
+| GPU NVIDIA, cần nhanh nhất | TensorRT | biên dịch riêng cho từng dòng GPU |
+| LLM trên GPU | vLLM, SGLang | có sẵn gom mẻ liên tục và quản lý KV cache |
+| LLM trên máy cá nhân | llama.cpp, Ollama | mô hình đã nén nằm trong một file đuôi `.gguf` |
+| Nhiều mô hình trên một cụm | Triton Inference Server, KServe, Ray Serve | gom mẻ, quản lý phiên bản, tự co giãn |
+| Điện thoại | LiteRT (tên cũ là TensorFlow Lite), Core ML, ExecuTorch | chạy được cả khi mất mạng |
+| Trình duyệt | ONNX Runtime Web, Transformers.js | không tốn máy chủ, dữ liệu không rời máy khách |
+
+Cách gọi vào cũng có hai kiểu. **REST** gửi JSON, thử được ngay bằng `curl`, hợp với người ngoài. **gRPC** gửi dữ liệu nhị phân theo một bản mô tả viết trước, gọn và nhanh hơn, hợp khi các dịch vụ trong nhà gọi nhau liên tục hoặc phải gửi cả mảng số lớn.
+
 ## Bẫy thường gặp trong production
 
 ### Báo cáo độ trễ trung bình

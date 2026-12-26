@@ -684,6 +684,16 @@ kết quả lệch nhau nhiều nhất: 2e-07
 
 Con số của bạn sẽ khác, tùy máy và tùy mô hình. Mô hình chủ yếu là nhân ma trận to thì được lợi ít hơn, vì phép nhân vốn đã rất nhanh. Hai điều cần nhớ. Lượt đầu rất chậm vì phải biên dịch: ở đây mất hơn 14 giây, nên phải chạy chừng 55 lượt mới hòa vốn. (Chạy lại chương trình thì nhanh hơn, vì PyTorch cất sẵn kết quả biên dịch trên đĩa.) Và nếu shape đầu vào thay đổi liên tục, nó có thể phải biên dịch lại nhiều lần. Hãy viết và gỡ lỗi mô hình như thường trước, thêm dòng này sau cùng.
 
+### PyTorch, Keras hay JAX?
+
+| Thư viện | Cảm giác khi dùng | Hay gặp ở |
+|---|---|---|
+| **PyTorch** | viết như Python thường, tự viết vòng lặp | nghiên cứu, LLM, phần lớn tin tuyển dụng |
+| **Keras** (chạy trên TensorFlow, JAX hoặc PyTorch) | gọi `model.fit(X, y)` là xong | lớp học, dự án gọn, hệ thống cũ chạy TensorFlow |
+| **JAX** | viết hàm toán thuần, thêm `jit`, `grad`, `vmap` | nghiên cứu, huấn luyện cỡ lớn trên TPU |
+
+Khái niệm thì y như nhau: tensor, gradient tự động, mẻ, epoch, optimizer. Học kỹ một cái thì đọc được cả ba. Khóa học chọn PyTorch vì gần như mọi mô hình mở đều có bản PyTorch.
+
 ## Bẫy thường gặp trong production
 
 ### Quên model.eval()

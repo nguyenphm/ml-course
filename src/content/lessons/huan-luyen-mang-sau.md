@@ -156,6 +156,12 @@ $$
 - Cộng 1 ở tử số để bước đầu tiên không bị learning rate bằng 0, tức là đi một bước vô ích.
 - Bài tập ở [bài gradient descent](/lesson/toi-uu-voi-gradient-descent) chia cho $W + 1$ thay vì $T_w$, nên chạm đỉnh muộn hơn một bước. Cả hai kiểu đều gặp ngoài đời, và một bước lệch không ảnh hưởng gì tới kết quả.
 
+### Chọn learning rate bằng một lần chạy thử
+
+Không biết bắt đầu từ số nào thì để máy tự dò. Bắt đầu với $\eta = 10^{-7}$, sau **mỗi mẻ** nhân thêm khoảng 1,1, ghi lại loss, dừng khi loss vọt lên. Vẽ loss theo $\eta$ với trục ngang theo thang log, bạn sẽ thấy ba đoạn: đi ngang vì bước quá ngắn, dốc xuống, rồi bật lên vì bước quá dài. Chọn chỗ đang dốc xuống mạnh, thường nhỏ hơn điểm bật lên từ 3 tới 10 lần.
+
+Cách này tên là **learning rate range test**. Nó chỉ mất vài trăm mẻ, rẻ hơn nhiều so với huấn luyện trọn vẹn cho từng giá trị. Nhớ làm trên bản sao của mô hình, vì đoạn cuối đã phá hỏng trọng số.
+
 ### Gradient clipping: dây an toàn
 
 Thỉnh thoảng có một mẻ dữ liệu xấu làm gradient vọt lên. **Gradient clipping** cắt ngắn nó trước khi cập nhật. Gom mọi gradient thành một vector dài $\mathbf{g}$:

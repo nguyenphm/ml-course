@@ -70,6 +70,8 @@ $$
 
 Ghép lại thành **ARIMA(p, d, q)**: sai phân $d$ lần, rồi dùng $p$ hạng AR và $q$ hạng MA. **SARIMA** thêm bộ $(P, D, Q)_m$ làm y như vậy nhưng nhảy theo chu kỳ $m$. **SARIMAX** thêm các cột bên ngoài như ngày lễ, khuyến mãi. Chọn $p, q$ bằng [backtest](/lesson/chuoi-thoi-gian) hoặc AIC, một điểm số phạt mô hình nhiều tham số. San bằng mũ ở bài trước thật ra là ARIMA(0, 1, 1).
 
+**Prophet** của Meta đi hướng khác: cộng một đường xu hướng gấp khúc, vài đường hình sin cho mùa vụ và một danh sách ngày lễ, rồi khớp như hồi quy. Nó dễ dùng và dễ giải thích cho người ngoài nghề. Nhưng đừng mặc định là nó chính xác hơn: hãy cho nó thi backtest cùng mốc "bằng tuần trước" như mọi mô hình khác.
+
 ### Biến dự báo thành một cái bảng
 
 Muốn đoán trước $h$ ngày, đặt mỗi ngày $t$ thành một hàng:

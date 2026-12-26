@@ -494,6 +494,12 @@ SVM
 
 Naive Bayes có hai đường đang tiến lại gần nhau: train tụt dần, validation bò lên, và sẽ gặp nhau quanh 0,84. Thêm dữ liệu cũng không vượt được mức đó, muốn hơn phải đổi mô hình. SVM thì train luôn 1,000 còn validation vẫn đang lên, nên thêm dữ liệu vẫn còn đáng.
 
+### Để máy làm hết: AutoML
+
+Các thư viện như AutoGluon hay FLAML tự thử nhiều loại mô hình, tự dò siêu tham số, rồi [trộn](/lesson/cay-quyet-dinh-va-ensemble) các mô hình tốt nhất lại. Với dữ liệu bảng sạch sẽ, vài dòng code đã cho một kết quả rất khó vượt bằng tay. Cách dùng hay nhất là lấy nó làm **mốc** ngay buổi đầu: mô hình bạn làm tay mà thua xa thì hãy xem lại đặc trưng.
+
+Những việc AutoML không làm thay được: đặt đúng câu hỏi, chia tập kiểm tra đúng cách, và phát hiện cột rò rỉ đáp án. Đưa vào một cột rò rỉ thì nó khai thác cột đó giỏi hơn bất kỳ ai. Nó cũng hay trả về một khối gồm hàng chục mô hình, chính xác hơn một chút mà chậm hơn rất nhiều khi phục vụ.
+
 ## Bẫy thường gặp trong production
 
 ### Báo cáo luôn điểm của bộ tốt nhất

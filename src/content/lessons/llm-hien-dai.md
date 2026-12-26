@@ -145,6 +145,12 @@ Cộng hai đường: $\min(p, q) + \max(0, p - q) = p(x)$. Mô hình nhỏ kém
 
 Độ dài ngữ cảnh tăng từ 1.024 token ở GPT-2 lên hàng trăm nghìn nhờ gộp nhiều thứ: RoPE được kéo giãn để chịu được vị trí xa, FlashAttention để khỏi hết bộ nhớ, và dữ liệu huấn luyện có văn bản dài thật. Một số mô hình còn cho phần lớn các lớp chỉ nhìn một **cửa sổ trượt**, ví dụ 4.096 token gần nhất, để KV cache thôi dày thêm. Nhưng *nhận được* 200.000 token không có nghĩa là *dùng tốt* cả 200.000. Thông tin nằm giữa một tài liệu rất dài thường bị bỏ sót nhiều hơn ở đầu và cuối.
 
+### Không dùng attention thì sao?
+
+Attention nhìn lại mọi token, nên văn bản dài gấp đôi thì việc gấp bốn, và cuốn sổ KV cứ dày lên. [RNN](/lesson/mo-hinh-chuoi-rnn-lstm) thì ngược lại: trí nhớ cố định, token nào cũng tốn công như nhau, nhưng khó tính song song và hay quên.
+
+**Mô hình không gian trạng thái** (state space model), nổi nhất là **Mamba**, đứng ở giữa. Trí nhớ được cập nhật bằng một phép *tuyến tính*, nên lúc huấn luyện gộp cả câu lại tính song song được. Lúc viết thì nó chạy như RNN, không cần KV cache. Bù lại, nó kém hơn khi phải chép chính xác một chi tiết nằm rất xa. Vì vậy nhiều mô hình xen kẽ: vài lớp Mamba rồi một lớp attention, gọi là mô hình **lai** (hybrid).
+
 ## Trực quan hóa và video
 
 ![Trái: bộ nhớ KV cache theo độ dài văn bản của một mô hình 4 tỉ tham số, để đủ 32 đầu thì tới gần 19 GB ở 32 nghìn token, GQA với 8 đầu chỉ còn gần 5 GB. Giữa: bộ chia việc của MoE gửi mỗi token tới hai trong tám chuyên gia. Phải: số token viết được trong một lượt của mô hình lớn tăng theo tỉ lệ nhận nháp, với 2, 4 và 8 token nháp.](/images/llm-hien-dai.svg)

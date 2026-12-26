@@ -95,6 +95,12 @@ $$
 
 Dấu bằng đầu tiên chỉ là nhân rồi chia cho cùng một lượng, đúng mẹo lấy mẫu có trọng số của [bài Monte Carlo](/lesson/monte-carlo-va-chuoi-markov). Vế phải là cái sàn, tên là **ELBO**. Đổi dấu nó thì được (3) với $\beta = 1$. Vậy huấn luyện VAE là nâng cái sàn lên cao nhất có thể.
 
+### Mã bằng từ điển: VQ-VAE
+
+VAE cho mỗi ảnh một điểm trong không gian liên tục. Có lúc ta lại muốn ảnh thành **một dãy mã rời**, giống chữ trong câu, để đưa vào Transformer. **VQ-VAE** giữ một cuốn từ điển gồm $K$ vector. Encoder cho ra vector nào thì thay bằng vector *gần nhất* trong từ điển, và chỉ ghi lại số thứ tự của nó. Một ảnh $256 \times 256$ có thể gọn lại thành $32 \times 32$ số thứ tự.
+
+Phép "chọn cái gần nhất" không có đạo hàm. Khi lan truyền ngược, người ta giả vờ như nó không tồn tại và chép thẳng gradient của decoder sang encoder. Mẹo này tên là **straight-through**. Từ điển kiểu này nằm trong nhiều mô hình sinh ảnh theo token, và trong các bộ nén [âm thanh](/lesson/am-thanh-va-giong-noi) bằng mạng nơ-ron.
+
 ### GAN: kẻ làm giả và người soi
 
 Ảnh của VAE hay bị mờ. Khi một $\mathbf{z}$ ứng với nhiều nét viết hơi lệch nhau, cách ít bị phạt nhất là vẽ **trung bình** của chúng, mà trung bình của nhiều nét lệch là một vệt nhòe. **GAN** (generative adversarial network) đổi người chấm: không so từng điểm ảnh nữa, mà nhờ một mạng khác nói xem ảnh trông thật hay giả.

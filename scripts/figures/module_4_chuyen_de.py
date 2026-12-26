@@ -9,12 +9,15 @@
 - danh-gia-llm.svg (bài danh-gia-llm): sai vì đâu ở hai phiên bản, ba bên chấm cùng 120 câu, và cận trên của tỉ lệ lỗi. Hai hình đầu đọc từ public/data/.
 - du-an-tro-ly-tai-lieu.svg (bài du-an-tro-ly-tai-lieu): đường đi của một câu hỏi, và bốn thước đo của hai phiên bản kèm khoảng tin cậy 95%.
 - vit-va-clip.svg (bài vit-clip-da-phuong-thuc): ảnh cắt thành token, và bảng điểm của CLIP khi câu viết bằng tiếng Anh rồi tiếng Việt. Ảnh mẫu lấy từ scikit-image, đều thuộc phạm vi công cộng hoặc CC0.
+- am-thanh.svg (bài am-thanh-va-giong-noi): một câu nói tiếng Anh qua ba dạng: sóng âm, phổ log-mel, và chữ mà wav2vec 2.0 nghe ra ở từng khung 20 ms. Câu ghi âm thuộc bộ VOiCES (Lab41 và SRI International), giấy phép CC BY 4.0.
 
 Các con số đo từ mô hình thật được chép từ output của chính bài học, vì chạy lại cần tải mô hình hàng trăm MB.
 Chạy từ thư mục gốc: python scripts/figures/module_4_chuyen_de.py
 """
 
 import csv
+import re
+from itertools import groupby
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -382,7 +385,47 @@ def assistant_project():
     save(fig, "du-an-tro-ly-tai-lieu")
 
 
+def speech():
+    d = np.load(HERE / "du_lieu" / "am_thanh.npz")
+    seconds = float(d["giay"])
+    fig, (wave, spectrum, letters) = plt.subplots(3, 1, figsize=(9.6, 6.2), sharex=True, height_ratios=(1, 2, 0.75))
+    low, high = d["bien"] / 32768
+    wave.fill_between(np.linspace(0, seconds, len(low)), low, high, color=BLUE, lw=0)
+    wave.set(ylim=(-0.62, 0.62), title="1. Sóng âm: 16.000 con số mỗi giây")
+    wave.set_yticks([])
+
+    shade = LinearSegmentedColormap.from_list("pho", [SURFACE, BLUE, "#dff1ff"])
+    spectrum.imshow(d["pho"], cmap=shade, origin="lower", aspect="auto", extent=(0, seconds, 0, 1), interpolation="none")
+    mel = lambda hz: 2595 * np.log10(1 + hz / 700)
+    marks = [200, 500, 1000, 2000, 4000]
+    place = [(mel(hz) - mel(60)) / (mel(7600) - mel(60)) for hz in marks]
+    spectrum.set_yticks(place, [f"{hz:,} Hz".replace(",", ".") for hz in marks])
+    spectrum.set_title("2. Phổ log-mel: lúc nào, cao độ nào, to cỡ nào")
+
+    text = str(d["chuoi"])
+    step = seconds / len(text)
+    for i, mark in enumerate(text):
+        if mark == "-":
+            letters.plot((i + 0.5) * step, 0.72, ".", color=MUTED, ms=3)
+        elif mark != "|":
+            letters.plot([(i + 0.5) * step] * 2, [0.58, 0.86], color=ORANGE, lw=2)
+    for word in re.finditer(r"[A-Z](?:[A-Z-]*[A-Z])?", text):
+        letters_only = "".join(mark for mark, _ in groupby(word[0]) if mark != "-")
+        letters.text((word.start() + word.end()) / 2 * step, 0.3, letters_only, color=ORANGE, fontsize=12, ha="center", va="center")
+    letters.set(ylim=(0, 1), xlim=(0, seconds), title="3. Mỗi 20 ms máy chọn một ký hiệu: vạch là một chữ cái, chấm là ô trống")
+    letters.set_yticks([])
+    letters.set_xticks(np.arange(0, 3.5, 0.5))
+    letters.xaxis.set_major_formatter(COMMA)
+    letters.set_xlabel("giây")
+    for ax in (wave, letters):
+        ax.grid(False)
+    spectrum.grid(False)
+    fig.tight_layout(h_pad=0.8)
+    save(fig, "am-thanh")
+
+
 if __name__ == "__main__":
+    speech()
     bert()
     prompting()
     modern_llm()

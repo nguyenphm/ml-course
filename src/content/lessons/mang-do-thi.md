@@ -88,6 +88,12 @@ Trông quen không? Đây là [attention](/lesson/self-attention), chỉ khác l
 
 Ngoài đời, Google Maps dùng GNN để [đoán giờ tới nơi](https://arxiv.org/abs/2108.11482) trên đồ thị các đoạn đường, còn Pinterest dùng họ hàng của GraphSAGE để [gợi ý ảnh](https://arxiv.org/abs/1806.01973) trên đồ thị ba tỉ nút.
 
+### Nút không có đặc trưng, cạnh có tên
+
+Nếu nút chỉ có cái tên, không có đặc trưng nào, thì lấy gì mà truyền tin? Cách rẻ nhất: cho một người **đi bộ ngẫu nhiên** trên đồ thị, ghi các nút đi qua thành một "câu", rồi học vector cho từng nút y như [học nghĩa của từ](/lesson/mo-hinh-chuoi-rnn-lstm). Đó là DeepWalk và **node2vec**. Hai nút hay đứng gần nhau trên đường đi thì có vector giống nhau. Điểm yếu là nút mới chưa có vector nào, phải học lại. GraphSAGE ra đời chính vì chuyện này.
+
+Đồ thị mà mỗi cạnh có một *cái tên*, như Hà Nội → **thủ đô của** → Việt Nam, gọi là **đồ thị tri thức** (knowledge graph). Mô hình cho nó học thêm một vector cho từng loại cạnh. TransE chẳng hạn, muốn vector "Hà Nội" cộng vector "thủ đô của" ra gần vector "Việt Nam". Nhờ vậy đoán được những cạnh còn thiếu.
+
 ## Trực quan hóa và video
 
 ![Ba hình. Trái: một mạng bạn bè gồm bốn nhóm màu tụm lại gần nhau, một nút có dấu hỏi nối với bốn nút viền dày, ba nút màu xanh dương và một nút màu hồng, các nút cách hai bước có viền mảnh. Giữa: độ đúng tăng từ 53% lên 86% sau hai vòng, đứng yên tới vòng 5 rồi rơi xuống 25% ở vòng 30, trong khi độ giống nhau giữa các nút tăng từ 21% lên gần 100%. Phải: hai tam giác và một lục giác mà GCN thấy như nhau.](images/mang-do-thi.svg)

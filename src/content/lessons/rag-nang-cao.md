@@ -84,6 +84,12 @@ Một đoạn tách khỏi tài liệu dễ mất ngữ cảnh. "Quy định nà
 - **Gắn tiêu đề** của chương và mục vào đầu mỗi đoạn trước khi tính vector.
 - **Con để tìm, cha để đọc** (parent-child): cắt thật nhỏ để tìm cho trúng, nhưng khi đưa vào prompt thì đưa cả mục lớn chứa nó.
 
+### Ba hướng nữa nên biết tên
+
+- **ColBERT** giữ một vector cho **mỗi token** thay vì một vector cho cả đoạn. Với từng token của câu hỏi, nó tìm token giống nhất trong đoạn, rồi cộng các điểm lại. Chính xác hơn dùng một vector, nhanh hơn cross-encoder, đổi lại kho phình lên nhiều lần.
+- **GraphRAG** cho LLM đọc trước toàn bộ kho, rút ra người, nơi chốn, quan hệ rồi dựng thành đồ thị và viết tóm tắt cho từng cụm. Nó hợp với câu hỏi kiểu "cả kho này nói chung về chuyện gì", thứ mà tìm vài đoạn giống nhất không trả lời được. Cái giá là rất nhiều lượt gọi LLM lúc dựng kho.
+- **Tài liệu quét**: file PDF chụp lại hay ảnh hóa đơn không có chữ nào để cắt. Phải chạy **OCR** (nhận dạng chữ) trước, hoặc đưa thẳng ảnh trang cho [mô hình đọc được ảnh](/lesson/vit-clip-da-phuong-thuc). Sai ở đây thì mọi bước sau sai theo, nên hãy nhìn tận mắt vài chục trang đầu tiên.
+
 ## Trực quan hóa và video
 
 ![Hai hình. Trái: số lần so sánh cho mỗi câu hỏi và độ đầy đủ khi tìm bằng HNSW, đường của kho 1.000 vector và kho 4.000 vector nằm sát nhau, cả hai lên tới gần 100% với khoảng 300 lần so sánh. Phải: phần câu hỏi có đủ mục đúng trong ba mục đầu, tách theo bốn loại câu hỏi và bốn cách tìm; loại thẳng và loại mã số gần như đạt 100%, loại cần nhiều mục chỉ từ 60 tới 80%.](/images/rag-nang-cao.svg)

@@ -161,6 +161,18 @@ $$
 
 Cách này chính xác hơn vì không phải nhân $\mathbf{X}_c$ với chính nó, cùng lý do nên dùng `lstsq` ở [bài hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
 
+### Họ hàng của PCA
+
+| Cách | Khác PCA ở đâu | Dùng khi |
+|---|---|---|
+| Kernel PCA | Làm PCA ở không gian nhiều chiều hơn, bằng [mẹo kernel](/lesson/knn-naive-bayes-svm) | dữ liệu uốn cong, vài nghìn dòng trở xuống |
+| ICA | Tìm các nguồn **độc lập** thay vì các hướng vuông góc | tách tiếng nói bị trộn, lọc sóng não |
+| NMF | Chỉ cho số không âm, nên các phần chỉ cộng vào chứ không trừ nhau | ảnh, số đếm, [gom chủ đề](/lesson/van-ban-va-tf-idf) |
+| t-SNE, UMAP | Chỉ cố giữ hàng xóm, bỏ qua khoảng cách xa | [vẽ ra để nhìn](/lesson/tsne-va-umap) |
+| Autoencoder | Thay phép chiếu thẳng bằng mạng nơ-ron | [nhiều dữ liệu, cấu trúc phức tạp](/lesson/autoencoder-vae-gan) |
+
+Cứ bắt đầu bằng PCA. Nó nhanh, không có gì để vặn, và cho biết ngay đã giữ lại bao nhiêu phần trăm.
+
 ## Trực quan hóa và video
 
 ![K-Means trên ba nhóm điểm. Trái: ba tâm khởi tạo cùng nằm trong một nhóm. Giữa: thuật toán đã hội tụ nhưng mắc kẹt, hai tâm chia đôi một nhóm còn tâm thứ ba gánh hai nhóm. Phải: khởi tạo rải xa nhau, mỗi tâm nằm giữa một nhóm.](/images/kmeans-tung-buoc.svg)

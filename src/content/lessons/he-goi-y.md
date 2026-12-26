@@ -53,6 +53,22 @@ $$
 
 Cách này gọi là **item-item**. Nó dễ giải thích ("vì bạn thích quán X") và vẫn được dùng rất nhiều.
 
+### Không có số sao, chỉ có hóa đơn: luật kết hợp
+
+Siêu thị không biết ai thích gì, chỉ có hàng nghìn hóa đơn. Câu hỏi là: người mua bánh mì có hay mua thêm pa-tê không?
+
+$$
+\mathrm{supp}(A) = \frac{n_A}{n},
+\qquad
+\mathrm{conf}(A \to B) = \frac{n_{AB}}{n_A},
+\qquad
+\mathrm{lift}(A \to B) = \frac{\mathrm{conf}(A \to B)}{\mathrm{supp}(B)}
+$$
+
+- $n$: số hóa đơn. $n_A$, $n_{AB}$: số hóa đơn có $A$, có cả $A$ lẫn $B$. Mỗi đại lượng là một con số.
+
+Trong 100 hóa đơn có bánh mì, 50 cái có nước lọc. **Độ tin cậy** 50% nghe rất hay. Nhưng nhìn sang những hóa đơn *không* có bánh mì, cũng đúng một nửa có nước lọc. Vậy bánh mì chẳng liên quan gì tới nước lọc, và **lift** bằng đúng 1. Chỉ những cặp có lift lớn hơn 1 rõ rệt mới đáng xếp cạnh nhau. Cách này không học gì cả, chỉ đếm, và thường là thứ đầu tiên một cửa hàng nên thử. Tự viết ở [bài tập mua gì kèm gì](/practice/mua-gi-kem-gi).
+
 ### Phân rã ma trận: sở thích ẩn
 
 Giả sử mỗi khách có vài con số mô tả gu, ví dụ mê đồ nướng cỡ nào, thích ngọt cỡ nào. Mỗi quán cũng có đúng chừng ấy con số mô tả mình. Hợp nhau hay không là tích vô hướng:
@@ -74,6 +90,12 @@ $$
 Giữ yên $\mathbf{Q}$ thì tìm $\mathbf{p}_u$ chỉ là hồi quy ridge trên các quán mà $u$ đã chấm. Giữ yên $\mathbf{P}$ thì ngược lại. Làm luân phiên vài vòng là xong. Đó là **ALS** (alternating least squares).
 
 Đây chính là ý [SVD](/lesson/ma-tran-doi-xung-va-svd) nén ma trận bằng hạng thấp, chỉ khác là các ô trống không bị coi là số 0.
+
+### Khi biết nhiều hơn là ai và quán nào
+
+Công thức (3) chỉ biết *khách nào* và *quán nào*. Đời thật còn có giờ trong ngày, quận, giá tiền, thiết bị. **Factorization machine** cho mỗi đặc trưng một vector riêng, rồi cộng tích vô hướng của từng cặp: khách với quán, quán với giờ, giờ với quận. DeepFM và DLRM ghép thêm mạng nơ-ron lên trên.
+
+Muốn để ý tới **thứ tự**, vừa xem lều thì nhiều khả năng sắp xem túi ngủ, người ta coi lịch sử bấm như một câu văn rồi dùng [Transformer](/lesson/kien-truc-transformer) đoán món kế tiếp. Mô hình tiêu biểu là SASRec. Hệ thống lớn thường ghép hai chặng: [hai tháp](/lesson/hoc-bieu-dien) lọc hàng triệu món còn vài trăm, rồi một mô hình nặng hơn xếp hạng vài trăm món đó.
 
 ### Chấm điểm một danh sách
 

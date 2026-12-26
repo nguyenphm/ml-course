@@ -146,6 +146,23 @@ Hãy tưởng tượng bạn phải nghe hết một đoạn văn, tóm tắt v�
 
 **Attention** gỡ nút này: trong lúc dịch, decoder được phép nhìn lại **toàn bộ** câu gốc, cần từ nào nhìn từ đó. Transformer đi thêm một bước nữa: bỏ luôn RNN. Module 4 bắt đầu từ đây.
 
+### Viết câu ra thế nào: tham lam hay giữ nhiều đường?
+
+Decoder cho xác suất của từ kế tiếp, còn chọn từ nào để viết là việc của ta. Cách đơn giản nhất là **tham lam**: bước nào cũng lấy từ có xác suất cao nhất. Nhưng từ hay nhất lúc này có thể dẫn vào ngõ cụt. Giống như đi đường: ngã tư đầu tiên rẽ vào con phố rộng nhất chưa chắc đã tới nơi nhanh nhất.
+
+Thứ ta thật sự muốn là **cả câu** có xác suất cao nhất, tức tích của mọi bước. Thử hết mọi câu thì không xuể: từ điển 30.000 từ, câu 10 từ là $30.000^{10}$ câu. **Beam search** (tìm theo chùm) đi đường giữa: lúc nào cũng giữ $k$ câu dở dang tốt nhất. Mỗi bước, nối thêm mọi từ có thể vào cả $k$ câu, rồi lại chỉ giữ $k$ câu tốt nhất. $k = 1$ chính là tham lam.
+
+Có một chỗ phải chỉnh. Mỗi từ thêm vào nhân thêm một số nhỏ hơn 1, nên câu càng dài điểm càng thấp, và beam search mê những câu cụt. Vì vậy người ta chia bớt cho độ dài:
+
+$$
+\operatorname{score}(\mathbf{y}) = \frac{1}{T^{\alpha}} \sum_{t=1}^{T} \log P(y_t \mid y_1, \dots, y_{t-1}, \mathbf{x})
+\tag{7}
+$$
+
+- $\mathbf{y}$: câu viết ra, dài $T$ từ. $\mathbf{x}$: câu gốc. $\alpha$ từ 0 (không chỉnh) tới 1 (lấy trung bình mỗi từ), hay dùng khoảng $0{,}6$ tới $1$.
+
+Dịch máy và nhận dạng giọng nói hay dùng beam search với $k$ từ 4 tới 10, vì chúng có gần như một đáp án đúng. Trò chuyện và viết văn thì không: câu có xác suất cao nhất thường nhạt và hay lặp, nên các chatbot [bốc thăm](/lesson/llm-va-fine-tuning) thay vì tìm câu tốt nhất.
+
 ## Trực quan hóa và video
 
 ![Trái: độ lớn ảnh hưởng của trạng thái cách đây k bước, thang log. RNN với trọng số nhỏ tắt rất nhanh, trọng số lớn hơn tắt chậm hơn, còn đường cell state của LSTM với cổng quên 0,98 gần như đi ngang. Phải: sơ đồ sequence-to-sequence, encoder đọc bốn từ rồi dồn tất cả vào một vector duy nhất nối sang decoder.](/images/tri-nho-rnn-va-nut-co-chai.svg)
@@ -475,6 +492,60 @@ LSTM     1.00   1.00   0.50   0.24
 ```
 
 Từ độ dài 20, RNN thường đã đoán bừa. LSTM nhớ hoàn hảo ở độ dài 20, bắt đầu đuối ở 60, và cũng đoán bừa ở 120. Nó đẩy giới hạn ra xa chứ không xóa bỏ.
+
+### Tham lam thua ở đâu?
+
+Một mô hình tí hon với xác suất do mình đặt, chỉ để nhìn rõ hai cách viết:
+
+```python title="Beam search với k = 1 và k = 2"
+import math
+
+# Xác suất từ kế tiếp, chỉ phụ thuộc từ đứng trước (số do mình đặt)
+SAU = {
+    "<đầu>": {"tôi": 0.55, "trời": 0.45},
+    "tôi": {"đang": 0.4, "rất": 0.35, "không": 0.25},
+    "đang": {"ăn": 0.35, "chờ": 0.35, "nghĩ": 0.3},
+    "rất": {"vui": 0.4, "mệt": 0.3, "bận": 0.3},
+    "không": {"biết": 0.6, "rõ": 0.4},
+    "trời": {"mưa": 0.9, "nắng": 0.1},
+    "mưa": {"to": 0.85, "nhỏ": 0.15},
+    "nắng": {"gắt": 1.0},
+}
+
+
+def tim_chum(k: int) -> list[tuple[float, list[str]]]:
+    """Beam search: mỗi bước giữ lại k câu dở dang tốt nhất."""
+    chum = [(0.0, ["<đầu>"])]
+    for _ in range(3):                      # câu dài đúng ba từ
+        moi = [(diem + math.log(p), cau + [tu])
+               for diem, cau in chum
+               for tu, p in SAU[cau[-1]].items()]
+        chum = sorted(moi, reverse=True)[:k]
+        print("   giữ:", " | ".join(
+            f"{' '.join(c[1:])} {math.exp(d):.3f}" for d, c in chum))
+    return chum
+
+
+for k in (1, 2):
+    print(f"k = {k}")
+    diem, cau = tim_chum(k)[0]
+    print(f"   chọn: {' '.join(cau[1:])}, xác suất {math.exp(diem):.3f}")
+```
+
+```output
+k = 1
+   giữ: tôi 0.550
+   giữ: tôi đang 0.220
+   giữ: tôi đang ăn 0.077
+   chọn: tôi đang ăn, xác suất 0.077
+k = 2
+   giữ: tôi 0.550 | trời 0.450
+   giữ: trời mưa 0.405 | tôi đang 0.220
+   giữ: trời mưa to 0.344 | tôi đang ăn 0.077
+   chọn: trời mưa to, xác suất 0.344
+```
+
+Tham lam chọn *tôi* vì 0,55 lớn hơn 0,45, rồi mắc kẹt trong những nhánh chia đều. Giữ thêm một đường nữa thì thấy *trời mưa to*: từ đầu tiên kém hơn một chút, nhưng cả câu có xác suất cao gấp hơn bốn lần. Beam search cũng không bảo đảm tìm được câu tốt nhất: nếu đường đúng rơi khỏi $k$ chỗ ngay từ sớm thì nó mất luôn.
 
 ## Bẫy thường gặp trong production
 

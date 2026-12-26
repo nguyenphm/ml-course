@@ -123,6 +123,42 @@ Giống như sửa bài văn: thay vì viết lại từ đầu, bạn chỉ ghi
 
 Bản ResNet đầu tiên (gọi là v1) đặt thêm một ReLU *sau* phép cộng, nên đường cao tốc vẫn có một trạm chắn. Bản v2 dời ReLU vào bên trong $F$, và khi đó công thức (5) đúng trọn vẹn. Code trong bài dùng bản v2. Transformer ở Module 4 cũng dùng lại đúng ý tưởng này.
 
+### Kính lúp một điểm ảnh thì soi được gì?
+
+Kernel $1 \times 1$ nghe rất vô lý: chỉ nhìn đúng một điểm ảnh thì thấy được hình dạng gì? Không thấy hình dạng nào cả. Nó làm việc khác: tại mỗi điểm, nó **trộn các kênh**. Hãy coi 256 kênh ở một điểm là 256 bài chấm của cùng một thí sinh. Lớp $1 \times 1$ với 64 kênh ra là 64 cách tính điểm trung bình có hệ số từ 256 bài đó.
+
+Công dụng lớn nhất là **ép mỏng** trước một phép tính đắt. ResNet-50 dùng khối "eo thon" (bottleneck): ép 256 kênh xuống 64, chạy $3 \times 3$ trên 64 kênh, rồi nở lại 256.
+
+$$
+\begin{aligned}
+3 \times 3: \quad & 256 \cdot 256 \cdot 3^2 = 589.824 \\
+1 \times 1,\; 3 \times 3,\; 1 \times 1: \quad & 256 \cdot 64 + 64 \cdot 64 \cdot 3^2 + 64 \cdot 256 = 69.632
+\end{aligned}
+\tag{6}
+$$
+
+Cùng nhận 256 kênh và trả 256 kênh, mà số trọng số ít hơn 8,5 lần.
+
+### Mười năm thiết kế mạng, mỗi lần một ý
+
+Các kiến trúc nổi tiếng nghe thì rối, nhưng mỗi cái thật ra chỉ thêm **một ý mới**:
+
+| Mạng | Ý mới |
+|---|---|
+| LeNet (1998) | Convolution xen kẽ pooling, đọc chữ số trên tấm séc |
+| AlexNet (2012) | Sâu hơn, dùng ReLU và dropout, chạy bằng GPU. Thắng cuộc thi ImageNet quá xa, mở đầu làn sóng deep learning |
+| VGG (2014) | Chỉ dùng kernel $3 \times 3$, cứ thế chồng lên |
+| GoogLeNet (2014) | Soi cùng lúc bằng nhiều cỡ kính lúp, dùng $1 \times 1$ để ép mỏng trước |
+| ResNet (2015) | Nhánh tắt, nhờ đó sâu hơn 100 lớp vẫn học được |
+| MobileNet (2017) | Tách convolution làm hai bước cho điện thoại, bạn sẽ tự viết ở phần bài tập |
+| EfficientNet (2019) | Tăng độ sâu, độ rộng và cỡ ảnh cùng lúc theo một tỉ lệ cố định |
+| ViT (2020) | Bỏ convolution, cắt ảnh thành ô rồi dùng attention, xem [bài ViT](/lesson/vit-clip-da-phuong-thuc) |
+| ConvNeXt (2022) | Quay lại convolution, mượn cách thiết kế và cách huấn luyện của Transformer |
+
+![Biểu đồ chấm: trục ngang là số tỉ phép nhân cho mỗi ảnh, trục dọc là độ chính xác trên ImageNet, chấm to là nhiều tham số. AlexNet năm 2012 đạt 56,5% với 0,7 tỉ phép nhân. VGG-16 đạt 71,6% nhưng tốn 15,5 tỉ. MobileNetV2 đạt mức đó chỉ với 0,3 tỉ. EfficientNet-B0 đạt 77,7% với 0,4 tỉ, ResNet-50 đạt 76,1% với 4,1 tỉ, ConvNeXt-T đạt 82,5% với 4,5 tỉ, ViT-B/16 đạt 81,1% với 17,6 tỉ.](/images/cac-mang-cnn.svg)
+
+MobileNetV2 đúng ngang VGG-16 mà ít tham số hơn gần 40 lần và ít phép nhân hơn 50 lần. Cho nên "mạng to hơn" không phải lúc nào cũng là câu trả lời, nhất là khi mô hình phải chạy trên điện thoại.
+
 ### Transfer learning: đi học nhờ người khác
 
 Cạnh, góc và hoa văn có ích cho gần như mọi bài toán ảnh. **Transfer learning** lấy mạng đã học trên một kho ảnh khổng lồ như ImageNet, rồi dùng lại cho bài toán nhỏ của bạn:
@@ -162,7 +198,7 @@ Với phát hiện vật thể, "đúng" không còn là đúng hay sai nữa, v
 $$
 \operatorname{IoU}(A, B) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}
 = \frac{\lvert A \cap B \rvert}{\lvert A \rvert + \lvert B \rvert - \lvert A \cap B \rvert}
-\tag{6}
+\tag{7}
 $$
 
 - $A, B$: hai khung. $\lvert \cdot \rvert$: diện tích. IoU là một con số từ 0 (không chạm nhau) tới 1 (trùng khít).
@@ -486,6 +522,73 @@ residual=True : loss bước đầu 2.34, cuối 0.017
 Hai mạng có cùng số tham số, cùng dữ liệu, chỉ khác một phép cộng. Và đây là loss trên tập **train**: mạng không có đường tắt kém hơn vì khó huấn luyện, không phải vì học vẹt.
 
 Số của bạn sẽ khác đôi chút, vì mạng sâu khuếch đại cả sai số làm tròn. Khoảng cách giữa hai dòng thì không đổi: mình chạy lại với 8 seed khác, không có đường tắt thì loss cuối dao động từ 0,6 tới 1,7, còn có đường tắt thì lần nào cũng dưới 0,05.
+
+### Ép mỏng rồi mới soi
+
+```python title="Khối eo thon tiết kiệm bao nhiêu?"
+def tham_so(vao: int, ra: int, k: int) -> int:
+    return vao * ra * k * k  # công thức (3), bỏ qua bias
+
+
+thang = tham_so(256, 256, 3)
+eo = tham_so(256, 64, 1) + tham_so(64, 64, 3) + tham_so(64, 256, 1)
+print(f"một lớp 3 x 3:  {thang:7,} trọng số")
+print(f"ba lớp eo thon: {eo:7,} trọng số, ít hơn {thang / eo:.1f} lần")
+print(f"mỗi ảnh 14 x 14: {thang * 14**2 / 1e6:.0f} triệu phép nhân "
+      f"xuống {eo * 14**2 / 1e6:.0f} triệu")
+```
+
+```output
+một lớp 3 x 3:  589,824 trọng số
+ba lớp eo thon:  69,632 trọng số, ít hơn 8.5 lần
+mỗi ảnh 14 x 14: 116 triệu phép nhân xuống 14 triệu
+```
+
+Số phép nhân giảm theo đúng tỉ lệ, vì mỗi trọng số được dùng lại ở cả $14 \times 14 = 196$ vị trí.
+
+### Chín mạng trong một bảng
+
+Thư viện `torchvision` đi kèm bảng thông tin của từng mạng, đọc được mà không cần tải trọng số nào:
+
+```python no-run title="Tham số, phép nhân và độ chính xác"
+from torchvision.models import get_model_weights
+
+MANG = [("alexnet", 2012), ("vgg16", 2014), ("googlenet", 2014),
+        ("resnet18", 2015), ("resnet50", 2015), ("mobilenet_v2", 2018),
+        ("efficientnet_b0", 2019), ("vit_b_16", 2020),
+        ("convnext_tiny", 2022)]
+
+
+def dung(tin: dict) -> float:
+    return tin["_metrics"]["ImageNet-1K"]["acc@1"]
+
+
+print("mạng              năm  triệu tham số  tỉ phép nhân  đúng")
+for ten, nam in MANG:
+    # Chỉ đọc bảng thông tin đi kèm thư viện, không tải trọng số
+    tin = get_model_weights(ten).IMAGENET1K_V1.meta
+    print(f"{ten:<16} {nam} {tin['num_params'] / 1e6:12.1f}"
+          f" {tin['_ops']:13.1f} {dung(tin):8.1f}%")
+
+moi = get_model_weights("resnet50").IMAGENET1K_V2.meta
+print(f"resnet50 năm 2015, công thức huấn luyện mới: {dung(moi):.1f}%")
+```
+
+```output
+mạng              năm  triệu tham số  tỉ phép nhân  đúng
+alexnet          2012         61.1           0.7     56.5%
+vgg16            2014        138.4          15.5     71.6%
+googlenet        2014          6.6           1.5     69.8%
+resnet18         2015         11.7           1.8     69.8%
+resnet50         2015         25.6           4.1     76.1%
+mobilenet_v2     2018          3.5           0.3     71.9%
+efficientnet_b0  2019          5.3           0.4     77.7%
+vit_b_16         2020         86.6          17.6     81.1%
+convnext_tiny    2022         28.6           4.5     82.5%
+resnet50 năm 2015, công thức huấn luyện mới: 80.9%
+```
+
+Dòng cuối đáng để ngẫm nhất. Vẫn đúng ResNet-50 của năm 2015, không thêm một tham số nào, chỉ đổi *cách huấn luyện*: học lâu hơn, thêm label smoothing, mixup và trung bình trọng số của [bài trước](/lesson/huan-luyen-mang-sau). Độ chính xác tăng từ 76,1% lên 80,9%, bằng ba phần tư khoảng cách giữa ResNet-18 và ResNet-50. Vì vậy khi đọc "kiến trúc mới của chúng tôi hơn 3 điểm", hãy hỏi thêm: mô hình cũ có được huấn luyện bằng cùng công thức không?
 
 ### Transfer learning với 50 ảnh có nhãn
 

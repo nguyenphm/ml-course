@@ -43,6 +43,16 @@ Với tiếng Việt có điều cần nhớ: một chữ có dấu chiếm 2 ho
 
 Token cũng là thước đo sức chứa. Số token nhiều nhất mà mô hình nhìn được trong một lần gọi là **context window** (độ dài ngữ cảnh), tính gộp câu hỏi, tài liệu kèm theo, lịch sử trò chuyện và cả câu trả lời. Llama 3 8B nhìn được 8.192 token, nhiều mô hình ra sau nhìn được hơn 100.000. Giữa hai lần gọi, mô hình không nhớ gì cả: app phải gửi lại cả đoạn chat mỗi lần. Vì vậy khi cuộc trò chuyện dài quá sức chứa, app đành bỏ bớt phần đầu, và bạn thấy mô hình "quên" điều mình dặn lúc mới vào.
 
+BPE không phải cách duy nhất. Ba họ hay gặp chỉ khác nhau ở câu hỏi "dán hay bỏ mảnh nào?":
+
+| Họ | Cách dựng từ điển | Gặp ở đâu |
+|---|---|---|
+| **BPE** | bắt đầu từ mảnh nhỏ, dán cặp gặp *nhiều nhất* | GPT, Llama, Qwen, PhoBERT |
+| **WordPiece** | cũng dán dần, nhưng ưu tiên cặp *gắn bó* nhất, xem [bài BERT](/lesson/bert-va-hugging-face) | BERT |
+| **Unigram** | bắt đầu từ từ điển thật to, bỏ dần những mảnh ít cần nhất; khi cắt câu thì chọn cách cắt có xác suất cao nhất | T5, XLM-R |
+
+Bạn cũng sẽ nghe tên **SentencePiece**. Đó là một thư viện, làm được cả BPE lẫn Unigram. Điểm riêng của nó là coi dấu cách như một ký tự bình thường, viết thành `▁`, nên dùng được cho cả tiếng Nhật hay tiếng Thái, vốn không có dấu cách giữa các từ.
+
 ### Giai đoạn 1: đọc cả thư viện
 
 Pre-training dùng đúng loss $\mathcal{L}$ của [bài trước](/lesson/kien-truc-transformer): đoán từ kế tiếp. Người ta hay báo cáo nó dưới dạng **perplexity** (độ phân vân), đã gặp ở [bài lý thuyết thông tin](/lesson/ly-thuyet-thong-tin):
@@ -74,6 +84,30 @@ Vì vậy phải dùng hàng nghìn GPU cùng lúc. Có hai kiểu chia việc b
 - **Chia cả mô hình** (FSDP, ZeRO): khi một GPU không chứa nổi mô hình, người ta xé trọng số, gradient và trạng thái của Adam ra nhiều GPU.
 
 Các **scaling law** (quy luật mở rộng) cho thấy loss giảm đều đặn khi tăng $N$ và $D$. Nghiên cứu Chinchilla ước lượng nên dùng khoảng 20 token cho mỗi tham số. Các mô hình gần đây học nhiều hơn hẳn mức đó, vì một mô hình nhỏ được học kỹ sẽ rẻ hơn suốt thời gian phục vụ.
+
+### Lọc sách trước khi cho đọc
+
+Trang web tải về thô thì phần lớn là rác: thanh menu, quảng cáo, trang báo lỗi, và rất nhiều bài chép lại của nhau. Các hãng lớn hiếm khi kể kỹ họ lọc ra sao, nhưng bộ dữ liệu mở [FineWeb](https://arxiv.org/abs/2406.17557) thì có. Dây chuyền của nhóm nào cũng gần giống vậy:
+
+1. **Lọc theo luật.** Bỏ trang có quá ít dòng kết thúc bằng dấu câu, quá nhiều dòng lặp lại, hoặc toàn dòng cụt.
+2. **Nhận ngôn ngữ**, chỉ giữ thứ tiếng cần học.
+3. **Khử trùng lặp**, để một bản tin đăng lại nghìn lần không thành một nghìn bài học.
+4. **Chấm chất lượng.** Nhóm FineWeb nhờ Llama 3 70B chấm 460.000 trang theo thang 0 tới 5 về giá trị giáo dục, dạy một mô hình nhỏ bắt chước cách chấm đó, rồi cho nó chấm cả kho. Giữ lại trang từ 3 điểm trở lên thì 15 nghìn tỉ token còn 1,3 nghìn tỉ.
+5. **Gỡ đề thi và thông tin cá nhân.** Để đề thi lọt vào kho thì [điểm benchmark](/lesson/danh-gia-llm) thành vô nghĩa.
+
+Bước 3 có một mẹo rất đẹp. Làm sao biết hai trang gần giống nhau mà không so từng cặp trong hàng tỉ trang? Trước hết cần đo độ giống. Cắt mỗi trang thành tập các cụm vài từ liền nhau, rồi lấy **độ giống Jaccard**: số cụm chung chia cho tổng số cụm khác nhau của cả hai:
+
+$$
+J(A, B) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}
+\qquad\qquad
+P\bigl(\min h(A) = \min h(B)\bigr) = J(A, B)
+$$
+
+- $A, B$: hai tập cụm từ. $h$: một cách đánh số ngẫu nhiên cho mọi cụm. $\min h(A)$: con số nhỏ nhất trong các cụm của $A$.
+
+Vế phải là mẹo **MinHash**. Đánh số ngẫu nhiên mọi cụm của cả hai trang rồi nhìn cụm có số nhỏ nhất. Cụm nào cũng có cơ hội như nhau để đứng đầu, nên xác suất người đứng đầu là một cụm *chung* đúng bằng tỉ lệ cụm chung, tức $J$. Làm 112 lần với 112 cách đánh số, mỗi trang dài ngắn cỡ nào cũng thu về 112 con số. So hai trang chỉ còn là đếm xem mấy con số trùng nhau.
+
+Vẫn còn phải tránh so từng cặp. Chia 112 số thành 14 nhóm, mỗi nhóm 8 số, và chỉ nghi ngờ hai trang khi chúng trùng trọn ít nhất một nhóm. Việc đó chỉ cần một [bảng băm](/lesson/cau-truc-du-lieu), chạy một lượt qua kho là xong.
 
 ### Giai đoạn 2: xem mẫu
 
@@ -366,6 +400,123 @@ giải mã đúng bản gốc: True
 ```
 
 "Dữ liệu" gặp nhiều nên chỉ còn hai token. "Machine" chưa gặp bao giờ nên gần như bị xé thành từng byte. Để ý hai dòng đầu: cùng một chữ mà có hay không có dấu cách phía trước lại ra token khác nhau. Thử thay `corpus` bằng một đoạn văn của bạn xem cặp nào được dán trước.
+
+### Cùng một ý, ba bộ tách token thật
+
+```python no-run title="Tiếng Việt tốn thêm bao nhiêu token?"
+from pyvi import ViTokenizer
+from transformers import AutoTokenizer
+
+VIET = ("Cửa hàng mở cửa từ tám giờ sáng tới chín giờ tối. Bạn có thể đổi "
+        "hàng trong bảy ngày nếu còn hóa đơn và sản phẩm chưa sử dụng.")
+ANH = ("The shop is open from eight in the morning to nine in the evening. "
+       "You can exchange items within seven days if you still have the "
+       "receipt and the product is unused.")
+MO_HINH = {
+    "Qwen3 (2025)": "Qwen/Qwen3-0.6B",
+    "mBERT, 100 thứ tiếng":
+        "nlptown/bert-base-multilingual-uncased-sentiment",
+    "PhoBERT, chỉ tiếng Việt": "vinai/phobert-base",
+}
+
+so_tieng, so_tu = len(VIET.split()), len(ANH.split())
+print(f"câu Việt {so_tieng} tiếng, câu Anh {so_tu} từ, cùng một ý")
+for ten, duong_dan in MO_HINH.items():
+    tok = AutoTokenizer.from_pretrained(duong_dan)
+    v, a = (len(tok.encode(c, add_special_tokens=False))
+            for c in (VIET, ANH))
+    print(f"{ten:<24} Việt {v:3d} token, Anh {a:3d} token, "
+          f"{v / so_tieng:.2f} token mỗi tiếng Việt")
+# PhoBERT muốn chữ đã tách từ: "cửa hàng" viết thành "cửa_hàng"
+dung_cach = len(tok.encode(ViTokenizer.tokenize(VIET),
+                           add_special_tokens=False))
+print(f"PhoBERT, có tách từ trước: {dung_cach} token")
+tok = AutoTokenizer.from_pretrained(MO_HINH["Qwen3 (2025)"])
+manh = [tok.decode([i]) for i in tok.encode("nghiên cứu học máy")]
+print("Qwen3 cắt:", manh)
+```
+
+```output
+câu Việt 30 tiếng, câu Anh 32 từ, cùng một ý
+Qwen3 (2025)             Việt  36 token, Anh  34 token, 1.20 token mỗi tiếng Việt
+mBERT, 100 thứ tiếng     Việt  32 token, Anh  36 token, 1.07 token mỗi tiếng Việt
+PhoBERT, chỉ tiếng Việt  Việt  34 token, Anh  52 token, 1.13 token mỗi tiếng Việt
+PhoBERT, có tách từ trước: 29 token
+Qwen3 cắt: ['n', 'ghi', 'ên', ' cứu', ' học', ' máy']
+```
+
+Với các mô hình mới, tiếng Việt không còn đắt như xưa: 36 token so với 34 của câu tiếng Anh cùng nghĩa. Nhưng nhìn cách Qwen3 cắt chữ *nghiên* thành *n*, *ghi*, *ên* thì hiểu vì sao mô hình hay lúng túng khi bị hỏi "từ này có mấy chữ cái": nó chưa bao giờ nhìn thấy từng chữ cái. PhoBERT thì ngược lại, tiếng Việt gọn mà tiếng Anh vụn ra 52 mảnh, và chỉ gọn nhất khi câu đã được tách từ đúng cách.
+
+### Tìm bài chép lại bằng 112 con số
+
+```python title="MinHash từ đầu"
+import re
+import zlib
+
+import numpy as np
+
+P = (1 << 31) - 1                       # số nguyên tố 2.147.483.647
+
+
+def cum(van: str, k: int = 3) -> set[int]:
+    """Mọi cụm k tiếng liền nhau, mỗi cụm đổi thành một con số."""
+    tu = re.findall(r"\w+", van.lower())
+    return {zlib.crc32(" ".join(tu[i:i + k]).encode()) % P
+            for i in range(len(tu) - k + 1)}
+
+
+def jaccard(a: set[int], b: set[int]) -> float:
+    return len(a & b) / len(a | b)
+
+
+rng = np.random.default_rng(0)
+M = 112                                 # chữ ký dài 112 số
+a, b = rng.integers(1, P, M), rng.integers(0, P, M)
+
+
+def chu_ky(c: set[int]) -> np.ndarray:
+    """Mỗi cách xáo giữ lại con số nhỏ nhất. Trả về (M,)."""
+    x = np.array(sorted(c), dtype=np.int64)
+    return ((a[:, None] * x + b[:, None]) % P).min(axis=1)
+
+
+GOC = ("Phở bò Nam Định nổi tiếng nhờ nước dùng ninh từ xương ống suốt "
+       "mười hai tiếng, thêm gừng nướng, hành nướng và hoa hồi. Bánh phở "
+       "cắt tay, sợi nhỏ, chần qua nước sôi trước khi chan.")
+VAN = {
+    "chép y nguyên, đổi vài chữ": GOC.replace("suốt", "trong").replace(
+        "Bánh phở", "Sợi phở"),
+    "chép nửa đầu": GOC.split(". ")[0] + ". Quán mở cửa từ sáu giờ sáng, "
+                    "nghỉ thứ Hai, có chỗ để xe trước cửa.",
+    "bài khác": "Bún chả Hà Nội dùng thịt nướng than hoa, ăn kèm nước mắm "
+                "pha loãng, đu đủ xanh và rau sống.",
+}
+goc = cum(GOC)
+print(f"{'':<28}{'Jaccard thật':>13}{'112 con số':>12}")
+for ten, van in VAN.items():
+    c = cum(van)
+    doan = (chu_ky(goc) == chu_ky(c)).mean()
+    print(f"{ten:<28}{jaccard(goc, c):13.2f}{doan:12.2f}")
+
+print("\nBị nghi khi trùng trọn ít nhất 1 trong 14 nhóm, mỗi nhóm 8 số:")
+for J in (0.3, 0.5, 0.75, 0.9):
+    print(f"  giống {J:.0%}: bị nghi {1 - (1 - J**8) ** 14:.1%}")
+```
+
+```output
+                             Jaccard thật  112 con số
+chép y nguyên, đổi vài chữ           0.71        0.67
+chép nửa đầu                         0.44        0.45
+bài khác                             0.00        0.00
+
+Bị nghi khi trùng trọn ít nhất 1 trong 14 nhóm, mỗi nhóm 8 số:
+  giống 30%: bị nghi 0.1%
+  giống 50%: bị nghi 5.3%
+  giống 75%: bị nghi 77.2%
+  giống 90%: bị nghi 100.0%
+```
+
+Ước lượng bằng 112 con số lệch chút ít so với thật. Sai số chuẩn của nó là $\sqrt{J(1 - J) / 112}$, chưa tới 0,05. Phần dưới là lý do phải chia nhóm: hai trang giống nhau một nửa hầu như không bị nghi oan, còn hai trang giống nhau 90% thì gần như không thoát. FineWeb dùng đúng cấu hình 14 nhóm 8 số này.
 
 ### Đo độ phân vân
 

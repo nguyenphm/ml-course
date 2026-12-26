@@ -506,6 +506,17 @@
           "group": "Chuyên đề: dữ liệu không nhãn",
           "tags": ["semi-supervised", "gan-nhan"],
           "concepts": ["active learning", "semi-supervised learning", "pseudo-label", "label propagation", "weak supervision", "label noise", "Cohen's kappa"]
+        },
+        {
+          "id": "2.16",
+          "slug": "van-ban-va-tf-idf",
+          "title": "Văn bản tiếng Việt và TF-IDF (Text as Features)",
+          "description": "Biến 360 bình luận quán ăn thành số: tách từ, chuẩn hóa Unicode, TF-IDF, tìm kiếm, phân loại, gom chủ đề, và chỗ mà đếm từ bó tay.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["hoi-quy-logistic-va-cross-entropy", "overfitting-va-danh-gia-mo-hinh", "vector-va-ma-tran"],
+          "group": "Chuyên đề: bài toán hay gặp ở công ty",
+          "tags": ["nlp", "van-ban"],
+          "concepts": ["tokenization", "Unicode normalization", "n-gram", "TF-IDF", "sparse matrix", "cosine search", "NMF topic modeling"]
         }
       ]
     },

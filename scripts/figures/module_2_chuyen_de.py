@@ -7,12 +7,15 @@
 - tsne-va-umap.svg (bài tsne-va-umap): PCA so với t-SNE trên ảnh chữ số, và cụm giả trên dữ liệu nhiễu.
 - phat-hien-bat-thuong.svg (bài phat-hien-bat-thuong): elip Mahalanobis, và số lần chia để cô lập một điểm.
 - hoc-khi-it-nhan.svg (bài hoc-khi-it-nhan): active learning, lan truyền nhãn trên hai vầng trăng, tự học khi quá ít nhãn.
+- van-ban-va-tf-idf.svg (bài van-ban-va-tf-idf): bảng TF-IDF của năm bình luận, và đường học của hai bài toán.
 
 Chạy từ thư mục gốc: python scripts/figures/module_2_chuyen_de.py
 """
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.ticker import FuncFormatter
 from matplotlib.patches import Ellipse
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
@@ -21,10 +24,12 @@ from scipy.stats import chi2
 from sklearn.cluster import DBSCAN
 from sklearn.datasets import load_digits, make_blobs, make_moons
 from sklearn.decomposition import PCA
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.manifold import TSNE
 from sklearn.mixture import GaussianMixture
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
 
 COMMA = FuncFormatter(lambda value, _: f"{value:g}".replace(".", ","))
 PERCENT = FuncFormatter(lambda value, _: f"{value:.0%}")
@@ -319,6 +324,52 @@ def few_labels():
     save(fig, "hoc-khi-it-nhan")
 
 
+def text():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.8), width_ratios=(1.35, 1))
+    data = pd.read_csv("public/data/binh-luan-quan-an.csv")
+    vectorizer = TfidfVectorizer(token_pattern=r"\w+").fit(data["noi_dung"])
+    sentences = ["quán ngon, giao nhanh", "quán có wifi", "món không ngon", "shipper giao chậm", "món 50 nghìn"]
+    words = ["quán", "món", "có", "không", "ngon", "nhanh", "chậm", "giao", "nghìn", "wifi", "shipper"]
+    column = [vectorizer.vocabulary_[w] for w in words]
+    X = vectorizer.transform(sentences).toarray()[:, column]
+    shade = LinearSegmentedColormap.from_list("tfidf", [SURFACE, BLUE, "#9cc4f5"])
+    left.imshow(X, cmap=shade, aspect="auto", vmin=0, vmax=0.95)
+    for i, row in enumerate(X):
+        for j, value in enumerate(row):
+            if value > 0:
+                left.text(j, i, f"{value:.1f}".replace(".", ","), ha="center", va="center", color="#ffffff" if value < 0.75 else SURFACE, fontsize=11)
+    left.set_xticks(range(len(words)), words, rotation=55, ha="right", rotation_mode="anchor")
+    left.set_yticks(range(len(sentences)), sentences)
+    left.tick_params(length=0, colors=TEXT, labelsize=11.5)
+    left.set_xticks(np.arange(len(words) + 1) - 0.5, minor=True)
+    left.set_yticks(np.arange(len(sentences) + 1) - 0.5, minor=True)
+    left.grid(which="minor", color=LINE, lw=1)
+    left.tick_params(which="minor", length=0)
+    left.set_title("Mỗi câu là một hàng số")
+
+    sizes = (40, 80, 120, 180, 240, 288)
+    for target, color, name, chance in (("khia_canh", GREEN, "đoán khía cạnh", 0.2), ("khen", ORANGE, "đoán khen hay chê", 0.5)):
+        curve = []
+        for n in sizes:
+            scores = []
+            for seed in range(10):
+                train, test = train_test_split(data, train_size=n, test_size=72, stratify=data[target], random_state=seed)
+                model = make_pipeline(TfidfVectorizer(token_pattern=r"\w+"), LogisticRegression(C=10, max_iter=2000))
+                scores.append(model.fit(train["noi_dung"], train[target]).score(test["noi_dung"], test[target]))
+            curve.append(np.mean(scores))
+        right.plot(sizes, curve, "o-", color=color, lw=2.6, ms=6, label=name)
+        right.axhline(chance, color=color, lw=1.4, ls=(0, (4, 4)))
+        right.text(292, chance + 0.012, "đoán bừa", color=MUTED, ha="right", va="bottom", fontsize=11)
+        print(target, np.round(curve, 3))
+    right.set(xlabel="số câu đã học", ylim=(0.12, 0.85), xticks=[40, 120, 200, 288], title="Thêm dữ liệu có giúp không?")
+    right.yaxis.set_major_formatter(PERCENT)
+    legend_below(right, 2, -0.17)
+    for label in right.get_legend().get_texts():
+        label.set_fontsize(11)
+    fig.tight_layout()
+    save(fig, "van-ban-va-tf-idf")
+
+
 if __name__ == "__main__":
     tuning()
     explain()
@@ -327,3 +378,4 @@ if __name__ == "__main__":
     embedding()
     anomaly()
     few_labels()
+    text()

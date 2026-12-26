@@ -365,7 +365,7 @@ id | parent | notused | detail
 | 1.000.000 | 28 mili giây | 0,003 mili giây |
 | 5.000.000 | 122 mili giây | 0,003 mili giây |
 
-Máy của bạn sẽ ra số khác, nhưng hình dạng thì vậy: đọc cả bảng tăng đều theo dữ liệu, dùng chỉ mục thì gần như đứng yên. Khóa chính luôn có sẵn chỉ mục, còn **khóa ngoại thì không**, bạn phải tự tạo. Đây là nguyên nhân số một khiến câu `JOIN` chậm.
+Máy của bạn sẽ ra số khác, nhưng hình dạng thì vậy: đọc cả bảng tăng đều theo dữ liệu, dùng chỉ mục thì gần như đứng yên. Khóa chính luôn có sẵn chỉ mục, còn **khóa ngoại thì không**: ở SQLite hay PostgreSQL bạn phải tự tạo. Đây là nguyên nhân rất hay gặp khiến câu `JOIN` chậm.
 
 ### Có chỉ mục mà vẫn chậm
 

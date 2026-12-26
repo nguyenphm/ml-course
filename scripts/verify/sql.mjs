@@ -39,6 +39,8 @@ export function runLessonBlock(code, prelude) {
   const problems = []
   if (writeOutputs(readOutputs(text)) !== text) problems.push('trang web đọc lại kết quả này không ra đúng như cũ')
   if (outputs.some((output) => output.type === 'table' && output.table.rows.length > MAX_ROWS)) problems.push(`kết quả dài quá ${MAX_ROWS} hàng, thêm LIMIT`)
+  const repeated = outputs.some(({ type, table }) => type === 'table' && table.rows.length > 2 && new Set(table.rows.map((row) => JSON.stringify(row))).size === 1)
+  if (repeated) problems.push('mọi hàng của kết quả giống hệt nhau, xem lại câu lệnh')
   if (error && !error.help) problems.push(`lỗi "${error.text}" chưa có lời giải thích tiếng Việt`)
   return { text, error, problems }
 }

@@ -406,11 +406,11 @@ Cột có quá nhiều giá trị khác nhau, ví dụ giá tiền, thì chia th
   },
   {
     "id": "thu-tu",
-    "prompt": "Vì sao `ORDER BY so_don` chạy được trên mọi hệ, còn `WHERE so_don > 10` thì không, khi `so_don` là tên đặt bằng `AS`?",
+    "prompt": "Vì sao `ORDER BY gia_moi` chạy được trên mọi hệ, còn `WHERE gia_moi > 30000` thì không, khi `gia_moi` là tên đặt bằng `AS`?",
     "options": [
       { "text": "Vì ORDER BY được viết ở cuối câu nên máy đọc sau", "explanation": "Thứ tự viết không quyết định. SELECT được viết đầu tiên mà vẫn làm sau WHERE." },
-      { "text": "Vì WHERE chỉ nhận cột kiểu chữ, còn so_don là số", "explanation": "WHERE so được mọi kiểu, ví dụ WHERE gia > 30000 vẫn dùng hằng ngày." },
-      { "text": "Vì WHERE làm trước SELECT, còn ORDER BY làm sau SELECT", "explanation": "Đúng. Lúc WHERE chạy thì cái tên so_don chưa ra đời. SQLite châm chước cho, nhưng đừng quen tay.", "correct": true },
+      { "text": "Vì WHERE chỉ nhận cột kiểu chữ, còn gia_moi là số", "explanation": "WHERE so được mọi kiểu, ví dụ WHERE gia > 30000 vẫn dùng hằng ngày." },
+      { "text": "Vì WHERE làm trước SELECT, còn ORDER BY làm sau SELECT", "explanation": "Đúng. Lúc WHERE chạy thì cái tên gia_moi chưa ra đời. SQLite châm chước cho, nhưng đừng quen tay.", "correct": true },
       { "text": "Vì tên đặt bằng AS chỉ dùng được đúng một lần", "explanation": "Dùng bao nhiêu lần cũng được, miễn là ở những bước chạy sau SELECT." }
     ]
   }

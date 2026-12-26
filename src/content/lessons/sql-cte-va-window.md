@@ -36,7 +36,7 @@ Câu trong ngoặc gọi là **truy vấn con** (subquery). Nó có thể trả 
 
 ### NOT IN và ô trống: mất sạch kết quả
 
-Bài trước tìm ra 27 khách chưa mua lần nào bằng `LEFT JOIN`. Viết bằng `NOT IN` nghe còn dễ hiểu hơn: khách có mã **không nằm trong** danh sách mã đã mua.
+Bài trước dùng `LEFT JOIN` để tìm những khách chưa mua lần nào. Viết bằng `NOT IN` nghe còn dễ hiểu hơn: khách có mã **không nằm trong** danh sách mã đã mua.
 
 ```sql title="Nghe rất đúng, mà ra 0"
 SELECT COUNT(*) AS chua_mua

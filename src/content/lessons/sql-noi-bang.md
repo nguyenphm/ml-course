@@ -1,4 +1,4 @@
-Ở bài trước, món bán chạy nhất hiện ra là "món số 2". Không ai báo cáo với sếp như vậy được. Tên món nằm ở bảng `mon`, số lượng bán nằm ở bảng `chi_tiet_don`, và việc của bài này là ghép hai bên lại.
+Sếp hỏi món nào bán chạy nhất. Bạn đem bảng `chi_tiet_don` ra gom theo `ma_mon` như bài trước, và câu trả lời là "món số 2". Không ai báo cáo với sếp như vậy được. Tên món nằm ở bảng `mon`, số lượng bán nằm ở bảng `chi_tiet_don`, và việc của bài này là ghép hai bên lại.
 
 Nối bảng là chỗ người mới sai nhiều nhất, vì sai mà vẫn chạy, vẫn ra số, chỉ là số đó lớn hơn thật. Đọc chậm phần "Cái bẫy nhân hàng" nhé.
 

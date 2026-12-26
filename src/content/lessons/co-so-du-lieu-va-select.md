@@ -418,7 +418,7 @@ Bài sau sẽ thêm phần còn thiếu: chỉ lấy những hàng mình cần, 
 
 ````solution title="Lời giải bài tập nhỏ"
 ```sql title="Nhãn cho năm món rẻ nhất"
-SELECT ten || ' - ' || gia / 1000 || ' nghìn' AS nhan
+SELECT ten || ' - ' || (gia / 1000) || ' nghìn' AS nhan
 FROM mon
 ORDER BY gia
 LIMIT 5;
@@ -426,16 +426,18 @@ LIMIT 5;
 
 ```output
 nhan
-----
-   0
-   0
-   0
-   0
-   0
+---------------------------
+Bánh mì que - 18 nghìn
+Bánh chuối nướng - 25 nghìn
+Cà phê đen - 27 nghìn
+Croissant bơ - 30 nghìn
+Cà phê sữa đá - 32 nghìn
 (5 hàng)
 ```
 
-Ở đây chia nguyên lại đúng ý: `35000 / 1000` ra `35`, còn viết `1000.0` thì nhãn sẽ thành `35.0 nghìn`. Để ý thêm là `ORDER BY` xếp được theo cột `gia` dù cột đó không có mặt trong kết quả.
+Hai dấu ngoặc quanh phép chia là bắt buộc. SQLite nối chữ trước rồi mới chia, nên thiếu ngoặc thì nó đem cả đoạn chữ đi chia, và cột `nhan` toàn số 0. Bỏ ngoặc rồi chạy thử cho biết. Mỗi cơ sở dữ liệu xếp thứ tự ưu tiên một kiểu, nên không chắc thì cứ đóng ngoặc.
+
+Chia nguyên ở đây lại đúng ý: `35000 / 1000` ra `35`, còn viết `1000.0` thì nhãn sẽ thành `35.0 nghìn`. Để ý thêm là `ORDER BY` xếp được theo cột `gia` dù cột đó không có mặt trong kết quả.
 
 Nếu quán có món giá 32.500 đồng thì nhãn sẽ ghi 32 nghìn, thiếu mất 500 đồng. Trước khi dùng một mẹo như vậy, nhìn lại dữ liệu xem nó có luôn đúng không.
 ````

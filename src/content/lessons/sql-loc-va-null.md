@@ -189,7 +189,7 @@ co_bang_nhau | cach_1 | cach_2
 (1 hàng)
 ```
 
-`CHAR(770)` là dấu mũ đứng riêng. SQL không có kiểu đúng sai riêng như Python, ở SQLite `0` là sai và `1` là đúng. Kiểu chữ tách rời này hay lọt vào khi chép từ file PDF hoặc lấy tên file từ máy Mac. Nếu một khách tên "Lê" tìm mãi không ra dù rõ ràng đang có trong bảng, hãy nghi chỗ này. Cách chữa là đưa mọi chữ về cùng một kiểu trước khi cất vào cơ sở dữ liệu, trong Python là `unicodedata.normalize("NFC", ten)`.
+`CHAR(770)` là dấu mũ đứng riêng. SQLite không có kiểu đúng sai riêng như Python: `0` là sai, `1` là đúng. Kiểu chữ tách rời này hay lọt vào khi chép từ file PDF hoặc lấy tên file từ máy Mac. Nếu một khách tên "Lê" tìm mãi không ra dù rõ ràng đang có trong bảng, hãy nghi chỗ này. Cách chữa là đưa mọi chữ về cùng một kiểu trước khi cất vào cơ sở dữ liệu, trong Python là `unicodedata.normalize("NFC", ten)`.
 
 ## NULL: ô trống không phải số 0
 
@@ -487,7 +487,7 @@ ma_don | thoi_gian        | ngay       | thang   | gio | mot_tuan_sau
       { "text": "`thoi_gian >= '2025-03-01' AND thoi_gian < '2025-04-01'`", "explanation": "Đúng. Không cần nhớ tháng có bao nhiêu ngày, và không rơi đơn nào của ngày 31.", "correct": true },
       { "text": "`thoi_gian BETWEEN '2025-03-01' AND '2025-03-31'`", "explanation": "Mất gần trọn ngày 31, vì '2025-03-31' được hiểu là đúng 0 giờ." },
       { "text": "`thoi_gian = '2025-03'`", "explanation": "So bằng thì phải khớp từng ký tự, mà không đơn nào có thời gian là đúng chuỗi '2025-03'." },
-      { "text": "`thoi_gian BETWEEN '2025-03-01' AND '2025-04-01'`", "explanation": "Gần đúng, nhưng BETWEEN lấy cả đầu cuối nên có thể dính thêm đơn ngay lúc 0 giờ ngày 1 tháng 4." }
+      { "text": "`thoi_gian LIKE '%03%'`", "explanation": "Mẫu này khớp mọi chỗ có số 03, nên dính cả đơn ngày mùng 3 của tháng khác lẫn đơn lúc 8 giờ 03 phút." }
     ]
   }
 ]

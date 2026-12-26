@@ -291,7 +291,7 @@ Bình |   80
 Bốn lời hứa của transaction hay được gọi tắt là **ACID**:
 
 - **Atomicity** (trọn gói): được cả hoặc không gì cả.
-- **Consistency** (đúng luật): sau transaction, mọi ràng buộc vẫn được giữ. Trừ quá tay thành số âm thì cả khối bị hủy.
+- **Consistency** (đúng luật): sau transaction, mọi ràng buộc vẫn được giữ. Trừ quá tay thành số âm thì lệnh bị từ chối, và bạn hủy cả khối.
 - **Isolation** (không giẫm chân): hai người cùng sửa thì không ai thấy phần dang dở của ai.
 - **Durability** (đã ghi là còn): báo thành công rồi thì mất điện cũng không mất.
 

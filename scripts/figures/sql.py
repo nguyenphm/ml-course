@@ -172,15 +172,15 @@ def joins():
 def fan_out():
     fig, ax = canvas(12.4, 3.5, (9.6, 2.75))
     ax.text(0.1, 3.18, "don_hang: 1 hàng", fontsize=13, fontweight="bold")
-    ax.text(3.35, 3.18, "chi_tiet_don: 3 hàng", fontsize=13, fontweight="bold")
-    ax.text(7.5, 3.18, "sau khi nối: 3 hàng", fontsize=13, fontweight="bold")
+    ax.text(3.2, 3.18, "chi_tiet_don: 3 hàng", fontsize=13, fontweight="bold")
+    ax.text(7.3, 3.18, "sau khi nối: 3 hàng", fontsize=13, fontweight="bold")
     start = table(ax, 0.1, 2.5, (1.1, 1.25), ("ma_don", "phi_giao"), [("752", 20000)], [ORANGE])[0]
-    lines = table(ax, 3.35, 2.92, (1.1, 1.75), ("ma_don", "món"), [("752", "Cà phê sữa đá"), ("752", "Trà đào cam sả"), ("752", "Trà vải")], [BLUE] * 3)
-    joined = table(ax, 7.5, 2.92, (1.1, 1.75, 1.35), ("ma_don", "món", "phi_giao"),
+    lines = table(ax, 3.2, 2.92, (1.1, 1.95), ("ma_don", "món"), [("752", "Cà phê sữa đá"), ("752", "Trà đào cam sả"), ("752", "Trà vải")], [BLUE] * 3)
+    joined = table(ax, 7.3, 2.92, (1.1, 1.95, 1.35), ("ma_don", "món", "phi_giao"),
                    [("752", "Cà phê sữa đá", 20000), ("752", "Trà đào cam sả", 20000), ("752", "Trà vải", 20000)], [BLUE] * 3)
     for line, result in zip(lines, joined):
-        arrow(ax, (2.52, start), (3.29, line), ORANGE, 1.6)
-        arrow(ax, (6.27, line), (7.44, result), MUTED, 1.6)
+        arrow(ax, (2.52, start), (3.14, line), ORANGE, 1.6)
+        arrow(ax, (6.32, line), (7.24, result), MUTED, 1.6)
     ax.add_patch(Rectangle((10.35, 2.92 - 4 * ROW), 1.35, 3 * ROW, facecolor="none", edgecolor=PINK, lw=2.4))
     ax.text(11.7, 0.72, "SUM(phi_giao) = 60.000", fontsize=13, fontweight="bold", color=TEXT, ha="right")
     ax.text(11.7, 0.32, "phí thật chỉ có 20.000", fontsize=12, color=MUTED, ha="right")

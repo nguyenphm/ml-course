@@ -92,5 +92,7 @@ Cách này tự lo được ô trống: `NULL = NULL` không ra đúng, nên phi
 
 Cách thứ hai cũng hay gặp: `ma_phieu NOT IN (SELECT MIN(ma_phieu) FROM phieu GROUP BY sdt)`, nhưng phải nhớ thêm `sdt IS NOT NULL`.
 
+Cả hai cách đều đọc lại chính bảng đang xóa, và MySQL cấm chuyện đó. Ở MySQL, người ta nối bảng với chính nó: `DELETE p FROM phieu AS p JOIN phieu AS truoc ON truoc.sdt = p.sdt AND truoc.ma_phieu < p.ma_phieu`.
+
 Dọn xong thì đặt luật để lần sau khỏi phải dọn: `CREATE UNIQUE INDEX mot_so_mot_phieu ON phieu (sdt)`. Còn trong dữ liệu huấn luyện, hàng trùng còn hại hơn: một bản rơi vào tập học, một bản rơi vào tập thi, và điểm thi đẹp lên mà mô hình không hề giỏi hơn.
 ````

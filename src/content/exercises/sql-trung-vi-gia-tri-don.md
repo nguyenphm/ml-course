@@ -8,7 +8,7 @@ lesson: sql-cte-va-window
 minutes: 22
 ---
 
-Vài đơn đặt cho cả văn phòng kéo số trung bình lên cao, nên muốn biết một đơn **bình thường** đáng giá bao nhiêu thì xem **trung vị**: xếp mọi đơn theo giá trị, lấy đơn đứng chính giữa. Số đơn chẵn thì lấy trung bình của hai đơn ở giữa. SQLite không có sẵn hàm trung vị, bạn phải tự tính.
+Phần lớn đơn chỉ có một hai món, nhưng thỉnh thoảng có đơn sáu bảy món mua cho cả nhóm, kéo số trung bình lên cao. Muốn biết một đơn **bình thường** đáng giá bao nhiêu thì xem **trung vị**: xếp mọi đơn theo giá trị, lấy đơn đứng chính giữa. Số đơn chẵn thì lấy trung bình của hai đơn ở giữa. SQLite trên trang này không có sẵn hàm trung vị, bạn phải tự tính.
 
 Giá trị một đơn là tổng tiền món của nó. Chỉ tính đơn `hoàn thành`. Với mỗi quán đã có đơn, lấy `quan`, `so_don`, `trung_vi` và `trung_binh` (làm tròn tới đồng), xếp theo `quan`.
 

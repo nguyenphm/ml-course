@@ -4,12 +4,12 @@ import { test } from 'node:test'
 import initSqlJs from 'sql.js'
 import type { CellOutput } from '../run/output.ts'
 import { DATABASE_FILE } from './database.ts'
-import { open, run, runBlock, show, SqlError, type ResultSet } from './engine.ts'
+import { open, run, runBlock, show, SqlError, SQLJS_OPTIONS, type ResultSet } from './engine.ts'
 import { casesOf, judge, type SqlTask } from './judge.ts'
 import { readOutputs, writeOutputs } from './text.ts'
 import { closest, isOrdered, lineAt, statementsOf, verbOf, withoutEmptyStatements } from './tokens.ts'
 
-const SQL = await initSqlJs()
+const SQL = await initSqlJs(SQLJS_OPTIONS)
 const bytes = new Uint8Array(readFileSync(new URL(`../../../public/${DATABASE_FILE}`, import.meta.url)))
 
 /** Chạy trên cơ sở dữ liệu mẫu và gom mọi kết quả lại. */
@@ -54,6 +54,11 @@ test('đoán tên gần giống, kể cả khi viết có dấu', () => {
 
 test('viết giá trị giống SQLite', () => {
   assert.deepEqual([3n, 3, 0.1 + 0.2, 1e21, null, 'chữ'].map(show), ['3', '3.0', '0.3', '1e+21', 'NULL', 'chữ'])
+})
+
+test('không có hàm nào mà SQLite thật không có', () => {
+  assert.equal(writeOutputs(resultsOf('SELECT LOG(100) AS log')), 'log\n---\n2.0\n(1 hàng)')
+  for (const name of ['MEDIAN', 'STDEV', 'VARIANCE']) assert.match(errorOf(`SELECT ${name}(gia) FROM mon`).help ?? '', /không có sẵn/, name)
 })
 
 test('mỗi khối chạy trên một bản sao mới, trừ khi có phần chạy trước', () => {

@@ -53,7 +53,7 @@ DELETE FROM hom_nay;
 SELECT ma_khach, diem FROM diem_thuong ORDER BY ma_khach;
 ```
 
-```mistake note="Điểm cũ bị ghi đè mất. Phải lấy điểm đang có cộng với điểm mới: diem + excluded.diem."
+```mistake note="Điểm cũ bị ghi đè mất. Phải lấy điểm đang có cộng với điểm mới: diem_thuong.diem + excluded.diem."
 INSERT INTO diem_thuong SELECT ma_khach, diem FROM hom_nay WHERE true
 ON CONFLICT (ma_khach) DO UPDATE SET diem = excluded.diem;
 ```
@@ -82,10 +82,10 @@ SELECT ma_khach, diem
 FROM hom_nay
 WHERE true
 ON CONFLICT (ma_khach) DO UPDATE
-SET diem = diem + excluded.diem;
+SET diem = diem_thuong.diem + excluded.diem;
 ```
 
-Bên phải dấu bằng, `diem` là điểm đang có trong bảng, `excluded.diem` là điểm của hàng vừa bị từ chối.
+Bên phải dấu bằng, `diem_thuong.diem` là điểm đang có trong bảng, `excluded.diem` là điểm của hàng vừa bị từ chối. SQLite cho viết gọn `diem + excluded.diem`, còn PostgreSQL thì báo lỗi vì không rõ `diem` nào.
 
 Hãy nhìn kỹ một chuyện: chạy câu này hai lần thì điểm bị cộng hai lần. Nó **không idempotent**. Cách làm chắc tay hơn là lưu điểm của từng ngày, khóa chính là `(ma_khach, ngay)`, rồi mỗi lần cần tổng thì cộng lại. Khi đó việc ban đêm có phải chạy lại mấy lần cũng không ai được lợi.
 ````

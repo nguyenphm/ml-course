@@ -12,6 +12,12 @@ const ROWS_SHOWN = 100
 /** Quên điều kiện nối bảng là ra hàng chục triệu hàng, nên chỉ đếm tới đây. */
 const ROWS_COUNTED = 1_000_000
 
+/**
+ * sql.js tự thêm một bộ hàm cũ mà SQLite không có, như MEDIAN và STDEV, và đổi LOG từ cơ số 10 sang cơ số e. Tắt đi để
+ * câu chạy được ở đây cũng chạy được, ra cùng kết quả, ở mọi nơi khác có SQLite.
+ */
+export const SQLJS_OPTIONS = { useOldExtensionFunctions: false }
+
 export type SqlOutput = { type: 'table'; table: TableData } | { type: 'output'; text: string }
 
 /** Lỗi trong câu SQL của người học, kèm số dòng và lời giải thích. */

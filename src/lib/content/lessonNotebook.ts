@@ -32,6 +32,10 @@ def sql(cau_lenh, tiep=False):
             display(pd.DataFrame(ket_qua.fetchall(), columns=cot, dtype=object))
         elif ket_qua.rowcount >= 0:
             print(ket_qua.rowcount, "hàng đã thay đổi")`
+
+/** Câu lệnh có dấu \ thì phải là chuỗi r""", nếu không Python hiểu dấu đó theo nghĩa khác. */
+const sqlCall = (code: string, continued: boolean) => `sql(${code.includes('\\') ? 'r' : ''}"""\n${code}\n"""${continued ? ', tiep=True' : ''})`
+
 const markdownPart = (source: string): NotebookPart => ({ type: 'markdown', source, outputs: [] })
 
 /** Link và ảnh trong bài dùng đường dẫn của trang web; ra ngoài trang thì phải đổi thành địa chỉ đầy đủ. */
@@ -72,7 +76,7 @@ export function lessonToCells(title: string, slug: string, markdown: string): No
     if (!runs) return void cells.push(markdownPart(`${heading ? `${heading}\n\n` : ''}\`\`\`${name}\n${content}\n\`\`\``))
     cells.push({
       type: 'code',
-      source: `${heading ? `# ${heading}\n` : ''}${isSql ? `sql("""\n${content}\n"""${hasFlag(meta, 'tiep') ? ', tiep=True' : ''})` : content}`,
+      source: `${heading ? `# ${heading}\n` : ''}${isSql ? sqlCall(content, hasFlag(meta, 'tiep')) : content}`,
       outputs: output === undefined ? [] : [{ type: 'text', text: `${output}\n` }],
     })
   })

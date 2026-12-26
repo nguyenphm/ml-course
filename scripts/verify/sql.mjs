@@ -8,12 +8,12 @@ import { fileURLToPath } from 'node:url'
 import initSqlJs from 'sql.js'
 import { appendOutput } from '../../src/lib/run/output.ts'
 import { DATABASE_FILE } from '../../src/lib/sql/database.ts'
-import { runBlock, SqlError, toTable } from '../../src/lib/sql/engine.ts'
+import { runBlock, SqlError, SQLJS_OPTIONS, toTable } from '../../src/lib/sql/engine.ts'
 import { casesOf, compare, judge, resultOf } from '../../src/lib/sql/judge.ts'
 import { readOutputs, writeOutputs } from '../../src/lib/sql/text.ts'
 import { isOrdered, tokensOf } from '../../src/lib/sql/tokens.ts'
 
-const SQL = await initSqlJs()
+const SQL = await initSqlJs(SQLJS_OPTIONS)
 const bytes = new Uint8Array(readFileSync(join(fileURLToPath(new URL('../../public', import.meta.url)), DATABASE_FILE)))
 export const databaseInfo = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/data/database.json', import.meta.url)), 'utf8'))
 const tableNames = databaseInfo.map(({ name }) => name)

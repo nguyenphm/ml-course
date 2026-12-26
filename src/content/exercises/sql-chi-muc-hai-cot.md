@@ -50,7 +50,7 @@ SELECT
 FROM pragma_index_list('don_hang') AS ds;
 ```
 
-```mistake note="Đúng hai cột nhưng ngược thứ tự. Xếp theo thời gian trước thì đơn của quán 4 nằm rải rác giữa đơn của các quán khác, máy vẫn phải lật qua tất cả."
+```mistake note="Đúng hai cột nhưng ngược thứ tự. Xếp theo thời gian trước thì đơn của quán 4 nằm rải rác giữa đơn của các quán khác, máy phải lật qua đơn tháng 12 của mọi quán."
 CREATE INDEX a ON don_hang (thoi_gian, ma_cua_hang);
 ```
 

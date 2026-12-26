@@ -27,5 +27,5 @@ declare module 'sql.js' {
     Database: new (bytes?: Uint8Array) => Database
   }
 
-  export default function initSqlJs(options?: { locateFile?: (file: string) => string }): Promise<SqlJs>
+  export default function initSqlJs(options?: { locateFile?: (file: string) => string; useOldExtensionFunctions?: boolean }): Promise<SqlJs>
 }

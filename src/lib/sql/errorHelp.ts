@@ -37,6 +37,10 @@ const FUNCTIONS: Record<string, string> = {
   NVL: 'Viết COALESCE(cột, giá trị thay thế).',
   ISNULL: 'Viết cột IS NULL để hỏi, hoặc COALESCE(cột, giá trị thay thế) để thay.',
   STDDEV: 'SQLite không có sẵn độ lệch chuẩn. Tính bằng AVG(x*x) - AVG(x)*AVG(x) rồi lấy căn.',
+  STDEV: 'SQLite không có sẵn độ lệch chuẩn. Tính bằng AVG(x*x) - AVG(x)*AVG(x) rồi lấy căn.',
+  VARIANCE: 'SQLite không có sẵn phương sai. Tính bằng AVG(x*x) - AVG(x)*AVG(x).',
+  MEDIAN: 'Bản SQLite này không có sẵn trung vị. Đánh số các hàng theo thứ tự bằng ROW_NUMBER(), rồi lấy hàng đứng giữa.',
+  PERCENTILE_CONT: 'Bản SQLite này không có sẵn hàm phân vị. Đánh số các hàng theo thứ tự bằng ROW_NUMBER(), rồi lấy hàng ở vị trí cần.',
   LEN: 'Ở SQLite, độ dài chuỗi là LENGTH(cột).',
 }
 

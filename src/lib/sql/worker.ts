@@ -3,7 +3,7 @@ import initSqlJs, { type SqlJs } from 'sql.js'
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
 import type { WorkerRequest, WorkerResponse } from '../run/protocol'
 import { DATABASE_FILE } from './database'
-import { runBlock, SqlError } from './engine'
+import { runBlock, SqlError, SQLJS_OPTIONS } from './engine'
 import { judge } from './judge'
 import type { SqlRequest } from './request'
 
@@ -12,7 +12,7 @@ const post = (message: WorkerResponse) => self.postMessage(message)
 let ready: Promise<{ SQL: SqlJs; bytes: Uint8Array }> | undefined
 
 async function load() {
-  const [SQL, response] = await Promise.all([initSqlJs({ locateFile: () => wasmUrl }), fetch(`${import.meta.env.BASE_URL}${DATABASE_FILE}`)])
+  const [SQL, response] = await Promise.all([initSqlJs({ ...SQLJS_OPTIONS, locateFile: () => wasmUrl }), fetch(`${import.meta.env.BASE_URL}${DATABASE_FILE}`)])
   if (!response.ok) throw new Error(`${DATABASE_FILE}: ${response.status}`)
   return { SQL, bytes: new Uint8Array(await response.arrayBuffer()) }
 }

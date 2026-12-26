@@ -141,7 +141,7 @@ FGSM sửa đầu vào lúc mô hình đang chạy. Kẻ phá còn có thể ra 
 | Đánh cắp mô hình (model extraction) | hỏi API hàng triệu câu rồi dạy một bản sao | [giới hạn số lượt gọi](/practice/gioi-han-toc-do), không trả về xác suất quá chi tiết |
 | Dò thành viên (membership inference) | xem mô hình tự tin bất thường ở hồ sơ nào để đoán hồ sơ đó có trong tập huấn luyện | đừng để mô hình học vẹt, dùng [nhiễu bảo vệ riêng tư](/formulas?chuong=mle-he-thong) |
 
-Cửa sau đáng sợ nhất vì điểm trên tập kiểm tra *không hề giảm*. Bạn sẽ tự cài một cái ở phần code, để biết nó dễ tới mức nào.
+Cửa sau đáng sợ nhất vì điểm trên tập kiểm tra *gần như không giảm*. Bạn sẽ tự cài một cái ở phần code, để biết nó dễ tới mức nào.
 
 ## Trực quan hóa và video
 

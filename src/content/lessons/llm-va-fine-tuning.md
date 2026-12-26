@@ -577,8 +577,6 @@ câu mới  đoán đều  21.0 | unigram  21.1 | bigram   4.8
 
 ### Temperature, top-k và top-p
 
-Top-p còn có tên khác là **nucleus sampling**, gặp trong tài liệu thì biết là một.
-
 ```python title="Từ logit tới token"
 import numpy as np
 
@@ -634,7 +632,7 @@ phân vân   k=3    3 |  0.37  0.33  0.30  0.00  0.00  0.00  0.00  0.00
 phân vân   p=0.9  6 |  0.22  0.20  0.18  0.15  0.14  0.10  0.00  0.00
 ```
 
-Cột số trước dấu gạch là số token còn lại. Cùng `top_p=0.9`, mô hình chỉ giữ một token khi chắc chắn, nhưng giữ sáu khi phân vân. Top-k thì lúc nào cũng giữ đúng ba, kể cả khi hai trong số đó gần như vô lý.
+Cột số trước dấu gạch là số token còn lại. Cùng `top_p=0.9`, mô hình chỉ giữ một token khi chắc chắn, nhưng giữ sáu khi phân vân. Top-k thì lúc nào cũng giữ đúng ba, kể cả khi hai trong số đó gần như vô lý. Tài liệu tiếng Anh còn gọi top-p là **nucleus sampling**.
 
 ### LoRA: phép toán và bộ nhớ
 

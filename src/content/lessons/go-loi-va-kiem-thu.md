@@ -512,7 +512,9 @@ gia.py:10:12: F821 Undefined name `kq`
 Found 4 errors.
 ```
 
-Lỗi cuối là lỗi thật: hàm chạy tới dòng `return` mới nổ. Lỗi B006 còn khó chịu hơn vì không nổ: list mặc định được dùng chung giữa các lần gọi, nên lần gọi sau mang theo kết quả của lần trước. Quy tắc B không bật sẵn, bạn bật trong `pyproject.toml`:
+Lỗi cuối là lỗi thật: hàm chạy tới dòng `return` mới nổ. Lỗi B006 còn khó chịu hơn vì không nổ: list mặc định được dùng chung giữa các lần gọi, nên lần gọi sau mang theo kết quả của lần trước.
+
+Mỗi phiên bản ruff bật sẵn một bộ quy tắc khác nhau. Muốn máy ai trong nhóm cũng soát giống nhau thì ghi rõ bộ quy tắc vào `pyproject.toml`. Kết quả ở trên dùng bộ này, trong đó E và F lo lỗi cơ bản, còn B lo những cái bẫy như list mặc định:
 
 ```toml
 [tool.ruff.lint]

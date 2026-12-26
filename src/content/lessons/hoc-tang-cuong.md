@@ -63,11 +63,11 @@ Trong (3), $c$ là hệ số tò mò, $\log t$ tăng rất chậm nên tay nào 
 Ba cách ở trên tìm *một* tấm ảnh tốt nhất cho mọi người. Nhưng ảnh sinh viên thích có thể là ảnh người đi làm lướt qua. Thay vì nhớ một con số trung bình cho mỗi tay, ta học cho mỗi tay một mô hình hồi quy đoán điểm thưởng từ **đặc trưng của khách**, rồi vẫn cộng thêm phần tò mò. Bản dùng hồi quy tuyến tính tên là **LinUCB**:
 
 $$
-a_t = \operatorname*{arg\,max}_{a} \left( \mathbf{x}^\top \mathbf{w}_a + c \sqrt{ \mathbf{x}^\top \mathbf{A}_a^{-1} \mathbf{x} } \right), \qquad \mathbf{A}_a = \mathbf{I} + \sum \mathbf{x} \mathbf{x}^\top
+a_t = \operatorname*{arg\,max}_{a} \left( \mathbf{x}^\top \mathbf{w}_a + c \sqrt{ \mathbf{x}^\top \mathbf{A}_a^{-1} \mathbf{x} } \right)
 $$
 
 - $\mathbf{x}$: $(d)$, đặc trưng của khách đang đứng trước mặt. $\mathbf{w}_a$: $(d)$, trọng số hồi quy ridge của tay $a$.
-- $\mathbf{A}_a$: $(d \times d)$, cộng trên những khách đã được cho xem tay $a$. Kiểu khách nào tay $a$ chưa gặp nhiều thì căn bậc hai còn lớn, nên được thử thêm.
+- $\mathbf{A}_a = \mathbf{I} + \sum \mathbf{x} \mathbf{x}^\top$: $(d \times d)$, cộng trên những khách đã được cho xem tay $a$. Kiểu khách nào tay $a$ chưa gặp nhiều thì căn bậc hai còn lớn, nên được thử thêm.
 
 Gợi ý bài báo, chọn quảng cáo, chọn giờ gửi thông báo phần lớn là bài toán này.
 

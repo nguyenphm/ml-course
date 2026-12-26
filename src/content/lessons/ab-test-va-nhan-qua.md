@@ -96,11 +96,11 @@ Nên tin hàng nào? Loại thiết bị ảnh hưởng tới cả việc thấy
 
 "Cứ cho thêm biến vào mô hình cho chắc" là lời khuyên sai. Trước khi thêm biến $Z$, hãy vẽ mũi tên từ nguyên nhân tới kết quả. Chỉ có ba hình:
 
-| Hình | Tên | Ví dụ | Có nên kiểm soát $Z$? |
-|---|---|---|---|
-| $X \leftarrow Z \to Y$ | **gây nhiễu** (confounder) | khách quen vừa hay được gửi mã, vừa hay mua | Có, không thì gán nhầm công cho mã |
-| $X \to Z \to Y$ | **trung gian** (mediator) | mã khiến khách ghé trang, ghé trang thì mua | Không, nếu muốn biết tác dụng trọn vẹn của mã |
-| $X \to Z \leftarrow Y$ | **hội tụ** (collider) | món dở khiến khách viết nhận xét, giao trễ cũng vậy | Đừng bao giờ |
+| Hình | Ví dụ | Nên kiểm soát $Z$? |
+|---|---|---|
+| **Gây nhiễu** (confounder) $X \leftarrow Z \to Y$ | khách quen vừa hay được gửi mã, vừa hay mua | Có, không thì gán nhầm công cho mã |
+| **Trung gian** (mediator) $X \to Z \to Y$ | mã khiến khách ghé trang, ghé trang thì mua | Không, nếu muốn biết tác dụng trọn vẹn của mã |
+| **Hội tụ** (collider) $X \to Z \leftarrow Y$ | món dở khiến khách viết nhận xét, giao trễ cũng vậy | Đừng bao giờ |
 
 Hình thứ ba là cái bẫy khó thấy nhất. Quán giao hàng chỉ xem các đơn *có nhận xét*, và thấy đơn giao trễ thì món lại ngon. Thật ra món ngon và giao trễ chẳng liên quan gì nhau. Đơn giao đúng giờ mà món lại ngon thì khách chẳng buồn viết, nên bị loại khỏi bảng. Chọn lọc theo kết quả chung của hai thứ tự tạo ra một mối liên hệ giả. Phần code có cả ba hình bằng số.
 

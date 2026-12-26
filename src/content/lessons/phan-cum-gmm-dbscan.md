@@ -121,11 +121,11 @@ Hình dung mỗi điểm là một người, và mỗi người chơi thân vớ
 Phát cho mỗi người một con số $f_i$, và phạt khi hai người bạn cầm hai số khác nhau:
 
 $$
-\mathbf{f}^\top \mathbf{L}\, \mathbf{f} = \frac{1}{2} \sum_{i=1}^{n} \sum_{j=1}^{n} W_{ij} (f_i - f_j)^2, \qquad \mathbf{L} = \mathbf{D} - \mathbf{W}
+\mathbf{f}^\top \mathbf{L}\, \mathbf{f} = \frac{1}{2} \sum_{i=1}^{n} \sum_{j=1}^{n} W_{ij} (f_i - f_j)^2
 $$
 
 - $\mathbf{W}$: $(n \times n)$, bằng 1 nếu hai người là bạn, bằng 0 nếu không. $\mathbf{D}$: $(n \times n)$, đường chéo là số bạn của từng người.
-- $\mathbf{L}$: $(n \times n)$, gọi là **ma trận Laplace** của mạng. $\mathbf{f}$: $(n)$.
+- $\mathbf{L} = \mathbf{D} - \mathbf{W}$: $(n \times n)$, gọi là **ma trận Laplace** của mạng. $\mathbf{f}$: $(n)$.
 
 Phát cho mọi người cùng một số thì không ai bị phạt, nhưng cũng chẳng chia được nhóm nào. Cách ít bị phạt *thứ nhì* chính là [vector riêng](/lesson/bien-doi-tuyen-tinh-va-eigenvector) ứng với trị riêng nhỏ thứ hai của $\mathbf{L}$. Trong một hội, các con số gần như bằng nhau. Đi qua chỗ ít dây, chúng nhảy sang một giá trị khác. Cắt ở chỗ đổi dấu là ra hai nhóm. Cần $k$ nhóm thì lấy $k$ vector riêng đầu làm tọa độ mới, rồi chạy K-Means trên đó.
 

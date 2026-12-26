@@ -183,10 +183,10 @@ Có $\hat{a}, \hat{b}$ rồi thì mỗi quán lại dùng công thức (2). Quá
 
 Chỉ một số ít cặp là liên hợp. Hồi quy logistic đã không có công thức cho posterior. Chia lưới thì chỉ hợp với một, hai tham số: mười tham số, mỗi tham số 100 ô, là $10^{20}$ ô. [Bài sau](/lesson/monte-carlo-va-chuoi-markov) chỉ cách *rút mẫu* từ posterior mà không cần tính mẫu số của công thức (1).
 
-Có một mẹo nhanh nên thử đầu tiên, tên là **xấp xỉ Laplace**. Leo lên đỉnh của posterior, tức là [điểm MAP](/lesson/uoc-luong-mle-va-map), rồi đặt vào đó một hình chuông có cùng độ cong. Độ cong đo bằng đạo hàm bậc hai của log posterior tại đỉnh, nên với một tham số thì:
+Có một mẹo nhanh nên thử đầu tiên, tên là **xấp xỉ Laplace**. Leo lên đỉnh của posterior, tức là [điểm MAP](/lesson/uoc-luong-mle-va-map), rồi đặt vào đó một hình chuông có cùng độ cong. Gọi $\ell(\theta) = \log P(D, \theta)$. Độ cong đo bằng đạo hàm bậc hai của $\ell$ tại đỉnh $\hat{\theta}$, nên với một tham số thì:
 
 $$
-P(\theta \mid D) \approx \mathcal{N}\left( \hat{\theta},\; \frac{1}{-\ell''(\hat{\theta})} \right), \qquad \ell(\theta) = \log P(D, \theta)
+P(\theta \mid D) \approx \mathcal{N}\left( \hat{\theta},\; \frac{1}{-\ell''(\hat{\theta})} \right)
 $$
 
 Dữ liệu càng nhiều thì posterior càng giống hình chuông và mẹo này càng chính xác. Posterior lệch hẳn một bên hoặc có hai đỉnh thì nó sai.

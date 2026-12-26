@@ -89,7 +89,7 @@ Các cách ở trên đều xoay quanh *một* việc. Nhiều khi bạn có d�
 | Học liên tục (continual learning) | thêm việc mới mà không quên việc cũ | thêm loại sản phẩm mỗi tháng |
 | Học cách học (meta-learning) | luyện trên rất nhiều việc nhỏ để gặp việc mới thì học thật nhanh | nhận mặt chữ mới chỉ từ 5 mẫu |
 
-Học liên tục có cái bẫy tên là **quên thảm khốc** (catastrophic forgetting): dạy tiếp trên dữ liệu mới mà không trộn dữ liệu cũ thì điểm trên việc cũ rơi rất nhanh. Cách rẻ nhất và hiệu quả nhất là giữ lại một ít mẫu cũ rồi trộn vào mỗi mẻ.
+Học liên tục có cái bẫy tên là **quên thảm khốc** (catastrophic forgetting): dạy tiếp trên dữ liệu mới mà không trộn dữ liệu cũ thì điểm trên việc cũ rơi rất nhanh. Cách chữa rẻ tiền mà thường đủ dùng là giữ lại một ít mẫu cũ rồi trộn vào mỗi mẻ.
 
 ### Hai người gán nhãn có hiểu giống nhau không?
 

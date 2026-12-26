@@ -126,7 +126,7 @@ Biết tìm khung và biết tô là đã có đủ đồ nghề để hiểu c�
 | Dòng chuyển động (optical flow) | mỗi điểm ảnh dịch đi hướng nào, bao xa | chống rung video |
 | Độ sâu (depth estimation) | mỗi điểm ảnh cách máy bao xa | robot tránh vật cản |
 
-Hai dòng cuối là bài toán "một con số cho mỗi điểm ảnh", nên một mạng kiểu U-Net làm được ngay, chỉ đổi loss. Phần đọc chữ ở dòng ba thường dùng [CTC](/lesson/am-thanh-va-giong-noi), đúng thứ dùng cho giọng nói.
+Hai dòng cuối là bài toán "mỗi điểm ảnh trả lời một hai con số", nên một mạng kiểu U-Net làm được ngay, chỉ đổi loss. Phần đọc chữ ở dòng ba thường dùng [CTC](/lesson/am-thanh-va-giong-noi), đúng thứ dùng cho giọng nói.
 
 ## Trực quan hóa và video
 

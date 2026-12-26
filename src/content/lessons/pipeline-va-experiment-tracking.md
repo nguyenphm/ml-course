@@ -501,7 +501,7 @@ params.max_depth  metrics.auc  metrics.log_loss
 champion là phiên bản 1 với max_depth = 2
 ```
 
-Đây là MLflow 3.19. Mỗi `run` lưu tham số, điểm số và mô hình. Gõ `mlflow ui` là có trang web để xem, lọc và so sánh. Code phục vụ chỉ gọi `models:/bom-hang@champion`, nên đổi mô hình không phải sửa code. Hướng dẫn cũ hay nhắc các **stage** như "Staging", "Production": chúng đã bị thay bằng alias.
+Đây là MLflow 3.19. Mỗi `run` lưu tham số, điểm số và mô hình. Gõ `mlflow ui` là có trang web để xem, lọc và so sánh. File `mlflow.db` chỉ là một cơ sở dữ liệu SQLite, loại đã gặp ở [nhóm bài SQL](/lesson/co-so-du-lieu-va-select). Code phục vụ chỉ gọi `models:/bom-hang@champion`, nên đổi mô hình không phải sửa code. Hướng dẫn cũ hay nhắc các **stage** như "Staging", "Production": chúng đã bị thay bằng alias.
 
 Để ý: hai thước đo chọn hai mô hình khác nhau. AUC cao nhất ở `max_depth=5`, log loss thấp nhất ở `max_depth=2`. Cây sâu có những lá toàn một lớp, cho xác suất đúng bằng 0 hoặc 1, và log loss phạt rất nặng khi chúng sai. Chọn thước nào thì phải quay về [quyết định cần đưa ra](/lesson/thiet-ke-he-thong-ml).
 

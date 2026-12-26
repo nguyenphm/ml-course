@@ -40,5 +40,5 @@ def khach_lon_nhat(don: pd.DataFrame) -> dict[str, str]:
     return dict(zip(dau["thanh_pho"], dau["khach"]))
 ```
 
-Đây là dạng "top 1 của mỗi nhóm", câu hỏi SQL rất hay gặp khi phỏng vấn. Trong SQL người ta dùng `ROW_NUMBER() OVER (PARTITION BY ...)`.
+Đây là dạng "top 1 của mỗi nhóm", câu hỏi SQL rất hay gặp khi phỏng vấn. Trong SQL người ta dùng `ROW_NUMBER() OVER (PARTITION BY ...)`. Thử viết lại bằng SQL ở bài [Mời khách chi nhiều nhất từng thành phố](/practice/sql-khach-chi-nhieu-nhat).
 ````

@@ -1,5 +1,5 @@
 ---
-title: Khách chi nhiều nhất từng thành phố
+title: Mời khách chi nhiều nhất từng thành phố
 level: vừa
 track: sql
 language: sql

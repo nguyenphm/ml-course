@@ -41,7 +41,7 @@ Công ty lớn chia nhỏ các bước cho nhiều người, công ty nhỏ thì
 | Data Analyst | Chuyện gì đã xảy ra, vì sao? | báo cáo, biểu đồ, bảng theo dõi | SQL, Excel, công cụ vẽ biểu đồ |
 | Data Engineer | Dữ liệu chảy về đâu cho đúng và đủ? | kho dữ liệu, đường ống dữ liệu | SQL, Python, Spark, Airflow |
 | Data Scientist | Chuyện gì sẽ xảy ra, nên làm gì? | phân tích, thí nghiệm, mô hình | Python, thống kê, scikit-learn |
-| **ML Engineer** | Làm sao để mô hình chạy ổn định trong sản phẩm? | mô hình đang phục vụ người dùng thật | Python, PyTorch, Docker, cloud |
+| **ML Engineer** | Làm sao để mô hình chạy ổn định trong sản phẩm? | mô hình đang phục vụ người dùng thật | Python, SQL, PyTorch, Docker, cloud |
 | AI Engineer | Dùng mô hình có sẵn để làm ứng dụng gì? | chatbot, trợ lý, tìm kiếm thông minh | API của LLM, RAG, đánh giá |
 | Research Scientist | Có cách nào tốt hơn mọi cách đang có không? | bài báo khoa học, phương pháp mới | toán, PyTorch, rất nhiều GPU |
 
@@ -63,7 +63,7 @@ Khóa học này nhắm tới **ML Engineer**, vị trí đứng giữa: đủ t
 
 Không có tuần nào giống tuần nào, nhưng một tuần bình thường có thể thế này.
 
-- **Thứ hai.** Họp đầu tuần. Xem bảng theo dõi: tuần qua mô hình có đoán lệch không. Thấy lỗi tăng ở quận 7. Mở dữ liệu ra xem, hóa ra một cây cầu đang sửa.
+- **Thứ hai.** Họp đầu tuần. Xem bảng theo dõi: tuần qua mô hình có đoán lệch không. Thấy lỗi tăng ở quận 7. Viết một câu SQL lấy các chuyến ở đó ra xem, hóa ra một cây cầu đang sửa.
 - **Thứ ba.** Viết đoạn code tính thêm một thông tin mới: tuyến đường có đi qua công trình không. Viết kèm bài kiểm tra tự động để lần sau người khác sửa mà không làm hỏng.
 - **Thứ tư.** Chạy huấn luyện. Trong lúc chờ thì đọc code của đồng nghiệp và góp ý (code review). Kết quả về: lỗi giảm 4% ở quận 7 nhưng tăng nhẹ ở quận khác. Đi tìm lý do.
 - **Thứ năm.** Ngồi với bên sản phẩm, giải thích vì sao không thể hứa "luôn đúng giờ", và thống nhất nên hiện một khoảng như 25 đến 35 phút.
@@ -79,6 +79,7 @@ Bạn không cần giỏi mọi thứ. Bảng này ghi mức **đủ dùng** cho
 |---|---|---|
 | Python | tự viết được chương trình vài trăm dòng, đọc hiểu code người khác | module 0 |
 | Dữ liệu | làm sạch một bảng lộn xộn, vẽ biểu đồ, đặt được câu hỏi đúng | module 0, module 2 |
+| SQL | tự lấy được dữ liệu từ nhiều bảng, gom nhóm, không lấy lẫn dữ liệu của tương lai | module 0, từ [bài 0.13](/lesson/co-so-du-lieu-va-select) |
 | Toán | đọc được công thức, hiểu gradient, ma trận, xác suất có điều kiện | module 1 |
 | ML cổ điển | chọn mô hình hợp bài toán, đánh giá mà không tự lừa mình | module 2 |
 | Deep learning | huấn luyện được mạng nơ-ron bằng PyTorch, biết tìm lỗi khi nó không học | module 3 |
@@ -94,7 +95,7 @@ Hai câu hỏi hay gặp:
 
 ## Lên lịch học cho riêng bạn
 
-Khóa học có 50 bài, đọc và chạy code mất khoảng 63 giờ. Cộng thêm bài tập và hai dự án thì tổng cỡ 160 giờ. Điền số giờ bạn rảnh mỗi tuần rồi bấm **Chạy**:
+Khóa học có 57 bài, đọc và chạy code mất khoảng 71 giờ. Cộng thêm bài tập và hai dự án thì tổng cỡ 180 giờ. Điền số giờ bạn rảnh mỗi tuần rồi bấm **Chạy**:
 
 ```python title="Bao lâu thì học xong?"
 import math
@@ -103,6 +104,7 @@ gio_moi_tuan = 8          # sửa số này thành số giờ của bạn
 
 cac_chang = [
     ("Nhập môn và Python", 35),
+    ("SQL", 20),
     ("Toán", 45),
     ("ML cổ điển", 25),
     ("Deep learning", 20),
@@ -119,11 +121,12 @@ for ten, so_gio in cac_chang:
 
 ```output
 Nhập môn và Python     xong vào cuối tuần    5
-Toán                   xong vào cuối tuần   10
-ML cổ điển             xong vào cuối tuần   14
-Deep learning          xong vào cuối tuần   16
-Transformer và LLM     xong vào cuối tuần   18
-Vận hành và dự án      xong vào cuối tuần   20
+SQL                    xong vào cuối tuần    7
+Toán                   xong vào cuối tuần   13
+ML cổ điển             xong vào cuối tuần   16
+Deep learning          xong vào cuối tuần   19
+Transformer và LLM     xong vào cuối tuần   20
+Vận hành và dự án      xong vào cuối tuần   23
 ```
 
 Vài lời khuyên rút ra từ những người học được tới cuối:
@@ -145,7 +148,7 @@ Hồ sơ của người mới cần chứng minh một điều: bạn làm đư�
 
 Khóa học có sẵn hai dự án theo khuôn này: [dự đoán giá thuê nhà](/lesson/du-an-du-lieu-bang) và [dự án tổng kết](/lesson/du-an-tong-ket).
 
-Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toán, hỏi kiến thức ML, thiết kế một hệ thống ML, và hỏi về dự án bạn đã làm. Cả bốn đều có chỗ luyện trong khóa học.
+Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toán, hỏi kiến thức ML, thiết kế một hệ thống ML, và hỏi về dự án bạn đã làm. Nhiều nơi thêm một vòng viết SQL. Phần nào cũng có chỗ luyện trong khóa học.
 
 ## Xem thêm bằng video
 

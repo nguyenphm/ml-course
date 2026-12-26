@@ -509,3 +509,7 @@ ma_khach | don_huy | don_xong
 
 Cả hai con số lấy từ cùng một bảng, nên đếm có điều kiện trong một lần gom là đủ, khỏi cần nối gì. Ngày bắt đầu là 3 tháng 6 vì 90 ngày tính lùi từ hết ngày 31 tháng 8. Trước khi tin sếp, thêm cột này vào mô hình rồi xem AUC có tăng không. Ý tưởng hay cũng phải qua được bước đo.
 ````
+
+Hết bảy bài SQL. Giờ bạn tự hỏi được dữ liệu, ghép được các bảng, và dựng được một bảng huấn luyện không nhìn trộm tương lai. Muốn quen tay thì làm tiếp nhóm SQL ở trang [Luyện tập](/practice), quên cú pháp thì mở [sổ tay mẫu câu SQL](/formulas?chuong=sql).
+
+Module 1 trả lời câu hỏi còn lại: các mô hình hoạt động nhờ đâu? Bắt đầu nhẹ nhàng với [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml).

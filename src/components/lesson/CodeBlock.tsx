@@ -100,7 +100,7 @@ export function CodeBlock({ code, language = 'python', title, expectedOutput, ru
   return (
     <figure className="widget overflow-hidden rounded-md border border-line bg-surface font-sans">
       <figcaption className="flex flex-wrap items-center gap-x-1 border-b border-line py-1 pr-1.5 pl-4 text-sm">
-        <span className="min-w-0 flex-1 basis-44 py-1.5 text-muted">
+        <span className={`min-w-0 flex-1 py-1.5 text-muted ${title || broken || prelude.length > 0 ? 'basis-44' : 'basis-12'}`}>
           {title ?? LANGUAGE_NAME[language] ?? language}
           {prelude.length > 0 && <span className="text-xs"> · chạy tiếp từ khối phía trên</span>}
           {broken && <span className="text-xs"> · cố ý viết sai</span>}

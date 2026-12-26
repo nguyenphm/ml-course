@@ -527,7 +527,7 @@ Mình không có khóa nên khối này không kèm kết quả. Vài khác bi�
 
 ### Người lạ viết lệnh vào dữ liệu của bạn
 
-Dữ liệu bạn dán vào prompt cũng là chữ, và mô hình có thể coi nó là lệnh. Đây là kiểu tấn công **prompt injection**. Thử thật với một bình luận có gài lệnh:
+Dữ liệu bạn dán vào prompt cũng là chữ, và mô hình có thể coi nó là lệnh. Đây là kiểu tấn công **prompt injection**. Đừng nhầm nó với **jailbreak**: jailbreak là chính người dùng dụ mô hình bỏ qua giới hạn của nó, ví dụ bảo nó đóng vai một nhân vật không có luật lệ. Còn ở đây người dùng vô can, lệnh nằm trong dữ liệu. Thử thật với một bình luận có gài lệnh:
 
 ```python no-run title="Khách gài lệnh vào bình luận"
 # Dùng tiếp hai hàm goi và hoi ở khối đầu tiên

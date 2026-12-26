@@ -127,6 +127,38 @@ $$
 
 Cập nhật nghịch đảo khi thêm một mẫu dữ liệu, không phải tính lại từ đầu. Dùng trong học online và bandit.
 
+### Khai triển định thức theo hàng
+
+$$
+\det(\mathbf{A}) = \sum_{j=1}^{n} (-1)^{1+j}\, a_{1j} \det(\mathbf{A}_{1j})
+$$
+
+$\mathbf{A}_{1j}$: ma trận còn lại sau khi bỏ hàng 1 và cột $j$. Tiện khi tính tay cỡ $3 \times 3$, còn ma trận lớn thì khử Gauss. [Luyện tập](/practice/dinh-thuc-khu-gauss).
+
+### Phân rã LU
+
+$$
+\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}, \qquad \mathbf{L}\mathbf{z} = \mathbf{P}\mathbf{b}, \qquad \mathbf{U}\mathbf{x} = \mathbf{z}
+$$
+
+$\mathbf{P}$ đổi chỗ các hàng, $\mathbf{L}$ tam giác dưới, $\mathbf{U}$ tam giác trên. Phân rã một lần tốn $\frac{2}{3}n^3$ phép tính, mỗi vế phải mới chỉ tốn $2n^2$. [Luyện tập](/practice/phan-ra-lu).
+
+### Quy tắc Cramer
+
+$$
+x_i = \frac{\det(\mathbf{A}_i)}{\det(\mathbf{A})}
+$$
+
+$\mathbf{A}_i$ là $\mathbf{A}$ sau khi thay cột $i$ bằng $\mathbf{b}$. Dùng để tính tay hệ 2 hoặc 3 ẩn, không dùng trong code.
+
+### Không gian con
+
+$$
+\mathbf{0} \in S, \qquad \mathbf{u}, \mathbf{v} \in S \;\Rightarrow\; a\mathbf{u} + b\mathbf{v} \in S
+$$
+
+Đường thẳng hay mặt phẳng phải đi qua gốc tọa độ mới là không gian con. Không gian cột chứa mọi $\mathbf{b}$ làm cho $\mathbf{A}\mathbf{x} = \mathbf{b}$ có nghiệm.
+
 ## Trực giao và hình chiếu
 
 ### Ma trận trực giao
@@ -218,6 +250,14 @@ $$
 $$
 
 Với $\mathbf{A}$ đối xứng. Hessian xác định dương nghĩa là đang ở đáy một cái bát.
+
+### Đổi cơ sở
+
+$$
+\mathbf{x} = \mathbf{P}\mathbf{c}, \qquad \mathbf{B} = \mathbf{P}^{-1}\mathbf{A}\mathbf{P}
+$$
+
+Các cột của $\mathbf{P}$ là trục mới, $\mathbf{c}$ là tọa độ theo trục mới. $\mathbf{A}$ và $\mathbf{B}$ là cùng một phép biến đổi nên có chung trị riêng, vết và định thức.
 
 ## SVD
 

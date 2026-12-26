@@ -83,6 +83,27 @@ Diện tích = 20
 Mọi diện tích đều nhân với $\lvert \det(\mathbf{A}) \rvert = 6 - 1 = 5$. Hình tròn thành elip diện tích $4 \cdot 5 = 20$.
 ````
 
+## Đổi sang hệ trục khác {#doi-co-so van-dung}
+
+Lấy hai trục mới $\mathbf{p}_1 = (1, 1)$ và $\mathbf{p}_2 = (1, -1)$. Vector $\mathbf{x} = (5, 1)$ có tọa độ bao nhiêu trong hệ trục mới? Phép biến đổi $\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ trở thành ma trận nào khi viết theo hệ trục mới?
+
+```answer
+Tọa độ mới = (3; 2)
+$\mathbf{P}^{-1}\mathbf{A}\mathbf{P}$ = [3, 0; 0, 1]
+```
+
+```hint
+Ghép $\mathbf{p}_1$, $\mathbf{p}_2$ thành hai cột của $\mathbf{P}$. Tọa độ mới $\mathbf{c}$ thỏa $\mathbf{P}\mathbf{c} = \mathbf{x}$.
+```
+
+````solution
+Cần $c_1(1, 1) + c_2(1, -1) = (5, 1)$, tức $c_1 + c_2 = 5$ và $c_1 - c_2 = 1$, nên $\mathbf{c} = (3; 2)$.
+
+$\mathbf{A}\mathbf{p}_1 = (3, 3) = 3\mathbf{p}_1$ và $\mathbf{A}\mathbf{p}_2 = (1, -1) = \mathbf{p}_2$. Trong hệ trục mới, $\mathbf{A}$ chỉ kéo trục đầu dài gấp 3 và giữ nguyên trục sau, nên ma trận là đường chéo với 3 và 1.
+
+Hai trục mới chính là hai vector riêng. Chéo hóa nghĩa là chọn đúng hệ trục để phép biến đổi trông đơn giản nhất.
+````
+
 ## Lũy thừa ma trận bằng chéo hóa {#luy-thua-ma-tran van-dung}
 
 Cho $\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$. Tính $\mathbf{A}^5$ mà không nhân 5 lần.

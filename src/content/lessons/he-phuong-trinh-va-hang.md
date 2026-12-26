@@ -637,4 +637,4 @@ không
 So với số **cột** chứ không phải số hàng, vì số cột là số ẩn cần xác định.
 ````
 
-Làm thêm bài tính tay ở [bộ đề hệ phương trình, định thức và hạng](/problems/he-phuong-trinh), có cả LU, Cramer và không gian con. Bài sau trả lời câu hỏi còn bỏ ngỏ: khi hệ vô nghiệm thì tìm [nghiệm gần đúng nhất](/lesson/truc-giao-va-hinh-chieu) thế nào?
+Làm thêm bài tính tay ở [bộ đề hệ phương trình, định thức và hạng](/problems/he-phuong-trinh), có cả LU, Cramer và không gian con. Muốn viết code thì có [phân rã một lần, giải nhiều lần](/practice/phan-ra-lu). Bài sau trả lời câu hỏi còn bỏ ngỏ: khi hệ vô nghiệm thì tìm [nghiệm gần đúng nhất](/lesson/truc-giao-va-hinh-chieu) thế nào?

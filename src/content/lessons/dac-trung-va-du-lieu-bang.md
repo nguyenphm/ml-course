@@ -64,6 +64,8 @@ Tám tin là ít, nên ta chỉ tin một phần. Nhóm có 500 tin thì $m = 10
 
 Công thức (2) có dùng $y$, nên rất dễ làm lộ đáp án. Với mỗi dòng, phải tính từ những dòng **không phải nó**, thường là từ các phần khác của phép chia k-fold. scikit-learn có sẵn `TargetEncoder` làm đúng việc này.
 
+Còn khi số nhóm vừa rất lớn vừa mọc thêm mỗi ngày, như mã quảng cáo hay địa chỉ trang web, người ta hay dùng **feature hashing**: đưa tên qua một [hàm băm](/lesson/cau-truc-du-lieu) để chọn một trong, chẳng hạn, 1.024 cột. Không phải giữ từ điển, và tên mới toanh vẫn có chỗ ngay. Cái giá là vài tên khác nhau phải ngồi chung một cột.
+
 ### Logarit khi mọi thứ thay đổi theo phần trăm
 
 Người ta nói "có WC riêng thì đắt hơn khoảng 10%", không ai nói "đắt hơn đúng 300 nghìn" cho cả phòng 2 triệu lẫn căn hộ 9 triệu. Quan hệ kiểu nhân như vậy trở thành quan hệ cộng khi lấy logarit:

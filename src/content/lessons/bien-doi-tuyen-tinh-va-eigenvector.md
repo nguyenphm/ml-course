@@ -734,4 +734,4 @@ Phần nhảy ngẫu nhiên không chỉ cho giống đời thật. Nhờ nó, m
 
 Luyện thêm: [bộ đề trị riêng và vector riêng](/problems/tri-rieng), bài code [tìm trị riêng lớn nhất](/practice/luy-thua-lap).
 
-Bài tiếp theo, [ma trận đối xứng và SVD](/lesson/ma-tran-doi-xung-va-svd), dùng vector riêng để nén một tấm ảnh.
+Luyện thêm có chấm tự động: [định thức bằng khử Gauss](/practice/dinh-thuc-khu-gauss). Bài tiếp theo, [ma trận đối xứng và SVD](/lesson/ma-tran-doi-xung-va-svd), dùng vector riêng để nén một tấm ảnh.

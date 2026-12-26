@@ -52,7 +52,52 @@ $$
 
 - $P(a, b)$: tỉ lệ số lần $a$ và $b$ đứng gần nhau. $P(a)$, $P(b)$: tỉ lệ xuất hiện của từng từ. Mỗi cái là một con số.
 
-Nếu hai từ chẳng liên quan thì $P(a, b) = P(a)P(b)$, tỉ số bằng 1 và log bằng 0. Gặp nhau nhiều hơn mức tình cờ thì số này dương. Những lần gặp *ít* hơn mức tình cờ thì bỏ qua, cho bằng 0. Mỗi từ có một hàng PPMI rất dài, nén nó lại bằng [SVD](/lesson/ma-tran-doi-xung-va-svd) là ra vector ngắn. **Word2vec** và embedding trong các mô hình lớn học theo cách khác, nhưng cùng ý tưởng.
+Nếu hai từ chẳng liên quan thì $P(a, b) = P(a)P(b)$, tỉ số bằng 1 và log bằng 0. Gặp nhau nhiều hơn mức tình cờ thì số này dương. Những lần gặp *ít* hơn mức tình cờ thì bỏ qua, cho bằng 0. Mỗi từ có một hàng PPMI rất dài, nén nó lại bằng [SVD](/lesson/ma-tran-doi-xung-va-svd) là ra vector ngắn.
+
+### Word2vec: học bằng cách đoán hàng xóm
+
+Cách đếm phải giữ một bảng $V \times V$. Với 100.000 từ, bảng đó có 10 tỉ ô. **Word2vec** bỏ cái bảng đi và học thẳng vector bằng một trò đố: đưa ra hai từ, hãy đoán chúng là hàng xóm thật hay bị ghép bừa.
+
+Lấy câu "tôi ăn phở rất ngon". Từ đứng giữa là "phở", một hàng xóm thật là "ăn". Bốc thêm $K$ từ ngẫu nhiên trong từ điển làm hàng xóm giả, chẳng hạn "huế" và "qua". Mỗi từ có hai vector: $\mathbf{v}$ dùng khi nó đứng giữa, $\mathbf{u}$ dùng khi nó làm hàng xóm. Tích vô hướng cho biết hai từ hợp nhau tới đâu, và loss là cross-entropy của câu hỏi "thật hay giả":
+
+$$
+\mathcal{L} = -\log \sigma(\mathbf{u}_o^\top \mathbf{v}_c) - \sum_{k=1}^{K} \log \sigma(-\mathbf{u}_{n_k}^\top \mathbf{v}_c)
+$$
+
+- $\mathbf{v}_c$: $(d)$, vector của từ đứng giữa. $\mathbf{u}_o$: $(d)$, hàng xóm thật. $\mathbf{u}_{n_k}$: $(d)$, hàng xóm giả thứ $k$.
+- $\sigma$: hàm sigmoid. Khi học xong thì lấy $\mathbf{v}$ làm vector của từ.
+
+Kiểu này tên đầy đủ là **skip-gram với negative sampling**. Vì sao cần hàng xóm giả? Nếu chỉ kéo các cặp thật lại gần thì dồn mọi vector vào cùng một hướng là loss đã rất nhỏ mà chẳng học được gì. Phải vừa kéo cặp thật, vừa đẩy cặp giả. Bạn sẽ gặp lại ý này ở [học biểu diễn](/lesson/hoc-bieu-dien).
+
+Hai con đường gặp nhau ở cuối: [Levy và Goldberg](https://proceedings.neurips.cc/paper/2014/hash/b78666971ceae55a8e87efb7cbfd9ad4-Abstract.html) chứng minh rằng khi học đủ lâu và đủ chiều, $\mathbf{u}_o^\top\mathbf{v}_c$ tiến về đúng cái log trong công thức PPMI trừ đi $\log K$. Word2vec đang ngầm nén cái bảng mà nó không hề lưu.
+
+Hai người họ hàng nên biết tên. **GloVe** quay lại với bảng đếm, nhưng khớp tích vô hướng với log số lần gặp nhau. **fastText** coi vector của một từ là tổng vector của các mẩu chữ bên trong nó, nên từ gõ sai như "phởo" hay từ chưa từng gặp vẫn có vector. Điều đó rất hợp với bình luận trên mạng.
+
+Cả ba có chung một điểm yếu: mỗi từ chỉ có **một** vector. "Đá" trong "đá bóng" và "đá" trong "ly nước đá" dùng chung một chỗ. Muốn vector đổi theo câu thì phải đọc cả câu, bắt đầu từ RNN ngay dưới đây và tới [BERT](/lesson/bert-va-hugging-face).
+
+```video
+{
+  "title": "Word2vec - Mô hình hóa từ bằng mạng học sâu",
+  "source": "ProtonX",
+  "youtubeId": "akRbuXokLSo",
+  "searchQuery": "ProtonX Word2vec - Mô hình hóa từ bằng mạng học sâu",
+  "length": "22:24",
+  "lang": "vi",
+  "note": "Word2vec giảng bằng tiếng Việt: skip-gram, CBOW và cách huấn luyện."
+}
+```
+
+```video
+{
+  "title": "Word Embedding and Word2Vec, Clearly Explained!!!",
+  "source": "StatQuest with Josh Starmer",
+  "youtubeId": "viZrOnJclY0",
+  "searchQuery": "StatQuest with Josh Starmer Word Embedding and Word2Vec Clearly Explained",
+  "length": "16:12",
+  "lang": "en",
+  "note": "Từ một mạng neural nhỏ tới word2vec và negative sampling, vẽ từng con số."
+}
+```
 
 ### RNN: mẩu giấy nhớ được viết lại sau mỗi từ
 
@@ -310,6 +355,69 @@ trà và cà_phê: 1.00
 ```
 
 "Phở" và "cơm" chưa bao giờ đứng cùng câu, nhưng có chung những người bạn "ăn", "rất ngon", nên vector gần trùng nhau. "Phở" và "trà" giống nhau một phần. Đây là văn bản mô phỏng rất sạch. Với văn bản thật, bạn cần hàng triệu câu và kết quả nhiễu hơn.
+
+### Word2vec từ đầu, cũng trên những câu đó
+
+```python title="Skip-gram với negative sampling"
+import numpy as np
+
+food, drink = ["phở", "cơm", "bánh_mì"], ["trà", "cà_phê", "sữa"]
+city = ["huế", "đà_nẵng", "hà_nội"]
+rng = np.random.default_rng(0)
+sentences = []
+for _ in range(3000):  # đúng những câu của khối trước
+    who = rng.choice(["tôi", "anh", "chị", "bạn"])
+    sentences += [[who, "ăn", rng.choice(food), "rất", "ngon"],
+                  [who, "uống", rng.choice(drink), "rất", "ngon"],
+                  [who, "đi", rng.choice(city), "hôm", "qua"]]
+vocab = sorted({w for s in sentences for w in s})
+index = {w: i for i, w in enumerate(vocab)}
+pairs = np.array([(index[s[i]], index[s[j]]) for s in sentences
+                  for i in range(len(s))
+                  for j in range(max(0, i - 2), min(len(s), i + 3))
+                  if i != j])  # (số cặp, 2): từ giữa và hàng xóm thật
+freq = np.bincount(pairs[:, 1], minlength=len(vocab)) ** 0.75
+freq /= freq.sum()  # bốc hàng xóm giả theo tần suất, đã làm phẳng bớt
+
+V = rng.normal(0, 0.1, (len(vocab), 8))  # vector khi đứng giữa
+U = np.zeros((len(vocab), 8))            # vector khi làm hàng xóm
+K, epochs = 5, 3
+for epoch in range(epochs):
+    lr = 0.05 * (1 - epoch / epochs)  # giảm dần learning rate
+    rng.shuffle(pairs)
+    total = 0.0
+    for batch in np.array_split(pairs, len(pairs) // 64):
+        c, o = batch[:, 0], batch[:, 1]
+        fake = rng.choice(len(vocab), (len(c), K), p=freq)
+        cand = np.column_stack([o, fake])  # (B, 1 + K), cột 0 là thật
+        y = np.zeros(cand.shape)
+        y[:, 0] = 1
+        score = np.einsum("bkd,bd->bk", U[cand], V[c])
+        p = 1 / (1 + np.exp(-score))
+        total -= np.log(np.where(y == 1, p, 1 - p)).sum()
+        err = p - y  # gradient theo điểm số, như ở hồi quy logistic
+        grad_v = np.einsum("bk,bkd->bd", err, U[cand])
+        np.add.at(U, cand, -lr * err[..., None] * V[c][:, None])
+        np.add.at(V, c, -lr * grad_v)
+    print(f"vòng {epoch + 1}: loss {total / len(pairs):.2f}")
+
+E = V / np.linalg.norm(V, axis=1, keepdims=True)
+for a, b in (("phở", "cơm"), ("phở", "trà"), ("phở", "huế"),
+             ("trà", "cà_phê")):
+    print(f"{a:3s} và {b:6s}: {E[index[a]] @ E[index[b]]:.2f}")
+```
+
+```output
+vòng 1: loss 2.05
+vòng 2: loss 1.94
+vòng 3: loss 1.88
+phở và cơm   : 1.00
+phở và trà   : 0.54
+phở và huế   : 0.06
+trà và cà_phê: 0.99
+```
+
+Không có bảng đếm nào, không có SVD, mà bức tranh vẫn vậy: hai món ăn trùng nhau, món ăn và đồ uống giống một phần, món ăn và thành phố thì xa. `np.add.at` cần thiết vì một từ có thể xuất hiện nhiều lần trong cùng một lô, và mọi lần đều phải được cộng vào.
 
 ### RNN và lan truyền ngược qua thời gian
 

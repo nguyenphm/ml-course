@@ -375,6 +375,14 @@ $$
 
 Chọn lớp có $\delta_c$ cao nhất. $\boldsymbol{\mu}_c$ và $\pi_c$ là trung bình và tỉ lệ của lớp $c$, $\boldsymbol{\Sigma}$ là ma trận hiệp phương sai dùng chung nên ranh giới thẳng. Mỗi lớp một $\boldsymbol{\Sigma}_c$ riêng thì thành QDA, ranh giới cong.
 
+### SVM dạng đối ngẫu
+
+$$
+\max_{\boldsymbol{\alpha}} \sum_i \alpha_i - \tfrac{1}{2} \sum_{i,j} \alpha_i \alpha_j y_i y_j\, K(\mathbf{x}_i, \mathbf{x}_j) \quad \text{s.t.} \quad 0 \le \alpha_i \le C, \ \sum_i \alpha_i y_i = 0
+$$
+
+Dữ liệu chỉ xuất hiện trong kernel $K$, nhờ vậy mới có kernel trick. Điểm nào có $\alpha_i > 0$ là support vector. [Giải thích](/lesson/quy-hoach-tuyen-tinh-va-doi-ngau?muc=svm-nhin-tu-phia-doi-ngau).
+
 ## Phân cụm và giảm chiều
 
 ### Mục tiêu của k-means

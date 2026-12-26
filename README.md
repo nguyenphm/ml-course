@@ -6,13 +6,13 @@ Khóa học machine learning bằng tiếng Việt, bắt đầu từ câu "mach
 
 | Có gì | Số lượng |
 |---|---|
-| Bài học, chia 6 module | 104 bài. Lộ trình chính 71 bài: khoảng 92 giờ đọc và chạy code, 260 giờ nếu làm hết bài tập và bốn dự án. Thêm 33 bài đào sâu, bỏ qua được |
-| Video trong bài, tiếng Việt và tiếng Anh | 532, thêm 65 khóa học trọn bộ |
-| Khối code sửa và chạy được trong bài | 559 khối Python, 86 khối SQL |
-| Bài tập code tự chấm (Python, thuật toán, NumPy, SQL, toán, ML, deep learning) | 372, trong đó 43 bài SQL |
-| Bài toán tự chấm, có lời giải từng bước | 334 bài trong 32 bộ đề |
-| Sổ tay công thức và mẫu câu SQL | 468 thẻ, 14 chương |
-| Từ điển thuật ngữ | 863 từ |
+| Bài học, chia 6 module | 106 bài. Lộ trình chính 71 bài: khoảng 93 giờ đọc và chạy code, 265 giờ nếu làm hết bài tập và bốn dự án. Thêm 35 bài đào sâu, bỏ qua được |
+| Video trong bài, tiếng Việt và tiếng Anh | 562, thêm 65 khóa học trọn bộ |
+| Khối code sửa và chạy được trong bài | 581 khối Python, 86 khối SQL |
+| Bài tập code tự chấm (Python, thuật toán, NumPy, SQL, toán, ML, deep learning) | 380, trong đó 43 bài SQL |
+| Bài toán tự chấm, có lời giải từng bước | 368 bài trong 34 bộ đề |
+| Sổ tay công thức và mẫu câu SQL | 492 thẻ, 14 chương |
+| Từ điển thuật ngữ | 907 từ |
 | Mô phỏng tương tác | 7 |
 | Khung code dự án tổng kết | [`capstone/`](capstone/README.md) |
 

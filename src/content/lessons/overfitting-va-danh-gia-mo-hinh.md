@@ -111,7 +111,7 @@ Thử với $\lambda = 0{,}5$:
 | Sau L2 | 2 | 0,67 | 0,27 |
 | Sau L1 | 2,5 | 0,5 | **0** |
 
-L2 *chia* cho một số nên trọng số nhỏ đi mà không bao giờ hết hẳn. L1 *trừ* một lượng cố định nên trọng số yếu về thẳng 0. Vì vậy L1 còn được dùng để **chọn đặc trưng**: cột nào có trọng số 0 thì bỏ luôn.
+L2 *chia* cho một số nên trọng số nhỏ đi mà không bao giờ hết hẳn. L1 *trừ* một lượng cố định nên trọng số yếu về thẳng 0. Lý do sâu xa là góc nhọn của $\lvert w \rvert$ tại 0, xem [dưới đạo hàm](/lesson/quy-hoach-tuyen-tinh-va-doi-ngau?muc=duoi-dao-ham-khi-ham-co-goc-nhon). Vì vậy L1 còn được dùng để **chọn đặc trưng**: cột nào có trọng số 0 thì bỏ luôn.
 
 ### Cross-validation: luân phiên ra đề
 

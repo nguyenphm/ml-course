@@ -72,6 +72,36 @@ Ghép lại thành **ARIMA(p, d, q)**: sai phân $d$ lần, rồi dùng $p$ hạ
 
 **Prophet** của Meta đi hướng khác: cộng một đường xu hướng gấp khúc, vài đường hình sin cho mùa vụ và một danh sách ngày lễ, rồi khớp như hồi quy. Nó dễ dùng và dễ giải thích cho người ngoài nghề. Nhưng đừng mặc định là nó chính xác hơn: hãy cho nó thi backtest cùng mốc "bằng tuần trước" như mọi mô hình khác.
 
+### Khi các chuỗi kéo nhau đi
+
+Từ đầu tới giờ ta chỉ nhìn một chuỗi. Ngoài đời, giá xăng tuần này kéo phí giao hàng tuần sau. **VAR** (vector autoregression) là AR cho nhiều chuỗi cùng lúc: mỗi chuỗi nhìn vào quá khứ của *mọi* chuỗi.
+
+$$
+\mathbf{y}_t = \mathbf{c} + \boldsymbol{\Phi}\,\mathbf{y}_{t-1} + \boldsymbol{\varepsilon}_t
+$$
+
+- $\mathbf{y}_t$, $\mathbf{c}$, $\boldsymbol{\varepsilon}_t$: $(k)$, mỗi chuỗi một số. $\boldsymbol{\Phi}$: $(k \times k)$, hàng $i$ cột $j$ cho biết chuỗi $j$ hôm trước ảnh hưởng tới chuỗi $i$ hôm nay bao nhiêu.
+
+Ba cái tên khác bạn sẽ gặp khi đọc về kinh tế và tài chính:
+
+| Tên | Trả lời câu hỏi | Ý chính |
+|---|---|---|
+| **Granger** | Quá khứ của A có giúp đoán B không? | So sai số khi có và khi không có quá khứ của A. Tên đầy đủ là "nhân quả Granger" nhưng nó chỉ nói về khả năng dự báo, không nói A gây ra B |
+| **Đồng tích hợp** (cointegration) | Hai chuỗi lang thang có bị buộc vào nhau không? | Người say dắt chó: mỗi bên đi lung tung, nhưng khoảng cách giữa hai bên không bao giờ vượt quá sợi dây. Khi đó hiệu của hai chuỗi là chuỗi dừng |
+| **GARCH** | Ngày mai dao động mạnh hay yếu? | Đoán phương sai thay vì đoán mức: $\sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2$. Ngày biến động mạnh thường kéo theo ngày biến động mạnh |
+
+```video
+{
+  "title": "Vector Auto Regression : Time Series Talk",
+  "source": "ritvikmath",
+  "youtubeId": "UQQHSbeIaB0",
+  "searchQuery": "ritvikmath Vector Auto Regression Time Series Talk",
+  "length": "7:38",
+  "lang": "en",
+  "note": "VAR trong bảy phút, bắt đầu từ AR rồi thêm chuỗi thứ hai."
+}
+```
+
 ### Biến dự báo thành một cái bảng
 
 Muốn đoán trước $h$ ngày, đặt mỗi ngày $t$ thành một hàng:
@@ -179,6 +209,44 @@ Hai chuỗi hoàn toàn độc lập, mà |tương quan| > 0,5:
 ```
 
 Hơn 40% số cặp "liên quan chặt với nhau" dù chẳng dính dáng gì. Mọi thứ cùng tăng theo thời gian đều trông như có liên hệ. Trước khi tin một tương quan giữa hai chuỗi, hãy tính nó trên sai phân.
+
+### Giá xăng có giúp đoán phí giao hàng?
+
+```python title="VAR và phép thử kiểu Granger"
+import numpy as np
+
+rng = np.random.default_rng(0)
+n = 300                                         # số tuần
+xang, phi = np.zeros(n), np.zeros(n)            # mức thay đổi mỗi tuần
+for t in range(1, n):                           # xăng kéo phí, một chiều
+    xang[t] = 0.5 * xang[t - 1] + rng.normal()
+    phi[t] = 0.2 * phi[t - 1] + 0.7 * xang[t - 1] + rng.normal()
+
+X = np.column_stack([np.ones(n - 1), xang[:-1], phi[:-1]])  # tuần trước
+hoc, thi = slice(0, 200), slice(200, None)
+
+
+def do(ten: str, dich: np.ndarray, cot: list[int]) -> None:
+    b = np.linalg.lstsq(X[hoc][:, cot], dich[1:][hoc], rcond=None)[0]
+    sai = dich[1:][thi] - X[thi][:, cot] @ b
+    print(f"{ten:34s} sai số {np.sqrt(np.mean(sai**2)):.2f}, "
+          f"hệ số {b[1:].round(2)}")
+
+
+do("phí giao, chỉ nhìn phí cũ:", phi, [0, 2])
+do("phí giao, thêm giá xăng cũ:", phi, [0, 1, 2])
+do("giá xăng, chỉ nhìn giá xăng cũ:", xang, [0, 1])
+do("giá xăng, thêm phí giao cũ:", xang, [0, 1, 2])
+```
+
+```output
+phí giao, chỉ nhìn phí cũ:         sai số 1.26, hệ số [0.42]
+phí giao, thêm giá xăng cũ:        sai số 0.95, hệ số [0.72 0.19]
+giá xăng, chỉ nhìn giá xăng cũ:    sai số 1.04, hệ số [0.54]
+giá xăng, thêm phí giao cũ:        sai số 1.04, hệ số [ 0.55 -0.03]
+```
+
+Thêm giá xăng thì đoán phí giao tốt hơn hẳn. Chiều ngược lại thì không được gì, và hệ số của phí giao gần bằng 0. Đúng như cách dữ liệu được tạo ra. Hai dòng có đủ cả hai cột chính là hai hàng của $\boldsymbol{\Phi}$: VAR chỉ là vài bài bình phương tối thiểu đặt cạnh nhau.
 
 ### AR từ đầu bằng bình phương tối thiểu
 

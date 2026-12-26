@@ -110,6 +110,30 @@ Cách này tên là **classifier-free guidance**. Nó tốn gấp đôi: mỗi b
 
 Ảnh màu $512 \times 512$ có 786.432 con số. Chạy mạng lớn 50 lần trên chừng đó thì quá đắt. **Latent diffusion** nén ảnh trước bằng một VAE, ví dụ xuống còn $64 \times 64 \times 4$, tức 16.384 con số, ít hơn 48 lần. Toàn bộ việc rắc và phủi diễn ra trong không gian nén, chỉ tới cuối mới giải nén thành ảnh. Stable Diffusion là một bộ ba như vậy: VAE để nén và giải nén, một [bộ đọc chữ](/lesson/vit-clip-da-phuong-thuc) để đổi câu mô tả thành vector, và mạng khử nhiễu ở giữa.
 
+### Chỉ tận tay: ControlNet và vài cách điều khiển khác
+
+Câu chữ rất khó nói cho chính xác "người này giơ tay trái ngang vai, đứng lệch về bên phải". Muốn giữ đúng bố cục thì đưa hẳn một tấm hình chỉ dẫn: nét viền, khung xương người, hoặc bản đồ xa gần.
+
+[ControlNet](https://arxiv.org/abs/2302.05543) làm việc đó mà không đụng vào mô hình gốc. Mạng gốc bị khóa lại. Nửa đầu của nó được chép ra một bản sao, bản sao học đọc tấm hình chỉ dẫn, rồi kết quả được cộng vào mạng gốc. Chỗ cộng đi qua những lớp tích chập có trọng số ban đầu bằng 0, nên lúc mới huấn luyện bản sao chưa làm thay đổi gì, và những gì mô hình gốc đã biết không bị phá.
+
+Ba cách khác hay gặp trong các phần mềm vẽ ảnh:
+
+- **Image-to-image:** không bắt đầu từ nhiễu thuần mà từ một ảnh có sẵn đã rắc nhiễu một phần. Rắc ít thì ảnh mới giống ảnh cũ, rắc nhiều thì mô hình tự do hơn.
+- **Inpainting:** chỉ vẽ lại vùng được bôi, phần còn lại giữ nguyên. Bài tập cuối bài làm đúng việc này.
+- **LoRA cho ảnh:** dạy thêm một nhân vật hay một phong cách từ vài chục tấm ảnh, bằng cách học hai ma trận gầy như ở [bài fine-tuning](/lesson/llm-va-fine-tuning). File kết quả thường chỉ vài chục tới vài trăm MB, ghép vào mô hình gốc lúc vẽ.
+
+```video
+{
+  "title": "ControlNet là gì? Các ControlNet trong stable diffusion",
+  "source": "7AINOW",
+  "youtubeId": "op6kAeers-4",
+  "searchQuery": "7AINOW ControlNet là gì Các ControlNet trong stable diffusion",
+  "length": "10:57",
+  "lang": "vi",
+  "note": "ControlNet là gì và mỗi loại hình chỉ dẫn hợp với việc nào, có ảnh minh họa."
+}
+```
+
 ## Trực quan hóa và video
 
 ![Ba hình. Trên: một ảnh đi từ nhiễu thuần ở t = 1 tới số 2 rõ nét ở t = 0, hàng dưới là ảnh cuối mà mạng đoán ở từng lúc, ban đầu là một vệt mờ hình số 2 rồi nét dần. Dưới bên trái: đường đi của 26 điểm từ nhiễu tới hình trái tim, cách đoán nhiễu đi theo đường cong, cách đoán hướng đi gần thẳng. Dưới bên phải: yêu cầu vẽ các số 0 tới 5 với độ nghe lời 0, 1, 3 và 8, ở mức 0 ảnh không theo yêu cầu, ở mức 1 đúng phần lớn nhưng có chữ xấu, từ mức 3 thì đúng hết và nét đậm dần.](images/diffusion.svg)

@@ -98,6 +98,16 @@ $$
 
 Mỗi lần trả lời là một lần hé cửa. Trả lời $k$ câu, mỗi câu mức $\varepsilon$, thì tổng cộng là $k\varepsilon$. Vì vậy phải có **ngân sách riêng tư**: tiêu hết thì ngừng trả lời.
 
+Có lúc dữ liệu còn không được rời khỏi máy người dùng, như bàn phím điện thoại hay hồ sơ của từng bệnh viện. **Học liên kết** (federated learning) đảo chiều đi: gửi mô hình tới chỗ dữ liệu. Mỗi máy học vài bước trên dữ liệu của mình rồi chỉ gửi trọng số về, máy chủ lấy trung bình:
+
+$$
+\boldsymbol{\theta} \leftarrow \sum_{k=1}^{K} \frac{n_k}{n}\,\boldsymbol{\theta}_k
+$$
+
+- $\boldsymbol{\theta}_k$: $(d)$, trọng số máy $k$ gửi về. $n_k$: số mẫu của máy đó, $n$: tổng số mẫu.
+
+Dữ liệu gốc không đi đâu cả, nhưng trọng số gửi về vẫn để lộ vài điều, nên người ta thường cộng thêm nhiễu theo kiểu riêng tư vi phân ở trên.
+
 Một thước đo đời thường hơn là **k-ẩn danh**: xóa tên rồi, mỗi tổ hợp thông tin còn lại (phường, giới tính, năm sinh) phải có ít nhất $k$ người giống nhau. Bạn sẽ thấy nó dễ hỏng tới mức nào.
 
 ### Kẻ phá đi theo gradient
@@ -542,4 +552,4 @@ huyện xa   ngưỡng 0.47: người trả đủ được duyệt 73%, duyệt 
 Hai nơi gần bằng nhau. Nhưng để chọn được ngưỡng, code phải dùng `that`, tức là sự thật, thứ mà ngoài đời ta không có: chính sổ sách mới là chỗ sai. Muốn làm thật thì phải kiểm tra lại bằng tay một mẫu hồ sơ ở huyện xa trước. Ngoài ra, dùng thẳng nơi ở để đặt ngưỡng khác nhau có thể không được phép, tùy lĩnh vực và tùy luật. Bỏ các cột dính tới nơi ở và sửa cách ghi sổ là con đường sạch hơn.
 ````
 
-Luyện thêm có chấm tự động: [so hai nhóm](/practice/cong-bang-theo-nhom), [k-ẩn danh](/practice/k-an-danh) và [ảnh đối kháng](/practice/fgsm-tuyen-tinh). Tiếp theo, bài cuối của khóa: [phỏng vấn và xin việc](/lesson/phong-van-va-xin-viec).
+Luyện thêm có chấm tự động: [so hai nhóm](/practice/cong-bang-theo-nhom), [k-ẩn danh](/practice/k-an-danh), [ảnh đối kháng](/practice/fgsm-tuyen-tinh) và [học chung mà không gửi dữ liệu](/practice/fedavg). Tiếp theo, bài cuối của khóa: [phỏng vấn và xin việc](/lesson/phong-van-va-xin-viec).

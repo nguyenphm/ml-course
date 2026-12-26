@@ -5,6 +5,8 @@
 - monte-carlo-va-chuoi-markov.svg (bài monte-carlo-va-chuoi-markov): sai số của chia lưới và Monte Carlo ở 1 và 8 chiều, đường đi của Metropolis với ba cỡ bước.
 - chon-kiem-dinh-thong-ke.svg (bài chon-kiem-dinh-thong-ke): cùng ba trung bình nhưng độ ồn khác nhau, và phân phối của F khi xáo nhãn.
 - ho-hang-phan-phoi.svg (bài phan-phoi-xac-suat): phân phối nào sinh ra phân phối nào.
+- giai-tich-2.svg (bài giai-tich-2): tổng riêng của ba chuỗi, xác suất hai người gặp nhau, các bước Euler của ly cà phê nguội.
+- quy-hoach-tuyen-tinh-va-doi-ngau.svg (bài quy-hoach-tuyen-tinh-va-doi-ngau): vùng làm được của lò bánh, hàm đối ngẫu là cái sàn, dưới đạo hàm của |x|.
 
 Chạy từ thư mục gốc: python scripts/figures/module_1_chuyen_de.py
 """
@@ -222,9 +224,85 @@ def family():
     save(fig, "ho-hang-phan-phoi")
 
 
+def calculus_two():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.2, 4.5), width_ratios=(1.1, 0.95, 1.1))
+    n = np.arange(1, 100_001, dtype=float)
+    for terms, color, name in ((1 / n, ORANGE, "1/n"), (0.7 ** (n - 1), GREEN, "0,7ⁿ⁻¹"), (1 / n**2, BLUE, "1/n²")):
+        left.semilogx(n, np.cumsum(terms), color=color, lw=2.6)
+        left.text(1.4e5, terms.sum(), name, color=color, va="center", fontweight="bold")
+    left.set(xlim=(1, 1.6e6), ylim=(0, 13), xlabel="số hạng đã cộng", title="Tổng riêng của ba chuỗi")
+    power_ticks(left, "x", (0, 1, 2, 3, 4, 5))
+
+    wait = 0.25
+    middle.fill([0, wait, 1, 1, 1 - wait, 0], [0, 0, 1 - wait, 1, 1, wait], color=GREEN, alpha=0.45, lw=0)
+    middle.plot([0, 1, 1, 0, 0], [0, 0, 1, 1, 0], color=MUTED, lw=1.6)
+    middle.text(0.5, 0.5, "gặp nhau\n43,75%", color=TEXT, ha="center", va="center", fontweight="bold")
+    for x, y in ((0.24, 0.8), (0.78, 0.2)):
+        middle.text(x, y, "lỡ hẹn", color=MUTED, ha="center", va="center")
+    ticks = [0, 0.25, 0.5, 0.75, 1]
+    names = ["5:00", "5:15", "5:30", "5:45", "6:00"]
+    middle.set_xticks(ticks, names, fontsize=11)
+    middle.set_yticks(ticks, names, fontsize=11)
+    middle.set(xlim=(0, 1), ylim=(0, 1), aspect="equal", xlabel="người thứ nhất tới", ylabel="người thứ hai tới", title="Hẹn từ 5 tới 6 giờ, chờ 15 phút")
+
+    k = np.log(65 / 40) / 10
+    t = np.linspace(0, 40, 200)
+    right.plot(t, 25 + 65 * np.exp(-k * t), color=TEXT, lw=2.8, label="đúng")
+    for h, color in ((5, BLUE), (10, ORANGE)):
+        steps = np.arange(0, 41, h)
+        right.plot(steps, 25 + 65 * (1 - k * h) ** (steps / h), "o-", color=color, lw=2, ms=6, label=f"Euler, bước {h} phút")
+    right.axhline(25, color=MUTED, ls=(0, (4, 3)), lw=1.6)
+    right.text(40, 21.5, "nhiệt độ phòng", color=MUTED, ha="right", va="top", fontsize=12)
+    right.set(xlim=(0, 41), ylim=(10, 95), xlabel="phút", title="Ly cà phê nguội dần (độ C)")
+    right.legend(frameon=False, labelcolor=TEXT, fontsize=12, loc="upper right")
+    fig.tight_layout()
+    save(fig, "giai-tich-2")
+
+
+def duality():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.2, 4.6), width_ratios=(1.15, 1, 1))
+    left.fill([0, 5, 3, 0], [0, 0, 4, 7], color=GREEN, alpha=0.35, lw=0)
+    left.plot([1.5, 5], [7, 0], color=BLUE, lw=2)
+    left.plot([0, 7], [7, 0], color=PINK, lw=2)
+    left.text(1.95, 7.25, "giờ lò", color=BLUE, va="center")
+    left.text(5.75, 1.55, "giờ công", color=PINK, va="center")
+    for profit, style in ((12, (0, (2, 3))), (18, (0, (2, 3))), (24, "-")):
+        left.plot([0, profit / 4], [profit / 3, 0], color=ORANGE, ls=style, lw=2.4 if style == "-" else 1.7)
+    for x, y, dx, dy in ((0, 0, 0.2, 0.35), (5, 0, -0.45, 0.35), (3, 4, 0.3, 0.3), (0, 7, 0.2, -0.75)):
+        left.plot(x, y, "o", color=TEXT, ms=8, clip_on=False, zorder=5)
+        left.text(x + dx, y + dy, f"{4 * x + 3 * y}", color=TEXT, fontweight="bold", ha="right" if x == 5 else "left")
+    left.text(1.35, 1.35, "làm được", color=GREEN, ha="center", fontweight="bold")
+    left.set(xlim=(0, 7.4), ylim=(0, 8.3), xlabel="mẻ bánh mì", ylabel="mẻ bánh ngọt", title="Lời giải nằm ở góc (3, 4)")
+
+    lam = np.linspace(0, 4, 200)
+    middle.plot(lam, lam - lam**2 / 4, color=BLUE, lw=2.8)
+    middle.fill_between(lam, lam - lam**2 / 4, color=BLUE, alpha=0.18, lw=0)
+    middle.axhline(1, color=ORANGE, lw=2.2)
+    middle.plot(2, 1, "o", color=TEXT, ms=9, zorder=5)
+    middle.text(0.06, 1.05, "đáp số bài gốc = 1", color=ORANGE, va="bottom")
+    middle.text(2, 0.4, "mỗi λ cho\nmột cái sàn q(λ)", color=TEXT, ha="center", va="center")
+    middle.set(xlim=(0, 4), ylim=(0, 1.3), xlabel="mức phạt λ", title="Sàn cao nhất chạm đáp số")
+    middle.yaxis.set_major_formatter(COMMA)
+
+    x = np.linspace(-2, 2, 201)
+    right.fill_between(x, -np.abs(x), np.abs(x), color=GREEN, alpha=0.18, lw=0)
+    for slope in (-0.6, 0, 0.35, 0.8):
+        right.plot(x, slope * x, color=GREEN, lw=1.7)
+    right.plot(x, np.abs(x), color=TEXT, lw=3)
+    right.plot(0, 0, "o", color=ORANGE, ms=9, zorder=5)
+    right.text(-1.15, 1.45, "|x|", color=TEXT, fontweight="bold", ha="left")
+    right.text(0, -1.35, "mọi độ dốc từ −1 tới 1\nđều là dưới đạo hàm tại 0", color=GREEN, ha="center", va="center")
+    right.set(xlim=(-2, 2), ylim=(-1.8, 2), xlabel="x", title="Góc nhọn có nhiều dưới đạo hàm")
+    right.set(xticks=(-2, -1, 0, 1, 2), yticks=(-1, 0, 1, 2))
+    fig.tight_layout()
+    save(fig, "quy-hoach-tuyen-tinh-va-doi-ngau")
+
+
 if __name__ == "__main__":
     floating()
     bayes()
     random_sampling()
     choose_test()
     family()
+    calculus_two()
+    duality()

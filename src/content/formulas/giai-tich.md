@@ -233,3 +233,115 @@ $$
 $$
 
 Tính diện tích khi chỉ có các điểm rời rạc. AUC của đường ROC được tính như vậy.
+
+### Tích phân suy rộng của 1 trên x mũ p
+
+$$
+\int_1^{\infty} \frac{1}{x^p}\,dx = \frac{1}{p - 1} \quad (p > 1)
+$$
+
+Với $p \le 1$ thì diện tích vô hạn. Dữ liệu đuôi dày kiểu thu nhập hay lượt xem có thể không có trung bình vì lý do này. [Giải thích](/lesson/giai-tich-2?muc=tich-phan-suy-rong-dien-tich-cua-vung-dai-vo-tan).
+
+### Tích phân kép và Fubini
+
+$$
+\iint_D f\,dx\,dy = \int_a^b \int_{g(x)}^{h(x)} f(x, y)\,dy\,dx, \qquad P\big((X, Y) \in D\big) = \iint_D p(x, y)\,dx\,dy
+$$
+
+Tính từ trong ra ngoài, biến nào trước cũng được. Đổi thứ tự thì phải vẽ lại vùng và viết lại cận. [Luyện tập](/practice/tich-phan-kep).
+
+### Đổi biến hai chiều và tọa độ cực
+
+$$
+dx\,dy = \lvert \det \mathbf{J} \rvert\,du\,dv, \qquad dx\,dy = r\,dr\,d\theta
+$$
+
+$\mathbf{J}$: $(2 \times 2)$, đạo hàm riêng của $(x, y)$ theo $(u, v)$. Định thức cho biết ô vuông nhỏ to ra mấy lần. Normalizing flow dùng đúng công thức này.
+
+## Chuỗi
+
+### Chuỗi hình học
+
+$$
+\sum_{k=0}^{\infty} r^k = \frac{1}{1 - r} \quad (\lvert r \rvert < 1)
+$$
+
+Giải thích vì sao momentum 0,9 kéo bước đi dài ra tối đa 10 lần, và vì sao tổng thưởng có chiết khấu luôn hữu hạn.
+
+### Chuỗi 1 trên n mũ p
+
+$$
+\sum_{n=1}^{\infty} \frac{1}{n^p} < \infty \iff p > 1
+$$
+
+Ranh giới nằm đúng ở $p = 1$: chuỗi điều hòa $1 + \frac{1}{2} + \frac{1}{3} + \dots$ phân kỳ, và $n$ số hạng đầu xấp xỉ $\log n + 0{,}577$.
+
+### Phép thử tỉ số
+
+$$
+L = \lim_{n \to \infty} \left\lvert \frac{a_{n+1}}{a_n} \right\rvert, \qquad L < 1 \Rightarrow \sum a_n < \infty
+$$
+
+$L > 1$ thì phân kỳ, $L = 1$ thì phép thử không nói được gì. Hợp với chuỗi có lũy thừa và giai thừa.
+
+### Chuỗi đan dấu
+
+$$
+\sum_{n=1}^{\infty} (-1)^{n+1} b_n, \quad b_n \downarrow 0 \;\Rightarrow\; \lvert S - S_n \rvert \le b_{n+1}
+$$
+
+Dấu xen kẽ và độ lớn giảm dần về 0 thì hội tụ. Sai số khi dừng sớm không quá số hạng kế tiếp.
+
+### Bán kính hội tụ
+
+$$
+\sum_{n} c_n x^n, \qquad R = \lim_{n \to \infty} \left\lvert \frac{c_n}{c_{n+1}} \right\rvert
+$$
+
+Chuỗi hội tụ khi $\lvert x \rvert < R$, phân kỳ khi $\lvert x \rvert > R$, hai đầu mút phải thử riêng. Với $e^x$ thì $R = \infty$, với $\log(1 + x)$ thì $R = 1$.
+
+### Điều kiện Robbins–Monro
+
+$$
+\sum_{t=1}^{\infty} \eta_t = \infty, \qquad \sum_{t=1}^{\infty} \eta_t^2 < \infty
+$$
+
+Learning rate phải đủ lớn để đi tới nơi, và giảm đủ nhanh để nhiễu tắt dần. $\eta_t = 1/t$ thỏa cả hai.
+
+## Phương trình vi phân
+
+### Tăng trưởng và tắt dần
+
+$$
+\frac{dy}{dt} = -k\,(y - a) \;\Rightarrow\; y(t) = a + (y_0 - a)\,e^{-kt}
+$$
+
+Khoảng cách tới mức cân bằng $a$ teo theo hàm mũ. Thời gian để còn một nửa là $\log 2 / k$. Dùng cho đồ nguội dần, thuốc tan dần.
+
+### Phương trình logistic
+
+$$
+\frac{dy}{dt} = r\,y\,(1 - y) \;\Rightarrow\; y(t) = \sigma(rt + c), \quad c = \log\frac{y_0}{1 - y_0}
+$$
+
+Lan chậm, rồi nhanh, rồi bão hòa. Nghiệm chính là sigmoid, nhanh nhất lúc $y = \frac{1}{2}$.
+
+### Phương pháp Euler
+
+$$
+\mathbf{y}_{n+1} = \mathbf{y}_n + h\,f(t_n, \mathbf{y}_n)
+$$
+
+Sai số chung cuộc tỉ lệ với $h$. Đặt $f = -\nabla\mathcal{L}$ và $h = \eta$ thì thành gradient descent. [Luyện tập](/practice/phuong-phap-euler).
+
+### Runge–Kutta bậc bốn
+
+$$
+\begin{aligned}
+k_1 &= f(t, \mathbf{y}), & k_2 &= f\!\left(t + \tfrac{h}{2}, \mathbf{y} + \tfrac{h}{2} k_1\right) \\[0.4em]
+k_3 &= f\!\left(t + \tfrac{h}{2}, \mathbf{y} + \tfrac{h}{2} k_2\right), & k_4 &= f(t + h, \mathbf{y} + h\,k_3) \\[0.4em]
+\mathbf{y} &\leftarrow \mathbf{y} + \tfrac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4)
+\end{aligned}
+$$
+
+Mỗi bước tốn 4 lần tính $f$, sai số tỉ lệ với $h^4$. [Luyện tập](/practice/runge-kutta-bac-bon).

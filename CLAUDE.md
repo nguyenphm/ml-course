@@ -2,7 +2,7 @@
 
 # Machine Learning Engineering from Zero to Production
 
-Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên GitHub Pages. 6 module, 104 bài học (71 bài lộ trình chính, 33 bài đào sâu), 7 visualizer tương tác, kèm bài tập Python và SQL tự chấm, notebook, sổ tay công thức và thư viện video. File này ghi các quy ước cố định; quy trình làm việc theo phase nằm trong `AGENTS.md`.
+Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên GitHub Pages. 6 module, 106 bài học (71 bài lộ trình chính, 35 bài đào sâu), 7 visualizer tương tác, kèm bài tập Python và SQL tự chấm, notebook, sổ tay công thức và thư viện video. File này ghi các quy ước cố định; quy trình làm việc theo phase nằm trong `AGENTS.md`.
 
 ## Tech stack
 
@@ -41,7 +41,7 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 | Module | Chủ đề | Số bài |
 |---|---|---|
 | 0 | Nhập môn: ML, Python, SQL và công cụ | 25 |
-| 1 | Toán học cốt lõi cho ML từ con số 0 | 20 |
+| 1 | Toán học cốt lõi cho ML từ con số 0 | 22 |
 | 2 | Machine Learning Cổ điển – Code from Scratch | 19 |
 | 3 | Deep Learning & PyTorch | 13 |
 | 4 | Modern AI & Transformers | 14 |

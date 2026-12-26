@@ -345,6 +345,8 @@ nguồn bị kẹt      dữ liệu cũ 8 ngày
 
 Cả bốn lô lỗi đều đúng kiểu dữ liệu và không có ô trống, nên code huấn luyện sẽ chạy trơn tru trên cả bốn. Lô "đổi mã thành phố" là loại hiểm nhất: sau one-hot, mọi đơn ở TP.HCM thành một hàng toàn số 0.
 
+Khi danh sách điều kiện dài ra, hãy dùng thư viện khai báo sẵn: Pandera hoặc Great Expectations cho bảng Python, còn kho dữ liệu SQL thì có phần test của **dbt**, công cụ quản lý các bước biến đổi viết bằng SQL giống như quản lý code.
+
 Các ngưỡng 0,5 và 2 cố tình rất rộng. Bước này chỉ để chặn dữ liệu **hỏng**. Phát hiện dữ liệu **thay đổi từ từ** là việc của [bài về drift](/lesson/giam-sat-va-drift).
 
 ### Sổ đăng ký và cổng duyệt

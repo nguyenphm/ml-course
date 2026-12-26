@@ -193,6 +193,14 @@ $$
 
 Dao động trong nhóm cộng dao động giữa các nhóm. Mẫu công thức này lặp lại trong phân tích bias–variance.
 
+### Hàm sinh mô-men
+
+$$
+M_X(t) = \mathbb{E}[e^{tX}], \qquad M_X'(0) = \mathbb{E}[X], \quad M_X''(0) = \mathbb{E}[X^2], \qquad M_{X+Y}(t) = M_X(t)\,M_Y(t)
+$$
+
+Gói mọi mô-men của $X$ vào một hàm. Dấu bằng cuối cần $X$ và $Y$ độc lập. Với phân phối chuẩn, $M_X(t) = e^{\mu t + \sigma^2 t^2/2}$, từ đó thấy ngay tổng hai biến chuẩn độc lập cũng là chuẩn.
+
 ## Phân phối rời rạc
 
 ### Bernoulli

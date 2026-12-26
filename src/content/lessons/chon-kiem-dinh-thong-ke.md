@@ -494,4 +494,4 @@ trung vị thì: cũ 10.3, mới 8.0
 Chỉ cần đổi hàm `p90` là có kiểm định cho bất cứ con số nào bạn nghĩ ra. Hỏi "một phía" vì chị chủ chỉ quan tâm chuyện *ngắn lại*. Phải chọn một phía hay hai phía **trước** khi nhìn dữ liệu.
 ````
 
-Luyện thêm có chấm tự động: [khi bình phương](/practice/khi-binh-phuong), [F của ANOVA](/practice/f-anova), [U của Mann–Whitney](/practice/mann-whitney-u) và [kiểm định hoán vị](/practice/kiem-dinh-hoan-vi). Hết Module 1 rồi, bạn đã có đủ đồ nghề toán để đi tiếp với [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
+Luyện thêm có chấm tự động: [khi bình phương](/practice/khi-binh-phuong), [F của ANOVA](/practice/f-anova), [U của Mann–Whitney](/practice/mann-whitney-u) và [kiểm định hoán vị](/practice/kiem-dinh-hoan-vi). Đến đây bạn đã có đủ đồ nghề toán để sang Module 2 với [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh). Module 1 còn hai bài đào sâu cho ai muốn học tiếp phần toán của trường kỹ thuật, mở đầu bằng [chuỗi, tích phân kép và phương trình vi phân](/lesson/giai-tich-2).

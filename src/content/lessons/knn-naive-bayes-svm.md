@@ -144,6 +144,8 @@ $$
 Điều kiện cuối của KKT nói rằng với mỗi điểm, hoặc $\alpha_i = 0$, hoặc ngoặc vuông bằng 0, tức là điểm đó nằm đúng trên mép lề. Vì vậy chỉ các support vector góp mặt trong $\mathbf{w}$.
 
 Thử với hai điểm ở trên: $\mathbf{w} = \alpha_2 (2, 0) - \alpha_1 (0, 0) = (1, 0)$, nên $\alpha_1 = \alpha_2 = 0{,}5$. Với lề mềm (7) thì nghiệm vẫn có dạng này, chỉ thêm giới hạn $\alpha_i \le C$.
+
+Thay $\mathbf{w}$ ngược lại vào $L$ thì được một bài toán chỉ còn $\boldsymbol{\alpha}$, gọi là bài toán đối ngẫu. [Bài đào sâu về đối ngẫu](/lesson/quy-hoach-tuyen-tinh-va-doi-ngau?muc=svm-nhin-tu-phia-doi-ngau) viết nó ra và giải bằng code.
 ````
 
 Thay nghiệm đó vào thì dự đoán chỉ còn cần **tích vô hướng**:

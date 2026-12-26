@@ -337,11 +337,11 @@
           "slug": "he-phuong-trinh-va-hang",
           "title": "Hệ phương trình, nghịch đảo và hạng (Linear Systems & Rank)",
           "description": "Giải hệ bằng khử Gauss, biết khi nào hệ có một nghiệm, vô số nghiệm hay vô nghiệm, và hiểu độc lập tuyến tính, cơ sở, hạng.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 95,
           "prerequisites": ["vector-va-ma-tran"],
           "group": "Đại số tuyến tính",
           "tags": ["dai-so-tuyen-tinh", "toan"],
-          "concepts": ["Gaussian elimination", "inverse matrix", "linear independence", "span", "basis", "rank", "null space"]
+          "concepts": ["Gaussian elimination", "inverse matrix", "linear independence", "span", "basis", "rank", "null space", "subspace", "LU decomposition", "Cramer's rule"]
         },
         {
           "id": "1.4",
@@ -359,12 +359,12 @@
           "slug": "bien-doi-tuyen-tinh-va-eigenvector",
           "title": "Biến đổi tuyến tính, định thức và eigenvector (Linear Transformations)",
           "description": "Nhìn ma trận như một phép biến đổi không gian, rồi tìm những hướng không đổi phương khi biến đổi.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 90,
           "prerequisites": ["he-phuong-trinh-va-hang", "truc-giao-va-hinh-chieu"],
           "visualizerId": "linear-transform",
           "group": "Đại số tuyến tính",
           "tags": ["dai-so-tuyen-tinh", "toan"],
-          "concepts": ["determinant", "eigenvalue", "eigenvector", "basis", "rank", "SVD"]
+          "concepts": ["determinant", "eigenvalue", "eigenvector", "basis", "rank", "SVD", "cofactor expansion", "change of basis"]
         },
         {
           "id": "1.6",
@@ -393,11 +393,11 @@
           "slug": "dao-ham-gradient-chain-rule",
           "title": "Đạo hàm, gradient và chain rule (Calculus for ML)",
           "description": "Từ độ dốc của một đường cong tới gradient nhiều biến, Jacobian và quy tắc đạo hàm hàm hợp.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 80,
           "prerequisites": ["gioi-han-dao-ham-tich-phan", "vector-va-ma-tran"],
           "group": "Giải tích và tối ưu",
           "tags": ["giai-tich", "toan"],
-          "concepts": ["derivative", "partial derivative", "gradient", "Jacobian", "chain rule"]
+          "concepts": ["derivative", "partial derivative", "gradient", "Jacobian", "chain rule", "directional derivative"]
         },
         {
           "id": "1.9",
@@ -449,11 +449,11 @@
           "slug": "phan-phoi-xac-suat",
           "title": "Các phân phối xác suất hay gặp (Common Distributions)",
           "description": "Bernoulli, nhị thức, Poisson, đều, mũ, chuẩn: mỗi phân phối sinh ra từ tình huống nào, và vì sao phân phối chuẩn có mặt khắp nơi.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 95,
           "prerequisites": ["xac-suat-va-bayes", "gioi-han-dao-ham-tich-phan"],
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "toan"],
-          "concepts": ["Bernoulli", "binomial", "Poisson", "exponential", "Gaussian", "central limit theorem", "multivariate Gaussian", "covariance"]
+          "concepts": ["Bernoulli", "binomial", "Poisson", "exponential", "Gaussian", "central limit theorem", "multivariate Gaussian", "covariance", "conditional expectation", "law of total variance"]
         },
         {
           "id": "1.14",
@@ -472,11 +472,11 @@
           "slug": "thong-ke-suy-luan",
           "title": "Thống kê suy luận: từ mẫu ra kết luận (Statistical Inference)",
           "description": "Sai số chuẩn, khoảng tin cậy, bootstrap, kiểm định giả thuyết và p-value, đủ để đọc một kết quả A/B test mà không bị lừa.",
-          "estimatedMinutes": 80,
+          "estimatedMinutes": 90,
           "prerequisites": ["uoc-luong-mle-va-map", "phan-phoi-xac-suat"],
           "group": "Xác suất và thống kê",
           "tags": ["thong-ke", "toan"],
-          "concepts": ["standard error", "confidence interval", "bootstrap", "hypothesis test", "p-value", "t-test", "statistical power", "multiple testing"]
+          "concepts": ["standard error", "confidence interval", "bootstrap", "hypothesis test", "p-value", "t-test", "statistical power", "multiple testing", "Markov inequality", "Chebyshev inequality", "Hoeffding inequality"]
         },
         {
           "id": "1.16",
@@ -532,6 +532,28 @@
           "group": "Chuyên đề: xác suất và thống kê nâng cao",
           "tags": ["thong-ke", "toan"],
           "concepts": ["chi-square test", "ANOVA", "Mann–Whitney", "Kruskal–Wallis", "McNemar", "permutation test", "effect size"]
+        },
+        {
+          "id": "1.21",
+          "slug": "giai-tich-2",
+          "title": "Chuỗi, tích phân kép và phương trình vi phân (Calculus II)",
+          "description": "Uống thuốc mỗi ngày có tích lại vô tận không, hai người hẹn nhau có gặp không, bao lâu thì cà phê vừa uống: ba phần của giải tích 2 và chỗ chúng nằm trong ML.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["dao-ham-gradient-chain-rule", "bien-doi-tuyen-tinh-va-eigenvector", "phan-phoi-xac-suat", "toi-uu-voi-gradient-descent"],
+          "group": "Chuyên đề: giải tích và tối ưu nâng cao",
+          "tags": ["giai-tich", "toan"],
+          "concepts": ["infinite series", "convergence test", "radius of convergence", "improper integral", "double integral", "change of variables", "differential equation", "Euler method", "Runge–Kutta"]
+        },
+        {
+          "id": "1.22",
+          "slug": "quy-hoach-tuyen-tinh-va-doi-ngau",
+          "title": "Quy hoạch tuyến tính và đối ngẫu (Linear Programming & Duality)",
+          "description": "Lò bánh nên làm mấy mẻ mỗi loại, làm sao biết chắc đã tốt nhất, và một giờ lò đáng giá bao nhiêu. Từ đó hiểu đối ngẫu, SVM và vì sao L1 cho trọng số bằng 0.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["ham-loi-va-lagrange"],
+          "group": "Chuyên đề: giải tích và tối ưu nâng cao",
+          "tags": ["toi-uu", "toan"],
+          "concepts": ["linear programming", "feasible region", "simplex method", "dual problem", "shadow price", "weak and strong duality", "complementary slackness", "subgradient", "integer programming"]
         }
       ]
     },
@@ -734,11 +756,11 @@
           "slug": "arima-va-du-bao-bang-ml",
           "title": "ARIMA và dự báo bằng máy học (ARIMA & ML Forecasting)",
           "description": "Chuỗi dừng, sai phân, AR tự viết, SARIMAX với lịch lễ, biến chuỗi thành bảng cho Ridge và boosting, và bẫy rò rỉ khi dự báo xa.",
-          "estimatedMinutes": 85,
+          "estimatedMinutes": 95,
           "prerequisites": ["chuoi-thoi-gian", "hoi-quy-tuyen-tinh", "cay-quyet-dinh-va-ensemble"],
           "group": "Chuyên đề: bài toán hay gặp ở công ty",
           "tags": ["time-series", "du-bao"],
-          "concepts": ["stationarity", "differencing", "autoregression", "ARIMA", "SARIMAX", "lag features", "extrapolation", "ablation"]
+          "concepts": ["stationarity", "differencing", "autoregression", "ARIMA", "SARIMAX", "lag features", "extrapolation", "ablation", "vector autoregression", "Granger causality", "cointegration"]
         },
         {
           "id": "2.19",
@@ -804,10 +826,10 @@
           "slug": "mo-hinh-chuoi-rnn-lstm",
           "title": "Mô hình chuỗi: RNN, LSTM và embedding (Sequence Models)",
           "description": "Xử lý dữ liệu có thứ tự, hiểu giới hạn của trạng thái ẩn và vì sao attention ra đời.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 90,
           "prerequisites": ["huan-luyen-mang-sau"],
           "tags": ["deep-learning", "nlp"],
-          "concepts": ["recurrent neural network", "LSTM", "GRU", "word embedding", "hidden state", "sequence-to-sequence"]
+          "concepts": ["recurrent neural network", "LSTM", "GRU", "word embedding", "hidden state", "sequence-to-sequence", "word2vec", "negative sampling"]
         },
         {
           "id": "3.6",
@@ -847,11 +869,11 @@
           "slug": "diffusion",
           "title": "Diffusion: vẽ ảnh bằng cách khử nhiễu (Diffusion Models)",
           "description": "Rắc nhiễu lên ảnh thì dễ, dạy mạng phủi nhiễu ra thì vẽ được ảnh mới. Từ DDPM, DDIM, flow matching tới guidance và latent diffusion.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["autoencoder-vae-gan", "phan-phoi-xac-suat"],
           "group": "Chuyên đề: học biểu diễn và mô hình sinh",
           "tags": ["diffusion", "DDPM", "DDIM", "flow matching", "guidance", "Stable Diffusion"],
-          "concepts": ["rắc nhiễu và khử nhiễu", "dự đoán nhiễu", "DDPM và DDIM", "flow matching", "classifier-free guidance", "latent diffusion", "chép lại dữ liệu huấn luyện"]
+          "concepts": ["rắc nhiễu và khử nhiễu", "dự đoán nhiễu", "DDPM và DDIM", "flow matching", "classifier-free guidance", "latent diffusion", "chép lại dữ liệu huấn luyện", "ControlNet"]
         },
         {
           "id": "3.10",

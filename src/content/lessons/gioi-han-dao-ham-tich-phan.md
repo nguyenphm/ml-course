@@ -497,4 +497,4 @@ Tiền lời: 800 nghìn
 ```
 ````
 
-Bài tính tay: [bộ đề đạo hàm và tích phân](/problems/dao-ham-tich-phan). Bài sau mở rộng sang hàm có hàng nghìn biến, nơi đạo hàm trở thành [gradient](/lesson/dao-ham-gradient-chain-rule).
+Bài tính tay: [bộ đề đạo hàm và tích phân](/problems/dao-ham-tich-phan). Bài sau mở rộng sang hàm có hàng nghìn biến, nơi đạo hàm trở thành [gradient](/lesson/dao-ham-gradient-chain-rule). Phần giải tích còn lại của trường kỹ thuật, gồm chuỗi, tích phân kép và phương trình vi phân, nằm trong [bài giải tích 2](/lesson/giai-tich-2). Để dành đọc sau cũng được.

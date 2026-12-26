@@ -150,6 +150,69 @@ $\cos(\mathbf{q}, \mathbf{d}_3)$ = 0
 $\mathbf{d}_1 = 2\mathbf{q}$ nên cùng hướng, cosine bằng 1 dù độ dài khác nhau. Với $\mathbf{d}_2$: $\frac{3}{\sqrt{5}\sqrt{3}} \approx 0{,}775$. $\mathbf{d}_3$ vuông góc với $\mathbf{q}$ nên bằng 0.
 ````
 
+## Khoảng cách tới một mặt phẳng {#khoang-cach-toi-mat-phang van-dung}
+
+Mặt phẳng $2x - y + 2z - 3 = 0$ và điểm $\mathbf{z} = (1, -2, 4)$. Tính khoảng cách từ điểm tới mặt phẳng, rồi tìm chân đường vuông góc.
+
+```answer
+Khoảng cách = 3
+Chân đường vuông góc = (-1; -1; 2)
+```
+
+```hint
+Pháp tuyến là $\mathbf{w} = (2, -1, 2)$. Từ $\mathbf{z}$, đi ngược theo $\mathbf{w}$ một đoạn $c = \dfrac{\mathbf{w}^\top\mathbf{z} + b}{\lVert \mathbf{w} \rVert^2}$.
+```
+
+````solution
+$\mathbf{w}^\top\mathbf{z} + b = 2 + 2 + 8 - 3 = 9$ và $\lVert \mathbf{w} \rVert = \sqrt{4 + 1 + 4} = 3$, nên khoảng cách bằng $9/3 = 3$.
+
+Hệ số $c = 9/9 = 1$. Chân đường vuông góc là $(1, -2, 4) - (2, -1, 2) = (-1, -1, 2)$. Thay lại để kiểm tra: $-2 + 1 + 4 - 3 = 0$, điểm này nằm trên mặt phẳng.
+
+Giá trị 9 mang dấu dương, nên $\mathbf{z}$ ở phía mà $\mathbf{w}$ chỉ tới. Bộ phân loại tuyến tính sẽ xếp nó vào lớp dương.
+````
+
+## Mặt phẳng qua ba điểm {#mat-phang-qua-ba-diem van-dung}
+
+Cho $\mathbf{p} = (1, 0, 0)$, $\mathbf{q} = (0, 2, 0)$, $\mathbf{r} = (0, 0, 3)$. Tính tích có hướng của hai cạnh $\mathbf{q} - \mathbf{p}$ và $\mathbf{r} - \mathbf{p}$ theo đúng thứ tự đó, rồi tính diện tích tam giác.
+
+```answer
+$(\mathbf{q} - \mathbf{p}) \times (\mathbf{r} - \mathbf{p})$ = (6; 3; 2)
+Diện tích tam giác = 3.5
+```
+
+````solution
+Hai cạnh là $(-1, 2, 0)$ và $(-1, 0, 3)$. Tích có hướng:
+
+- Dòng một: $2 \cdot 3 - 0 \cdot 0 = 6$.
+- Dòng hai: $0 \cdot (-1) - (-1) \cdot 3 = 3$.
+- Dòng ba: $(-1) \cdot 0 - 2 \cdot (-1) = 2$.
+
+Độ dài là $\sqrt{36 + 9 + 4} = 7$, tức diện tích hình bình hành. Tam giác bằng một nửa: $3{,}5$.
+
+Vector $(6, 3, 2)$ cũng là pháp tuyến của mặt phẳng qua ba điểm. Thay $\mathbf{p}$ vào thì được phương trình $6x + 3y + 2z = 6$, và hai điểm còn lại cũng thỏa.
+````
+
+## Lớn nhất mà không cần đạo hàm {#cauchy-schwarz van-dung}
+
+Trong các điểm thỏa $x^2 + y^2 + z^2 = 4$, tìm giá trị lớn nhất của $x + 2y + 2z$ và điểm đạt được nó.
+
+```answer
+Giá trị lớn nhất = 6
+Tại điểm = (2/3; 4/3; 4/3)
+```
+
+```hint
+Coi biểu thức là tích vô hướng của $(1, 2, 2)$ với $(x, y, z)$ rồi dùng Cauchy–Schwarz.
+```
+
+````solution
+$(1, 2, 2)$ dài $\sqrt{1 + 4 + 4} = 3$, còn $(x, y, z)$ luôn dài 2. Theo Cauchy–Schwarz, tích vô hướng không vượt quá $3 \cdot 2 = 6$.
+
+Dấu bằng xảy ra khi hai vector cùng hướng. Kéo $(1, 2, 2)$ về độ dài 2 bằng cách nhân với $\frac{2}{3}$, được $\left(\frac{2}{3}, \frac{4}{3}, \frac{4}{3}\right)$.
+
+Dùng nhân tử Lagrange cũng ra đúng kết quả này, chỉ dài hơn.
+````
+
 ## Mô hình có bao nhiêu bậc tự do? {#vet-cua-ma-tran-chieu nang-cao}
 
 Hồi quy tuyến tính với $\mathbf{X}$: $(100 \times 5)$, các cột độc lập, cho dự đoán $\hat{\mathbf{y}} = \mathbf{H}\mathbf{y}$ với $\mathbf{H} = \mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top$. Tính $\operatorname{tr}(\mathbf{H})$.
@@ -168,6 +231,39 @@ $$
 $$
 
 Vết của ma trận chiếu bằng số chiều của không gian được chiếu lên, ở đây là số tham số. Vì vậy người ta gọi nó là số bậc tự do của mô hình.
+````
+
+## Chuỗi Fourier của sóng răng cưa {#fourier-rang-cua nang-cao}
+
+Sóng răng cưa có $f(t) = t$ trên khoảng từ $-\pi$ tới $\pi$ rồi lặp lại. Tính hệ số $b_1$, $b_2$, $b_3$ của $\sin t$, $\sin 2t$, $\sin 3t$. Riêng sóng $\sin t$ giữ bao nhiêu phần trăm năng lượng của $f$?
+
+```answer
+$b_1$ = 2
+$b_2$ = -1
+$b_3$ = 2/3
+Phần năng lượng của $\sin t$ = 60.8%
+```
+
+```hint
+$b_k = \frac{1}{\pi}\int_{-\pi}^{\pi} t\,\sin kt\,dt$. Tích phân từng phần với $u = t$. Năng lượng của $f$ là $\int_{-\pi}^{\pi} t^2\,dt$, còn của $b_1 \sin t$ là $b_1^2\,\pi$.
+```
+
+````solution
+Tích phân từng phần:
+
+$$
+\int_{-\pi}^{\pi} t\,\sin kt\,dt = \left[-\frac{t\cos kt}{k}\right]_{-\pi}^{\pi} + \frac{1}{k}\int_{-\pi}^{\pi} \cos kt\,dt = -\frac{2\pi\cos k\pi}{k} + 0
+$$
+
+Chia cho $\pi$ được $b_k = -\dfrac{2\cos k\pi}{k}$. Vì $\cos k\pi$ lần lượt là $-1, 1, -1$, ta có $b_1 = 2$, $b_2 = -1$, $b_3 = \frac{2}{3}$.
+
+Năng lượng của $f$ là $\frac{2\pi^3}{3}$, của sóng đầu tiên là $4\pi$. Tỉ số bằng
+
+$$
+\frac{4\pi}{2\pi^3/3} = \frac{6}{\pi^2} \approx 0{,}608
+$$
+
+Cộng năng lượng của mọi sóng thì phải ra đủ 100%, tức là $\sum_{k} \frac{4}{k^2} = \frac{2\pi^2}{3}$. Chia cho 4, ta được một kết quả nổi tiếng: $1 + \frac{1}{4} + \frac{1}{9} + \cdots = \frac{\pi^2}{6}$.
 ````
 
 ## Vì sao phần dư phải vuông góc? {#phan-du-vuong-goc nang-cao}

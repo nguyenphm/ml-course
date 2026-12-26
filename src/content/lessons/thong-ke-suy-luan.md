@@ -156,6 +156,68 @@ Bình phương hai vế rồi chuyển $n$ sang một bên là ra (3). [Bài 5.1
 
 Muốn khoảng tin cậy cho trung vị, cho F1, cho AUC thì công thức rất rối. **Bootstrap** thay công thức bằng máy tính. Ý tưởng: coi mẫu đang có như một tổng thể thu nhỏ, rút lại từ nó $n$ phần tử **có hoàn lại**, tính con số cần quan tâm, lặp vài nghìn lần. Lấy phân vị 2,5 và 97,5 của các kết quả làm khoảng tin cậy.
 
+### Lời hứa không cần hình chuông: ba bất đẳng thức
+
+Khoảng tin cậy ở trên dựa vào hình chuông, nên chỉ gần đúng và cần $n$ đủ lớn. Có lúc bạn cần một lời hứa **chắc chắn đúng**, dù phân phối méo cỡ nào. Có ba lời hứa như vậy. Bạn biết càng nhiều về dữ liệu thì hứa được càng chặt.
+
+**Markov: chỉ cần biết trung bình.** Với biến không âm $X$ và một mức $a > 0$:
+
+$$
+P(X \ge a) \le \frac{\mathbb{E}[X]}{a}
+$$
+
+Máy chủ trả lời trung bình 50 ms thì số lần chậm từ 500 ms trở lên không bao giờ quá $50/500 = 10\%$. Lý do rất đời thường: nếu hơn 10% số lần chậm từ 500 ms trở lên thì riêng chúng đã kéo trung bình vượt 50 ms rồi.
+
+**Chebyshev: biết thêm độ lệch chuẩn.** Áp dụng Markov cho $(X - \mu)^2$ thì được:
+
+$$
+P\big(\lvert X - \mu \rvert \ge k\sigma\big) \le \frac{1}{k^2}
+$$
+
+Vậy ít nhất 75% giá trị nằm trong khoảng $2\sigma$ quanh trung bình, ít nhất 89% nằm trong $3\sigma$, phân phối hình gì cũng thế. Con số 95% và 99,7% quen thuộc là đặc quyền của hình chuông.
+
+Áp dụng cho trung bình của $n$ mẫu độc lập, có phương sai $\sigma^2/n$, ta được $P(\lvert \bar{X} - \mu \rvert \ge t) \le \frac{\sigma^2}{n t^2}$. Vế phải tiến về 0 khi $n$ tăng, với mọi $t > 0$. Đó là **luật số lớn** (law of large numbers): lấy trung bình càng nhiều thì càng sát giá trị thật. Bạn vừa chứng minh nó trong một dòng.
+
+**Hoeffding: biết mọi giá trị nằm từ 0 tới 1.** Lời hứa siết lại rất nhanh khi $n$ tăng, vì $n$ nằm trên số mũ:
+
+$$
+P\big(\lvert \bar{X} - \mu \rvert \ge t\big) \le 2 e^{-2 n t^2}
+$$
+
+Đây đúng là tình huống chấm điểm mô hình: mỗi câu đúng ghi 1, sai ghi 0, và accuracy là trung bình của chúng. Muốn accuracy đo được lệch không quá 2 điểm phần trăm, với độ tin cậy 95%, thì giải $2e^{-2n \cdot 0{,}02^2} \le 0{,}05$ và được $n \ge 4612$. Bảng dưới so với cách dùng hình chuông, lấy trường hợp khó nhất là $p = 0{,}5$:
+
+| Lệch không quá | Hoeffding cần | Hình chuông cần |
+|---|---|---|
+| 5 điểm phần trăm | 738 mẫu | 385 mẫu |
+| 2 điểm phần trăm | 4.612 mẫu | 2.401 mẫu |
+| 1 điểm phần trăm | 18.445 mẫu | 9.604 mẫu |
+
+Có hai điều đáng nhớ hơn con số. Muốn chính xác gấp đôi thì tốn gấp bốn. Và lời hứa này chỉ dành cho **một** mô hình đã chọn trước khi nhìn tập test. Thử 20 mô hình rồi báo cáo cái cao nhất thì vế phải phải nhân 20, và bạn cần 8.356 mẫu thay vì 4.612.
+
+```video
+{
+  "title": "[Stochastic Calculus] BẤT ĐẲNG THỨC CHEBYSHEV",
+  "source": "Đặng Pete",
+  "youtubeId": "VY8k5dZFqNg",
+  "searchQuery": "Đặng Pete Stochastic Calculus BẤT ĐẲNG THỨC CHEBYSHEV",
+  "length": "12:16",
+  "lang": "vi",
+  "note": "Chứng minh bất đẳng thức Chebyshev từ Markov, từng dòng một."
+}
+```
+
+```video
+{
+  "title": "Markov's Inequality in Probability: First Order Estimates",
+  "source": "Steve Brunton",
+  "youtubeId": "onZSWfbTeho",
+  "searchQuery": "Steve Brunton Markov s Inequality in Probability First Order Estimates",
+  "length": "8:09",
+  "lang": "en",
+  "note": "Bất đẳng thức Markov: chỉ biết trung bình mà vẫn nói được điều gì đó về phần đuôi."
+}
+```
+
 ### Kiểm định nhiều lần
 
 Kiểm định 20 đặc trưng hoàn toàn vô dụng ở mức 0,05. Xác suất có ít nhất một cái "có ý nghĩa" là $1 - 0{,}95^{20} \approx 64\%$. Thử càng nhiều, càng chắc chắn tìm thấy thứ không có thật.
@@ -320,6 +382,52 @@ Khoảng này chứa cả số 0, nên chưa thể nói mô hình mới hơn, d�
 
 Hai mô hình được chấm trên **cùng** các câu hỏi, nên phải rút lại theo câu và lấy hiệu từng câu. So hai khoảng tin cậy riêng lẻ sẽ kém nhạy hơn nhiều.
 
+### Lời hứa lỏng tới đâu?
+
+```python title="Ba bất đẳng thức so với thực tế"
+import math
+
+import numpy as np
+
+rng = np.random.default_rng(0)
+ms = rng.exponential(50, 1_000_000)     # trung bình 50, lệch chuẩn 50
+print(f"chậm từ 500 ms: thật {(ms >= 500).mean():.4%}, "
+      f"Markov hứa <= {50 / 500:.0%}")
+for k in (2, 3):
+    that = (np.abs(ms - 50) >= 50 * k).mean()
+    print(f"lệch từ {k} sigma: thật {that:.1%}, "
+          f"Chebyshev hứa <= {1 / k**2:.1%}")
+
+n, p, t = 2000, 0.8, 0.03               # 2000 câu, mô hình đúng 80%
+acc = rng.binomial(n, p, 200_000) / n
+that = (np.abs(acc - p) >= t).mean()
+print(f"accuracy lệch từ 3 điểm: thật {that:.1%}, "
+      f"Chebyshev <= {p * (1 - p) / (n * t**2):.1%}, "
+      f"Hoeffding <= {2 * math.exp(-2 * n * t**2):.1%}")
+
+
+def can_bao_nhieu(t: float, so_mo_hinh: int, alpha: float = 0.05) -> int:
+    """Số mẫu test để mọi mô hình đều lệch không quá t (Hoeffding)."""
+    return math.ceil(math.log(2 * so_mo_hinh / alpha) / (2 * t**2))
+
+
+for m in (1, 20, 1000):
+    print(f"{m:4d} mô hình, lệch không quá 2 điểm: "
+          f"{can_bao_nhieu(0.02, m):6d} mẫu")
+```
+
+```output
+chậm từ 500 ms: thật 0.0041%, Markov hứa <= 10%
+lệch từ 2 sigma: thật 5.0%, Chebyshev hứa <= 25.0%
+lệch từ 3 sigma: thật 1.8%, Chebyshev hứa <= 11.1%
+accuracy lệch từ 3 điểm: thật 0.1%, Chebyshev <= 8.9%, Hoeffding <= 5.5%
+   1 mô hình, lệch không quá 2 điểm:   4612 mẫu
+  20 mô hình, lệch không quá 2 điểm:   8356 mẫu
+1000 mô hình, lệch không quá 2 điểm:  13246 mẫu
+```
+
+Cả ba lời hứa đều đúng nhưng rất rộng tay, vì chúng phải đúng cả với phân phối xấu nhất. Bù lại, chúng cho bạn một con số chắc chắn khi lên kế hoạch gán nhãn. Để ý hàng cuối: thử tới 1.000 mô hình mà số mẫu chỉ tăng gấp gần ba, vì số mô hình nằm trong logarit. Đó là ý mở đầu của lý thuyết học máy: vì sao điểm trên một tập kiểm tra đủ lớn thì tin được.
+
 ## Bẫy thường gặp trong production
 
 **1. Nhìn trộm rồi dừng khi đẹp.** Mỗi sáng mở bảng A/B ra xem, hễ p-value xuống dưới 0,05 thì dừng và tuyên bố thắng. Làm vậy tỉ lệ báo động giả không còn là 5%:
@@ -439,4 +547,4 @@ trung bình: 242, khoảng [208, 281]
 Khoảng của trung bình rộng hơn vì vài đơn hàng rất lớn lúc được rút trúng, lúc không. Hạn chế của bootstrap: mẫu quá nhỏ (dưới vài chục) hoặc thống kê phụ thuộc giá trị cực đại thì khoảng tính ra không đáng tin.
 ````
 
-Bài tập thêm: [bộ đề thống kê suy luận](/problems/thong-ke). Bài cuối của module toán: [lý thuyết thông tin](/lesson/ly-thuyet-thong-tin), nơi sinh ra hàm loss được dùng nhiều nhất thế giới.
+Bài tập thêm: [bộ đề thống kê suy luận](/problems/thong-ke). Bài tiếp theo: [lý thuyết thông tin](/lesson/ly-thuyet-thong-tin), nơi sinh ra hàm loss được dùng nhiều nhất thế giới.

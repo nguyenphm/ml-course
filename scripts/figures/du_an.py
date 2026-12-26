@@ -1,6 +1,7 @@
-"""Vẽ hình của hai bài dự án vào public/images/, từ chính code trong bài.
+"""Vẽ hình của các bài dự án vào public/images/, từ chính code trong bài.
 
 - du-an-gia-thue.svg (bài du-an-du-lieu-bang): giá đoán so với giá thật, và tỉ lệ đạt của từng cách làm.
+- du-an-anh.svg: tỉ lệ đúng của năm cách làm, ngưỡng ghi "chắc", và điểm khi che nền hoặc che con vật.
 
 Chạy từ thư mục gốc: python scripts/figures/du_an.py
 """
@@ -71,5 +72,39 @@ def rental():
     save(fig, "du-an-gia-thue")
 
 
+def pets():
+    # Hai cột ngoài chép từ output của moc.py, hoc.py và soi.py, vì chạy lại cần PyTorch và 800 MB ảnh.
+    ways = [("đoán bừa", 0.027, MUTED), ("đếm màu", 0.078, MUTED), ("chỉnh thẳng", 0.854, ORANGE), ("đứng yên", 0.920, BLUE), ("chỉnh nhẹ", 0.925, BLUE)]
+    hidden = [("nguyên ảnh", 0.916, BLUE), ("tô xám nền", 0.911, BLUE), ("tô xám\ncon vật", 0.030, ORANGE)]
+    v = run_lesson("du-an-anh")
+    sure, wrong = v["chac"], v["sai"]
+
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(9.8, 4.0), width_ratios=(1.15, 1.1, 0.85))
+    for ax, bars, title in ((left, ways, "Đúng ngay gợi ý đầu"), (right, hidden, "Che đi thì sao?")):
+        for i, (name, share, color) in enumerate(bars):
+            ax.barh(i, share, height=0.58, color=color)
+            inside = share > 0.5
+            ax.text(share + (-0.03 if inside else 0.03), i, f"{share:.1%}".replace(".", ","), va="center", ha="right" if inside else "left",
+                    color="white" if inside else TEXT, fontsize=12)
+        ax.set(yticks=range(len(bars)), yticklabels=[name for name, *_ in bars], xlim=(0, 1), xticks=[0, 0.5, 1], title=title)
+        ax.xaxis.set_major_formatter(lambda value, _: f"{value:.0%}")
+        ax.tick_params(axis="y", labelcolor=TEXT, length=0)
+        ax.invert_yaxis()
+
+    cut = np.linspace(0, 0.9, 91)
+    middle.plot(cut, [(sure >= c).mean() for c in cut], color=MUTED, lw=2.4)
+    middle.plot(cut, [(~wrong[sure >= c]).mean() for c in cut], color=GREEN, lw=2.4)
+    middle.axvline(0.7, color=ORANGE, lw=1.6, ls=(0, (4, 3)))
+    middle.text(0.02, 0.87, "đúng khi\nđã trả lời", color=GREEN, fontsize=12, va="top")
+    middle.text(0.66, 0.4, "dám trả lời", color=MUTED, fontsize=12, ha="right")
+    middle.text(0.68, 0.05, "ngưỡng 0,7", color=TEXT, fontsize=12, ha="right")
+    middle.set(xlim=(0, 0.92), ylim=(0, 1.04), xlabel="ngưỡng để ghi “chắc”", title="Nói ít thì đúng nhiều")
+    middle.xaxis.set_major_formatter(lambda value, _: f"{value:g}".replace(".", ","))
+    middle.yaxis.set_major_formatter(lambda value, _: f"{value:.0%}")
+    fig.tight_layout(w_pad=2.2)
+    save(fig, "du-an-anh")
+
+
 if __name__ == "__main__":
     rental()
+    pets()

@@ -94,6 +94,27 @@ $\operatorname{Var}(aX + bY + c) = a^2\operatorname{Var}(X) + b^2\operatorname{V
 Có hiệp phương sai: $25 + 2 \cdot 2 \cdot (-3) \cdot 0{,}5 = 25 - 6 = 19$.
 ````
 
+## Quán ngày thường và cuối tuần {#ky-vong-toan-phan van-dung}
+
+60% số ngày là ngày vắng, trung bình 40 đơn, độ lệch chuẩn 5. 40% còn lại là ngày đông, trung bình 90 đơn, độ lệch chuẩn 10. Chọn một ngày bất kỳ, số đơn có kỳ vọng và phương sai bằng bao nhiêu?
+
+```answer
+Kỳ vọng = 60
+Phương sai = 655
+```
+
+```hint
+Phương sai toàn phần gồm hai phần: trung bình của phương sai trong từng loại ngày, cộng phương sai của hai con số trung bình.
+```
+
+````solution
+Kỳ vọng: $0{,}6 \cdot 40 + 0{,}4 \cdot 90 = 60$.
+
+Phần dao động bên trong mỗi loại ngày: $0{,}6 \cdot 5^2 + 0{,}4 \cdot 10^2 = 55$. Phần chênh lệch giữa hai loại ngày: $0{,}6 \cdot (40 - 60)^2 + 0{,}4 \cdot (90 - 60)^2 = 240 + 360 = 600$. Cộng lại được 655.
+
+Hơn 90% phương sai đến từ việc "hôm nay là loại ngày nào". Mô hình chỉ cần biết ngày vắng hay đông là đã giải thích được gần hết dao động.
+````
+
 ## Bảng phân phối đồng thời {#bang-dong-thoi van-dung}
 
 Cho bảng xác suất đồng thời của $X$ và $Y$:

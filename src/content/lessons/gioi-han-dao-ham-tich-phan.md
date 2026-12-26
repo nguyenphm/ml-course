@@ -107,6 +107,24 @@ $$
 
 Đạo hàm của sigmoid tính được từ chính giá trị của nó. Giá trị lớn nhất là $0{,}25$ tại $x = 0$. Nhân nhiều con số nhỏ hơn 0,25 với nhau qua hàng chục lớp thì gần như bằng 0, và đó là lý do mạng sâu dùng sigmoid từng rất khó huấn luyện.
 
+### Khi y không tách ra được: đạo hàm hàm ẩn
+
+Có những đường không viết gọn thành $y = f(x)$ được. Đường tròn $x^2 + y^2 = 25$ là ví dụ quen nhất: mỗi $x$ có tới hai $y$. Muốn biết độ dốc tại một điểm thì không cần tách $y$ ra. Cứ coi $y$ là một hàm của $x$ mà bạn chưa biết công thức, rồi lấy đạo hàm **cả hai vế**. Gặp $y$ thì nhân thêm $y'$, đúng theo quy tắc hàm hợp:
+
+$$
+2x + 2y\,y' = 0 \quad\Longrightarrow\quad y' = -\frac{x}{y}
+$$
+
+Tại điểm $(3, 4)$, độ dốc là $-\frac{3}{4}$. Thử lại bằng máy tính bỏ túi: đi dọc đường tròn, $x$ nhích từ 3 lên 3,01 thì $y$ từ 4 xuống 3,99248. Lấy phần giảm chia cho 0,01 được khoảng 0,752, sát với 0,75.
+
+Cách này tên là **đạo hàm hàm ẩn** (implicit differentiation). Trong ML, bạn cần nó mỗi khi đáp số chỉ được biết qua *một phương trình*. Ví dụ một mô hình chỉ có một trọng số $w$, và trọng số tốt nhất với mức phạt $\lambda$ thỏa $(a + \lambda)\,w = b$. Tăng mức phạt lên một chút thì $w$ đổi bao nhiêu? Lấy đạo hàm hai vế theo $\lambda$:
+
+$$
+w + (a + \lambda)\,w' = 0 \quad\Longrightarrow\quad w' = -\frac{w}{a + \lambda}
+$$
+
+Dấu trừ nói rằng phạt nặng hơn thì trọng số bị kéo về 0. Mẫu số lớn dần nói rằng càng phạt nặng, mỗi lần tăng thêm càng kéo được ít. Mức phạt này là gì thì tới bài [chấm điểm mô hình](/lesson/overfitting-va-danh-gia-mo-hinh) bạn sẽ biết.
+
 ### Tìm chỗ thấp nhất
 
 Ở đáy hay ở đỉnh, tiếp tuyến nằm ngang, nên $f'(x) = 0$. Muốn biết là đáy hay đỉnh thì xem **đạo hàm bậc hai** $f''$, tức đạo hàm của đạo hàm:
@@ -168,6 +186,48 @@ P(a \le X \le b) = \int_a^b p(x)\,dx
 $$
 
 Bạn sẽ hiếm khi phải tính tích phân bằng tay trong nghề ML. Nhưng thấy ký hiệu này mà đọc ngay được "cộng dồn", "diện tích", "trung bình có trọng số" thì đọc tài liệu nhẹ đi rất nhiều.
+
+### Hai mẹo khi không nhìn ra nguyên hàm
+
+Đạo hàm có công thức cho mọi trường hợp, còn tích phân thì phải khéo. Hai mẹo dưới đây đủ để bạn đọc hiểu phần lớn chứng minh trong các bài sau.
+
+**Đổi biến** là đọc ngược quy tắc hàm hợp (1). Nếu trong tích phân có một cụm $u = g(x)$ mà đạo hàm $g'(x)$ của nó cũng nằm sẵn ở đó, thì gom cả hai lại:
+
+$$
+\int_a^b f(g(x))\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du \tag{3}
+$$
+
+**Ví dụ.** Tích phân của sigmoid. Nhân cả tử và mẫu với $e^x$ thì $\sigma(x) = \frac{e^x}{1 + e^x}$. Đặt $u = 1 + e^x$, đạo hàm của nó là $e^x$, đúng bằng tử số:
+
+$$
+\int \sigma(x)\,dx = \int \frac{1}{u}\,du = \log u + C = \log(1 + e^x) + C
+$$
+
+Hàm $\log(1 + e^x)$ tên là **softplus**, một bản "bo tròn góc" của ReLU. Đạo hàm của softplus là sigmoid, và bạn vừa thấy vì sao. Chữ $C$ là một hằng số bất kỳ: cộng thêm hằng số thì đạo hàm không đổi.
+
+Đổi biến có một hệ quả hay bị quên. Cho $X$ có mật độ $p_X$ và $Y = 2X$. Trục số bị kéo dài gấp đôi, nên mật độ phải mỏng đi một nửa để tổng diện tích vẫn bằng 1:
+
+$$
+p_Y(y) = p_X\!\left(\frac{y}{2}\right) \cdot \frac{1}{2}
+$$
+
+Tổng quát, với $Y = g(X)$ trong đó $g$ luôn tăng hoặc luôn giảm, ta nhân mật độ cũ với $\left\lvert \frac{dx}{dy} \right\rvert$. Một họ mô hình sinh dữ liệu tên là normalizing flow được xây trên đúng dòng này.
+
+**Từng phần** là đọc ngược quy tắc đạo hàm của tích $(fg)' = f'g + fg'$. Lấy tích phân hai vế rồi chuyển vế:
+
+$$
+\int_a^b f(x)\,g'(x)\,dx = \Big[f(x)\,g(x)\Big]_a^b - \int_a^b f'(x)\,g(x)\,dx \tag{4}
+$$
+
+Dùng khi một trong hai thừa số trở nên đơn giản hơn sau khi lấy đạo hàm.
+
+**Ví dụ.** Thời gian chờ khách kế tiếp có mật độ $\lambda e^{-\lambda x}$. Chờ trung bình bao lâu? Chọn $f = x$ (đạo hàm chỉ còn 1) và $g' = \lambda e^{-\lambda x}$, tức $g = -e^{-\lambda x}$:
+
+$$
+\int_0^\infty x\,\lambda e^{-\lambda x}\,dx = \Big[-x\,e^{-\lambda x}\Big]_0^\infty + \int_0^\infty e^{-\lambda x}\,dx = 0 + \frac{1}{\lambda}
+$$
+
+Trung bình 5 khách mỗi giờ thì chờ trung bình $1/5$ giờ, tức 12 phút, đúng như linh cảm. Phần trong ngoặc vuông bằng 0 ở cả hai đầu: tại 0 thì $x = 0$, còn ra xa thì $e^{-\lambda x}$ teo nhanh hơn $x$ lớn lên.
 
 ## Trực quan hóa và video
 
@@ -235,6 +295,30 @@ Ba hình ứng với ba ý chính. Hình giữa đáng nhìn lâu nhất: đa th
 }
 ```
 
+```video
+{
+  "title": "Implicit differentiation, what's going on here? | Chapter 6, Essence of calculus",
+  "source": "3Blue1Brown",
+  "youtubeId": "qb40J4N1fa4",
+  "searchQuery": "3Blue1Brown Implicit differentiation what s going on here Chapter 6 Essence of calculus",
+  "length": "15:34",
+  "lang": "en",
+  "note": "Đạo hàm hàm ẩn nhìn bằng hình: cái thang trượt khỏi tường và đường tròn, vì sao lấy đạo hàm hai vế lại hợp lý."
+}
+```
+
+```video
+{
+  "title": "Đạo hàm của hàm ẩn - Toán cho các nhà kinh tế NEU |👥 Phan An Hạnh",
+  "source": "Ôn thi Sinh viên",
+  "youtubeId": "MeBF31ji0N4",
+  "searchQuery": "Ôn thi Sinh viên Đạo hàm của hàm ẩn - Toán cho các nhà kinh tế NEU Phan An Hạnh",
+  "length": "9:31",
+  "lang": "vi",
+  "note": "Đạo hàm của hàm ẩn, giảng theo chương trình Toán cho các nhà kinh tế."
+}
+```
+
 ## Code thực hành
 
 ### Đạo hàm và tích phân bằng số
@@ -283,6 +367,49 @@ Tích phân x^2 từ 0 tới 3: 9.0
 P(-1 <= Z <= 1): 0.6827
 Tổng diện tích: 1.0
 ```
+
+### Kiểm tra hai mẹo tính tích phân
+
+```python title="Đổi biến và từng phần, máy cộng lát để đối chiếu"
+import numpy as np
+
+
+def dien_tich(f, a, b, n=200_001):
+    """Cộng các lát hình thang mỏng."""
+    x = np.linspace(a, b, n)
+    return np.trapezoid(f(x), x)
+
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+
+# Đổi biến: tích phân của sigmoid là softplus
+may = dien_tich(sigmoid, -2, 3)
+tay = np.log(1 + np.exp(3)) - np.log(1 + np.exp(-2))
+print(f"sigmoid từ -2 tới 3: máy {may:.6f}   tay {tay:.6f}")
+
+# Từng phần: chờ trung bình 1 / lam. Cận trên 60 đủ lớn thay cho vô cực
+lam = 0.5
+may = dien_tich(lambda x: x * lam * np.exp(-lam * x), 0, 60)
+print(f"thời gian chờ trung bình: máy {may:.6f}   tay {1 / lam:.6f}")
+
+# Mật độ của Y = 2X không phải p(y / 2), mà là p(y / 2) / 2
+def p(x):
+    return np.exp(-x**2 / 2) / np.sqrt(2 * np.pi)
+
+print("quên chia 2:", round(dien_tich(lambda y: p(y / 2), -30, 30), 4))
+print("có chia 2:  ", round(dien_tich(lambda y: p(y / 2) / 2, -30, 30), 4))
+```
+
+```output
+sigmoid từ -2 tới 3: máy 2.921659   tay 2.921659
+thời gian chờ trung bình: máy 2.000000   tay 2.000000
+quên chia 2: 2.0
+có chia 2:   1.0
+```
+
+Hai dòng cuối là cái bẫy ở trên. Kéo dài trục số mà quên chia 2 thì tổng xác suất thành 200%, một con số không thể có. Khi tự viết mật độ cho một biến mới, cộng thử toàn bộ diện tích là phép kiểm tra rẻ nhất.
 
 ### Taylor tốt tới đâu?
 
@@ -412,4 +539,4 @@ Tiền lời: 800 nghìn
 ```
 ````
 
-Bài tính tay: [bộ đề đạo hàm và tích phân](/problems/dao-ham-tich-phan). Bài sau mở rộng sang hàm có hàng nghìn biến, nơi đạo hàm trở thành [gradient](/lesson/dao-ham-gradient-chain-rule).
+Bài tính tay: [bộ đề đạo hàm và tích phân](/problems/dao-ham-tich-phan). Bài sau mở rộng sang hàm có hàng nghìn biến, nơi đạo hàm trở thành [gradient](/lesson/dao-ham-gradient-chain-rule). Phần giải tích còn lại của trường kỹ thuật, gồm chuỗi, tích phân kép và phương trình vi phân, nằm trong [bài giải tích 2](/lesson/giai-tich-2). Để dành đọc sau cũng được.

@@ -1,0 +1,361 @@
+noi_dung,khia_canh,khen
+"Túi rách, đồ ăn rơi lả tả ngoài đường",giao hàng,0
+Máy lạnh mát rượi giữa trưa hè,không gian,1
+"Khách quen một giá, khách lạ một giá",giá cả,0
+Quán đông nhưng ai cũng tươi cười,phục vụ,1
+Nhờ đổi món nguội mà bị lườm,phục vụ,0
+Rẻ thì có rẻ nhưng ít tới mức ăn như không,giá cả,0
+"Suất nhỏ cho người ăn ít, đỡ phí tiền",giá cả,1
+"Mỗi tháng tăng giá một lần, suất thì teo dần",giá cả,0
+Bát đũa còn dính thức ăn cũ,không gian,0
+"Đặt hẹn giờ trưa, đúng 12 giờ là có",giao hàng,1
+Giao nhanh hơn cả mình chạy ra quán,giao hàng,1
+"Ghế nhựa gãy, suýt té",không gian,0
+"Khăn trải bàn trắng tinh, cắm hoa tươi mỗi ngày",không gian,1
+"Phòng riêng cho nhóm đông, không bị làm phiền",không gian,1
+"Bánh cuốn tráng mỏng, nhân mộc nhĩ giòn giòn",món ăn,1
+"Có giá riêng cho học sinh, dễ thương",giá cả,1
+"Gỏi cuốn tôm bé tí, bánh tráng khô cong",món ăn,0
+"Ruồi bay đầy, vừa ăn vừa đuổi",không gian,0
+"Tưởng rẻ, cộng thuế phí vào thành đắt",giá cả,0
+"Đơn đủ món, không thiếu thứ gì",giao hàng,1
+"Ghế êm, ngồi ba tiếng không đau lưng",không gian,1
+"Thu ngân tính thiếu tiền thối, nhắc mới trả",phục vụ,0
+"Theo dõi được đơn trên bản đồ, khỏi phải gọi hỏi",giao hàng,1
+"Đặt 15 phút là có, đóng gói kỹ",giao hàng,1
+"Trời mưa là dột, phải ôm tô chạy",không gian,0
+"Chưa ăn xong đã dọn bát, đuổi khéo khách",phục vụ,0
+"Lần trước ngon, lần này dở hẳn, chắc đổi đầu bếp",món ăn,0
+"Ship xa vậy mà vẫn nhận, quá nhiệt tình",giao hàng,1
+Tự ý cộng phí phục vụ 10% không báo trước,giá cả,0
+Phục vụ không hề phân biệt khách ăn ít hay nhiều,phục vụ,1
+Nằm trong hẻm nên không nghe tiếng xe,không gian,1
+"Phở nhạt như nước lã, bánh thì nát",món ăn,0
+Cơm 60 nghìn có miếng thịt mỏng dính,giá cả,0
+Con mình khóc một chút mà bị nhìn khó chịu,phục vụ,0
+Điều hòa hỏng cả tháng không sửa,không gian,0
+Mới 9 giờ đã tắt đèn đuổi khách,phục vụ,0
+"Bị đổ nước, nhân viên lau ngay còn đổi ly mới",phục vụ,1
+"Thái độ rất chuyên nghiệp, không chèo kéo",phục vụ,1
+"Mở hộp ra thấy bị xô lệch hết, nhìn mất ngon",giao hàng,0
+"Gọi ba cuộc mới có người nghe, lại bảo quên đơn",giao hàng,0
+"Đồ ăn chẳng có gì để chê, sẽ quay lại",món ăn,1
+"Mùi sơn mới nồng nặc, ngồi 10 phút là nhức đầu",không gian,0
+"Cơm tấm sườn mềm, bì dai dai, nói chung là ngon",món ăn,1
+Đông khách mà vẫn phục vụ chu đáo,phục vụ,1
+Chưa bao giờ phải chờ quá nửa tiếng,giao hàng,1
+Giá cao hơn chút nhưng hoàn toàn xứng đáng,giá cả,1
+"Pizza đế dày cộp, phô mai lèo tèo vài sợi",món ăn,0
+Không ngờ quán chay mà nấu ngon tới vậy,món ăn,1
+Shipper ném túi đồ cái bịch rồi bỏ đi,giao hàng,0
+Đặt bàn trước mà tới nơi bảo hết chỗ,phục vụ,0
+"Nhờ mang thêm muỗng, quán nhớ ngay",giao hàng,1
+"Thêm cơm miễn phí, trà đá miễn phí",giá cả,1
+"Đơn nhỏ vẫn giao, không càu nhàu gì",giao hàng,1
+Shipper còn leo lên tận tầng 5 giao giúp,giao hàng,1
+Trời mưa ngồi đây ngắm phố thì hết ý,không gian,1
+"Nhầm một món, quán giao bù ngay trong 10 phút",giao hàng,1
+"giao hang sieu nhanh, dong goi can than",giao hàng,1
+Ứng dụng báo đã giao mà mình chưa nhận được gì,giao hàng,0
+Quán chay mà món nào cũng mặn,món ăn,0
+"Tính tiền nhầm, bảo sửa thì mặt nặng mày nhẹ",phục vụ,0
+"Wifi chập chờn, ổ cắm thì không có",không gian,0
+Ngồi được năm phút là mồ hôi nhễ nhại,không gian,0
+Trời mưa mà giao vẫn không trễ phút nào,giao hàng,1
+"Quán ngay cống, mùi bốc lên khó chịu",không gian,0
+"Ốc toàn sạn, xào nhạt thếch",món ăn,0
+80 nghìn một tô phở có đúng ba lát thịt,giá cả,0
+"Tiền nào của nấy, ở đây thì của nhiều hơn tiền",giá cả,1
+Phí ship còn cao hơn tiền món ăn,giá cả,0
+"Cơm sống, sườn dai nhai mỏi cả hàm",món ăn,0
+"Tích điểm đổi được món, lần này ăn khỏi trả tiền",giá cả,1
+"Bàn kê ra tận vỉa hè, xe chạy sát lưng",không gian,0
+"quan ban, on ao, khong nen dan tre con di",không gian,0
+"Cháo lòng nấu nhừ, lòng làm kỹ không bị hôi",món ăn,1
+"Cho thử trước rồi mới mua, bán có tâm",giá cả,1
+Tô nhỏ 25 nghìn cũng đủ no,giá cả,1
+Nói dị ứng tôm rồi mà vẫn cho tôm vào,phục vụ,0
+"Canh chua nấu vừa, cá không tanh",món ăn,1
+Đi 6 người mà mỗi người được mang món ra một lúc,phục vụ,0
+"Lần thứ ba bị trễ, chắc thôi không đặt nữa",giao hàng,0
+"Khăn lạnh 5 nghìn, trà đá 10 nghìn, cái gì cũng tính tiền",giá cả,0
+"giao hang cham kinh khung, goi khong nghe may",giao hàng,0
+"Bún chả thịt nướng thơm lừng, nước chấm pha vừa miệng",món ăn,1
+"Không gian yên tĩnh, hợp ngồi làm việc",không gian,1
+"Quán chật, ngồi đụng lưng nhau",không gian,0
+"Ly chén sáng bóng, nhìn là yên tâm",không gian,1
+Thịt nướng cháy cạnh mà bên trong còn đỏ,món ăn,0
+"Ốc xào dừa béo, chấm bánh mì hết cả hai ổ",món ăn,1
+"Ngày lễ phụ thu 30%, quá đáng",giá cả,0
+"Thực đơn ghi giá rõ ràng, không lo bị chặt",giá cả,1
+"gia cat co, lan sau khong ghe nua",giá cả,0
+"Không đáng tiền, ăn xong thấy tiếc",giá cả,0
+Gọi một tiếng là có mặt,phục vụ,1
+"Trang trí kiểu xưa, chụp hình góc nào cũng đẹp",không gian,1
+"Hộp bẹp dúm, nước sốt chảy khắp túi",giao hàng,0
+Tính ra rẻ hơn tự nấu ở nhà,giá cả,1
+Phí ship bằng 0 cho đơn từ 70 nghìn,giá cả,1
+Theo dõi đơn thấy shipper đứng yên 30 phút,giao hàng,0
+"Thực đơn không ghi giá, tính tiền mới tá hỏa",giá cả,0
+"Kem chảy hết, ăn như uống sữa",món ăn,0
+"Quán hết món, nhân viên xin lỗi và gợi ý món khác hợp hơn",phục vụ,1
+"Giao thiếu nước chấm, bún chả ăn với gì đây",giao hàng,0
+Hỏi món nào ngon thì bảo tự xem thực đơn đi,phục vụ,0
+Bảo vệ thu tiền xe rồi vứt xe ngoài nắng,phục vụ,0
+"Bún bò cay nồng, chả cua ngon bất ngờ",món ăn,1
+"Nhạc nhẹ nhàng, không ồn ào",không gian,1
+"Bún đậu mắm tôm chuẩn vị, chả cốm dẻo thơm",món ăn,1
+Đi hai người hết gần một triệu mà vẫn đói,giá cả,0
+"Không có đũa, không có muỗng, ăn bằng tay à",giao hàng,0
+Ứng dụng báo đúng giờ nào tới đúng giờ đó,giao hàng,1
+Đặt cho cả văn phòng 30 suất mà không nhầm suất nào,giao hàng,1
+Ghi rõ không hành mà vẫn đầy hành,giao hàng,0
+Shipper để đồ ngoài cổng cho kiến bu,giao hàng,0
+"Không phụ thu cuối tuần, điểm cộng lớn",giá cả,1
+"khong gian ngot ngat, ban ghe cu ky",không gian,0
+Anh phục vụ nhớ mình không ăn cay,phục vụ,1
+Không có khu riêng cho người không hút thuốc,không gian,0
+"Nhân viên nói chuyện riêng ầm ĩ, gọi không nghe",phục vụ,0
+"Phục vụ quên món, hỏi lại thì cãi",phục vụ,0
+"Mùi trầm nhẹ, vào quán là thấy thư giãn",không gian,1
+"Ghi chú không hành, tới nơi đúng là không hành",giao hàng,1
+"Nhầm đơn của người khác, đợi đổi thêm một tiếng",giao hàng,0
+"Shipper không mang tiền thối, đứng đợi mãi",giao hàng,0
+"Đi 4 người hết 300 nghìn, no căng",giá cả,1
+"Mắm tôm loãng, đậu nguội, bún thì chua",món ăn,0
+Đặt lúc cao điểm mà 20 phút đã tới,giao hàng,1
+"mon ga nuong muoi ot cuon that su, da gion thit mem",món ăn,1
+"Chỗ để xe rộng, có mái che",không gian,1
+Phục vụ người lớn tuổi rất ân cần,phục vụ,1
+"Bảo vệ dắt xe giúp, rất lịch sự",phục vụ,1
+"nhan vien khong biet gi ve mon, hoi gi cung lac dau",phục vụ,0
+"Dễ tìm, ngay mặt đường lớn, biển hiệu to",không gian,1
+"Không nhận thẻ, bắt chuyển khoản thêm phí",giá cả,0
+"Có số hotline, hỏi đơn là trả lời liền",giao hàng,1
+Giá mềm so với mặt bằng quanh đây,giá cả,1
+Nhà hàng sang mà giá không đắt như mình nghĩ,giá cả,1
+"Mì quảng đúng vị miền Trung, đậu phộng nhiều",món ăn,1
+"Có bé nhỏ đi cùng, quán lấy ghế em bé ngay",phục vụ,1
+"Shipper lễ phép, mưa to vẫn giao đúng giờ",giao hàng,1
+Lần nào đặt cũng tới sớm hơn dự kiến,giao hàng,1
+Trà sữa 65 nghìn mà nửa ly là đá,giá cả,0
+Cà phê loãng như nước rửa ly,món ăn,0
+"Thịt nướng ướp thấm, không bị khô",món ăn,1
+Phòng riêng mà nghe rõ từng chữ phòng bên,không gian,0
+Xin thêm rau thì được trả lời cộc lốc,phục vụ,0
+Bàn cách nhau xa nên nói chuyện thoải mái,không gian,1
+"Hóa đơn đúng từng đồng, không cộng thêm gì lạ",giá cả,1
+Rác vứt đầy gầm bàn chẳng ai quét,không gian,0
+Đơn tự nhiên bị hủy sau khi chờ 40 phút,giao hàng,0
+"Nhân viên mới nhưng rất cố gắng, đáng khen",phục vụ,1
+Đá để chung nên uống như nước lã,giao hàng,0
+Bánh mì để qua đêm hay sao mà cứng như đá,món ăn,0
+Chủ quán còn tặng bánh sinh nhật cho con mình,phục vụ,1
+Giao buổi tối muộn vẫn vui vẻ,giao hàng,1
+"Combo hai người ăn không hết, giá quá ổn",giá cả,1
+"Đóng gói sạch sẽ, nước chấm để riêng từng túi",giao hàng,1
+"Trời không mưa, đường không kẹt mà vẫn trễ một tiếng",giao hàng,0
+"Nhờ chụp hình cho cả nhóm, bạn nhân viên chụp đẹp ghê",phục vụ,1
+"Quán thoáng mát, nhiều cây xanh, ngồi rất dễ chịu",không gian,1
+Góp ý thì chủ quán bảo không thích thì đừng ăn,phục vụ,0
+"Bánh mì giòn rụm, nhân đầy đặn, sáng nào cũng ghé",món ăn,1
+"Có con ruồi trong tô bún, hết muốn ăn",món ăn,0
+"Sân vườn rộng, tối có đèn lồng lung linh",không gian,1
+Có bạn đứng cửa che ô cho khách ra xe,phục vụ,1
+Buffet mà món ngon phải trả thêm tiền,giá cả,0
+"ga nuong chay den thui, dang nghet",món ăn,0
+"Đóng gói bằng túi bóng mỏng, thủng lỗ chỗ",giao hàng,0
+"Giao tận tay, còn chúc ngon miệng",giao hàng,1
+Suất trẻ em bằng giá người lớn mà ít bằng nửa,giá cả,0
+"Lẩu chua loét, hải sản có mùi ươn",món ăn,0
+"Xôi dẻo, hành phi thơm, pate béo ngậy",món ăn,1
+"do an do te, khong bao gio quay lai",món ăn,0
+"Lấy hàng ở quán được giảm 10%, tiện quá",giá cả,1
+"Cô chủ vui tính, nhớ cả món mình hay ăn",phục vụ,1
+"Cân thiếu hải sản, hỏi thì chối",giá cả,0
+Đá để riêng nên trà không bị loãng,giao hàng,1
+"Nhân viên đứng bấm điện thoại, khách tự đi lấy đũa",phục vụ,0
+"Không có chỗ để xe, phải gửi tận đầu đường",không gian,0
+Tay cầm tiền xong bốc luôn rau cho khách,phục vụ,0
+"Khách đông là loạn hết lên, món nào cũng lộn",phục vụ,0
+"phuc vu tot, nhan vien de thuong lam",phục vụ,1
+"Mì cay cấp 2 là vừa đẹp, topping nhiều",món ăn,1
+"Trà sữa đá tan hết, loãng như nước lọc",giao hàng,0
+"Chó mèo chạy lung tung, lông bay vào đồ ăn",không gian,0
+Nước uống gọi từ đầu tới lúc về mới mang ra,phục vụ,0
+Giảm giá 50% nhưng nâng giá gốc lên gấp đôi,giá cả,0
+"Trang trí rối mắt, chỗ nào cũng bụi",không gian,0
+"Đóng hộp giấy đẹp, mở ra không bị xô lệch",giao hàng,1
+"Anh giao hàng gọi điện trước, lịch sự",giao hàng,1
+"Chẳng phải chờ, vào là có bàn",phục vụ,1
+"Bàn ghế nhớp nháp, gián bò dưới chân",không gian,0
+Gọi là quán yên tĩnh mà ầm ầm tiếng xe,không gian,0
+"Hủ tiếu nước dùng thanh, ăn hoài không ngán",món ăn,1
+"Trả tiền nhà hàng, ăn chất lượng căng tin",giá cả,0
+"Giá sinh viên, chất lượng nhà hàng",giá cả,1
+"Trong hình đẹp lung linh, tới nơi như cái kho",không gian,0
+"Chờ gần hai tiếng, tới nơi đồ ăn nguội tanh",giao hàng,0
+"Hẹn giờ trưa mà chiều mới giao, họp xong hết rồi",giao hàng,0
+"Quạt bám bụi đen sì, thổi thẳng vào tô",không gian,0
+"nhan vien nhiet tinh, se ung ho dai dai",phục vụ,1
+Ăn vặt mà rẻ thế này thì ngày nào cũng ghé,giá cả,1
+"thai do phuc vu qua te, khong bao gio den nua",phục vụ,0
+"Nước dùng toàn mì chính, uống xong khát cả đêm",món ăn,0
+"Khu không hút thuốc tách hẳn, rất văn minh",không gian,1
+"Có mã giảm giá, ăn no mà chưa tới 50 nghìn",giá cả,1
+Khăn trải bàn loang lổ vết bẩn,không gian,0
+Quán đông mà vẫn không thấy ngột ngạt,không gian,1
+"Ăn không nổi, bỏ nửa suất",món ăn,0
+"Món nào cũng nóng hổi, không chê vào đâu được",món ăn,1
+"35 nghìn một tô đầy ụ, quá hời",giá cả,1
+"Quán nhỏ mà nấu có tâm, rau sạch, thịt tươi",món ăn,1
+"Đắt xắt ra miếng, trả tiền rất vui vẻ",giá cả,1
+Mua voucher rồi tới nơi bảo hết hạn,giá cả,0
+"Sushi tươi, cơm dẻo, lát cá dày",món ăn,1
+"Ly trà sữa ép nắp kín, lắc cũng không đổ",giao hàng,1
+"Bò kho mềm rục, chấm bánh mì tuyệt vời",món ăn,1
+"Ngồi sát bếp, về nhà quần áo ám toàn mùi dầu",không gian,0
+Gọi quản lý ra thì không thấy đâu,phục vụ,0
+Quán sang trọng mà gián bò trên tường,không gian,0
+"Ngồi trên sân thượng ngắm thành phố lên đèn, tuyệt",không gian,1
+"Tầng hai vắng, ngồi học bài thích lắm",không gian,1
+Không có mùi dầu mỡ bám vào quần áo,không gian,1
+"Trà sữa thơm vị trà, không ngọt gắt như chỗ khác",món ăn,1
+"Pizza đế mỏng nướng than, phô mai kéo sợi mê luôn",món ăn,1
+"Đặt bàn qua điện thoại, tới là đã dọn sẵn",phục vụ,1
+"Có khu vui chơi cho trẻ, ba mẹ ăn thảnh thơi",không gian,1
+Phí ship đắt mà giao thì chậm,giao hàng,0
+"quan dep, sach se, co cho de xe rong",không gian,1
+"Phục vụ nhanh, bàn dọn sạch ngay",phục vụ,1
+"Mời chào thì ngọt, vào ngồi rồi thì bỏ mặc",phục vụ,0
+"Lần đầu ăn bánh xèo ở đây, vỏ giòn mà không ngấy dầu",món ăn,1
+Thêm chút rau cũng tính 15 nghìn,giá cả,0
+Quán sắp đóng cửa vẫn vui vẻ nhận khách,phục vụ,1
+"Đáng đồng tiền, không hề tiếc",giá cả,1
+"Đèn tối om, không thấy mình ăn gì",không gian,0
+"Quảng cáo 99 nghìn, tới nơi thành 199 nghìn",giá cả,0
+"Cà phê đậm, uống tỉnh cả buổi chiều",món ăn,1
+"Nem cua bể to, cắn miếng nào đã miếng đó",món ăn,1
+Bắt gọi tối thiểu hai món mỗi người mới cho ngồi,phục vụ,0
+"Shipper gọi giục như đòi nợ, thái độ khó chịu",giao hàng,0
+Cuối tuần ồn như cái chợ,không gian,0
+"Gà rán ngấm toàn dầu, ăn xong đau bụng",món ăn,0
+Làm đổ canh vào áo mình mà không xin lỗi,phục vụ,0
+Giá này ra quán khác ăn được hai bữa,giá cả,0
+"Cá tanh, kho mặn chát",món ăn,0
+"Nhân viên mặt lạnh như tiền, hỏi không thèm trả lời",phục vụ,0
+"Suất nhiều, vị ổn định, ăn chục lần vẫn thích",món ăn,1
+Mì quảng không có vị gì cả,món ăn,0
+"Bàn dính dầu mỡ, gọi lau mãi không ai lau",phục vụ,0
+"Lẩu thái chua cay đúng gu mình, hải sản tươi",món ăn,1
+"Bánh cuốn bở, nước chấm nhạt",món ăn,0
+"Tìm mãi không ra quán, biển hiệu bé xíu",không gian,0
+"Giá rẻ mà suất đầy, sinh viên quá thích",giá cả,1
+Túi giữ nhiệt nên phở vẫn bốc khói,giao hàng,1
+"Khói thuốc mù mịt, ho sặc sụa",không gian,0
+Nhân viên tư vấn món rất nhiệt tình,phục vụ,1
+"Món nào cũng dưới 50 nghìn, chọn thoải mái",giá cả,1
+"Sushi cơm khô cứng, cá không tươi",món ăn,0
+"Có kệ sách, vừa uống cà phê vừa đọc",không gian,1
+"Trà sữa ngọt gắt, trân châu cứng ngắc",món ăn,0
+"Chủ quán quát nhân viên trước mặt khách, mất hứng ăn",phục vụ,0
+"Cửa kính lớn, ánh sáng tự nhiên rất đẹp",không gian,1
+"Bao nhiêu năm vẫn giữ giá cũ, thương quán ghê",giá cả,1
+"Đơn 10 ly giao có 8, bắt mình chứng minh",giao hàng,0
+Yêu cầu xuất hóa đơn mà làm khó đủ kiểu,phục vụ,0
+"Đóng gói cẩu thả, canh đổ ướt hết cơm",giao hàng,0
+"Bánh kem tới nơi nát bét, không cứu được",giao hàng,0
+Nước lèo rò ra ướt cả thảm nhà mình,giao hàng,0
+Phân biệt khách ăn ít ra mặt,phục vụ,0
+"Quán nhỏ mà ấm cúng, đèn vàng dễ thương",không gian,1
+"Chè ít ngọt, đá bào mịn, trưa nắng ăn là hết sảy",món ăn,1
+Giao đúng địa chỉ dù hẻm nhà mình rất khó tìm,giao hàng,1
+"Bò kho toàn gân với mỡ, thịt đâu không thấy",món ăn,0
+"Rau héo, thịt bò có mùi lạ, bỏ dở",món ăn,0
+"Ăn một lần là nhớ, cả nhà ai cũng khen",món ăn,1
+Chất lượng này mà giá này thì tìm đâu ra,giá cả,1
+"Tranh tường vẽ tay, nhìn là muốn ở lại lâu",không gian,1
+"do an ngon lam moi nguoi nhe, 10 diem",món ăn,1
+"Shipper thân thiện, để đồ đúng chỗ mình dặn",giao hàng,1
+"Có kèm đũa, khăn giấy, tương ớt đầy đủ",giao hàng,1
+"Đồ nướng bọc giấy bạc, tới nơi còn giòn",giao hàng,1
+"Bạn thu ngân cười suốt, thấy vui theo",phục vụ,1
+"Phở để chung bánh với nước, tới nơi trương phình",giao hàng,0
+Xin thêm nước dùng là cho ngay,phục vụ,1
+"Cửa kính bám bẩn, nhìn ra chẳng thấy gì",không gian,0
+"Có ổ cắm từng bàn, wifi mạnh",không gian,1
+"Mua 5 tặng 1, cả phòng cùng đặt",giá cả,1
+"Gọi món sai, nhân viên đổi liền không cau có",phục vụ,1
+"Bàn ghế sạch sẽ, nhà vệ sinh thơm tho",không gian,1
+"Nhà vệ sinh bẩn kinh, không dám vào",không gian,0
+Hóa đơn có món mình không hề gọi,giá cả,0
+"Nhạc mở to đùng, nói chuyện phải hét",không gian,0
+Bày trí đơn giản mà tinh tế,không gian,1
+"Canh chua mà ngọt lịm, chịu thua",món ăn,0
+Chưa gọi đã có người mang nước ra,phục vụ,1
+"Nóng như lò, quạt thì quay cho có",không gian,0
+"Mình bị dị ứng tôm, bếp cẩn thận hỏi lại từng món",phục vụ,1
+"Chè ngọt khé cổ, đậu còn sống",món ăn,0
+So với chỗ khác rẻ hơn hẳn mà không kém ngon,giá cả,1
+Đắt mà chất lượng như quán vỉa hè,giá cả,0
+Nhân viên giải thích cách ăn từng món cho người lần đầu,phục vụ,1
+"Đồ ăn không ngon như quảng cáo, thất vọng",món ăn,0
+"Mì cay mà chẳng thấy cay, topping lèo tèo",món ăn,0
+"Buffet 199 nghìn mà có cả tôm hùm nhỏ, lời quá",giá cả,1
+Bánh mì 70 nghìn mà nhân toàn dưa leo,giá cả,0
+"Giao nhanh bất ngờ, đồ ăn tới vẫn nóng hổi",giao hàng,1
+Giao sai địa chỉ rồi bắt mình tự ra lấy,giao hàng,0
+"Bảo 20 phút, một tiếng sau mới thấy",giao hàng,0
+"View sông đẹp mê, chiều gió lồng lộng",không gian,1
+"giao dung gio, do an con nong",giao hàng,1
+"Nước mắm pha khéo, gỏi cuốn tôm to",món ăn,1
+"Góp ý lần trước, lần này thấy sửa liền",phục vụ,1
+"Đặt món này giao món khác, không một lời xin lỗi",giao hàng,0
+"Tính tiền nhanh, hóa đơn rõ ràng",phục vụ,1
+Giá trên trời mà suất bé tí,giá cả,0
+"Hồ cá Koi giữa quán, con mình mê tít",không gian,1
+"Phở nước trong, ngọt xương, ăn xong húp cạn tô luôn",món ăn,1
+Vào quán đứng năm phút không ai chào,phục vụ,0
+"Bánh xèo ỉu xìu, nhúng đầy mỡ",món ăn,0
+"Gà rán lớp vỏ giòn, bên trong vẫn mọng nước",món ăn,1
+Thấy khách nước ngoài là hét giá gấp đôi,giá cả,0
+"Kem dừa béo nhẹ, đậu phộng rang thơm",món ăn,1
+Đồ chiên cho vào hộp kín nên ỉu hết,giao hàng,0
+"Một ly nước cam 90 nghìn, uống mà xót",giá cả,0
+"Tuần nào cũng có khuyến mãi, tiết kiệm được kha khá",giá cả,1
+"Thang bộ dốc đứng, ông bà không lên nổi",không gian,0
+Chẳng rẻ gì mà lại còn phải tự phục vụ,giá cả,0
+Bánh kem giao tới còn nguyên vẹn từng bông hoa,giao hàng,1
+"Lối đi có dốc cho xe lăn, chu đáo thật",không gian,1
+"Lên món đúng thứ tự, nhịp vừa phải",phục vụ,1
+"gia re, suat an nhieu, ung ho dai",giá cả,1
+"Gọi ba lần không ai ra, ngồi như tượng",phục vụ,0
+Nem bé xíu mà nhân toàn miến,món ăn,0
+Đặt cọc rồi hủy trước hai ngày mà không trả lại,giá cả,0
+"com van phong 40k ma co ca canh ca trai cay, qua re",giá cả,1
+"Nhân viên nói được tiếng Anh, bạn nước ngoài của mình rất thích",phục vụ,1
+"Bún chả nguội ngắt, thịt khô khốc",món ăn,0
+"Xôi khô, pate chua, chắc để lâu rồi",món ăn,0
+"Để quên ví, quay lại vẫn được giữ cẩn thận",phục vụ,1
+"Hộp đựng chắc chắn, canh không đổ giọt nào",giao hàng,1
+"Quán mới sửa lại, sáng sủa hơn hẳn",không gian,1
+ban do an ma dat hon vang,giá cả,0
+Kem chảy thành nước vì đi lòng vòng,giao hàng,0
+"khong gian am cung, hop di hen ho",không gian,1
+"Cháo loãng toẹt, lòng còn hôi",món ăn,0
+"Sàn trơn trượt, mẹ mình suýt ngã",không gian,0
+"Nhân viên dễ thương, hỏi thăm khách liên tục",phục vụ,1
+"Tưởng ngon lắm, ai ngờ nuốt không trôi",món ăn,0
+Mã giảm giá quảng cáo rầm rộ mà áp vào không được,giá cả,0
+Giao thiếu một phần gà mà gọi quán không ai nghe,giao hàng,0
+"Bếp mở nhìn thấy hết, sạch bong",không gian,1
+"Đợi 45 phút mới có món, bàn vào sau lại có trước",phục vụ,0
+Trà chanh 15 nghìn ngồi cả buổi,giá cả,1
+Anh quản lý ra tận bàn xin lỗi vì món lên trễ,phục vụ,1
+"Xếp hàng dài mà chỉ có một người bán, chậm rì rì",phục vụ,0
+"Hải sản tính theo cân, cân đủ, giá hợp lý",giá cả,1
+Combo tính ra còn đắt hơn mua lẻ,giá cả,0
+"dat luc 11h den 1h moi co, doi muon xiu",giao hàng,0
+"Cá kho đậm đà, y như mẹ nấu ở quê",món ăn,1
+"Tưởng quán lớn thì phục vụ tốt, ai dè",phục vụ,0
+Đi một mình bị xếp ngồi cạnh nhà vệ sinh,phục vụ,0

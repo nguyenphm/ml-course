@@ -4,7 +4,7 @@
     {
       "id": 0,
       "title": "Nhập môn: ML, Python, SQL và công cụ",
-      "description": "Bắt đầu từ số 0: ML là gì, người làm ML làm gì, máy tính chạy code ra sao, rồi học Python và SQL tới khi tự lấy và tự xử lý được dữ liệu.",
+      "description": "Bắt đầu từ số 0: ML là gì, người làm ML làm gì, máy tính chạy code ra sao, rồi học Python, SQL và những công cụ hằng ngày tới khi tự lấy và tự xử lý được dữ liệu.",
       "lessons": [
         {
           "id": "0.1",
@@ -229,6 +229,78 @@
           "kind": "intro",
           "tags": ["sql", "python", "du-lieu"],
           "concepts": ["sqlite3", "read_sql", "parameterized query", "SQL injection", "snapshot date", "point-in-time join", "data leakage", "data warehouse", "OLAP"]
+        },
+        {
+          "id": "0.20",
+          "slug": "dong-lenh-va-git",
+          "title": "Dòng lệnh và git: làm chủ chiếc máy, không bao giờ mất bài (Command Line & Git)",
+          "description": "Đi lại và hỏi file bằng dòng lệnh, chạy việc trên máy ở xa, rồi mở nắp git ra xem bên trong có gì, gộp nhánh và cứu bài đã mất.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["may-tinh-va-ngon-ngu-lap-trinh", "he-sinh-thai-mle"],
+          "group": "Công cụ của người làm dữ liệu",
+          "kind": "intro",
+          "tags": ["cong-cu", "terminal", "git"],
+          "concepts": ["đường dẫn", "đường ống", "mã thoát", "SSH và tmux", "commit là ảnh chụp", "gộp ba bản", "reflog"]
+        },
+        {
+          "id": "0.21",
+          "slug": "go-loi-va-kiem-thu",
+          "title": "Gỡ lỗi và kiểm thử: khoanh vùng thay vì đoán mò (Debugging & Testing)",
+          "description": "Đọc traceback, thu nhỏ dữ liệu gây lỗi, đi từng bước với pdb, bắt những lỗi không kêu, và viết test cho cả code lẫn mô hình.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["python-cho-ml", "dong-lenh-va-git"],
+          "group": "Công cụ của người làm dữ liệu",
+          "kind": "intro",
+          "tags": ["cong-cu", "debugging", "testing"],
+          "concepts": ["đọc traceback", "ví dụ tối thiểu", "git bisect", "pdb", "logging", "pytest", "kiểm tra tính chất", "kiểm thử mô hình", "linter", "pre-commit"]
+        },
+        {
+          "id": "0.22",
+          "slug": "lay-du-lieu-tu-web-va-api",
+          "title": "Lấy dữ liệu từ web và API: hỏi máy chủ cho đúng phép (HTTP, APIs & Scraping)",
+          "description": "HTTP và mã trạng thái, gọi API có thử lại, lật trang không trùng không sót, bóc trang web, và biết chỗ nào không được lấy.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["du-lieu-voi-pandas", "go-loi-va-kiem-thu"],
+          "group": "Công cụ của người làm dữ liệu",
+          "kind": "intro",
+          "tags": ["cong-cu", "du-lieu", "API"],
+          "concepts": ["HTTP", "mã trạng thái", "thử lại có xê dịch", "con trỏ", "bóc HTML", "robots.txt", "cất bản thô"]
+        },
+        {
+          "id": "0.23",
+          "slug": "truc-quan-hoa-du-lieu",
+          "title": "Trực quan hóa dữ liệu: chọn hình, vẽ hình, đọc hình",
+          "description": "Bảng số giấu nhiều thứ mà một cái hình cho thấy trong ba giây. Bài này dạy cách chọn hình theo câu hỏi, vẽ bằng matplotlib và seaborn, nhận ra hình đang nói dối, dùng màu cho đúng, rồi biến một file Python thành trang web bấm được.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["du-lieu-voi-pandas"],
+          "group": "Công cụ của người làm dữ liệu",
+          "tags": ["matplotlib", "seaborn", "streamlit", "trực quan hóa"],
+          "concepts": ["histogram", "box plot", "ECDF", "overplotting", "small multiples", "thang log", "colormap", "Streamlit", "KDE"],
+          "kind": "intro"
+        },
+        {
+          "id": "0.24",
+          "slug": "cau-truc-du-lieu",
+          "title": "Cấu trúc dữ liệu: mở nắp những cái hộp",
+          "description": "Vì sao tìm trong set nhanh hơn trong list hàng chục nghìn lần? Tự làm bảng băm, bộ đệm LRU, cây tìm kiếm, heap, trie, đi khắp đồ thị và gom nhóm bằng union-find, rồi biết gặp việc nào thì chọn hộp nào.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["tu-duy-thuat-toan"],
+          "group": "Công cụ của người làm dữ liệu",
+          "tags": ["cấu trúc dữ liệu", "thuật toán", "phỏng vấn"],
+          "concepts": ["bảng băm", "LRU", "ngăn xếp đơn điệu", "cây tìm kiếm", "heap", "trie", "BFS", "DFS", "Dijkstra", "union-find"],
+          "kind": "intro"
+        },
+        {
+          "id": "0.25",
+          "slug": "python-nang-cao",
+          "title": "Python nâng cao: decorator, with, và làm nhiều việc cùng lúc",
+          "description": "Tự làm bản nhỏ của decorator, context manager, đường ống generator và vòng lặp sự kiện, rồi dùng bản thật. Hiểu khi nào chọn asyncio, luồng hay tiến trình, GIL là gì, và đo xem code chậm ở đâu trước khi sửa.",
+          "estimatedMinutes": 110,
+          "prerequisites": ["python-cho-ml"],
+          "group": "Công cụ của người làm dữ liệu",
+          "tags": ["python", "decorator", "asyncio", "song song"],
+          "concepts": ["closure", "decorator", "context manager", "lazy evaluation", "event loop", "GIL", "race condition", "cProfile"],
+          "kind": "intro"
         }
       ]
     },
@@ -242,12 +314,12 @@
           "slug": "toan-pho-thong-cho-ml",
           "title": "Ôn toán phổ thông cần cho ML (Math Warm-up)",
           "description": "Đọc ký hiệu toán không sợ: hàm số, lũy thừa, logarit, ký hiệu tổng, phương trình, đồ thị, sin và cos, ôn lại từ mức lớp 9.",
-          "estimatedMinutes": 70,
+          "estimatedMinutes": 90,
           "prerequisites": ["python-bien-va-kieu-du-lieu"],
           "group": "Khởi động",
           "kind": "intro",
           "tags": ["toan", "nhap-mon"],
-          "concepts": ["function", "exponent", "logarithm", "summation", "graph", "inequality", "sine", "cosine", "radian"]
+          "concepts": ["function", "exponent", "logarithm", "summation", "graph", "inequality", "sine", "cosine", "radian", "logic symbols", "proof by induction", "proof by contradiction", "complex number"]
         },
         {
           "id": "1.2",
@@ -265,34 +337,34 @@
           "slug": "he-phuong-trinh-va-hang",
           "title": "Hệ phương trình, nghịch đảo và hạng (Linear Systems & Rank)",
           "description": "Giải hệ bằng khử Gauss, biết khi nào hệ có một nghiệm, vô số nghiệm hay vô nghiệm, và hiểu độc lập tuyến tính, cơ sở, hạng.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 95,
           "prerequisites": ["vector-va-ma-tran"],
           "group": "Đại số tuyến tính",
           "tags": ["dai-so-tuyen-tinh", "toan"],
-          "concepts": ["Gaussian elimination", "inverse matrix", "linear independence", "span", "basis", "rank", "null space"]
+          "concepts": ["Gaussian elimination", "inverse matrix", "linear independence", "span", "basis", "rank", "null space", "subspace", "LU decomposition", "Cramer's rule"]
         },
         {
           "id": "1.4",
           "slug": "truc-giao-va-hinh-chieu",
           "title": "Trực giao và hình chiếu (Orthogonality & Projections)",
           "description": "Chiếu một vector lên một mặt phẳng, dựng cơ sở vuông góc và thấy hồi quy tuyến tính thật ra là một phép chiếu.",
-          "estimatedMinutes": 65,
+          "estimatedMinutes": 100,
           "prerequisites": ["he-phuong-trinh-va-hang"],
           "group": "Đại số tuyến tính",
           "tags": ["dai-so-tuyen-tinh", "toan"],
-          "concepts": ["orthogonality", "projection", "orthonormal basis", "Gram-Schmidt", "QR", "least squares"]
+          "concepts": ["orthogonality", "projection", "orthonormal basis", "Gram-Schmidt", "QR", "least squares", "Cauchy-Schwarz", "hyperplane", "cross product", "orthogonal complement", "Householder", "Fourier series"]
         },
         {
           "id": "1.5",
           "slug": "bien-doi-tuyen-tinh-va-eigenvector",
           "title": "Biến đổi tuyến tính, định thức và eigenvector (Linear Transformations)",
           "description": "Nhìn ma trận như một phép biến đổi không gian, rồi tìm những hướng không đổi phương khi biến đổi.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 90,
           "prerequisites": ["he-phuong-trinh-va-hang", "truc-giao-va-hinh-chieu"],
           "visualizerId": "linear-transform",
           "group": "Đại số tuyến tính",
           "tags": ["dai-so-tuyen-tinh", "toan"],
-          "concepts": ["determinant", "eigenvalue", "eigenvector", "basis", "rank", "SVD"]
+          "concepts": ["determinant", "eigenvalue", "eigenvector", "basis", "rank", "SVD", "cofactor expansion", "change of basis"]
         },
         {
           "id": "1.6",
@@ -314,18 +386,18 @@
           "prerequisites": ["toan-pho-thong-cho-ml"],
           "group": "Giải tích và tối ưu",
           "tags": ["giai-tich", "toan"],
-          "concepts": ["limit", "derivative", "continuity", "extremum", "integral", "fundamental theorem of calculus", "Taylor"]
+          "concepts": ["limit", "derivative", "continuity", "extremum", "integral", "fundamental theorem of calculus", "Taylor", "implicit differentiation"]
         },
         {
           "id": "1.8",
           "slug": "dao-ham-gradient-chain-rule",
           "title": "Đạo hàm, gradient và chain rule (Calculus for ML)",
           "description": "Từ độ dốc của một đường cong tới gradient nhiều biến, Jacobian và quy tắc đạo hàm hàm hợp.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 80,
           "prerequisites": ["gioi-han-dao-ham-tich-phan", "vector-va-ma-tran"],
           "group": "Giải tích và tối ưu",
           "tags": ["giai-tich", "toan"],
-          "concepts": ["derivative", "partial derivative", "gradient", "Jacobian", "chain rule"]
+          "concepts": ["derivative", "partial derivative", "gradient", "Jacobian", "chain rule", "directional derivative"]
         },
         {
           "id": "1.9",
@@ -355,11 +427,11 @@
           "slug": "dem-va-xac-suat-co-ban",
           "title": "Đếm và xác suất cơ bản (Counting & Probability)",
           "description": "Không gian mẫu, quy tắc cộng và nhân, hoán vị, tổ hợp, biến cố độc lập, và cách kiểm tra mọi đáp án bằng mô phỏng.",
-          "estimatedMinutes": 65,
+          "estimatedMinutes": 85,
           "prerequisites": ["toan-pho-thong-cho-ml"],
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "toan"],
-          "concepts": ["sample space", "event", "permutation", "combination", "independence", "simulation"]
+          "concepts": ["sample space", "event", "permutation", "combination", "independence", "simulation", "probability axioms", "inclusion-exclusion", "binomial theorem", "multinomial coefficient"]
         },
         {
           "id": "1.12",
@@ -377,11 +449,11 @@
           "slug": "phan-phoi-xac-suat",
           "title": "Các phân phối xác suất hay gặp (Common Distributions)",
           "description": "Bernoulli, nhị thức, Poisson, đều, mũ, chuẩn: mỗi phân phối sinh ra từ tình huống nào, và vì sao phân phối chuẩn có mặt khắp nơi.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 100,
           "prerequisites": ["xac-suat-va-bayes", "gioi-han-dao-ham-tich-phan"],
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "toan"],
-          "concepts": ["Bernoulli", "binomial", "Poisson", "exponential", "Gaussian", "central limit theorem", "multivariate Gaussian", "covariance"]
+          "concepts": ["Bernoulli", "binomial", "Poisson", "exponential", "Gaussian", "central limit theorem", "multivariate Gaussian", "covariance", "conditional expectation", "law of total variance", "Poisson process", "hypergeometric"]
         },
         {
           "id": "1.14",
@@ -393,36 +465,102 @@
           "visualizerId": "probability-mle-map",
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "thong-ke", "toan"],
-          "concepts": ["likelihood", "log-likelihood", "maximum likelihood", "prior", "posterior", "maximum a posteriori"]
+          "concepts": ["likelihood", "log-likelihood", "maximum likelihood", "prior", "posterior", "maximum a posteriori", "sufficient statistic"]
         },
         {
           "id": "1.15",
           "slug": "thong-ke-suy-luan",
           "title": "Thống kê suy luận: từ mẫu ra kết luận (Statistical Inference)",
           "description": "Sai số chuẩn, khoảng tin cậy, bootstrap, kiểm định giả thuyết và p-value, đủ để đọc một kết quả A/B test mà không bị lừa.",
-          "estimatedMinutes": 80,
+          "estimatedMinutes": 90,
           "prerequisites": ["uoc-luong-mle-va-map", "phan-phoi-xac-suat"],
           "group": "Xác suất và thống kê",
           "tags": ["thong-ke", "toan"],
-          "concepts": ["standard error", "confidence interval", "bootstrap", "hypothesis test", "p-value", "t-test", "statistical power", "multiple testing"]
+          "concepts": ["standard error", "confidence interval", "bootstrap", "hypothesis test", "p-value", "t-test", "statistical power", "multiple testing", "Markov inequality", "Chebyshev inequality", "Hoeffding inequality"]
         },
         {
           "id": "1.16",
           "slug": "ly-thuyet-thong-tin",
           "title": "Lý thuyết thông tin: entropy và KL (Information Theory)",
           "description": "Đo sự bất ngờ bằng bit, hiểu vì sao cross-entropy là loss mặc định của phân loại, và KL, perplexity, mutual information nghĩa là gì.",
-          "estimatedMinutes": 60,
+          "estimatedMinutes": 80,
           "prerequisites": ["xac-suat-va-bayes", "toan-pho-thong-cho-ml"],
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "toan"],
-          "concepts": ["self-information", "entropy", "cross-entropy", "KL divergence", "perplexity", "mutual information"]
+          "concepts": ["self-information", "entropy", "cross-entropy", "KL divergence", "perplexity", "mutual information", "joint entropy", "chain rule of entropy", "data processing inequality", "differential entropy"]
+        },
+        {
+          "id": "1.17",
+          "slug": "so-thuc-va-on-dinh-so",
+          "title": "Số thực trong máy và ổn định số (Numerical Stability)",
+          "description": "Vì sao 0,1 + 0,2 khác 0,3, vì sao loss ra nan và phương sai ra số âm, và cách viết lại công thức để máy tính đúng.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["dao-ham-gradient-chain-rule", "he-phuong-trinh-va-hang", "ly-thuyet-thong-tin"],
+          "group": "Chuyên đề: khi toán chạy trên máy",
+          "tags": ["toán", "numerics", "python"],
+          "concepts": ["Số dấu phẩy động", "Epsilon máy", "Triệt tiêu thảm họa", "Log-sum-exp", "Cộng Kahan", "Phương sai Welford"]
+        },
+        {
+          "id": "1.18",
+          "slug": "suy-luan-bayes",
+          "title": "Suy luận Bayes: giữ cả phân phối (Bayesian Inference)",
+          "description": "Đặt lò bao nhiêu ổ bánh sau ba ngày bán hàng: giữ lại mọi khả năng, dự báo ngày mai, rồi chọn việc ít tiếc nhất.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["uoc-luong-mle-va-map", "thong-ke-suy-luan"],
+          "group": "Chuyên đề: xác suất và thống kê nâng cao",
+          "tags": ["xac-suat", "thong-ke", "toan"],
+          "concepts": ["posterior", "conjugate prior", "credible interval", "posterior predictive", "Bayesian decision", "empirical Bayes", "shrinkage", "variational inference", "Laplace approximation"]
+        },
+        {
+          "id": "1.19",
+          "slug": "monte-carlo-va-chuoi-markov",
+          "title": "Monte Carlo và chuỗi Markov (Monte Carlo & MCMC)",
+          "description": "Không tính được thì mô phỏng rồi đếm: sai số, chuyện hiếm, khách hàng trôi về đâu, và rút mẫu từ posterior không có công thức.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["suy-luan-bayes", "bien-doi-tuyen-tinh-va-eigenvector"],
+          "group": "Chuyên đề: xác suất và thống kê nâng cao",
+          "tags": ["xac-suat", "thong-ke", "toan"],
+          "concepts": ["Monte Carlo", "importance sampling", "Markov chain", "stationary distribution", "Metropolis", "effective sample size", "R-hat", "simulated annealing"]
+        },
+        {
+          "id": "1.20",
+          "slug": "chon-kiem-dinh-thong-ke",
+          "title": "Chọn đúng kiểm định: khi bình phương, ANOVA, Mann–Whitney (Choosing a Test)",
+          "description": "Bốn câu hỏi thật của một cửa hàng, một bảng để chọn kiểm định, và một hàm xáo nhãn dùng được khi quên hết công thức.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["thong-ke-suy-luan"],
+          "group": "Chuyên đề: xác suất và thống kê nâng cao",
+          "tags": ["thong-ke", "toan"],
+          "concepts": ["chi-square test", "ANOVA", "Mann–Whitney", "Kruskal–Wallis", "McNemar", "permutation test", "effect size", "Spearman correlation", "Q–Q plot"]
+        },
+        {
+          "id": "1.21",
+          "slug": "giai-tich-2",
+          "title": "Chuỗi, tích phân kép và phương trình vi phân (Calculus II)",
+          "description": "Uống thuốc mỗi ngày có tích lại vô tận không, hai người hẹn nhau có gặp không, bao lâu thì cà phê vừa uống: ba phần của giải tích 2 và chỗ chúng nằm trong ML.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["dao-ham-gradient-chain-rule", "bien-doi-tuyen-tinh-va-eigenvector", "phan-phoi-xac-suat", "toi-uu-voi-gradient-descent"],
+          "group": "Chuyên đề: giải tích và tối ưu nâng cao",
+          "tags": ["giai-tich", "toan"],
+          "concepts": ["infinite series", "convergence test", "radius of convergence", "improper integral", "double integral", "change of variables", "differential equation", "Euler method", "Runge–Kutta"]
+        },
+        {
+          "id": "1.22",
+          "slug": "quy-hoach-tuyen-tinh-va-doi-ngau",
+          "title": "Quy hoạch tuyến tính và đối ngẫu (Linear Programming & Duality)",
+          "description": "Lò bánh nên làm mấy mẻ mỗi loại, làm sao biết chắc đã tốt nhất, và một giờ lò đáng giá bao nhiêu. Từ đó hiểu đối ngẫu, SVM và vì sao L1 cho trọng số bằng 0.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["ham-loi-va-lagrange"],
+          "group": "Chuyên đề: giải tích và tối ưu nâng cao",
+          "tags": ["toi-uu", "toan"],
+          "concepts": ["linear programming", "feasible region", "simplex method", "dual problem", "shadow price", "weak and strong duality", "complementary slackness", "subgradient", "integer programming"]
         }
       ]
     },
     {
       "id": 2,
       "title": "Machine Learning Cổ điển – Code from Scratch",
-      "description": "Tự cài đặt từng thuật toán bằng NumPy, đối chiếu với scikit-learn và học cách đánh giá cho đúng.",
+      "description": "Tự cài đặt từng thuật toán bằng NumPy, đối chiếu với scikit-learn và học cách đánh giá cho đúng. Phần chuyên đề có dự báo doanh số, đọc bình luận, tìm gian lận và hệ gợi ý.",
       "lessons": [
         {
           "id": "2.1",
@@ -451,23 +589,23 @@
           "slug": "overfitting-va-danh-gia-mo-hinh",
           "title": "Overfitting, regularization và đánh giá mô hình (Model Evaluation)",
           "description": "Chia dữ liệu, cross-validation, L1/L2 và các chỉ số precision, recall, ROC-AUC khi dữ liệu mất cân bằng.",
-          "estimatedMinutes": 85,
+          "estimatedMinutes": 95,
           "prerequisites": ["hoi-quy-logistic-va-cross-entropy"],
           "visualizerId": "decision-boundary",
           "group": "Dữ liệu và cách đánh giá",
           "tags": ["danh-gia", "regularization"],
-          "concepts": ["bias-variance tradeoff", "regularization", "cross-validation", "data leakage", "precision", "recall", "ROC-AUC"]
+          "concepts": ["bias-variance tradeoff", "regularization", "cross-validation", "data leakage", "precision", "recall", "ROC-AUC", "double descent", "VC dimension"]
         },
         {
           "id": "2.4",
           "slug": "dac-trung-va-du-lieu-bang",
           "title": "Đặc trưng và dữ liệu bảng (Feature Engineering)",
           "description": "Biến ngày tháng, địa chỉ, nhóm hàng và ô trống thành những con số mô hình học được, mà không để lộ đáp án vào dữ liệu huấn luyện.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 80,
           "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "du-lieu-voi-pandas"],
           "group": "Dữ liệu và cách đánh giá",
           "tags": ["du-lieu", "feature-engineering"],
-          "concepts": ["feature engineering", "one-hot encoding", "target encoding", "scaling", "missing values", "data leakage", "ColumnTransformer", "imbalanced data"]
+          "concepts": ["feature engineering", "one-hot encoding", "target encoding", "scaling", "missing values", "data leakage", "ColumnTransformer", "imbalanced data", "Box–Cox"]
         },
         {
           "id": "2.5",
@@ -513,13 +651,134 @@
           "kind": "project",
           "tags": ["du-an", "du-lieu"],
           "concepts": ["baseline", "pipeline", "cross-validation", "error analysis", "model card"]
+        },
+        {
+          "id": "2.9",
+          "slug": "chon-mo-hinh-va-do-sieu-tham-so",
+          "title": "Dò siêu tham số và chọn mô hình (Hyperparameter Tuning)",
+          "description": "Grid, random, Bayesian optimization, loại dần một nửa, nested cross-validation và learning curve: tìm thiết lập tốt với ít lần chạy nhất, mà không tự lừa mình.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["cay-quyet-dinh-va-ensemble", "knn-naive-bayes-svm"],
+          "group": "Chuyên đề: chọn và giải thích mô hình",
+          "tags": ["danh-gia", "tuning"],
+          "concepts": ["hyperparameter", "grid search", "random search", "Bayesian optimization", "successive halving", "nested cross-validation", "learning curve"]
+        },
+        {
+          "id": "2.10",
+          "slug": "giai-thich-mo-hinh",
+          "title": "Giải thích mô hình: SHAP, LIME, PDP (Model Interpretability)",
+          "description": "Trả lời câu hỏi vì sao mô hình đoán như vậy: permutation importance, partial dependence, LIME, Shapley và cách tìm thay đổi nhỏ nhất để kết quả khác đi.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["cay-quyet-dinh-va-ensemble", "dac-trung-va-du-lieu-bang"],
+          "group": "Chuyên đề: chọn và giải thích mô hình",
+          "tags": ["giai-thich", "danh-gia"],
+          "concepts": ["permutation importance", "partial dependence", "ICE", "Shapley value", "SHAP", "LIME", "counterfactual", "integrated gradients"]
+        },
+        {
+          "id": "2.11",
+          "slug": "hoi-quy-mo-rong",
+          "title": "Hồi quy mở rộng: Poisson, phân vị, elastic net (Beyond Least Squares)",
+          "description": "Khi nhãn là số đếm, khi cần khoảng dự đoán, khi có dòng dữ liệu lạ hay hàng trăm cột na ná: đổi hàm mất mát mà vẫn giữ mô hình tuyến tính.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["hoi-quy-logistic-va-cross-entropy", "overfitting-va-danh-gia-mo-hinh", "cay-quyet-dinh-va-ensemble"],
+          "group": "Chuyên đề: chọn và giải thích mô hình",
+          "tags": ["hoi-quy", "code-from-scratch"],
+          "concepts": ["generalized linear model", "Poisson regression", "quantile regression", "pinball loss", "Huber loss", "elastic net", "conformal prediction", "spline"]
+        },
+        {
+          "id": "2.12",
+          "slug": "phan-cum-gmm-dbscan",
+          "title": "Phân cụm nâng cao: GMM, DBSCAN, phân cấp (Beyond K-Means)",
+          "description": "Nhóm hình bầu dục, nhóm ngoằn ngoèo, nhóm lồng trong nhóm: tự viết EM và DBSCAN, đọc dendrogram, và biết khi nào dùng cái nào.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["kmeans-va-pca", "phan-phoi-xac-suat"],
+          "group": "Chuyên đề: dữ liệu không nhãn",
+          "tags": ["unsupervised", "code-from-scratch"],
+          "concepts": ["Gaussian mixture model", "EM algorithm", "BIC", "DBSCAN", "HDBSCAN", "hierarchical clustering", "dendrogram", "spectral clustering", "mean shift"]
+        },
+        {
+          "id": "2.13",
+          "slug": "tsne-va-umap",
+          "title": "Nhìn dữ liệu nhiều chiều: t-SNE và UMAP (Embedding Maps)",
+          "description": "Vẽ hàng trăm chiều lên mặt phẳng bằng cách giữ hàng xóm: tự viết t-SNE, dùng UMAP, và những điều tuyệt đối không được đọc từ bản đồ.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["kmeans-va-pca", "ly-thuyet-thong-tin"],
+          "group": "Chuyên đề: dữ liệu không nhãn",
+          "tags": ["unsupervised", "giam-chieu"],
+          "concepts": ["t-SNE", "perplexity", "UMAP", "KL divergence", "crowding problem", "dimensionality reduction"]
+        },
+        {
+          "id": "2.14",
+          "slug": "phat-hien-bat-thuong",
+          "title": "Phát hiện bất thường (Anomaly Detection)",
+          "description": "Tìm gian lận, máy sắp hỏng, số liệu nhập sai khi gần như không có ví dụ: z-score bền, Mahalanobis, isolation forest, LOF, sai số khôi phục.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["kmeans-va-pca", "cay-quyet-dinh-va-ensemble", "knn-naive-bayes-svm"],
+          "group": "Chuyên đề: dữ liệu không nhãn",
+          "tags": ["unsupervised", "bat-thuong"],
+          "concepts": ["anomaly detection", "robust z-score", "MAD", "Mahalanobis distance", "isolation forest", "local outlier factor", "reconstruction error", "one-class SVM"]
+        },
+        {
+          "id": "2.15",
+          "slug": "hoc-khi-it-nhan",
+          "title": "Học khi ít nhãn (Learning with Few Labels)",
+          "description": "Có 50.000 mẫu mà chỉ xin được 40 nhãn một tuần: active learning, tự học, lan truyền nhãn, weak supervision và tìm nhãn sai.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "knn-naive-bayes-svm"],
+          "group": "Chuyên đề: dữ liệu không nhãn",
+          "tags": ["semi-supervised", "gan-nhan"],
+          "concepts": ["active learning", "semi-supervised learning", "pseudo-label", "label propagation", "weak supervision", "label noise", "Cohen's kappa", "multi-task learning", "catastrophic forgetting"]
+        },
+        {
+          "id": "2.16",
+          "slug": "van-ban-va-tf-idf",
+          "title": "Văn bản tiếng Việt và TF-IDF (Text as Features)",
+          "description": "Biến 360 bình luận quán ăn thành số: tách từ, chuẩn hóa Unicode, TF-IDF, tìm kiếm, phân loại, gom chủ đề, và chỗ mà đếm từ bó tay.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["hoi-quy-logistic-va-cross-entropy", "overfitting-va-danh-gia-mo-hinh", "vector-va-ma-tran"],
+          "group": "Chuyên đề: bài toán hay gặp ở công ty",
+          "tags": ["nlp", "van-ban"],
+          "concepts": ["tokenization", "Unicode normalization", "n-gram", "TF-IDF", "sparse matrix", "cosine search", "NMF topic modeling"]
+        },
+        {
+          "id": "2.17",
+          "slug": "chuoi-thoi-gian",
+          "title": "Chuỗi thời gian: từ sổ bán hàng tới dự báo (Time Series Basics)",
+          "description": "Tách xu hướng và mùa vụ, tự tương quan, san bằng mũ, Holt-Winters tự viết, backtest đúng cách và khoảng dự báo, trên ba năm bán cà phê.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "du-lieu-voi-pandas"],
+          "group": "Chuyên đề: bài toán hay gặp ở công ty",
+          "tags": ["time-series", "du-bao"],
+          "concepts": ["trend and seasonality", "autocorrelation", "exponential smoothing", "Holt-Winters", "backtesting", "MASE", "prediction interval"]
+        },
+        {
+          "id": "2.18",
+          "slug": "arima-va-du-bao-bang-ml",
+          "title": "ARIMA và dự báo bằng máy học (ARIMA & ML Forecasting)",
+          "description": "Chuỗi dừng, sai phân, AR tự viết, SARIMAX với lịch lễ, biến chuỗi thành bảng cho Ridge và boosting, và bẫy rò rỉ khi dự báo xa.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["chuoi-thoi-gian", "hoi-quy-tuyen-tinh", "cay-quyet-dinh-va-ensemble"],
+          "group": "Chuyên đề: bài toán hay gặp ở công ty",
+          "tags": ["time-series", "du-bao"],
+          "concepts": ["stationarity", "differencing", "autoregression", "ARIMA", "SARIMAX", "lag features", "extrapolation", "ablation", "vector autoregression", "Granger causality", "cointegration"]
+        },
+        {
+          "id": "2.19",
+          "slug": "he-goi-y",
+          "title": "Hệ gợi ý (Recommender Systems)",
+          "description": "Từ 10.383 lượt chấm sao tới danh sách 10 quán cho từng người: thiên vị, item-item, phân rã ma trận bằng ALS tự viết, Recall@K, NDCG và khởi động lạnh.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["vector-va-ma-tran", "ma-tran-doi-xung-va-svd", "overfitting-va-danh-gia-mo-hinh"],
+          "group": "Chuyên đề: bài toán hay gặp ở công ty",
+          "tags": ["recommender", "xep-hang"],
+          "concepts": ["collaborative filtering", "item-item similarity", "matrix factorization", "ALS", "implicit feedback", "NDCG", "cold start", "two-stage recommender", "learning to rank"]
         }
       ]
     },
     {
       "id": 3,
       "title": "Deep Learning & PyTorch",
-      "description": "Mở từng lớp của mạng nơ-ron, tự viết backpropagation rồi chuyển sang PyTorch.",
+      "description": "Mở từng lớp của mạng nơ-ron, tự viết backpropagation rồi chuyển sang PyTorch. Phần chuyên đề có tìm vật trong ảnh, mô hình vẽ ảnh, học tăng cường và đồ thị.",
       "lessons": [
         {
           "id": "3.1",
@@ -567,17 +826,106 @@
           "slug": "mo-hinh-chuoi-rnn-lstm",
           "title": "Mô hình chuỗi: RNN, LSTM và embedding (Sequence Models)",
           "description": "Xử lý dữ liệu có thứ tự, hiểu giới hạn của trạng thái ẩn và vì sao attention ra đời.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 90,
           "prerequisites": ["huan-luyen-mang-sau"],
           "tags": ["deep-learning", "nlp"],
-          "concepts": ["recurrent neural network", "LSTM", "GRU", "word embedding", "hidden state", "sequence-to-sequence"]
+          "concepts": ["recurrent neural network", "LSTM", "GRU", "word embedding", "hidden state", "sequence-to-sequence", "word2vec", "negative sampling"]
+        },
+        {
+          "id": "3.6",
+          "slug": "phat-hien-vat-the-va-phan-vung",
+          "title": "Phát hiện vật thể và phân vùng ảnh: YOLO, U-Net (Detection & Segmentation)",
+          "description": "Mỗi ô lưới dự đoán gì, vì sao phải dọn khung trùng, mAP tính ra sao, và cách tô từng điểm ảnh. Tự huấn luyện một YOLO và một U-Net tí hon.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["mang-tich-chap-cnn"],
+          "group": "Chuyên đề: mô hình cho ảnh",
+          "tags": ["computer-vision", "deep-learning"],
+          "concepts": ["object detection", "YOLO", "mAP", "focal loss", "U-Net", "Dice", "Mask R-CNN", "FPN"]
+        },
+        {
+          "id": "3.7",
+          "slug": "hoc-bieu-dien",
+          "title": "Học biểu diễn: Siamese, contrastive và two-tower (Representation Learning)",
+          "description": "Dạy mạng một thước đo thay vì một danh sách tên: kéo thứ giống nhau lại gần, đẩy thứ khác nhau ra xa, kể cả khi không có nhãn.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["mang-tich-chap-cnn", "he-goi-y"],
+          "group": "Chuyên đề: học biểu diễn và mô hình sinh",
+          "tags": ["representation learning", "contrastive", "siamese", "two-tower", "SimCLR"],
+          "concepts": ["mạng Siamese", "triplet loss", "người lạ khó", "InfoNCE và nhiệt độ", "sụp đổ", "đầu dò tuyến tính", "sửa lệch do món bán chạy"]
+        },
+        {
+          "id": "3.8",
+          "slug": "autoencoder-vae-gan",
+          "title": "Mô hình sinh: autoencoder, VAE và GAN (Generative Models)",
+          "description": "Nén ảnh còn vài con số rồi dựng lại, dọn không gian ẩn để vẽ được ảnh mới, và cho một kẻ làm giả thi đấu với một người soi.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["huan-luyen-mang-sau", "ly-thuyet-thong-tin", "kmeans-va-pca"],
+          "group": "Chuyên đề: học biểu diễn và mô hình sinh",
+          "tags": ["autoencoder", "VAE", "GAN", "ELBO", "FID", "mô hình sinh"],
+          "concepts": ["autoencoder", "không gian ẩn", "reparameterization trick", "ELBO và bất đẳng thức Jensen", "GAN", "mode collapse", "FID"]
+        },
+        {
+          "id": "3.9",
+          "slug": "diffusion",
+          "title": "Diffusion: vẽ ảnh bằng cách khử nhiễu (Diffusion Models)",
+          "description": "Rắc nhiễu lên ảnh thì dễ, dạy mạng phủi nhiễu ra thì vẽ được ảnh mới. Từ DDPM, DDIM, flow matching tới guidance và latent diffusion.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["autoencoder-vae-gan", "phan-phoi-xac-suat"],
+          "group": "Chuyên đề: học biểu diễn và mô hình sinh",
+          "tags": ["diffusion", "DDPM", "DDIM", "flow matching", "guidance", "Stable Diffusion"],
+          "concepts": ["rắc nhiễu và khử nhiễu", "dự đoán nhiễu", "DDPM và DDIM", "flow matching", "classifier-free guidance", "latent diffusion", "chép lại dữ liệu huấn luyện", "ControlNet"]
+        },
+        {
+          "id": "3.10",
+          "slug": "hoc-tang-cuong",
+          "title": "Học tăng cường: bandit, Bellman và Q-learning (Reinforcement Learning)",
+          "description": "Không có đáp án, chỉ có điểm thưởng: từ chọn quán ăn tới tìm đường và DQN, kèm những cái bẫy làm máy học sai điều bạn muốn.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["suy-luan-bayes", "monte-carlo-va-chuoi-markov", "pytorch-va-training-loop"],
+          "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
+          "tags": ["reinforcement learning", "bandit", "Q-learning", "SARSA", "DQN"],
+          "concepts": ["thăm dò và khai thác", "độ tiếc", "UCB và Thompson sampling", "MDP", "phương trình Bellman", "Q-learning và SARSA", "DQN", "bandit có ngữ cảnh"]
+        },
+        {
+          "id": "3.11",
+          "slug": "policy-gradient",
+          "title": "Policy gradient và PPO: dạy thẳng cách hành động",
+          "description": "Từ mẹo đạo hàm của log tới REINFORCE, actor-critic, GAE và PPO, thuật toán đứng sau cách dạy trợ lý AI bằng phản hồi.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["hoc-tang-cuong", "huan-luyen-mang-sau"],
+          "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
+          "tags": ["reinforcement learning", "policy gradient", "REINFORCE", "actor-critic", "PPO"],
+          "concepts": ["mẹo đạo hàm của log", "mốc và lợi thế", "actor-critic", "GAE", "PPO và clip", "MCTS"]
+        },
+        {
+          "id": "3.12",
+          "slug": "mang-do-thi",
+          "title": "Mạng cho đồ thị: khi dữ liệu là các mối quan hệ (Graph Neural Networks)",
+          "description": "Đoán một người qua bạn bè của họ: ma trận kề, truyền tin, GCN tự viết, GAT, và vì sao nghe quá nhiều vòng thì ai cũng giống ai.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["pytorch-va-training-loop", "hoc-khi-it-nhan"],
+          "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
+          "tags": ["graph neural network", "GCN", "GAT", "GraphSAGE", "message passing"],
+          "concepts": ["ma trận kề", "truyền tin giữa hàng xóm", "chuẩn hóa theo bậc", "oversmoothing", "dự đoán nút, cạnh, đồ thị"]
+        },
+        {
+          "id": "3.13",
+          "slug": "du-an-anh",
+          "title": "Dự án: gợi ý giống chó mèo từ một tấm ảnh (Image Project)",
+          "description": "Soi dữ liệu, đặt mốc, tinh chỉnh, đọc lỗi, đóng gói ONNX và thử phá dịch vụ của chính mình. Chạy trọn trên máy không có GPU.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["mang-tich-chap-cnn", "hoc-bieu-dien"],
+          "group": "Dự án",
+          "kind": "project",
+          "tags": ["du-an", "computer vision", "transfer learning"],
+          "concepts": ["mốc so sánh", "học chuyển giao", "rò rỉ do ảnh trùng", "Grad-CAM", "giống lạ", "ONNX", "kiểm thử dịch vụ ảnh"]
         }
       ]
     },
     {
       "id": 4,
       "title": "Modern AI & Transformers",
-      "description": "Đi từ self-attention tới LLM, fine-tuning và các ứng dụng RAG, agent.",
+      "description": "Đi từ self-attention tới LLM, fine-tuning, RAG và agent, rồi tới mô hình biết nhìn và biết nghe.",
       "lessons": [
         {
           "id": "4.1",
@@ -608,7 +956,7 @@
           "estimatedMinutes": 90,
           "prerequisites": ["kien-truc-transformer"],
           "tags": ["llm", "fine-tuning"],
-          "concepts": ["tokenization", "BPE", "pre-training", "LoRA", "RLHF", "DPO", "sampling", "perplexity"]
+          "concepts": ["tokenization", "BPE", "pre-training", "LoRA", "RLHF", "DPO", "sampling", "perplexity", "PEFT"]
         },
         {
           "id": "4.4",
@@ -619,13 +967,124 @@
           "prerequisites": ["llm-va-fine-tuning", "overfitting-va-danh-gia-mo-hinh", "kmeans-va-pca"],
           "tags": ["llm", "rag", "agent"],
           "concepts": ["embedding", "vector database", "chunking", "retrieval-augmented generation", "tool use", "hallucination", "LLM evaluation"]
+        },
+        {
+          "id": "4.5",
+          "slug": "bert-va-hugging-face",
+          "title": "BERT, PhoBERT và Hugging Face",
+          "description": "Mô hình đọc hiểu học bằng cách điền chỗ trống, và cách dùng PhoBERT có sẵn để phân loại bình luận tiếng Việt chỉ với vài trăm ví dụ.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["kien-truc-transformer", "van-ban-va-tf-idf"],
+          "group": "Chuyên đề: dùng mô hình có sẵn",
+          "tags": ["bert", "phobert", "hugging-face", "ner"],
+          "concepts": ["Masked language modeling", "PhoBERT và tách từ", "Đóng băng và tinh chỉnh", "NER và nhãn BIO", "Model card và giấy phép", "T5 và BART"]
+        },
+        {
+          "id": "4.6",
+          "slug": "prompt-va-llm-api",
+          "title": "Viết prompt và gọi LLM bằng code (Prompting & LLM API)",
+          "description": "Giao việc cho LLM sao cho rõ, gọi nó từ Python, ép trả về đúng khuôn, tính tiền, và đo xem prompt nào tốt hơn thay vì đoán.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["llm-va-fine-tuning"],
+          "group": "Chuyên đề: dùng mô hình có sẵn",
+          "tags": ["llm", "prompt", "api"],
+          "concepts": ["Vai system, user, assistant", "Few-shot và chain-of-thought", "Structured output", "Prompt caching", "Self-consistency"]
+        },
+        {
+          "id": "4.7",
+          "slug": "llm-hien-dai",
+          "title": "Bên trong LLM hiện đại (Modern LLM Architecture)",
+          "description": "Những linh kiện đã thay từ GPT-2 tới Llama, Qwen, DeepSeek: GQA, SwiGLU, FlashAttention, MoE, speculative decoding, và vì sao tất cả đều để đỡ phải đọc bộ nhớ.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["kien-truc-transformer", "llm-va-fine-tuning"],
+          "group": "Chuyên đề: bên trong LLM hiện đại",
+          "tags": ["llm", "transformer", "moe", "inference"],
+          "concepts": ["KV cache", "Grouped-query attention", "RMSNorm và SwiGLU", "FlashAttention", "Mixture of Experts", "Speculative decoding"]
+        },
+        {
+          "id": "4.8",
+          "slug": "can-chinh-va-suy-luan",
+          "title": "Căn chỉnh và mô hình suy luận (Alignment & Reasoning)",
+          "description": "Reward hacking, RLAIF và họ hàng của DPO, GRPO, chuỗi suy nghĩ, bộ kiểm tra và chưng cất: vì sao cho LLM viết nháp thì nó làm đúng hơn hẳn.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["llm-va-fine-tuning", "prompt-va-llm-api", "llm-hien-dai"],
+          "group": "Chuyên đề: bên trong LLM hiện đại",
+          "tags": ["llm", "rlhf", "reasoning", "alignment"],
+          "concepts": ["Reward hacking", "RLAIF", "GRPO", "Mô hình suy luận", "Bộ kiểm tra (verifier)", "Chưng cất lời giải"]
+        },
+        {
+          "id": "4.9",
+          "slug": "rag-nang-cao",
+          "title": "RAG nâng cao: tìm đúng chỗ (Advanced Retrieval)",
+          "description": "HNSW và PQ từ con số 0, tìm kết hợp, reranker, viết lại câu hỏi, và cách đo theo từng loại câu hỏi trên một sổ tay thật.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["rag-va-ai-agent", "prompt-va-llm-api", "kmeans-va-pca"],
+          "group": "Chuyên đề: ứng dụng với LLM",
+          "tags": ["llm", "rag", "search", "embedding"],
+          "concepts": ["HNSW", "Product quantization", "Bi-encoder và cross-encoder", "Reranking", "Viết lại câu hỏi", "Đo theo loại câu hỏi"]
+        },
+        {
+          "id": "4.10",
+          "slug": "agent-va-cong-cu",
+          "title": "Agent và công cụ (Agents & Tool Use)",
+          "description": "Cho LLM tay chân: gọi hàm thật, lặp tới khi xong việc, kiểm tra bằng sổ sách và chặn kẻ xấu cài lệnh vào thư.",
+          "estimatedMinutes": 100,
+          "prerequisites": ["rag-nang-cao", "prompt-va-llm-api"],
+          "group": "Chuyên đề: ứng dụng với LLM",
+          "tags": ["llm", "agent"],
+          "concepts": ["tool calling", "ReAct", "workflow và agent", "MCP", "indirect prompt injection", "tool runner"]
+        },
+        {
+          "id": "4.11",
+          "slug": "danh-gia-llm",
+          "title": "Đánh giá LLM: khi một câu hỏi có trăm cách trả lời đúng (LLM Evaluation)",
+          "description": "Đọc và ghi nhãn 120 câu trả lời thật, tìm ra sai vì đâu, bắt giám khảo LLM đi thi trước khi tin nó, và biết cần bao nhiêu câu hỏi thì đủ.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["rag-nang-cao", "chon-kiem-dinh-thong-ke"],
+          "group": "Chuyên đề: ứng dụng với LLM",
+          "tags": ["LLM evaluation", "LLM-as-a-judge", "BLEU", "benchmark"],
+          "concepts": ["BLEU và ROUGE", "luật chấm", "phân loại lỗi", "kiểm tra giám khảo", "so từng đôi", "quy tắc số 3", "red teaming"]
+        },
+        {
+          "id": "4.12",
+          "slug": "vit-clip-da-phuong-thuc",
+          "title": "Mô hình nhìn, đọc và nghe: ViT, CLIP, VLM (Multimodal Models)",
+          "description": "Cắt ảnh thành token, dạy ảnh và chữ nói chung một thứ tiếng, rồi cho LLM đọc hóa đơn và kiểm tra bằng phép cộng.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["kien-truc-transformer", "mang-tich-chap-cnn", "prompt-va-llm-api"],
+          "group": "Chuyên đề: không chỉ có chữ",
+          "tags": ["llm", "multimodal", "computer-vision", "clip"],
+          "concepts": ["Vision Transformer", "CLIP", "Zero-shot classification", "Vision-language model", "Whisper và WER"]
+        },
+        {
+          "id": "4.13",
+          "slug": "am-thanh-va-giong-noi",
+          "title": "Âm thanh và giọng nói: Fourier, phổ và CTC (Speech Recognition)",
+          "description": "Đổi sóng âm thành một bức ảnh bằng Fourier và thang mel, dạy máy nghe bốn lệnh từ giọng của hàng trăm người thật, rồi hiểu vì sao máy chép được cả câu mà không ai phải chỉ chữ nào nằm ở đâu.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["mang-tich-chap-cnn", "kien-truc-transformer", "tu-duy-thuat-toan"],
+          "group": "Chuyên đề: không chỉ có chữ",
+          "tags": ["speech", "Fourier", "spectrogram", "CTC"],
+          "concepts": ["tốc độ lấy mẫu và aliasing", "biến đổi Fourier", "phổ log-mel", "CTC", "chuyển chữ thành tiếng", "MFCC"]
+        },
+        {
+          "id": "4.14",
+          "slug": "du-an-tro-ly-tai-lieu",
+          "title": "Dự án: trợ lý trả lời theo tài liệu",
+          "description": "Bảy ngày làm một trợ lý đọc sổ tay cửa hàng và trả lời khách, có trích nguồn, biết nói không biết. Tự viết phần tìm kiếm, phần kiểm tra câu trả lời, bộ chấm 60 câu, API và test. Chạy trên máy cá nhân, không cần khóa API.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["prompt-va-llm-api", "rag-nang-cao", "danh-gia-llm"],
+          "group": "Dự án",
+          "tags": ["RAG", "dự án", "FastAPI", "đánh giá"],
+          "concepts": ["tiêu chí xong", "chốt kiểm tra câu trả lời", "phân loại lỗi", "so hai phiên bản", "người duyệt trong vòng"],
+          "kind": "project"
         }
       ]
     },
     {
       "id": 5,
       "title": "ML Engineering, MLOps & System Design",
-      "description": "Đưa mô hình vào sản phẩm: thiết kế hệ thống, pipeline, serving và theo dõi sau khi triển khai.",
+      "description": "Đưa mô hình vào sản phẩm: thiết kế hệ thống, pipeline, serving và theo dõi sau khi triển khai, tới lúc chạy ở quy mô lớn và đi phỏng vấn.",
       "lessons": [
         {
           "id": "5.1",
@@ -642,21 +1101,21 @@
           "slug": "pipeline-va-experiment-tracking",
           "title": "Pipeline dữ liệu và theo dõi thí nghiệm (ML Pipelines)",
           "description": "Phiên bản hóa dữ liệu, ghi lại thí nghiệm, quản lý model registry và tự động hóa huấn luyện.",
-          "estimatedMinutes": 80,
+          "estimatedMinutes": 85,
           "prerequisites": ["thiet-ke-he-thong-ml"],
           "tags": ["mlops", "pipeline"],
-          "concepts": ["experiment tracking", "data versioning", "model registry", "MLflow", "DVC", "orchestration", "CI/CD"]
+          "concepts": ["experiment tracking", "data versioning", "model registry", "MLflow", "DVC", "orchestration", "CI/CD", "cron"]
         },
         {
           "id": "5.3",
           "slug": "serving-va-toi-uu-inference",
           "title": "Serving mô hình và tối ưu inference (Model Serving)",
           "description": "Đóng gói API, ước lượng VRAM và KV-cache, dùng batching và quantization để giảm độ trễ và chi phí.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["pipeline-va-experiment-tracking", "kien-truc-transformer", "pytorch-va-training-loop"],
           "visualizerId": "serving-memory",
           "tags": ["serving", "mlops", "llm"],
-          "concepts": ["latency", "throughput", "KV-cache", "quantization", "dynamic batching", "ONNX", "Docker"]
+          "concepts": ["latency", "throughput", "KV-cache", "quantization", "dynamic batching", "ONNX", "Docker", "API key"]
         },
         {
           "id": "5.4",
@@ -666,7 +1125,7 @@
           "estimatedMinutes": 75,
           "prerequisites": ["serving-va-toi-uu-inference"],
           "tags": ["mlops", "monitoring"],
-          "concepts": ["data drift", "concept drift", "canary release", "shadow deployment", "SLO", "retraining", "rollback"]
+          "concepts": ["data drift", "concept drift", "canary release", "shadow deployment", "SLO", "retraining", "rollback", "blue/green", "feature flag"]
         },
         {
           "id": "5.5",
@@ -678,6 +1137,95 @@
           "kind": "project",
           "tags": ["du-an", "mlops"],
           "concepts": ["capstone", "FastAPI", "Docker", "CI", "monitoring", "portfolio"]
+        },
+        {
+          "id": "5.6",
+          "slug": "thiet-ke-he-thong-tinh-huong",
+          "title": "Thiết kế hệ thống theo tình huống (ML System Design Cases)",
+          "description": "Khung 45 phút cho một đề mơ hồ, phép tính nhẩm số máy, phễu ứng viên, đuôi chậm và chống gian lận khi nhãn về trễ.",
+          "estimatedMinutes": 115,
+          "prerequisites": ["thiet-ke-he-thong-ml", "he-goi-y"],
+          "group": "Chuyên đề: ra quyết định và thiết kế",
+          "tags": ["system design", "phỏng vấn", "gian lận"],
+          "concepts": ["QPS", "candidate generation", "ranking", "tail latency", "hedged request", "delayed labels", "fallback", "retry storm", "circuit breaker"]
+        },
+        {
+          "id": "5.7",
+          "slug": "ab-test-va-nhan-qua",
+          "title": "Thí nghiệm nâng cao và suy luận nhân quả (Causal Inference)",
+          "description": "Xem kết quả giữa chừng mà không gian lận, thí nghiệm khi ít khách, và tìm tác dụng thật khi không tung được đồng xu.",
+          "estimatedMinutes": 100,
+          "prerequisites": ["thiet-ke-he-thong-ml", "hoi-quy-logistic-va-cross-entropy", "monte-carlo-va-chuoi-markov"],
+          "group": "Chuyên đề: ra quyết định và thiết kế",
+          "tags": ["system-design", "thong-ke", "ab-test"],
+          "concepts": ["potential outcomes", "selection bias", "sequential testing", "CUPED", "difference in differences", "propensity score", "doubly robust", "off-policy evaluation", "collider"]
+        },
+        {
+          "id": "5.8",
+          "slug": "du-lieu-lon",
+          "title": "Dữ liệu lớn: Parquet, Spark và Kafka (Big Data)",
+          "description": "Khi dữ liệu không nằm vừa một máy: đọc ít đi, ghép từng khúc, chia cho nhiều máy, và đếm trên dòng chảy không ngừng.",
+          "estimatedMinutes": 100,
+          "prerequisites": ["thiet-ke-he-thong-ml", "du-lieu-voi-pandas", "sql-cho-ml"],
+          "group": "Chuyên đề: chạy ở quy mô lớn",
+          "tags": ["mlops", "du-lieu", "pipeline"],
+          "concepts": ["Parquet", "MapReduce", "shuffle", "data skew", "HyperLogLog", "Spark", "Kafka", "watermark"]
+        },
+        {
+          "id": "5.9",
+          "slug": "docker-cloud-kubernetes",
+          "title": "Docker, đám mây và Kubernetes (Containers & Cloud)",
+          "description": "Đóng hộp dịch vụ cho chạy giống nhau ở mọi nơi, giữ cho nó sống khi máy hỏng và khách tăng, và biết mình đang trả tiền cho cái gì.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["serving-va-toi-uu-inference", "giam-sat-va-drift"],
+          "group": "Chuyên đề: chạy ở quy mô lớn",
+          "tags": ["mlops", "serving", "docker"],
+          "concepts": ["Docker", "image layer", "reconcile loop", "rolling update", "readiness probe", "autoscaling", "serverless", "infrastructure as code"]
+        },
+        {
+          "id": "5.10",
+          "slug": "huan-luyen-phan-tan",
+          "title": "Huấn luyện trên nhiều GPU (Distributed Training)",
+          "description": "Chia dữ liệu, chia trọng số và tiết kiệm bộ nhớ: khi nào thêm GPU thì nhanh hơn, khi nào chỉ thêm người ngồi chờ.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["pytorch-va-training-loop", "huan-luyen-mang-sau"],
+          "group": "Chuyên đề: chạy ở quy mô lớn",
+          "tags": ["pytorch", "deep learning", "hệ thống"],
+          "concepts": ["data parallelism", "DDP", "all-reduce", "linear scaling rule", "gradient accumulation", "gradient checkpointing", "FSDP", "tensor parallelism", "pipeline parallelism"]
+        },
+        {
+          "id": "5.11",
+          "slug": "nen-mo-hinh",
+          "title": "Nén mô hình: tỉa, chưng cất, làm tròn có bù (Model Compression)",
+          "description": "Làm mô hình nhỏ lại vài lần tới vài chục lần: xóa trọng số, dạy lại cho mô hình nhỏ, làm tròn mà bắt hàng xóm bù. Tự viết rồi thử trên một LLM thật.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["serving-va-toi-uu-inference", "huan-luyen-mang-sau"],
+          "group": "Chuyên đề: chạy ở quy mô lớn",
+          "tags": ["deep learning", "serving", "llm"],
+          "concepts": ["pruning", "structured pruning", "GPTQ", "knowledge distillation", "soft label", "temperature", "quantization-aware training", "sparse matrix"]
+        },
+        {
+          "id": "5.12",
+          "slug": "ai-co-trach-nhiem",
+          "title": "AI có trách nhiệm: công bằng, riêng tư, an toàn (Responsible AI)",
+          "description": "Đo xem phần sai của mô hình đang dồn vào ai, công bố con số mà không lộ người, và xem một chút nhiễu cố ý đánh lừa mô hình thế nào.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "giai-thich-mo-hinh"],
+          "group": "Chuyên đề: trách nhiệm và nghề nghiệp",
+          "tags": ["đánh giá", "đạo đức", "bảo mật"],
+          "concepts": ["demographic parity", "equal opportunity", "predictive parity", "label bias", "differential privacy", "k-anonymity", "FGSM", "adversarial training", "model card", "data poisoning", "backdoor"]
+        },
+        {
+          "id": "5.13",
+          "slug": "phong-van-va-xin-viec",
+          "title": "Phỏng vấn và xin việc (Interviewing)",
+          "description": "Hồ sơ có con số, 15 bài thuật toán đáng luyện nhất, 32 câu hỏi ML kèm gợi ý, soi code do AI viết và cách kể chuyện dự án.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["du-an-tong-ket"],
+          "group": "Chuyên đề: trách nhiệm và nghề nghiệp",
+          "kind": "intro",
+          "tags": ["nghề nghiệp", "phỏng vấn"],
+          "concepts": ["CV", "live coding", "backtracking", "knapsack", "STAR", "code review"]
         }
       ]
     }

@@ -2288,7 +2288,7 @@ L -3.5 0
       </g>
      </g>
      <g id="text_20">
-      <!-- 0.0 -->
+      <!-- 0,0 -->
       <g style="fill: #aeabc6" transform="translate(358.383611 312.7675) scale(0.13 -0.13)">
        <defs>
         <path id="Inter-Regular-30" d="M 2019 -63 
@@ -2304,16 +2304,9 @@ C 2700 4203 3084 3513 3084 2325
 C 3084 1144 2700 456 2019 456 
 z
 " transform="scale(0.015625)"/>
-        <path id="Inter-Regular-2e" d="M 922 -41 
-C 1156 -41 1344 147 1344 381 
-C 1344 616 1156 803 922 803 
-C 688 803 500 616 500 381 
-C 500 147 688 -41 922 -41 
-z
-" transform="scale(0.015625)"/>
        </defs>
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-30" transform="translate(91.894531 0)"/>
       </g>
      </g>
@@ -2325,10 +2318,10 @@ z
       </g>
      </g>
      <g id="text_21">
-      <!-- 0.1 -->
+      <!-- 0,1 -->
       <g style="fill: #aeabc6" transform="translate(361.298455 278.675207) scale(0.13 -0.13)">
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-31" transform="translate(91.894531 0)"/>
       </g>
      </g>
@@ -2340,10 +2333,10 @@ z
       </g>
      </g>
      <g id="text_22">
-      <!-- 0.2 -->
+      <!-- 0,2 -->
       <g style="fill: #aeabc6" transform="translate(358.65783 244.582913) scale(0.13 -0.13)">
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-32" transform="translate(91.894531 0)"/>
       </g>
      </g>
@@ -2355,10 +2348,10 @@ z
       </g>
      </g>
      <g id="text_23">
-      <!-- 0.3 -->
+      <!-- 0,3 -->
       <g style="fill: #aeabc6" transform="translate(358.556267 210.49062) scale(0.13 -0.13)">
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-33" transform="translate(91.894531 0)"/>
       </g>
      </g>
@@ -2370,10 +2363,10 @@ z
       </g>
      </g>
      <g id="text_24">
-      <!-- 0.4 -->
+      <!-- 0,4 -->
       <g style="fill: #aeabc6" transform="translate(358.188611 176.398326) scale(0.13 -0.13)">
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-34" transform="translate(91.894531 0)"/>
       </g>
      </g>
@@ -2385,10 +2378,10 @@ z
       </g>
      </g>
      <g id="text_25">
-      <!-- 0.5 -->
+      <!-- 0,5 -->
       <g style="fill: #aeabc6" transform="translate(358.682205 142.306033) scale(0.13 -0.13)">
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-35" transform="translate(91.894531 0)"/>
       </g>
      </g>
@@ -2400,10 +2393,10 @@ z
       </g>
      </g>
      <g id="text_26">
-      <!-- 0.6 -->
+      <!-- 0,6 -->
       <g style="fill: #aeabc6" transform="translate(358.523767 108.213739) scale(0.13 -0.13)">
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-36" transform="translate(91.894531 0)"/>
       </g>
      </g>
@@ -2415,10 +2408,10 @@ z
       </g>
      </g>
      <g id="text_27">
-      <!-- 0.7 -->
+      <!-- 0,7 -->
       <g style="fill: #aeabc6" transform="translate(359.228611 74.121446) scale(0.13 -0.13)">
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-37" transform="translate(91.894531 0)"/>
       </g>
      </g>
@@ -2430,10 +2423,10 @@ z
       </g>
      </g>
      <g id="text_28">
-      <!-- 0.8 -->
+      <!-- 0,8 -->
       <g style="fill: #aeabc6" transform="translate(358.54408 40.029152) scale(0.13 -0.13)">
        <use xlink:href="#Inter-Regular-30"/>
-       <use xlink:href="#Inter-Regular-2e" transform="translate(63.085938 0)"/>
+       <use xlink:href="#Inter-Regular-2c" transform="translate(63.085938 0)"/>
        <use xlink:href="#Inter-Regular-38" transform="translate(91.894531 0)"/>
       </g>
      </g>

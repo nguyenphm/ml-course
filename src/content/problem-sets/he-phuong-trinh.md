@@ -112,6 +112,33 @@ $$
 Dấu âm nghĩa là phép biến đổi có lật hướng không gian, còn độ lớn 13 là số lần thể tích được phóng to.
 ````
 
+## Quy tắc Cramer {#cramer co-ban}
+
+Giải hệ sau bằng quy tắc Cramer:
+
+$$
+\begin{aligned} 2x + 3y &= 12 \\ 4x - y &= 10 \end{aligned}
+$$
+
+```answer
+Định thức của hệ = -14
+$(x; y)$ = (3; 2)
+```
+
+```hint
+Muốn tìm $x$ thì thay cột của $x$ bằng cột vế phải, tính định thức, rồi chia cho định thức của hệ.
+```
+
+````solution
+$$
+D = \begin{vmatrix} 2 & 3 \\ 4 & -1 \end{vmatrix} = -14, \qquad
+D_x = \begin{vmatrix} 12 & 3 \\ 10 & -1 \end{vmatrix} = -42, \qquad
+D_y = \begin{vmatrix} 2 & 12 \\ 4 & 10 \end{vmatrix} = -28
+$$
+
+Vậy $x = \frac{-42}{-14} = 3$ và $y = \frac{-28}{-14} = 2$. Kiểm tra: $6 + 6 = 12$ và $12 - 2 = 10$.
+````
+
 ## Ma trận nghịch đảo {#nghich-dao-2x2 co-ban}
 
 Tìm $\mathbf{A}^{-1}$ với $\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 5 & 3 \end{bmatrix}$, rồi dùng nó để giải $\mathbf{A}\mathbf{x} = (1, 2)^\top$.
@@ -218,6 +245,79 @@ $\mathbf{U}$ = [2, 1; 0, 5]
 Để khử số 6, trừ 3 lần hàng một khỏi hàng hai, được $\mathbf{U} = \begin{bmatrix} 2 & 1 \\ 0 & 5 \end{bmatrix}$. Số 3 vừa dùng chính là phần tử dưới đường chéo của $\mathbf{L}$.
 
 Khi phải giải $\mathbf{A}\mathbf{x} = \mathbf{b}$ với nhiều $\mathbf{b}$ khác nhau, chỉ cần phân tích một lần rồi thế xuôi, thế ngược cho từng $\mathbf{b}$.
+````
+
+## LU cho ma trận ba hàng {#lu-ba-hang van-dung}
+
+Phân rã
+
+$$
+\mathbf{A} = \begin{bmatrix} 2 & 1 & 1 \\ 4 & 3 & 3 \\ 8 & 7 & 9 \end{bmatrix}
+$$
+
+thành $\mathbf{L}\mathbf{U}$, đường chéo của $\mathbf{L}$ toàn số 1. Dùng kết quả để tính $\det(\mathbf{A})$ và giải $\mathbf{A}\mathbf{x} = (5; 13; 31)$.
+
+```answer
+$\mathbf{L}$ = [1, 0, 0; 2, 1, 0; 4, 3, 1]
+$\mathbf{U}$ = [2, 1, 1; 0, 1, 1; 0, 0, 2]
+$\det(\mathbf{A})$ = 4
+$\mathbf{x}$ = (1; 2; 1)
+```
+
+```hint
+Giải $\mathbf{L}\mathbf{z} = \mathbf{b}$ từ trên xuống, rồi $\mathbf{U}\mathbf{x} = \mathbf{z}$ từ dưới lên.
+```
+
+````solution
+Khử cột một: hàng hai trừ 2 lần hàng một, hàng ba trừ 4 lần hàng một. Khử cột hai: hàng ba trừ 3 lần hàng hai. Ba số 2, 4, 3 nằm vào đúng chỗ của chúng trong $\mathbf{L}$.
+
+Định thức của $\mathbf{L}$ bằng 1, nên $\det(\mathbf{A}) = 2 \cdot 1 \cdot 2 = 4$, tích đường chéo của $\mathbf{U}$.
+
+Thế xuôi: $z_1 = 5$, $z_2 = 13 - 2 \cdot 5 = 3$, $z_3 = 31 - 4 \cdot 5 - 3 \cdot 3 = 2$. Thế ngược: $x_3 = 1$, $x_2 = 3 - 1 = 2$, $x_1 = \frac{5 - 2 - 1}{2} = 1$.
+````
+
+## Có phải không gian con? {#khong-gian-con van-dung}
+
+Tập nào dưới đây là không gian con của $\mathbb{R}^2$ hoặc $\mathbb{R}^3$?
+
+- Tập A: các điểm $(x, y)$ với $x + y = 0$.
+- Tập B: các điểm $(x, y)$ với $x + y = 1$.
+- Tập C: các điểm $(x, y)$ với $x \ge 0$.
+- Tập D: các điểm $(t, 2t, 0)$ với $t$ là số thực bất kỳ.
+
+```answer
+Tập A = chọn: *Phải | Không
+Tập B = chọn: Phải | *Không
+Tập C = chọn: Phải | *Không
+Tập D = chọn: *Phải | Không
+```
+
+```hint
+Ba phép thử: có chứa gốc tọa độ không, cộng hai phần tử có còn ở trong tập không, nhân với một số bất kỳ (kể cả số âm) có còn ở trong tập không.
+```
+
+````solution
+- A là một đường thẳng qua gốc. Cộng hay nhân đều vẫn nằm trên đường đó.
+- B là một đường thẳng không qua gốc, nên hỏng ngay ở phép thử đầu tiên.
+- C chứa gốc và cộng được, nhưng nhân $(1, 0)$ với $-1$ thì ra ngoài.
+- D là đường thẳng qua gốc trong không gian ba chiều, gồm mọi bội của $(1, 2, 0)$.
+````
+
+## Bốn không gian con của một ma trận {#bon-khong-gian-con van-dung}
+
+Ma trận $\mathbf{A}$ có 3 hàng, 5 cột và hạng bằng 2. Tính số chiều của không gian cột, không gian hàng, không gian nghiệm của $\mathbf{A}\mathbf{x} = \mathbf{0}$ và không gian nghiệm của $\mathbf{A}^\top\mathbf{y} = \mathbf{0}$.
+
+```answer
+Không gian cột = 2
+Không gian hàng = 2
+Nghiệm của $\mathbf{A}\mathbf{x} = \mathbf{0}$ = 3
+Nghiệm của $\mathbf{A}^\top\mathbf{y} = \mathbf{0}$ = 1
+```
+
+````solution
+Hạng tính theo hàng hay theo cột đều bằng 2, nên hai số đầu bằng 2. $\mathbf{x}$ có 5 thành phần, 2 hướng bị $\mathbf{A}$ giữ lại nên còn $5 - 2 = 3$ hướng bị đưa về 0. $\mathbf{y}$ có 3 thành phần nên còn $3 - 2 = 1$ hướng.
+
+Hướng còn lại đó cho biết khi nào $\mathbf{A}\mathbf{x} = \mathbf{b}$ có nghiệm: $\mathbf{b}$ phải vuông góc với nó.
 ````
 
 ## Sai một li đi một dặm {#he-nhay-cam nang-cao}

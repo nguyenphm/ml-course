@@ -8,7 +8,7 @@ $$
 
 Nhiều người thấy dòng này là đóng trang. Thật ra nó chỉ nói: *với từng căn nhà, lấy giá thật trừ giá đoán, bình phương lên, rồi lấy trung bình*. Bạn hiểu câu tiếng Việt đó ngay. Thứ còn thiếu là biết đọc ký hiệu, giống như chưa biết đọc nốt nhạc dù hát rất hay.
 
-Bài này ôn lại đúng những phần toán phổ thông mà ML dùng, theo thứ tự: đọc ký hiệu, hàm số, lũy thừa và logarit, tổng và tích, bất đẳng thức, sin và cos, cuối cùng ghép hết lại để đọc một công thức thật. Phần nào bạn còn nhớ thì lướt qua. Đọc xong mỗi phần, hãy bấm chạy đoạn code để thấy ký hiệu biến thành con số.
+Bài này ôn lại đúng những phần toán phổ thông mà ML dùng, theo thứ tự: đọc ký hiệu, hàm số, lũy thừa và logarit, tổng và tích, bất đẳng thức, sin và cos, số phức, vài kiểu chứng minh, cuối cùng ghép hết lại để đọc một công thức thật. Phần nào bạn còn nhớ thì lướt qua. Đọc xong mỗi phần, hãy bấm chạy đoạn code để thấy ký hiệu biến thành con số.
 
 ```video
 {
@@ -55,6 +55,30 @@ Chữ Hy Lạp không có gì cao siêu, người ta dùng chỉ vì hết chữ
 - $\mathbf{x} \in \mathbb{R}^{3}$ nghĩa là $\mathbf{x}$ gồm **3** con số xếp thành cột. Trong code, đó là mảng có `shape == (3,)`.
 - $y \in \{0, 1\}$ nghĩa là $y$ chỉ có thể là 0 hoặc 1.
 - $[0, 1]$ là đoạn từ 0 tới 1, gồm cả hai đầu. $(0, 1)$ thì không gồm hai đầu.
+
+Tập hợp cũng ghép được với nhau. Lấy $A$ là những khách mua trà, $B$ là những khách mua bánh:
+
+- $A \cup B$ là **hợp**: mua trà *hoặc* bánh, mua cả hai cũng tính.
+- $A \cap B$ là **giao**: mua cả trà *và* bánh.
+- $\lvert A \rvert$ là số phần tử của $A$, $\varnothing$ là tập rỗng, $A \subset B$ nghĩa là mọi phần tử của $A$ đều nằm trong $B$.
+
+Đếm khách mua ít nhất một món thì $\lvert A \cup B \rvert = \lvert A \rvert + \lvert B \rvert - \lvert A \cap B \rvert$. Phải trừ một lần, vì người mua cả hai đã bị đếm hai lần.
+
+### Câu chữ viết bằng ký hiệu
+
+| Ký hiệu | Đọc là | Ví dụ |
+|---|---|---|
+| $\forall$ | với mọi | $\forall x \in \mathbb{R}:\ x^2 \ge 0$ |
+| $\exists$ | tồn tại, có ít nhất một | $\exists x \in \mathbb{R}:\ x^2 = 2$ |
+| $\Rightarrow$ | kéo theo | $x > 2 \Rightarrow x^2 > 4$ |
+| $\iff$ | khi và chỉ khi | $x^2 = 0 \iff x = 0$ |
+
+Mũi tên $\Rightarrow$ là đường **một chiều**. $x > 2$ kéo theo $x^2 > 4$, nhưng biết $x^2 > 4$ thì chưa chắc $x > 2$: thử $x = -3$. Lẫn hai chiều là lỗi lập luận phổ biến nhất, trong toán lẫn trong báo cáo: "ai bỏ dịch vụ cũng từng gọi phàn nàn" không có nghĩa "ai gọi phàn nàn cũng sẽ bỏ".
+
+Nói ngược lại một câu cũng có quy tắc:
+
+- Ngược của "mọi khách đều thích" là "có ít nhất một khách không thích", chứ không phải "không khách nào thích".
+- Ngược của "$A$ và $B$" là "không $A$ hoặc không $B$". Ngược của "$A$ hoặc $B$" là "không $A$ và không $B$". Cặp này tên là **luật De Morgan**. Trong Python, `not (a and b)` luôn bằng `(not a) or (not b)`.
 
 ## Hàm số: cái máy nhận vào và trả ra
 
@@ -227,6 +251,57 @@ $$
 }
 ```
 
+### Cộng mãi mà không ra vô cực: cấp số nhân
+
+Một quán có 80% khách tháng này quay lại vào tháng sau. Trung bình một khách mới sẽ ghé bao nhiêu tháng? Tháng đầu chắc chắn có mặt: 1. Tháng thứ hai còn 0,8. Tháng thứ ba còn $0{,}8^2 = 0{,}64$. Cứ thế cộng lại:
+
+$$
+S_n = 1 + r + r^2 + \dots + r^{n-1} = \sum_{k=0}^{n-1} r^k
+$$
+
+Dãy số mà số sau bằng số trước nhân với cùng một $r$ gọi là **cấp số nhân**. Có một mẹo để tính tổng mà không phải cộng từng số. Nhân cả tổng với $r$ thì được gần như chính nó, chỉ lệch hai đầu:
+
+$$
+\begin{aligned}
+S_n &= 1 + r + r^2 + \dots + r^{n-1} \\
+r S_n &= \phantom{1 + {}} r + r^2 + \dots + r^{n-1} + r^n
+\end{aligned}
+$$
+
+Lấy dòng trên trừ dòng dưới, mọi thứ ở giữa triệt tiêu: $S_n - rS_n = 1 - r^n$. Vậy khi $r \ne 1$:
+
+$$
+S_n = \frac{1 - r^n}{1 - r}
+\qquad\qquad
+\sum_{k=0}^{\infty} r^k = \frac{1}{1 - r} \quad (-1 < r < 1)
+$$
+
+Vế phải có được vì khi $r$ nằm giữa $-1$ và $1$, $r^n$ teo dần về 0. Với $r = 0{,}8$, tổng là $1 / 0{,}2 = 5$: trung bình mỗi khách gắn bó 5 tháng.
+
+```python title="Cộng tay và công thức"
+r = 0.8                                    # 80% khách tháng này quay lại
+tong, so_hang = 0.0, 1.0
+for thang in range(1, 41):
+    tong += so_hang                        # cộng tỉ lệ khách còn ở lại
+    so_hang *= r                           # tháng sau còn 80% của số đó
+    if thang in (1, 3, 10, 20, 40):
+        cong_thuc = (1 - r**thang) / (1 - r)
+        print(f"{thang:2d} tháng: cộng tay {tong:.4f}"
+              f"   công thức {cong_thuc:.4f}")
+print("cộng mãi mãi:", round(1 / (1 - r), 4))
+```
+
+```output
+ 1 tháng: cộng tay 1.0000   công thức 1.0000
+ 3 tháng: cộng tay 2.4400   công thức 2.4400
+10 tháng: cộng tay 4.4631   công thức 4.4631
+20 tháng: cộng tay 4.9424   công thức 4.9424
+40 tháng: cộng tay 4.9993   công thức 4.9993
+cộng mãi mãi: 5.0
+```
+
+Công thức $\frac{1}{1 - r}$ sẽ theo bạn suốt khóa học. Trung bình trượt với hệ số 0,9 "nhớ" khoảng $1/(1 - 0{,}9) = 10$ bước gần nhất, và [học tăng cường](/lesson/hoc-tang-cuong) với hệ số chiết khấu 0,99 nhìn xa khoảng 100 bước, đều từ đây mà ra.
+
 ## Bất đẳng thức, trị tuyệt đối, max và argmax
 
 - Nhân hai vế của bất đẳng thức với số **âm** thì dấu đổi chiều: $2 < 3$ nhưng $-2 > -3$. Vì vậy "làm cho $f$ lớn nhất" và "làm cho $-f$ nhỏ nhất" là một việc. Thư viện ML chỉ biết tìm nhỏ nhất, nên mới có những loss mang dấu trừ.
@@ -304,6 +379,124 @@ Quên đổi: 0.89
   "searchQuery": "median Bản Chất Của Lượng Giác Vì Sao Sin Và Cos Xuất Hiện Khắp Mọi Nơi",
   "lang": "vi",
   "note": "Xem để hiểu vì sao sin và cos có mặt ở những chỗ không thấy tam giác nào."
+}
+```
+
+## Số phức: một cặp số biết xoay
+
+Lần đọc đầu bạn có thể bỏ qua phần này, khi nào gặp lại số phức thì quay về.
+
+Phương trình $x^2 = -1$ không có nghiệm nào trong các số bạn quen, vì bình phương số nào cũng không âm. Người ta bèn đặt ra một số mới, gọi là $i$, với đúng một tính chất: $i^2 = -1$. **Số phức** là số có dạng
+
+$$
+z = a + b\,i
+$$
+
+trong đó $a$ là phần thực, $b$ là phần ảo. Cứ coi nó là điểm $(a, b)$ trên mặt phẳng, tức là một cây kim như ở phần trên, chỉ khác là dài bao nhiêu cũng được. Độ dài của kim là $\lvert z \rvert = \sqrt{a^2 + b^2}$.
+
+Cộng hai số phức thì cộng từng phần. Nhân thì cứ khai triển rồi thay $i^2 = -1$:
+
+$$
+(a + bi)(c + di) = (ac - bd) + (ad + bc)\,i
+$$
+
+Thử nhân $1$ với $i$, rồi nhân tiếp với $i$: được $i$, rồi $-1$. Kim đang chỉ sang phải, sau một lần nhân thì chỉ lên trên, sau hai lần thì chỉ sang trái. **Nhân với $i$ là xoay 90 độ.** Tổng quát hơn, nhân hai số phức thì độ dài nhân với nhau, còn góc thì cộng lại.
+
+Cây kim dài 1 ở góc $\theta$ được viết gọn bằng **công thức Euler**:
+
+$$
+e^{i\theta} = \cos\theta + i\sin\theta
+$$
+
+Cách viết này không phải cho đẹp: nhân hai lũy thừa thì cộng số mũ, và ở đây số mũ chính là góc.
+
+```video
+{
+  "title": "Số Phức Là Gì? Từ i² = -1 Đến Điện Thoại, AI Và Thế Giới Hiện Đại",
+  "source": "Toán Thầy Việt",
+  "youtubeId": "Dkxhykqz5VE",
+  "searchQuery": "Toán Thầy Việt Số Phức Là Gì Từ i² -1 Đến Điện Thoại AI Và Thế Giới Hiện Đại",
+  "length": "4:48",
+  "lang": "vi",
+  "note": "Số phức từ đâu ra và người ta dùng nó làm gì, trong chưa tới năm phút."
+}
+```
+
+```python title="Nhân số phức là xoay và co giãn"
+import cmath
+import math
+
+z = 2 + 1j                  # Python viết i là j
+print("độ dài:", round(abs(z), 3))
+print("nhân với i:", z * 1j)
+
+xoay = cmath.exp(1j * math.radians(60))     # kim dài 1, góc 60 độ
+w = z * xoay
+print("độ dài sau khi xoay:", round(abs(w), 3))
+goc = math.degrees(cmath.phase(w) - cmath.phase(z))
+print("góc tăng thêm:", round(goc, 1), "độ")
+```
+
+```output
+độ dài: 2.236
+nhân với i: (-1+2j)
+độ dài sau khi xoay: 2.236
+góc tăng thêm: 60.0 độ
+```
+
+Trong ML bạn sẽ gặp số phức ở ba chỗ: [trị riêng](/lesson/bien-doi-tuyen-tinh-va-eigenvector) của ma trận xoay, [biến đổi Fourier](/lesson/am-thanh-va-giong-noi) khi xử lý âm thanh, và cách [LLM hiện đại](/lesson/llm-hien-dai) đánh dấu vị trí của từng chữ bằng cách xoay vector.
+
+## Vì sao tin được? Bốn kiểu lập luận
+
+Trong khóa thỉnh thoảng có đoạn mở đầu bằng "Vì sao?" rồi vài dòng biến đổi. Đó là **chứng minh**. Nghe thì ghê, nhưng gần như chỗ nào cũng là một trong bốn kiểu sau.
+
+**Đi thẳng.** Bắt đầu từ điều đã biết, đi từng bước tới điều cần có. Vì sao tổng hai số lẻ luôn chẵn? Số lẻ nào cũng viết được thành $2a + 1$, với $a$ là số nguyên. Cộng hai số như vậy: $(2a + 1) + (2b + 1) = 2(a + b + 1)$, chia hết cho 2. Xong.
+
+**Phản chứng.** Giả sử điều ngược lại, rồi chỉ ra nó tự mâu thuẫn. Vì sao không có số lớn nhất? Giả sử có, gọi nó là $M$. Nhưng $M + 1$ còn lớn hơn $M$. Vô lý, nên không có.
+
+**Quy nạp.** Dùng khi cần một điều đúng với mọi số nguyên $n = 1, 2, 3, \dots$ Hãy nghĩ tới hàng domino: quân đầu tiên đổ, và quân nào đổ cũng xô đổ quân kế tiếp, thế là cả hàng đổ. Thử với công thức
+
+$$
+1 + 2 + \dots + n = \frac{n(n+1)}{2}
+$$
+
+- *Quân đầu tiên.* Với $n = 1$, vế trái là 1, vế phải là $\frac{1 \cdot 2}{2} = 1$. Khớp.
+- *Quân này xô quân kia.* Giả sử đã đúng với $n$. Cộng thêm $n + 1$ vào hai vế, vế phải thành $\frac{n(n+1)}{2} + (n + 1) = \frac{(n+1)(n+2)}{2}$, đúng là công thức đó với $n + 1$ thay chỗ cho $n$.
+
+Nhờ công thức này bạn đếm được ngay: $n$ người bắt tay nhau đủ mọi cặp thì có $\frac{n(n-1)}{2}$ cái bắt tay. Bảng dữ liệu có 1 triệu dòng mà đòi so từng cặp là gần 500 tỉ phép so.
+
+**Phản ví dụ.** Muốn *bác bỏ* một câu có chữ "luôn luôn" thì chỉ cần một trường hợp sai. Chiều ngược lại thì không được như vậy: thử đúng bao nhiêu lần cũng chưa phải là chứng minh.
+
+```python title="Đúng 40 lần liên tiếp mà vẫn sai"
+def la_so_nguyen_to(m):
+    return m > 1 and all(m % k for k in range(2, int(m**0.5) + 1))
+
+
+# n * n + n + 41 cho ra 41, 43, 47, 53... toàn số nguyên tố
+n = 0
+while la_so_nguyen_to(n * n + n + 41):
+    n += 1
+so = n * n + n + 41
+print(f"đúng với {n} số đầu tiên, gãy ở n = {n}")
+print(f"{so} = {round(so**0.5)} x {round(so**0.5)}")
+```
+
+```output
+đúng với 40 số đầu tiên, gãy ở n = 40
+1681 = 41 x 41
+```
+
+Nhớ ví dụ này khi code của bạn qua được cả 40 test. Test tìm ra cái sai, chứ không chứng minh được cái đúng.
+
+```video
+{
+  "title": "Năm Cách Chứng Minh: Vì Sao 40 Lần Đúng Vẫn Chưa Đủ? (Quy Nạp, Phản Chứng, Chuồng Bồ Câu)",
+  "source": "Mật Mã Toán Học",
+  "youtubeId": "T1cIYeh9hpM",
+  "searchQuery": "Mật Mã Toán Học Năm Cách Chứng Minh Vì Sao 40 Lần Đúng Vẫn Chưa Đủ Quy Nạp Phản Chứng Chuồng Bồ Câu",
+  "length": "9:11",
+  "lang": "vi",
+  "note": "Năm cách chứng minh kể bằng hình, có đúng ví dụ 40 lần ở trên."
 }
 ```
 
@@ -450,6 +643,26 @@ Kinh nghiệm đọc công thức lạ: **chép ra giấy, thay bằng 2 hoặc 
       { "text": "Máy tính làm tròn số thập phân sai", "explanation": "Sai số làm tròn chỉ ở khoảng chữ số thứ 16, không thể biến 0,5 thành −0,99." },
       { "text": "NumPy hiểu là 30 radian", "explanation": "Đúng. 30 radian là quay gần 5 vòng. Hãy viết `np.sin(np.deg2rad(30))`.", "correct": true },
       { "text": "NumPy quay theo chiều kim đồng hồ", "explanation": "Đổi chiều quay thì được −0,5, không phải −0,99. NumPy cũng quay ngược chiều kim đồng hồ như sách toán." }
+    ]
+  },
+  {
+    "id": "bac-bo",
+    "prompt": "Đồng nghiệp nói: \"Khách nào mua trên 1 triệu cũng quay lại trong tháng.\" Để bác bỏ câu này, bạn cần ít nhất cái gì?",
+    "options": [
+      { "text": "Quá nửa số khách mua trên 1 triệu không quay lại", "explanation": "Thế là quá thừa. Câu nói về *mọi* khách thì đổ ngay khi có một khách làm sai." },
+      { "text": "Một khách mua trên 1 triệu mà không quay lại", "explanation": "Đúng. Một phản ví dụ là đủ để bác bỏ một câu có chữ \"mọi\". Muốn chứng minh câu đó thì ngược lại, phải xét hết.", "correct": true },
+      { "text": "Một khách mua dưới 1 triệu mà vẫn quay lại", "explanation": "Câu gốc không nói gì về người mua dưới 1 triệu, nên khách này không đụng tới nó." },
+      { "text": "Một mô hình dự đoán khách quay lại, chính xác trên 90%", "explanation": "Mô hình cho biết xu hướng, còn ở đây chỉ cần tìm đúng một trường hợp sai." }
+    ]
+  },
+  {
+    "id": "de-morgan",
+    "prompt": "Bộ lọc giữ lại đơn `not (huy or tra_hang)`. Viết lại thế nào cho cùng kết quả?",
+    "options": [
+      { "text": "`(not huy) or (not tra_hang)`", "explanation": "Đơn bị hủy mà không trả hàng sẽ lọt qua, vì vế thứ hai đúng." },
+      { "text": "`(not huy) and (not tra_hang)`", "explanation": "Đúng. Phủ định của \"hoặc\" là phủ định cả hai vế rồi nối bằng \"và\".", "correct": true },
+      { "text": "`(not huy) or tra_hang`", "explanation": "Đơn đã trả hàng cũng được giữ lại, ngược hẳn ý muốn." },
+      { "text": "`huy and tra_hang`", "explanation": "Dòng này giữ đúng những đơn vừa hủy vừa trả hàng." }
     ]
   }
 ]

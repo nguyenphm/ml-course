@@ -76,6 +76,8 @@ Vì sao tách được như vậy? Viết $y - \hat{f} = \varepsilon + (f - \bar
 
 Mô hình càng linh hoạt thì bias càng giảm và variance càng tăng. Điểm tốt nhất thường nằm ở giữa.
 
+**Có một ngoại lệ nổi tiếng.** Mạng nơ-ron ngày nay có số tham số nhiều hơn số mẫu cả trăm lần. Theo câu vừa rồi thì chúng phải hỏng từ lâu, vậy mà chúng chạy tốt. Người ta đo kỹ và thấy sai số test leo tới đỉnh đúng lúc mô hình *vừa đủ sức* thuộc lòng mọi mẫu, rồi **giảm trở lại** khi mô hình to hơn nữa. Hiện tượng này tên là **double descent**, nghĩa là giảm hai lần. Lúc vừa đủ sức, chỉ có một cách đi qua hết các điểm, và cách đó phải uốn éo dữ dội. Lúc dư sức thì có vô số cách, và thuật toán huấn luyện thường dừng ở một cách có trọng số nhỏ, tức là một đường êm. Phần code có thí nghiệm để bạn tự xem. Với dữ liệu bảng và các mô hình trong module này, cứ giữ quy tắc "ở giữa là tốt nhất".
+
 ### Regularization: đánh thuế trọng số lớn
 
 Đường cong ngoằn ngoèo cần những trọng số rất lớn, cái âm cái dương triệt tiêu nhau. Vậy hãy thu "thuế" trên trọng số. Chỉ khi dữ liệu thật sự ủng hộ, mô hình mới chịu trả thuế cho một trọng số lớn:
@@ -111,7 +113,7 @@ Thử với $\lambda = 0{,}5$:
 | Sau L2 | 2 | 0,67 | 0,27 |
 | Sau L1 | 2,5 | 0,5 | **0** |
 
-L2 *chia* cho một số nên trọng số nhỏ đi mà không bao giờ hết hẳn. L1 *trừ* một lượng cố định nên trọng số yếu về thẳng 0. Vì vậy L1 còn được dùng để **chọn đặc trưng**: cột nào có trọng số 0 thì bỏ luôn.
+L2 *chia* cho một số nên trọng số nhỏ đi mà không bao giờ hết hẳn. L1 *trừ* một lượng cố định nên trọng số yếu về thẳng 0. Lý do sâu xa là góc nhọn của $\lvert w \rvert$ tại 0, xem [dưới đạo hàm](/lesson/quy-hoach-tuyen-tinh-va-doi-ngau?muc=duoi-dao-ham-khi-ham-co-goc-nhon). Vì vậy L1 còn được dùng để **chọn đặc trưng**: cột nào có trọng số 0 thì bỏ luôn.
 
 ### Cross-validation: luân phiên ra đề
 
@@ -125,6 +127,43 @@ $$
 - $m_k$: điểm của lần chấm bằng phần thứ $k$, một con số. Thường chọn $K = 5$ hoặc $10$.
 
 Mọi mẫu đều được làm đề thi đúng một lần. Đổi lại, phải huấn luyện $K$ lần. Hãy ghi cả độ lệch chuẩn của các $m_k$: hai mô hình hơn kém nhau 0,5% chẳng nói lên gì khi các lần chấm dao động 2%. Nếu một lớp rất hiếm, dùng **stratified** K-fold để phần nào cũng giữ đúng tỉ lệ các lớp.
+
+### Điểm trên tập test đáng tin tới đâu?
+
+Mô hình đã chốt, bạn chấm nó trên 1.000 tin nhắn chưa ai thấy. Mỗi tin giống một lần tung đồng xu: sai hoặc không sai. [Bất đẳng thức Hoeffding](/lesson/thong-ke-suy-luan) nói tỉ lệ sai đo được khó mà lệch xa tỉ lệ sai thật. Nhưng nếu dùng cùng tập đó để chọn một trong $M$ mô hình, bạn có $M$ cơ hội gặp một mô hình chỉ *ăn may*, nên khoảng lệch phải nới ra. Với xác suất ít nhất $1 - \delta$, mọi mô hình đem so đều thỏa:
+
+$$
+\lvert \hat{R} - R \rvert \;\le\; \sqrt{\frac{\log(2M / \delta)}{2n}}
+$$
+
+- $\hat{R}$: tỉ lệ sai trên tập test. $R$: tỉ lệ sai thật khi chạy ngoài đời. $n$: số mẫu test.
+- $M$: số mô hình đem ra so trên tập đó. $\delta$ (đọc "đen-ta"): khả năng câu này sai, bảng dưới lấy 0,05.
+
+| Số mẫu test | Chấm đúng 1 mô hình | Chọn trong 20 | Chọn trong 1.000 |
+|---|---|---|---|
+| 200 | ±9,6 điểm phần trăm | ±12,9 | ±16,3 |
+| 1.000 | ±4,3 | ±5,8 | ±7,3 |
+| 10.000 | ±1,4 | ±1,8 | ±2,3 |
+
+Có hai điều đáng nhớ. Công thức không hề hỏi mô hình là gì: đường thẳng hay mạng một tỉ tham số thì tập test vẫn đáng tin như nhau, miễn là mô hình chưa từng thấy nó. Và thấy hai mô hình hơn kém nhau 1 điểm phần trăm trên 200 mẫu thì chưa nói được gì. Khi cả hai cùng làm một bộ đề, có cách so nhạy hơn là [kiểm định McNemar](/lesson/chon-kiem-dinh-thong-ke).
+
+### Tin điểm trên tập huấn luyện được không? Số chiều VC
+
+Tập huấn luyện thì khác. Lúc học, máy chọn một đường trong *vô số* đường vẽ được, nên $M$ là vô hạn và công thức trên chẳng nói lên gì. Vapnik và Chervonenkis đổi cách đếm: đừng đếm có bao nhiêu đường, hãy đếm có bao nhiêu **kiểu tô nhãn** mà các đường đó tạo ra được.
+
+**Số chiều VC** của một họ mô hình là số điểm nhiều nhất mà bạn có thể đặt sao cho họ đó tô được theo *mọi* kiểu. Với đường thẳng trên mặt phẳng, con số này là 3:
+
+![Bên trái là tám ô, mỗi ô có ba điểm xếp thành tam giác với một kiểu tô hai màu khác nhau, ô nào cũng có một đường thẳng tách được hai màu. Bên phải là bốn điểm ở bốn góc hình vuông, hai góc chéo nhau cùng màu: không có đường thẳng nào tách được.](/images/so-chieu-vc.svg)
+
+Ba điểm không thẳng hàng có $2^3 = 8$ kiểu tô, và kiểu nào cũng có một đường thẳng tách được. Bốn điểm thì đặt kiểu gì cũng có một cách tô làm đường thẳng bó tay, dễ thấy nhất là bốn góc hình vuông tô chéo nhau. Với $d$ đặc trưng, bộ phân loại tuyến tính có số chiều VC là $d + 1$, bằng đúng số tham số của nó.
+
+Gọi $h$ là số chiều VC và $\hat{R}_{\mathrm{train}}$ là tỉ lệ sai trên $n$ mẫu huấn luyện. Với xác suất ít nhất $1 - \delta$:
+
+$$
+R \;\le\; \hat{R}_{\mathrm{train}} + \sqrt{\frac{h \left( \log\frac{2n}{h} + 1 \right) + \log\frac{4}{\delta}}{n}}
+$$
+
+Với $h = 3$ và $\delta = 0{,}05$, phần căn bậc hai là 0,16 khi có 1.000 mẫu, còn 0,058 khi có 10.000 mẫu. Trong thực tế con số này quá bi quan, nên ai cũng dùng tập validation. Giá trị của nó nằm ở lời giải thích: **máy học được từ dữ liệu khi số mẫu lớn hơn nhiều so với độ linh hoạt của mô hình**, chứ không phải nhờ phép màu nào.
 
 ### Bốn ô của một dự đoán
 
@@ -162,13 +201,32 @@ Hai con số này kéo ngược nhau: báo động dễ dãi hơn thì recall t�
 }
 ```
 
+### Khi hai loại sai không đắt như nhau, và khi có nhiều lớp
+
+$F_1$ coi precision và recall quan trọng ngang nhau. Sàng lọc bệnh thì bỏ sót đáng sợ hơn báo nhầm, còn lọc thư rác thì chôn nhầm một lá thư thật mới đáng sợ. **F-beta** cho bạn chỉnh cán cân:
+
+$$
+F_\beta = \frac{(1 + \beta^2)\,P\,R}{\beta^2 P + R}
+\tag{6}
+$$
+
+Cách đọc: recall được coi trọng gấp $\beta$ lần precision. $\beta = 2$ nghiêng về recall, $\beta = 0{,}5$ nghiêng về precision, $\beta = 1$ là $F_1$ quen thuộc.
+
+Bài toán có nhiều lớp thì mỗi lớp có precision, recall và $F_1$ riêng: coi lớp đó là "dương", mọi lớp khác là "âm". Gộp chúng thành một con số thì có ba kiểu:
+
+- **Macro**: lấy trung bình cộng của các lớp, lớp 20 mẫu ngang hàng với lớp 900 mẫu. Dùng khi lớp hiếm cũng quan trọng.
+- **Weighted**: trung bình có trọng số là số mẫu, nên lớp đông quyết định gần hết.
+- **Micro**: gom hết dự đoán của mọi lớp rồi mới tính. Khi mỗi mẫu có đúng một nhãn, nó bằng đúng accuracy.
+
+Báo cáo ghi "$F_1$ = 0,94" mà không nói kiểu nào thì chưa nói gì cả. Khối code [ba loại tin nhắn](/lesson/overfitting-va-danh-gia-mo-hinh?muc=ba-loai-tin-nhan-ba-kieu-trung-binh) ở dưới cho thấy cùng một mô hình có thể là 0,94 hay 0,67.
+
 ### ROC-AUC: chấm khả năng xếp hạng
 
 Mô hình trả về điểm số, còn ngưỡng báo động là do ta chọn. Mỗi ngưỡng cho một bảng bốn ô khác nhau. **Đường ROC** vẽ hết mọi ngưỡng: trục dọc là TPR (chính là recall), trục ngang là $\mathrm{FPR} = \frac{FP}{FP + TN}$, tức tỉ lệ người bình thường bị báo nhầm. Diện tích dưới đường này gọi là **AUC**, và nó có một ý nghĩa rất dễ nhớ:
 
 $$
 \mathrm{AUC} = P(s^{+} > s^{-}) + \tfrac{1}{2} P(s^{+} = s^{-})
-\tag{6}
+\tag{7}
 $$
 
 - $s^{+}$: điểm của một mẫu gian lận bất kỳ. $s^{-}$: điểm của một mẫu bình thường bất kỳ. Mỗi cái là một con số.
@@ -179,7 +237,7 @@ Nhưng khi lớp cần tìm rất hiếm, AUC dễ làm ta tưởng bở. Gọi 
 
 $$
 \text{precision} = \frac{\mathrm{TPR}\cdot\pi}{\mathrm{TPR}\cdot\pi + \mathrm{FPR}\cdot(1 - \pi)}
-\tag{7}
+\tag{8}
 $$
 
 Cùng một mô hình có TPR 0,8 và FPR 0,05: khi gian lận chiếm 50%, precision là 94%. Khi gian lận chiếm 1%, precision chỉ còn 14%. Đây chính là câu chuyện xét nghiệm bệnh hiếm ở [bài Bayes](/lesson/xac-suat-va-bayes). Vì vậy, với lớp hiếm hãy nhìn thêm **đường precision-recall** và diện tích của nó, gọi là **average precision** (AP).
@@ -249,6 +307,30 @@ Hai đường trong hình đến từ cùng một mô hình, chỉ đổi tỉ l
 }
 ```
 
+```video
+{
+  "title": "What the Books Get Wrong about AI [Double Descent]",
+  "source": "Welch Labs",
+  "youtubeId": "z64a7USuGX0",
+  "searchQuery": "Welch Labs What the Books Get Wrong about AI Double Descent",
+  "length": "34:06",
+  "lang": "en",
+  "note": "Vì sao sách cũ nói mô hình to thì hỏng, và double descent làm đổi câu chuyện đó ra sao."
+}
+```
+
+```video
+{
+  "title": "VC Dimension – Explained",
+  "source": "DataMListic",
+  "youtubeId": "Ph7F21SH5AE",
+  "searchQuery": "DataMListic VC Dimension Explained",
+  "length": "10:42",
+  "lang": "en",
+  "note": "Số chiều VC là gì và vì sao nó đo được độ linh hoạt của một họ mô hình."
+}
+```
+
 ## Code thực hành
 
 ### Cho 500 người cùng huấn luyện
@@ -295,6 +377,46 @@ bậc  train  bias^2  variance  tổng + nhiễu  đo trên dữ liệu mới
 ```
 
 Cột "tổng + nhiễu" và cột đo thật khớp nhau, đúng như công thức (1). Hãy nhìn cột train: loss giảm đều theo bậc. Nếu chỉ nhìn nó, bạn sẽ chọn bậc 12, trong khi sai số trên dữ liệu mới của bậc 12 gấp đôi bậc 3.
+
+### Sai số giảm hai lần
+
+100 khách, mỗi khách có 400 dấu hiệu, dấu hiệu nào cũng góp vào kết quả một chút. Ta cho mô hình tuyến tính dùng 10 cột đầu, rồi 40, rồi nhiều hơn cả số khách:
+
+```python title="Double descent với hồi quy tuyến tính"
+import numpy as np
+
+rng = np.random.default_rng(0)
+SO_MAU, TAT_CA = 100, 400       # 100 khách, 400 dấu hiệu
+
+print("số cột dùng | sai trên train | sai trên test")
+for D in (10, 40, 70, 90, 100, 110, 130, 200, 400):
+    tr, te = [], []
+    for _ in range(30):                      # 30 bộ dữ liệu khác nhau
+        that = rng.normal(size=TAT_CA) / np.sqrt(TAT_CA)
+        X = rng.normal(size=(SO_MAU + 500, TAT_CA))
+        y = X @ that + 0.1 * rng.normal(size=len(X))
+        # pinv: nếu có nhiều cách khớp như nhau, lấy trọng số nhỏ nhất
+        w = np.linalg.pinv(X[:SO_MAU, :D]) @ y[:SO_MAU]
+        sai = (X[:, :D] @ w - y) ** 2
+        tr.append(sai[:SO_MAU].mean())
+        te.append(sai[SO_MAU:].mean())
+    print(f"{D:11d} | {np.median(tr):14.2f} | {np.median(te):13.2f}")
+```
+
+```output
+số cột dùng | sai trên train | sai trên test
+         10 |           0.87 |          1.11
+         40 |           0.53 |          1.53
+         70 |           0.25 |          2.90
+         90 |           0.08 |          7.82
+        100 |           0.00 |        171.67
+        110 |           0.00 |          7.44
+        130 |           0.00 |          2.78
+        200 |           0.00 |          1.27
+        400 |           0.00 |          0.75
+```
+
+Từ 10 tới 100 cột là câu chuyện quen thuộc: train giảm, test tăng, và ở đúng 100 cột cho 100 khách thì sai số test vọt lên trời. Đi tiếp, train vẫn bằng 0 mà test lại xuống, tới 400 cột còn thấp hơn mọi mô hình nhỏ phía trên. Điều kiện để có đoạn xuống thứ hai này là các cột thêm vào *có chứa thông tin*. Thêm 300 cột rác thì không có phép màu nào.
 
 ### Lasso từ đầu
 
@@ -408,7 +530,7 @@ sklearn, C = 1: 0.972 ± 0.019
 
 ### Precision, recall và ROC-AUC từ đầu
 
-```python title="Công thức (5), (6), đối chiếu với scikit-learn"
+```python title="Công thức (5), (7), đối chiếu với scikit-learn"
 import numpy as np
 from scipy.stats import rankdata
 from sklearn.metrics import (average_precision_score, precision_score,
@@ -425,7 +547,7 @@ def confusion(y: np.ndarray, flagged: np.ndarray) -> tuple[int, ...]:
 
 
 def roc_auc(y: np.ndarray, scores: np.ndarray) -> float:
-    """Tính (6) qua thứ hạng, O(n log n) thay vì so mọi cặp."""
+    """Tính (7) qua thứ hạng, O(n log n) thay vì so mọi cặp."""
     ranks = rankdata(scores)  # hạng từ 1, điểm bằng nhau lấy trung bình
     n_pos = int(np.sum(y == 1))
     n_neg = len(y) - n_pos
@@ -464,6 +586,58 @@ average precision = 0.220
 ```
 
 ROC-AUC trên 0,9 trông rất đẹp. Nhưng ở ngưỡng bắt được phần lớn gian lận thì chỉ vài phần trăm báo động là thật, và average precision nói ra điều đó. Mốc "đoán bừa" của AP không phải 0,5 mà là tỉ lệ mẫu dương, ở đây là 0,01.
+
+### Ba loại tin nhắn, ba kiểu trung bình
+
+Một cửa hàng phân loại 1.000 tin nhắn: 900 tin hỏi hàng, 80 tin khiếu nại, 20 tin lừa đảo. Hàng là nhãn thật, cột là mô hình đoán:
+
+```python title="Công thức (6), macro, weighted và micro"
+import numpy as np
+from sklearn.metrics import f1_score, fbeta_score
+
+# Ba loại tin nhắn gửi tới cửa hàng: hỏi hàng, khiếu nại, lừa đảo
+bang = np.array([[880, 15, 5],                   # thật là hỏi hàng
+                 [20, 60, 0],                    # thật là khiếu nại
+                 [14, 2, 4]])                    # thật là lừa đảo
+dung = bang.diagonal()                           # shape: (3,)
+P = dung / bang.sum(axis=0)                      # chia cho cột: đã đoán
+R = dung / bang.sum(axis=1)                      # chia cho hàng: có thật
+
+
+def f_beta(P, R, beta):
+    return (1 + beta**2) * P * R / (beta**2 * P + R)
+
+
+F1 = f_beta(P, R, 1)
+so_mau = bang.sum(axis=1)
+for ten, *so in zip(["hỏi hàng", "khiếu nại", "lừa đảo"], P, R, F1):
+    print(f"{ten:<10} precision {so[0]:.2f}  recall {so[1]:.2f}"
+          f"  F1 {so[2]:.2f}")
+print(f"macro    {F1.mean():.3f}   (ba lớp ngang hàng nhau)")
+print(f"weighted {np.average(F1, weights=so_mau):.3f}   (theo số mẫu)")
+print(f"micro    {dung.sum() / bang.sum():.3f}   (chính là accuracy)")
+
+# Trải bảng thành từng mẫu để đối chiếu với scikit-learn
+that, doan = np.divmod(np.repeat(np.arange(9), bang.ravel()), 3)
+print("khớp:", [bool(np.isclose(f1_score(that, doan, average=kieu), so))
+                for kieu, so in (("macro", F1.mean()),
+                                 ("micro", dung.sum() / bang.sum()))])
+print("F2 của khiếu nại:", round(f_beta(P, R, 2)[1], 3),
+      round(float(fbeta_score(that == 1, doan == 1, beta=2)), 3))
+```
+
+```output
+hỏi hàng   precision 0.96  recall 0.98  F1 0.97
+khiếu nại  precision 0.78  recall 0.75  F1 0.76
+lừa đảo    precision 0.44  recall 0.20  F1 0.28
+macro    0.670   (ba lớp ngang hàng nhau)
+weighted 0.940   (theo số mẫu)
+micro    0.944   (chính là accuracy)
+khớp: [True, True]
+F2 của khiếu nại: 0.756 0.756
+```
+
+Weighted và micro đều khoảng 0,94, nghe rất ổn. Nhưng nhìn từng lớp thì mô hình bỏ lọt 16 trên 20 tin lừa đảo. Chỉ có macro tụt xuống 0,67 để báo cho bạn biết. Khi dữ liệu lệch, hãy luôn in bảng từng lớp trước, con số gộp sau.
 
 ## Bẫy thường gặp trong production
 
@@ -510,7 +684,7 @@ Thử 200 thiết lập rồi lấy điểm test cao nhất thì con số đó �
 
 ### Chấm trên dữ liệu đã cân bằng lại
 
-Để dễ huấn luyện, người ta hay bớt mẫu bình thường cho tỉ lệ thành 50/50. Nếu tập test cũng bị bớt theo, thì precision 94% trên giấy có thể là 14% ngoài đời, đúng như phép tính ở (7). Chỉ cân bằng lại **tập train**.
+Để dễ huấn luyện, người ta hay bớt mẫu bình thường cho tỉ lệ thành 50/50. Nếu tập test cũng bị bớt theo, thì precision 94% trên giấy có thể là 14% ngoài đời, đúng như phép tính ở (8). Chỉ cân bằng lại **tập train**.
 
 ### Đáp án nằm sẵn trong một cột
 
@@ -536,7 +710,7 @@ Mô hình đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_huy`, 
     "options": [
       { "text": "Kẻ gian đã đổi chiêu, nên những mẫu gian lận đã học không còn đúng nữa", "explanation": "Khi đó recall sẽ tụt trước tiên, vì mô hình bỏ sót kiểu gian lận mới. Ở đây recall giữ nguyên." },
       { "text": "Ngưỡng trên server bị đặt thấp hơn lúc thử, nên báo động tràn lan", "explanation": "Ngưỡng khác đi thì recall cũng đổi theo. Recall không đổi cho thấy ngưỡng vẫn như cũ." },
-      { "text": "Gian lận ngoài đời hiếm hơn hẳn, nên báo nhầm đông hơn báo trúng", "explanation": "Đúng. Từ (7), precision 92% và recall 80% trên dữ liệu 50/50 ứng với FPR khoảng 7%. Với tỉ lệ gian lận 1%, precision chỉ còn khoảng 10%.", "correct": true }
+      { "text": "Gian lận ngoài đời hiếm hơn hẳn, nên báo nhầm đông hơn báo trúng", "explanation": "Đúng. Từ (8), precision 92% và recall 80% trên dữ liệu 50/50 ứng với FPR khoảng 7%. Với tỉ lệ gian lận 1%, precision chỉ còn khoảng 10%.", "correct": true }
     ]
   },
   {
@@ -556,6 +730,16 @@ Mô hình đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_huy`, 
       { "text": "ROC-AUC tính trên toàn bộ các ca trong ngày", "explanation": "AUC tính cả những thay đổi ở hạng 3.000 hay 8.000, nơi không bác sĩ nào nhìn tới." },
       { "text": "Recall trong 50 ca có điểm cao nhất", "explanation": "Đúng. Nó đếm đúng số ca bệnh tìm được với sức người có thật. Precision trong 50 ca đầu cũng cho cùng thứ hạng.", "correct": true },
       { "text": "Cross-entropy trên tập train", "explanation": "Con số trên tập train không cho biết mô hình làm tốt với ca mới hay không." }
+    ]
+  },
+  {
+    "id": "chon-trong-200-mo-hinh",
+    "prompt": "Nhóm bạn chấm 200 mô hình trên cùng một tập test 1.000 mẫu, mô hình đứng đầu đạt 91%. Nên hiểu con số 91% này thế nào?",
+    "options": [
+      { "text": "Nhiều khả năng cao hơn thực lực, cần chấm lại trên dữ liệu chưa ai dùng", "explanation": "Đúng. Chọn người đứng đầu trong 200 lần chấm là chọn cả người ăn may. Khoảng lệch cho phép nới từ 4,3 lên khoảng 6,7 điểm phần trăm.", "correct": true },
+      { "text": "Đáng tin như khi chấm một mô hình, vì tập test chưa hề dùng để huấn luyện", "explanation": "Tập test không dùng để huấn luyện, nhưng đã dùng để chọn. Chọn cũng là một kiểu học từ nó." },
+      { "text": "Thấp hơn thực lực, vì 199 mô hình kia kéo điểm trung bình đi xuống", "explanation": "Điểm của mô hình đứng đầu không bị các mô hình khác kéo xuống. Lệch ở đây là lệch lên, do ăn may." },
+      { "text": "Vô nghĩa, vì 1.000 mẫu thì quá ít để chấm bất kỳ mô hình nào", "explanation": "1.000 mẫu chấm một mô hình đã chốt thì chỉ lệch khoảng 4 điểm phần trăm. Vấn đề nằm ở chuyện chọn trong 200." }
     ]
   }
 ]

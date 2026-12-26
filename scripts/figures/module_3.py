@@ -1,9 +1,10 @@
-"""Vẽ năm hình minh họa của Module 3 vào public/images/.
+"""Vẽ sáu hình minh họa của Module 3 vào public/images/.
 
 - xor-khong-gian-an.svg (bài mang-neural-va-backpropagation): XOR trước và sau lớp ẩn.
 - vong-lap-huan-luyen.svg (bài pytorch-va-training-loop): vòng lặp huấn luyện và nhánh đánh giá.
 - khoi-tao-va-lich-learning-rate.svg (bài huan-luyen-mang-sau): std qua 30 lớp, warmup và cosine.
 - convolution-va-receptive-field.svg (bài mang-tich-chap-cnn): feature map và receptive field.
+- cac-mang-cnn.svg (bài mang-tich-chap-cnn): số phép nhân, số tham số và độ chính xác của chín kiến trúc.
 - tri-nho-rnn-va-nut-co-chai.svg (bài mo-hinh-chuoi-rnn-lstm): trí nhớ theo khoảng cách, seq2seq.
 
 Chạy từ thư mục gốc: python scripts/figures/module_3.py
@@ -185,9 +186,32 @@ def memory():
     print("sau 20 bước:", influence(0.7)[20], influence(1.0)[20], 0.98**20)
 
 
+def architectures():
+    """Số liệu lấy từ bảng thông tin đi kèm torchvision, cùng bảng in ra trong bài."""
+    nets = [
+        ("AlexNet 2012", 61.1, 0.7, 56.5, (8, -20)), ("VGG-16 2014", 138.4, 15.5, 71.6, (-46, -44)),
+        ("GoogLeNet 2014", 6.6, 1.5, 69.8, (-40, -22)), ("ResNet-18 2015", 11.7, 1.8, 69.8, (13, -5)),
+        ("ResNet-50 2015", 25.6, 4.1, 76.1, (16, -5)), ("MobileNetV2 2018", 3.5, 0.3, 71.9, (10, -4)),
+        ("EfficientNet-B0 2019", 5.3, 0.4, 77.7, (10, 6)), ("ViT-B/16 2020", 86.6, 17.6, 81.1, (-52, 30)),
+        ("ConvNeXt-T 2022", 28.6, 4.5, 82.5, (-46, 18)),
+    ]
+    fig, ax = plt.subplots(figsize=(9.6, 5))
+    for name, params, flops, top1, shift in nets:
+        color = GREEN if name.startswith("ViT") else BLUE
+        ax.scatter(flops, top1, s=params * 11, color=color, alpha=0.75, lw=0)
+        ax.annotate(name, (flops, top1), xytext=shift, textcoords="offset points", color=TEXT, fontsize=12)
+    ax.set(xscale="log", xlim=(0.2, 40), ylim=(50, 88), xlabel="tỉ phép nhân cho mỗi ảnh", title="Độ chính xác trên ImageNet, chấm to là nhiều tham số")
+    ax.set_xticks([0.3, 1, 3, 10, 30], ["0,3", "1", "3", "10", "30"])
+    ax.minorticks_off()
+    ax.set_yticks([50, 60, 70, 80], ["50%", "60%", "70%", "80%"])
+    fig.tight_layout()
+    save(fig, "cac-mang-cnn")
+
+
 if __name__ == "__main__":
     xor()
     training_loop()
     initialization()
     convolution()
     memory()
+    architectures()

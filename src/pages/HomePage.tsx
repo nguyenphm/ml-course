@@ -4,7 +4,20 @@ import counts from 'virtual:content-counts'
 import { DescentMap } from '../components/home/DescentMap'
 import { LessonDot } from '../components/LessonDot'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { findLesson, lessonEntries, lessonGroups, moduleColor, modules, splitTitle, totalMinutes, type Lesson, type Module } from '../lib/curriculum'
+import {
+  findLesson,
+  isExtra,
+  lessonEntries,
+  lessonGroups,
+  mainEntries,
+  mainMinutes,
+  moduleColor,
+  modules,
+  splitTitle,
+  totalMinutes,
+  type Lesson,
+  type Module,
+} from '../lib/curriculum'
 import { countCompleted, nextLesson, quizScore, useProgress, type Progress } from '../lib/progress'
 
 /** Ba điểm xuất phát, để người đã biết một phần không phải học lại từ đầu. */
@@ -23,7 +36,7 @@ const TOOLS: { to: string; icon: LucideIcon; label: string; detail: string }[] =
   { to: '/playground', icon: SlidersHorizontal, label: 'Mô phỏng tương tác', detail: 'Kéo, chỉnh và xem thuật toán chạy' },
 ]
 
-const readingHours = Math.round(totalMinutes / 60)
+const mainHours = Math.round(mainMinutes / 60)
 /** Làm tròn tới hàng chục, vì phần tự làm mỗi người một khác. */
 const allHours = Math.round((totalMinutes + counts.practiceMinutes) / 600) * 10
 
@@ -41,8 +54,9 @@ export function HomePage() {
       </h1>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
         <p className="max-w-[43rem] font-serif text-xl leading-relaxed text-muted">
-          {lessonEntries.length} bài học trong {modules.length} module: khoảng {readingHours} giờ để đọc và chạy code, {allHours} giờ nếu làm
-          hết bài tập và hai dự án. Bắt đầu ở nơi loss còn cao, mỗi bài là một bước xuống gần đích hơn.
+          Lộ trình chính có {mainEntries.length} bài trong {modules.length} module, khoảng {mainHours} giờ để đọc và chạy code. Thêm{' '}
+          {lessonEntries.length - mainEntries.length} bài đào sâu, để dành khi cần tới. Học và làm hết mọi thứ, kể cả bốn dự án, thì chừng{' '}
+          {allHours} giờ. Bắt đầu ở nơi loss còn cao, mỗi bài là một bước xuống gần đích hơn.
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           {next ? (
@@ -172,6 +186,7 @@ function LessonRow({ lesson, color, progress }: { lesson: Lesson; color: string;
         </span>
         <span className="shrink-0 text-right text-sm leading-6 text-muted tabular-nums">
           {lesson.estimatedMinutes} phút
+          {isExtra(lesson) && <span className="block">Đào sâu</span>}
           {score && (
             <span className="block">
               Quiz {score.best}/{score.total}

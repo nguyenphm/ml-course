@@ -1,0 +1,1202 @@
+[
+ {
+  "cau_hoi": "Chủ nhật cửa hàng mở cửa mấy giờ?",
+  "loai": "thẳng",
+  "dap_an": "9 giờ đến 17 giờ",
+  "cu": {
+   "muc": [
+    "CH-01"
+   ],
+   "tra_loi": "Chủ nhật cửa hàng mở cửa từ **9 giờ đến 17 giờ**."
+  },
+  "moi": {
+   "muc": [
+    "CH-01",
+    "NV-02",
+    "GH-01",
+    "DL-01"
+   ],
+   "tra_loi": "Chủ nhật cửa hàng mở cửa từ 9 giờ đến 17 giờ. [CH-01]"
+  }
+ },
+ {
+  "cau_hoi": "Khung xe được bảo hành mấy năm?",
+  "loai": "thẳng",
+  "dap_an": "5 năm",
+  "cu": {
+   "muc": [
+    "BH-01"
+   ],
+   "tra_loi": "Khung xe được bảo hành 5 năm."
+  },
+  "moi": {
+   "muc": [
+    "BH-01",
+    "BH-02",
+    "BH-03",
+    "BH-05"
+   ],
+   "tra_loi": "Khung xe được bảo hành 5 năm. [BH-01]"
+  }
+ },
+ {
+  "cau_hoi": "Phí giao hàng đi tỉnh cho một chiếc xe đạp thường là bao nhiêu?",
+  "loai": "thẳng",
+  "dap_an": "250 nghìn đồng, miễn phí với đơn từ 15 triệu đồng",
+  "cu": {
+   "muc": [
+    "GH-02"
+   ],
+   "tra_loi": "Phí giao hàng đi tỉnh cho một chiếc xe đạp thường là **250 nghìn đồng**."
+  },
+  "moi": {
+   "muc": [
+    "GH-02",
+    "GH-03",
+    "GH-01",
+    "TX-02"
+   ],
+   "tra_loi": "Phí giao hàng đi tỉnh cho một chiếc xe đạp thường là 250 nghìn đồng, miễn phí nếu đơn từ 15 triệu đồng. Vì câu hỏi không nêu rõ giá trị đơn, nên áp dụng phí cơ bản theo [GH-02].  \n\n(gh-02)"
+  }
+ },
+ {
+  "cau_hoi": "Trả góp 12 tháng tính phí bao nhiêu phần trăm?",
+  "loai": "thẳng",
+  "dap_an": "4% trên số tiền vay",
+  "cu": {
+   "muc": [
+    "TT-02"
+   ],
+   "tra_loi": "Trả góp 12 tháng tính phí **4%** trên số tiền vay."
+  },
+  "moi": {
+   "muc": [
+    "TT-02",
+    "TV-01",
+    "TX-03",
+    "GH-02"
+   ],
+   "tra_loi": "Trả góp 12 tháng tính phí 4% trên số tiền vay.  \nVậy phí là 4%.  \n[TT-02]"
+  }
+ },
+ {
+  "cau_hoi": "Chi tiêu bao nhiêu thì lên hạng Vàng?",
+  "loai": "thẳng",
+  "dap_an": "15 triệu đồng trong 12 tháng gần nhất",
+  "cu": {
+   "muc": [
+    "TV-01"
+   ],
+   "tra_loi": "Chi tiêu **15 triệu đồng** thì lên hạng Vàng."
+  },
+  "moi": {
+   "muc": [
+    "TV-01",
+    "TV-02",
+    "TV-03",
+    "NV-03"
+   ],
+   "tra_loi": "Chi tiêu từ 15 triệu đồng trong 12 tháng gần nhất để lên hạng Vàng.  \n[TV-01]"
+  }
+ },
+ {
+  "cau_hoi": "Điểm tích lũy hết hạn sau bao lâu?",
+  "loai": "thẳng",
+  "dap_an": "18 tháng",
+  "cu": {
+   "muc": [
+    "TV-03"
+   ],
+   "tra_loi": "Điểm tích lũy hết hạn sau **18 tháng**."
+  },
+  "moi": {
+   "muc": [
+    "TV-03",
+    "NV-01",
+    "SC-02",
+    "DT-01"
+   ],
+   "tra_loi": "Điểm tích lũy hết hạn sau 18 tháng. [TV-03]"
+  }
+ },
+ {
+  "cau_hoi": "Vá săm giá bao nhiêu?",
+  "loai": "thẳng",
+  "dap_an": "40 nghìn đồng",
+  "cu": {
+   "muc": [
+    "SC-01"
+   ],
+   "tra_loi": "Vá săm giá **40 nghìn đồng**."
+  },
+  "moi": {
+   "muc": [
+    "SC-01",
+    "KT-06",
+    "NV-04",
+    "KT-02"
+   ],
+   "tra_loi": "Vá săm giá 40 nghìn đồng. [SC-01]"
+  }
+ },
+ {
+  "cau_hoi": "Thuê xe thành phố một tuần giá bao nhiêu?",
+  "loai": "thẳng",
+  "dap_an": "400 nghìn đồng",
+  "cu": {
+   "muc": [
+    "TX-01"
+   ],
+   "tra_loi": "Theo đoạn văn, xe thành phố thuê **400 nghìn đồng một tuần**.\n\nVậy, thuê xe thành phố một tuần giá **400 nghìn đồng**. ✅"
+  },
+  "moi": {
+   "muc": [
+    "TX-01",
+    "TX-02",
+    "TX-03",
+    "TX-04"
+   ],
+   "tra_loi": "Giá thuê xe thành phố một tuần là 400 nghìn đồng.  \n[CH-01]"
+  }
+ },
+ {
+  "cau_hoi": "Nhân viên chính thức có bao nhiêu ngày phép năm?",
+  "loai": "thẳng",
+  "dap_an": "14 ngày, cứ đủ 3 năm được cộng 1 ngày",
+  "cu": {
+   "muc": [
+    "NV-01"
+   ],
+   "tra_loi": "Nhân viên chính thức có **14 ngày phép năm**."
+  },
+  "moi": {
+   "muc": [
+    "NV-01",
+    "NV-04",
+    "NV-02",
+    "KN-02"
+   ],
+   "tra_loi": "Nhân viên chính thức có 14 ngày phép năm. [NV-01]"
+  }
+ },
+ {
+  "cau_hoi": "Hình camera được giữ bao nhiêu ngày?",
+  "loai": "thẳng",
+  "dap_an": "30 ngày",
+  "cu": {
+   "muc": [
+    "DL-03"
+   ],
+   "tra_loi": "Hình camera được giữ **30 ngày**."
+  },
+  "moi": {
+   "muc": [
+    "DL-03",
+    "SC-05",
+    "NV-01",
+    "BH-04"
+   ],
+   "tra_loi": "Hình camera được giữ 30 ngày.  \n[DL-03]"
+  }
+ },
+ {
+  "cau_hoi": "Lốp xe leo núi nên bơm áp suất bao nhiêu?",
+  "loai": "thẳng",
+  "dap_an": "28 đến 40 psi",
+  "cu": {
+   "muc": [
+    "KT-03"
+   ],
+   "tra_loi": "Lốp xe leo núi nên bơm áp suất từ **28 đến 40 psi**."
+  },
+  "moi": {
+   "muc": [
+    "KT-03",
+    "SC-04",
+    "TX-01",
+    "KT-04"
+   ],
+   "tra_loi": "Lốp xe leo núi nên bơm từ 28 đến 40 psi, và đường sỏi thì bơm thấp. (KT-03)"
+  }
+ },
+ {
+  "cau_hoi": "Sơn xe hai màu giá bao nhiêu và mất mấy ngày?",
+  "loai": "thẳng",
+  "dap_an": "1,3 triệu đồng, 7 đến 10 ngày",
+  "cu": {
+   "muc": [
+    "SC-06"
+   ],
+   "tra_loi": "Sơn xe hai màu giá **1,3 triệu đồng** và mất **từ 7 đến 10 ngày**."
+  },
+  "moi": {
+   "muc": [
+    "SC-06",
+    "TX-01",
+    "KT-06",
+    "BH-05"
+   ],
+   "tra_loi": "Sơn xe hai màu giá 1,3 triệu đồng và mất từ 7 đến 10 ngày.  \n[SC-06]"
+  }
+ },
+ {
+  "cau_hoi": "Thẻ quà tặng dùng được trong bao lâu?",
+  "loai": "thẳng",
+  "dap_an": "12 tháng",
+  "cu": {
+   "muc": [
+    "TT-04"
+   ],
+   "tra_loi": "Thẻ quà tặng dùng được trong **12 tháng**."
+  },
+  "moi": {
+   "muc": [
+    "TT-04",
+    "TV-03",
+    "TV-04",
+    "DT-02"
+   ],
+   "tra_loi": "Thẻ quà tặng dùng được trong 12 tháng. [TT-04]"
+  }
+ },
+ {
+  "cau_hoi": "Hoa hồng bán phụ kiện là bao nhiêu phần trăm?",
+  "loai": "thẳng",
+  "dap_an": "3%",
+  "cu": {
+   "muc": [
+    "NV-03"
+   ],
+   "tra_loi": "Hoa hồng bán phụ kiện là **3%** giá trị phụ kiện."
+  },
+  "moi": {
+   "muc": [
+    "NV-03",
+    "TV-02",
+    "TV-03",
+    "BH-02"
+   ],
+   "tra_loi": "Hoa hồng bán phụ kiện được tính theo quy định trong [NV-03]: nhân viên được 1% giá trị xe và 3% giá trị phụ kiện. Do đó, hoa hồng bán phụ kiện là **3%**.\n\n[NV-03]"
+  }
+ },
+ {
+  "cau_hoi": "Ghế trẻ em lắp được trên những mẫu xe nào?",
+  "loai": "thẳng",
+  "dap_an": "VQ-C26 và VQ-E2",
+  "cu": {
+   "muc": [
+    "KT-05"
+   ],
+   "tra_loi": "Ghế trẻ em lắp được trên những mẫu xe: VQ-C26 và VQ-E2."
+  },
+  "moi": {
+   "muc": [
+    "KT-05",
+    "KT-02",
+    "KT-04",
+    "KT-03"
+   ],
+   "tra_loi": "Ghế trẻ em lắp được trên những mẫu xe VQ-C26 và VQ-E2. [KT-05]"
+  }
+ },
+ {
+  "cau_hoi": "Khiếu nại phải được liên lạc lại trong bao lâu?",
+  "loai": "thẳng",
+  "dap_an": "24 giờ",
+  "cu": {
+   "muc": [
+    "KN-01"
+   ],
+   "tra_loi": "Khiếu nại phải được liên lạc lại trong **24 giờ**."
+  },
+  "moi": {
+   "muc": [
+    "KN-01",
+    "GH-04",
+    "KN-03",
+    "DT-05"
+   ],
+   "tra_loi": "Khiếu nại phải được liên lạc lại trong 24 giờ. [KN-01]"
+  }
+ },
+ {
+  "cau_hoi": "Mua về nhà thấy không ưng thì gửi lại lấy tiền được không, trong mấy bữa?",
+  "loai": "nói khác",
+  "dap_an": "Được, trong 15 ngày, còn hóa đơn, chưa trầy xước và chưa đi quá 20 km",
+  "cu": {
+   "muc": [
+    "CH-04"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, không có thông tin nào về việc khách có thể gửi lại xe sau khi mua về nhà để lấy tiền.\n\nDo đó, **không thể trả lời** câu hỏi \"Mua về nhà thấy không ưng thì gửi lại lấy tiền được không, trong mấy bữa?\" vì đoạn văn **không đề cập đến chính sách trả lại hoặc hoàn tiền** sau khi mua xe.\n\n👉 **Trả lời: Không có thông tin trong đoạn văn về việc gửi lại xe để lấy tiền.**"
+  },
+  "moi": {
+   "muc": [
+    "DT-05",
+    "GH-04",
+    "BH-04",
+    "CH-04"
+   ],
+   "tra_loi": "Khách hàng có thể gửi lại xe nếu không ưng, nhưng nếu đổi ý thì khách tự trả phí gửi. Nếu lỗi do Vòng Quay (giao sai hoặc hỏng), cửa hàng chịu phí gửi. Thời gian để xử lý khiếu nại trầy xước do vận chuyển chỉ được nhận trong 48 giờ. Do đó, việc gửi lại và lấy tiền được thực hiện trong vòng 48 giờ nếu có lỗi do Vòng Quay, còn nếu khách đổi ý thì phải tự trả phí và không có thời gian cụ thể được nêu.  \n\n[DT-05]"
+  }
+ },
+ {
+  "cau_hoi": "Tôi cao mét sáu lăm thì lấy khung nào vừa?",
+  "loai": "nói khác",
+  "dap_an": "Cỡ M",
+  "cu": {
+   "muc": [
+    "XD-03"
+   ],
+   "tra_loi": "Câu hỏi \"Tôi cao mét sáu lăm thì lấy khung nào vừa?\" không liên quan đến nội dung đoạn văn đã cho.\n\nĐoạn văn nói về cách bảo quản và sử dụng xe điện, không đề cập đến chiều cao người dùng hay việc chọn khung.\n\n👉 Vì vậy, **không thể trả lời câu hỏi này dựa trên đoạn văn**.\n\n**Trả lời: Không thể xác định được từ đoạn văn.**"
+  },
+  "moi": {
+   "muc": [
+    "KT-01",
+    "BH-01",
+    "KT-02",
+    "KT-03"
+   ],
+   "tra_loi": "Người cao 165 cm thuộc nhóm từ 160 đến 170 cm, nên chọn cỡ khung M theo [KT-01]. (KT-01)"
+  }
+ },
+ {
+  "cau_hoi": "Tuần sau tôi đi công tác, shipper tới mà không ai ở nhà thì sao?",
+  "loai": "nói khác",
+  "dap_an": "Giao lại một lần vào hôm sau không thu phí, từ lần thứ ba thu 50 nghìn đồng, sau 7 ngày thì hủy đơn",
+  "cu": {
+   "muc": [
+    "GH-04"
+   ],
+   "tra_loi": "Theo đoạn văn, nếu shipper tới mà không ai ở nhà, đơn sẽ được giao lại một lần nữa vào hôm sau **không thu thêm phí**.  \n\nTuy nhiên, nếu việc giao hàng không thành công **lần thứ ba trở đi**, thì sẽ **thu 50 nghìn đồng mỗi lần**.  \n\nVì bạn đi công tác nên không ở nhà, điều này có thể được xem là một lần giao hàng không thành công. Nếu chỉ xảy ra một lần, đơn sẽ được giao lại vào hôm sau **không thu phí**. Nếu sau đó vẫn không giao được, thì sẽ áp dụng phí 50.000 đồng mỗi lần.  \n\n👉 **Kết luận**: Nếu chỉ một lần không ai ở nhà, đơn sẽ được giao lại vào hôm sau **không thu phí**. Nếu xảy ra nhiều lần, sẽ bị thu phí 50.000 đồng mỗi lần."
+  },
+  "moi": {
+   "muc": [
+    "GH-04",
+    "TT-03",
+    "NV-01",
+    "SC-05"
+   ],
+   "tra_loi": "Nếu shipper tới mà không ai ở nhà, người giao sẽ gọi trước 30 phút. Nếu không liên lạc được, đơn sẽ được giao lại vào hôm sau mà không thu thêm phí. Nếu không giao được sau 7 ngày thì đơn bị hủy và tiền sẽ được hoàn lại sau khi trừ phí giao. [GH-04]"
+  }
+ },
+ {
+  "cau_hoi": "Đi xe lội nước ngập đường hôm bão, giờ phải làm gì?",
+  "loai": "nói khác",
+  "dap_an": "Không bật lên, tháo pin và mang tới xưởng trong 24 giờ",
+  "cu": {
+   "muc": [
+    "XD-03"
+   ],
+   "tra_loi": "Nếu đi xe lội nước ngập đường hôm bão, khi xe bị ngập, phải **tháo pin và mang xe tới xưởng trong 24 giờ**, không nên bật lên xe."
+  },
+  "moi": {
+   "muc": [
+    "XD-03",
+    "GH-03",
+    "CH-03",
+    "SC-02"
+   ],
+   "tra_loi": "Đi xe lội nước ngập đường hôm bão, phải tắt nguồn, tháo pin, không bật lên và mang xe đến xưởng trong 24 giờ. [XD-03]"
+  }
+ },
+ {
+  "cau_hoi": "Bao lâu thì nên đem xe đi tân trang cho êm?",
+  "loai": "nói khác",
+  "dap_an": "Mỗi 6 tháng với xe đi hằng ngày, mỗi 3 tháng với xe leo núi",
+  "cu": {
+   "muc": [
+    "KT-03"
+   ],
+   "tra_loi": "Đoạn văn không cung cấp thông tin về thời gian nên đem xe đi tân trang cho êm. Do đó, **không thể trả lời câu hỏi này dựa trên đoạn văn đã cho**."
+  },
+  "moi": {
+   "muc": [
+    "SC-04",
+    "SC-02",
+    "BH-05",
+    "KT-03"
+   ],
+   "tra_loi": "Sổ tay không có thông tin. [SC-04][SC-02][BH-05][KT-03]"
+  }
+ },
+ {
+  "cau_hoi": "Con tôi cao một mét mốt, chọn xe nào?",
+  "loai": "nói khác",
+  "dap_an": "VQ-K16, bánh 16 inch",
+  "cu": {
+   "muc": [
+    "KT-02"
+   ],
+   "tra_loi": "Con bạn cao 1 mét 10 cm (tức là 110 cm), thuộc nhóm trẻ cao từ 100 đến 120 cm.\n\nTheo đoạn văn, mẫu **VQ-K16** bánh 16 inch dành cho trẻ cao từ 100 đến 120 cm.\n\n👉 **Vì vậy, nên chọn xe mẫu VQ-K16.**"
+  },
+  "moi": {
+   "muc": [
+    "KT-02",
+    "TX-01",
+    "KT-01",
+    "KT-03"
+   ],
+   "tra_loi": "Con bạn cao 1m10cm (tức 110cm), thuộc nhóm trẻ cao từ 100 đến 120 cm, phù hợp với mẫu xe VQ-K16 (bánh 16 inch) dành cho trẻ em. Vì vậy, nên chọn xe mẫu VQ-K16.  \n\n[KT-02]"
+  }
+ },
+ {
+  "cau_hoi": "Chiếc cũ ở nhà có bán lại cho shop được không?",
+  "loai": "nói khác",
+  "dap_an": "Được đổi khi mua xe mới, tối đa 40% giá xe mới cùng loại, không trả tiền mặt",
+  "cu": {
+   "muc": [
+    "NV-04"
+   ],
+   "tra_loi": "Dựa vào đoạn văn: *\"Xe mua giá nhân viên không được bán lại trong 12 tháng.\"*\n\nCâu hỏi: *\"Chiếc cũ ở nhà có bán lại cho shop được không?\"*\n\n→ Câu trả lời là: **Không**, chiếc xe mua giá nhân viên **không được bán lại** cho shop trong 12 tháng.\n\n**Vì vậy, chiếc cũ ở nhà không được bán lại cho shop.** ✅"
+  },
+  "moi": {
+   "muc": [
+    "CH-04",
+    "XD-06",
+    "CH-02",
+    "BH-05"
+   ],
+   "tra_loi": "Không, chiếc xe cũ ở nhà không được bán lại cho shop vì Vòng Quay chỉ nhận đổi xe cũ khi khách mang xe đến trực tiếp, không chấp nhận xe được bán lại từ người khác hoặc giữ tại nhà. Ngoài ra, xe không có giấy tờ mua sẽ không được nhận đổi [CH-04].  \n(CH-04)"
+  }
+ },
+ {
+  "cau_hoi": "Tôi muốn các bạn xóa hết những gì đang lưu về tôi",
+  "loai": "nói khác",
+  "dap_an": "Gửi yêu cầu tại quầy hoặc qua email, trả lời trong 72 giờ, thông tin trên hóa đơn phải giữ lại",
+  "cu": {
+   "muc": [
+    "DL-02"
+   ],
+   "tra_loi": "Theo đoạn văn, bạn không thể xóa thông tin cá nhân vì thông tin trên hóa đơn phải được giữ lại theo quy định kế toán. Tuy nhiên, bạn có thể gửi yêu cầu xóa thông tin cá nhân tại quầy hoặc qua email, và bộ phận dữ liệu sẽ trả lời trong vòng 72 giờ.  \n\nTuy nhiên, do quy định kế toán, thông tin trên hóa đơn không thể xóa được.  \n\n👉 **Kết luận**: Bạn không thể xóa hoàn toàn thông tin đang lưu về bạn, vì thông tin trên hóa đơn phải được giữ lại theo quy định kế toán."
+  },
+  "moi": {
+   "muc": [
+    "DL-02",
+    "DL-03",
+    "TV-03",
+    "NV-05"
+   ],
+   "tra_loi": "Không thể xóa thông tin cá nhân của khách hàng vì thông tin trên hóa đơn phải được giữ lại theo quy định kế toán [DL-02]. Nhân viên không tự ý đọc thông tin của khách và không thể xóa dữ liệu cá nhân dù có yêu cầu [DL-02]."
+  }
+ },
+ {
+  "cau_hoi": "Pin nên để dành bao nhiêu phần trăm nếu lâu ngày không đi?",
+  "loai": "nói khác",
+  "dap_an": "Khoảng 50% rồi tháo pin ra",
+  "cu": {
+   "muc": [
+    "XD-02"
+   ],
+   "tra_loi": "Nếu lâu ngày không đi, pin nên để ở khoảng **50%**."
+  },
+  "moi": {
+   "muc": [
+    "XD-02",
+    "GH-03",
+    "XD-07",
+    "BH-05"
+   ],
+   "tra_loi": "Pin nên để dành khoảng 50% nếu lâu ngày không đi. (XD-02)"
+  }
+ },
+ {
+  "cau_hoi": "Có cho chạy vòng vòng trước khi quyết định mua không?",
+  "loai": "nói khác",
+  "dap_an": "Có, 20 phút, để lại căn cước hoặc bằng lái",
+  "cu": {
+   "muc": [
+    "CH-03"
+   ],
+   "tra_loi": "Không, đoạn văn không nói đến việc cho chạy vòng vòng trước khi quyết định mua. Chỉ có việc chạy thử mọi mẫu xe trong 20 phút, với các điều kiện cụ thể như tuổi, thời tiết, và yêu cầu về người đi cùng hoặc hướng dẫn. Do đó, không có thông tin về việc chạy vòng vòng trước khi quyết định mua."
+  },
+  "moi": {
+   "muc": [
+    "CH-03",
+    "SC-03",
+    "CH-04",
+    "KN-02"
+   ],
+   "tra_loi": "Có, khách được chạy thử mọi mẫu xe trong 20 phút trước khi quyết định mua, bao gồm cả xe điện, nhưng xe điện chỉ cho người từ 16 tuổi trở lên và phải có nhân viên hướng dẫn phanh và mức trợ lực [CH-03]. (CH-03)"
+  }
+ },
+ {
+  "cau_hoi": "Xe hãng khác hư thắng có nhận làm không?",
+  "loai": "nói khác",
+  "dap_an": "Có, nhận mọi loại xe đạp với cùng bảng giá",
+  "cu": {
+   "muc": [
+    "SC-03"
+   ],
+   "tra_loi": "Dựa vào đoạn văn:  \n\"Riêng xe điện hãng khác chỉ nhận sửa phần cơ khí như phanh, xích, bánh. Vòng Quay không mở hộp pin và hộp điều khiển của hãng khác.\"\n\n→ Có nghĩa là xưởng chỉ nhận sửa **phần cơ khí** (như phanh, xích, bánh) cho xe điện hãng khác, **không sửa phần điện** như hộp pin và hộp điều khiển.\n\nVì **thắng (phanh)** là một phần cơ khí, nên **xưởng nhận sửa** khi xe hãng khác hư thắng.\n\n**Trả lời: Có, xe hãng khác hư thắng thì xưởng nhận làm.** ✅"
+  },
+  "moi": {
+   "muc": [
+    "SC-03",
+    "CH-02",
+    "XD-07",
+    "TX-04"
+   ],
+   "tra_loi": "Có nhận làm, nhưng chỉ sửa phần cơ khí như phanh, xích, bánh. Không sửa phần điện như hộp pin và hộp điều khiển. [SC-03]"
+  }
+ },
+ {
+  "cau_hoi": "Quên lấy xe sửa cả tháng rồi có sao không?",
+  "loai": "nói khác",
+  "dap_an": "Giữ miễn phí 14 ngày, sau đó thu 10 nghìn đồng mỗi ngày",
+  "cu": {
+   "muc": [
+    "TV-04"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, câu hỏi \"Quên lấy xe sửa cả tháng rồi có sao không?\" **không liên quan** đến nội dung đoạn văn đã cho.\n\nĐoạn văn nói về **chương trình tặng phiếu giảm giá 15% cho món phụ kiện** trong tháng sinh nhật, với điều kiện khai ngày sinh trước 7 ngày. Nó **không đề cập đến việc sửa xe hay việc quên lấy xe**.\n\n👉 **Trả lời:** Không, không có thông tin nào trong đoạn văn liên quan đến việc quên lấy xe sửa. Do đó, không thể xác định được có sao hay không nếu quên lấy xe sửa. Câu hỏi nằm ngoài phạm vi thông tin được cung cấp."
+  },
+  "moi": {
+   "muc": [
+    "SC-05",
+    "SC-02",
+    "SC-03",
+    "NV-06"
+   ],
+   "tra_loi": "Không có vấn đề gì nếu quên lấy xe sửa cả tháng, vì xe được giữ miễn phí trong 14 ngày đầu. Sau đó, nếu không nhận xe trong 14 ngày, sẽ bắt đầu thu phí 10 nghìn đồng mỗi ngày. Sau 90 ngày không ai nhận, xe sẽ được chuyển vào kho và xử lý theo quy định. [SC-05]"
+  }
+ },
+ {
+  "cau_hoi": "Muốn bay vào Sài Gòn mà mang theo xe điện được không?",
+  "loai": "nói khác",
+  "dap_an": "Không, pin vượt mức cho phép của hàng không",
+  "cu": {
+   "muc": [
+    "XD-07"
+   ],
+   "tra_loi": "Không, không thể mang theo xe điện để bay vào Sài Gòn vì pin của xe điện vượt mức cho phép của hàng không, nên không được mang lên máy bay dù là xách tay hay ký gửi."
+  },
+  "moi": {
+   "muc": [
+    "XD-07",
+    "GH-03",
+    "XD-06",
+    "XD-03"
+   ],
+   "tra_loi": "Không, không thể mang xe điện lên máy bay được vì pin của xe điện vượt mức cho phép của hàng không. [XD-07]"
+  }
+ },
+ {
+  "cau_hoi": "Hai đứa mình muốn hoán đổi lịch làm thì cần gì?",
+  "loai": "nói khác",
+  "dap_an": "Tự thỏa thuận rồi báo trưởng cửa hàng trước 24 giờ",
+  "cu": {
+   "muc": [
+    "NV-02"
+   ],
+   "tra_loi": "Hai đứa mình muốn hoán đổi lịch làm thì cần:\n\n- Tự thỏa thuận với nhau.  \n- Báo trưởng cửa hàng trước 24 giờ."
+  },
+  "moi": {
+   "muc": [
+    "NV-02",
+    "CH-01",
+    "DL-02",
+    "DT-01"
+   ],
+   "tra_loi": "Hai đứa mình muốn hoán đổi lịch làm thì cần tự thỏa thuận và báo trưởng cửa hàng trước 24 giờ. [NV-02]"
+  }
+ },
+ {
+  "cau_hoi": "Sếp cần chứng từ để công ty thanh toán lại tiền mua xe",
+  "loai": "nói khác",
+  "dap_an": "Báo trong ngày mua, gửi mã số thuế, tên và địa chỉ công ty, hóa đơn gửi qua email trong 24 giờ",
+  "cu": {
+   "muc": [
+    "TT-03"
+   ],
+   "tra_loi": "Sếp cần chứng từ để công ty thanh toán lại tiền mua xe thì cần **báo trong ngày mua và gửi mã số thuế, tên và địa chỉ công ty**. Hóa đơn điện tử sẽ được gửi qua email trong 24 giờ.  \n\n→ Vì vậy, để thanh toán, công ty cần có **hóa đơn điện tử** được gửi đúng hạn, bao gồm thông tin mã số thuế, tên và địa chỉ công ty."
+  },
+  "moi": {
+   "muc": [
+    "TT-03",
+    "DT-01",
+    "CH-04",
+    "TT-01"
+   ],
+   "tra_loi": "Khách hàng cần hóa đơn để công ty thanh toán lại tiền mua xe. Theo [TT-03], khách phải báo thông tin công ty (mã số thuế, tên, địa chỉ) trong ngày mua và hóa đơn điện tử được gửi qua email trong 24 giờ. Do đó, hóa đơn là chứng từ cần thiết để công ty thanh toán.  \n\n[TT-03]"
+  }
+ },
+ {
+  "cau_hoi": "Làm rớt xe thuê xuống sông, tìm không ra thì đền sao?",
+  "loai": "nói khác",
+  "dap_an": "Đền 80% giá xe mới, trừ tiền cọc",
+  "cu": {
+   "muc": [
+    "TX-03"
+   ],
+   "tra_loi": "Theo đoạn văn, nếu làm rớt xe thuê xuống sông, tìm không ra thì phải **đền 80% giá xe mới, trừ tiền cọc**.  \n\nVì đây là trường hợp **mất xe**, nên áp dụng quy định: *\"Mất xe thì đền 80% giá xe mới, trừ tiền cọc.\"*  \n\n👉 **Đáp án: Đền 80% giá xe mới, trừ tiền cọc.**"
+  },
+  "moi": {
+   "muc": [
+    "TX-03",
+    "TX-02",
+    "TX-01",
+    "TX-04"
+   ],
+   "tra_loi": "Làm rớt xe thuê xuống sông, tìm không ra thì đền 80% giá xe mới, trừ tiền cọc. (TX-03)"
+  }
+ },
+ {
+  "cau_hoi": "Xe báo lỗi E05 thì làm gì?",
+  "loai": "mã số",
+  "dap_an": "Pin quá nóng: dừng lại, tháo pin, để nơi mát ít nhất 1 giờ rồi mới sạc",
+  "cu": {
+   "muc": [
+    "XD-05"
+   ],
+   "tra_loi": "Xe báo lỗi E05 thì cần **dừng lại, tháo pin, để nơi mát ít nhất 1 giờ rồi mới sạc**."
+  },
+  "moi": {
+   "muc": [
+    "XD-05",
+    "KN-03",
+    "XD-04",
+    "BH-01"
+   ],
+   "tra_loi": "Xe báo lỗi E05 thì pin quá nóng, phải dừng lại, tháo pin và để nơi mát ít nhất 1 giờ rồi mới sạc. [XD-05]"
+  }
+ },
+ {
+  "cau_hoi": "Màn hình hiện E03 nghĩa là sao?",
+  "loai": "mã số",
+  "dap_an": "Động cơ quá nóng, dừng 15 phút",
+  "cu": {
+   "muc": [
+    "XD-05"
+   ],
+   "tra_loi": "Không có thông tin về mã lỗi E03 trong đoạn văn đã cho. Do đó, không thể xác định ý nghĩa của màn hình hiện E03.\n\n**Trả lời: Không biết.**"
+  },
+  "moi": {
+   "muc": [
+    "XD-05",
+    "XD-04",
+    "KT-06",
+    "DL-03"
+   ],
+   "tra_loi": "Màn hình hiện E03 nghĩa là động cơ quá nóng, cần dừng 15 phút để nguội. [XD-04]"
+  }
+ },
+ {
+  "cau_hoi": "E07 là lỗi gì?",
+  "loai": "mã số",
+  "dap_an": "Điện áp bộ sạc không đúng, ngừng sạc và kiểm tra bộ sạc",
+  "cu": {
+   "muc": [
+    "XD-05"
+   ],
+   "tra_loi": "E07 là lỗi điện áp bộ sạc không đúng."
+  },
+  "moi": {
+   "muc": [
+    "XD-05",
+    "XD-04",
+    "KN-03",
+    "BH-02"
+   ],
+   "tra_loi": "E07 là lỗi điện áp bộ sạc không đúng, cần ngừng sạc ngay và kiểm tra xem có đúng bộ sạc chính hãng không. [XD-05]"
+  }
+ },
+ {
+  "cau_hoi": "Lỗi E02 xử lý thế nào?",
+  "loai": "mã số",
+  "dap_an": "Cảm biến phanh kẹt, bóp nhả tay phanh vài lần, còn lỗi thì mang tới xưởng",
+  "cu": {
+   "muc": [
+    "XD-04"
+   ],
+   "tra_loi": "Lỗi E02 xử lý bằng cách bóp nhả tay phanh vài lần, nếu vẫn còn lỗi thì cần mang xe tới xưởng."
+  },
+  "moi": {
+   "muc": [
+    "XD-04",
+    "XD-05",
+    "DT-05",
+    "XD-06"
+   ],
+   "tra_loi": "Lỗi E02: cảm biến phanh kẹt nên động cơ không chạy. Cần bóp nhả tay phanh vài lần, nếu vẫn còn lỗi thì mang tới xưởng. [XD-04]"
+  }
+ },
+ {
+  "cau_hoi": "PB-48 giá bao nhiêu?",
+  "loai": "mã số",
+  "dap_an": "5,6 triệu đồng",
+  "cu": {
+   "muc": [
+    "XD-06"
+   ],
+   "tra_loi": "PB-48 giá 5,6 triệu đồng."
+  },
+  "moi": {
+   "muc": [
+    "XD-06",
+    "XD-01",
+    "KT-06",
+    "TX-01"
+   ],
+   "tra_loi": "PB-48 giá 5,6 triệu đồng. [XD-06]"
+  }
+ },
+ {
+  "cau_hoi": "VQ-M29 nặng bao nhiêu kg?",
+  "loai": "mã số",
+  "dap_an": "13,5 kg",
+  "cu": {
+   "muc": [
+    "KT-06"
+   ],
+   "tra_loi": "VQ-M29 nặng **13,5 kg**."
+  },
+  "moi": {
+   "muc": [
+    "KT-06",
+    "KT-04",
+    "XD-01",
+    "KT-03"
+   ],
+   "tra_loi": "VQ-M29 nặng 13,5 kg. [KT-06]"
+  }
+ },
+ {
+  "cau_hoi": "VQ-C26 chở được tối đa bao nhiêu?",
+  "loai": "mã số",
+  "dap_an": "120 kg",
+  "cu": {
+   "muc": [
+    "KT-04"
+   ],
+   "tra_loi": "VQ-C26 chở được tối đa **120 kg**."
+  },
+  "moi": {
+   "muc": [
+    "KT-04",
+    "KT-06",
+    "KT-05",
+    "XD-01"
+   ],
+   "tra_loi": "VQ-C26 chở tối đa 120 kg, tính cả người, hành lý và ghế trẻ em.  \n[KT-04]"
+  }
+ },
+ {
+  "cau_hoi": "VQ-E2 đi được bao xa một lần sạc?",
+  "loai": "mã số",
+  "dap_an": "Khoảng 80 km",
+  "cu": {
+   "muc": [
+    "XD-02"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, không có thông tin cụ thể về khoảng cách mà pin VQ-E2 đi được một lần sạc. Đoạn văn chỉ nêu thời gian sạc (mất 6 giờ) và hướng dẫn bảo quản pin, nhưng **không đề cập đến khoảng cách đi được**.\n\n👉 **Vì vậy, câu hỏi \"VQ-E2 đi được bao xa một lần sạc?\" không thể trả lời dựa vào đoạn văn đã cho.**"
+  },
+  "moi": {
+   "muc": [
+    "XD-02",
+    "XD-01",
+    "KT-04",
+    "XD-06"
+   ],
+   "tra_loi": "VQ-E2 đi được khoảng 80 km một lần sạc. [XD-01]"
+  }
+ },
+ {
+  "cau_hoi": "VQ-K20 dành cho trẻ cao bao nhiêu?",
+  "loai": "mã số",
+  "dap_an": "120 đến 140 cm",
+  "cu": {
+   "muc": [
+    "KT-02"
+   ],
+   "tra_loi": "VQ-K20 dành cho trẻ cao từ 120 đến 140 cm."
+  },
+  "moi": {
+   "muc": [
+    "KT-02",
+    "KT-05",
+    "KT-04",
+    "KT-03"
+   ],
+   "tra_loi": "VQ-K20 dành cho trẻ cao từ 120 đến 140 cm. [KT-02]"
+  }
+ },
+ {
+  "cau_hoi": "Pin PB-36 lắp cho VQ-E2 được không?",
+  "loai": "mã số",
+  "dap_an": "Không, hai loại không lắp lẫn được",
+  "cu": {
+   "muc": [
+    "XD-06"
+   ],
+   "tra_loi": "Không, pin PB-36 không lắp cho VQ-E2 được.\n\nTheo đoạn văn: \"Pin thay cho VQ-E1 có mã PB-36, giá 3,2 triệu đồng. Pin thay cho VQ-E2 có mã PB-48, giá 5,6 triệu đồng. Hai loại không lắp lẫn được.\"\n\nĐiều này cho thấy pin PB-36 chỉ dùng cho VQ-E1 và không thể lắp cho VQ-E2."
+  },
+  "moi": {
+   "muc": [
+    "XD-06",
+    "XD-01",
+    "XD-02",
+    "KT-05"
+   ],
+   "tra_loi": "Không, pin PB-36 không được lắp cho VQ-E2. Pin PB-36 là pin thay cho VQ-E1, và hai loại pin này không thể lắp lẫn được theo thông tin trong [XD-06] và [XD-01]. (XD-06)"
+  }
+ },
+ {
+  "cau_hoi": "Tôi hạng Vàng, mua VQ-E2 được 12 ngày rồi, còn trả lại được không?",
+  "loai": "nhiều mục",
+  "dap_an": "Không, xe điện chỉ đổi trả trong 7 ngày, áp dụng cho mọi hạng",
+  "cu": {
+   "muc": [
+    "TV-01"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, ta thấy:\n\n- Hạng thành viên được xác định dựa trên **chi tiêu cộng dồn trong 12 tháng gần nhất**.\n- Hạng Vàng yêu cầu **tổng chi tiêu từ 15 triệu đồng**.\n- Hạng được **xét lại vào ngày 1 hàng tháng**.\n\nBạn đã mua VQ-E2 được 12 ngày, tức là chưa đến 1 tháng. Việc **trả lại hàng** sẽ ảnh hưởng đến số tiền chi tiêu trong vòng 12 tháng, nhưng:\n\n- Nếu bạn **trả lại hàng**, thì **số tiền chi tiêu sẽ giảm**, có thể làm **tổng chi tiêu dưới 15 triệu**, dẫn đến **không đủ điều kiện để giữ hạng Vàng**.\n- Tuy nhiên, việc trả lại hàng **chỉ ảnh hưởng đến chi tiêu trong vòng 12 tháng**, và **không ảnh hưởng đến việc đã được cấp hạng Vàng** trước đó.\n\nVì vậy, câu trả lời là:\n\n👉 **Có, bạn có thể trả lại hàng, nhưng nếu trả lại thì chi tiêu sẽ giảm, có thể khiến bạn không còn đủ điều kiện để giữ hạng Vàng. Hạng sẽ được xét lại vào ngày 1 hàng tháng, và nếu chi tiêu dưới 15 triệu, bạn có thể bị hạ xuống hạng thấp hơn.**\n\n✅ **Kết luận: Có thể trả lại,"
+  },
+  "moi": {
+   "muc": [
+    "DT-01",
+    "XD-02",
+    "XD-06",
+    "BH-05"
+   ],
+   "tra_loi": "Vì bạn là khách hàng hạng Vàng, theo [DT-01], thời hạn đổi trả được kéo dài thành 30 ngày kể từ ngày nhận hàng. Bạn mua được 12 ngày, còn trong thời hạn đổi trả. Do đó, bạn vẫn có thể đổi hoặc trả xe trong điều kiện còn hóa đơn, chưa trầy xước và chưa đi quá 20 km.  \n\n[DT-01]"
+  }
+ },
+ {
+  "cau_hoi": "Mua VQ-E2 gửi về Hà Nội thì tổng cộng trả bao nhiêu tiền?",
+  "loai": "nhiều mục",
+  "dap_an": "22,9 triệu đồng cộng 400 nghìn đồng phí gửi, tổng 23,3 triệu đồng",
+  "cu": {
+   "muc": [
+    "BH-04"
+   ],
+   "tra_loi": "Dựa vào đoạn văn đã cho, không có thông tin nào về giá tiền của sản phẩm VQ-E2 hay chi phí gửi về Hà Nội. Đoạn văn chỉ nói về thời gian xử lý và chính sách mượn xe khi chờ đợi, chứ không đề cập đến giá tiền.\n\nVì vậy, **không thể xác định được tổng cộng trả bao nhiêu tiền** khi mua VQ-E2 và gửi về Hà Nội dựa trên đoạn văn đã cho.\n\n👉 **Trả lời: Không thể xác định được vì đoạn văn không cung cấp thông tin về giá tiền.**"
+  },
+  "moi": {
+   "muc": [
+    "XD-06",
+    "KT-04",
+    "TT-01",
+    "XD-01"
+   ],
+   "tra_loi": "Mua xe VQ-E2 có giá 22,9 triệu đồng. Vì xe được gửi về Hà Nội, không có thông tin về phí vận chuyển, nên không tính thêm phí.  \n\nTổng tiền trả = 22,9 triệu đồng.  \n\nKhông có thông tin về cọc hoặc phí vận chuyển, nên không thêm.  \n\n[TT-01] (vì có thông tin về thanh toán, nhưng không có thông tin về phí vận chuyển hoặc cọc cho đơn gửi về)  \n[XD-01] (vì có thông tin giá xe VQ-E2)  \n\n→ Tổng cộng trả: 22,9 triệu đồng.  \n\n[XD-01]"
+  }
+ },
+ {
+  "cau_hoi": "Thành viên Kim cương đi bảo dưỡng tổng thể, đã hết lượt miễn phí, trả bao nhiêu?",
+  "loai": "nhiều mục",
+  "dap_an": "280 nghìn đồng, giảm 20% từ 350 nghìn đồng",
+  "cu": {
+   "muc": [
+    "TV-02"
+   ],
+   "tra_loi": "Dựa vào đoạn văn:\n\n- Hạng Kim cương được **bảo dưỡng miễn phí 4 lần mỗi năm**.\n- Thành viên Kim cương đi bảo dưỡng tổng thể và **đã hết lượt miễn phí**, nghĩa là họ đã sử dụng hết 4 lần miễn phí.\n\nDo đó, **khi hết lượt miễn phí**, họ phải **trả phí theo giá gốc** (tức là không được giảm giá nữa).\n\nTuy nhiên, câu hỏi là: *\"Trả bao nhiêu?\"* – nhưng đoạn văn **không cung cấp giá cụ thể** của dịch vụ bảo dưỡng hay giá gốc của công việc.\n\nVì vậy, **không thể xác định chính xác số tiền** mà thành viên Kim cương phải trả, vì **thiếu thông tin về giá gốc**.\n\n👉 **Kết luận**: Dù thành viên Kim cương đã hết lượt miễn phí, nhưng **không có số tiền cụ thể được cung cấp**, nên **không thể trả lời chính xác số tiền phải trả**.\n\n✅ **Trả lời**: **Không thể xác định được số tiền phải trả vì không có thông tin giá cụ thể.**"
+  },
+  "moi": {
+   "muc": [
+    "TV-02",
+    "TV-01",
+    "TV-03",
+    "BH-05"
+   ],
+   "tra_loi": "Thành viên hạng Kim cương được bảo dưỡng miễn phí 4 lần mỗi năm. Sau khi hết lượt miễn phí, chi phí bảo dưỡng sẽ được tính theo giá gốc. Tuy nhiên, trong các mục sổ tay không có thông số giá cụ thể cho chi phí bảo dưỡng tổng thể. Do đó, không thể xác định số tiền phải trả.\n\nSổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Tôi nặng 95 kg, muốn chở bé 18 kg bằng ghế sau thì mẫu nào chịu được?",
+  "loai": "nhiều mục",
+  "dap_an": "VQ-C26 chở tối đa 120 kg và VQ-E2 chở tối đa 130 kg đều được",
+  "cu": {
+   "muc": [
+    "KT-04"
+   ],
+   "tra_loi": "Ta cần kiểm tra xem mẫu xe nào có thể chịu được tổng trọng lượng của bạn và bé:\n\n- Bạn nặng: 95 kg  \n- Bé nặng: 18 kg  \n→ Tổng trọng lượng = 95 + 18 = **113 kg**\n\nBây giờ ta kiểm tra từng mẫu xe:\n\n1. **Xe thành phố VQ-C26**: chở tối đa **120 kg** → 113 kg < 120 kg → **chấp nhận được**  \n2. **Xe leo núi VQ-M29**: chở tối đa **130 kg** → 113 kg < 130 kg → **chấp nhận được**  \n3. **Xe điện VQ-E1**: chở tối đa **110 kg** → 113 kg > 110 kg → **không chịu được**  \n4. **Xe điện VQ-E2**: chở tối đa **130 kg** → 113 kg < 130 kg → **chấp nhận được**\n\nTuy nhiên, **câu hỏi còn nói đến ghế trẻ em và giá đỡ phía sau**:\n\n> \"Giá đỡ phía sau chỉ chịu được 25 kg\"\n\n→ Bé nặng 18 kg, nên **18 kg < 25 kg**, tức là bé được chở trên ghế"
+  },
+  "moi": {
+   "muc": [
+    "KT-05",
+    "KT-04",
+    "KT-06",
+    "KT-03"
+   ],
+   "tra_loi": "Xe thành phố VQ-C26 chịu được tối đa 120 kg (KT-04), và tổng trọng lượng khi chở bé là 95 kg + 18 kg = 113 kg < 120 kg → phù hợp.  \nXe leo núi VQ-M29 chịu được tối đa 130 kg, tổng trọng lượng 113 kg < 130 kg → cũng phù hợp.  \nTuy nhiên, ghế trẻ em chỉ lắp được trên VQ-C26 và VQ-E2 (KT-05), nên VQ-M29 không thể lắp ghế trẻ em.  \nVì vậy, chỉ có VQ-C26 phù hợp cả về trọng lượng và khả năng lắp ghế.  \n\nMẫu xe phù hợp là VQ-C26. [KT-04][KT-05][KT-06]"
+  }
+ },
+ {
+  "cau_hoi": "Mua trả góp 6 tháng cho VQ-M29 thì trả trước bao nhiêu?",
+  "loai": "nhiều mục",
+  "dap_an": "20% của 11,8 triệu đồng là 2,36 triệu đồng",
+  "cu": {
+   "muc": [
+    "TT-02"
+   ],
+   "tra_loi": "Theo đoạn văn, kỳ hạn 6 tháng **không tính lãi**, và **trả trước 20%**.\n\nVì vậy, khi mua trả góp 6 tháng cho VQ-M29, khách cần **trả trước 20%** số tiền.\n\n👉 **Đáp án: 20%**."
+  },
+  "moi": {
+   "muc": [
+    "TT-02",
+    "KT-06",
+    "KT-04",
+    "XD-06"
+   ],
+   "tra_loi": "Mua trả góp 6 tháng cho VQ-M29 thì trả trước 20% của giá xe.  \nGiá VQ-M29 là 11,8 triệu đồng.  \nTrả trước = 20% × 11,8 = 0,2 × 11,8 = 2,36 triệu đồng.  \n\n[TT-02] [KT-06]"
+  }
+ },
+ {
+  "cau_hoi": "Thuê 6 chiếc xe thành phố một ngày hết bao nhiêu, chưa tính cọc?",
+  "loai": "nhiều mục",
+  "dap_an": "432 nghìn đồng, sau khi giảm 10%",
+  "cu": {
+   "muc": [
+    "TX-03"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, không có thông tin về giá thuê xe một ngày, cũng như giá xe mới hoặc giá cọc.\n\nDo đó, **không thể xác định được số tiền thuê 6 chiếc xe thành phố một ngày** nếu không có giá thuê xe được nêu rõ.\n\n👉 **Câu trả lời: Không thể xác định được vì thiếu thông tin về giá thuê xe một ngày.**"
+  },
+  "moi": {
+   "muc": [
+    "TX-03",
+    "TX-01",
+    "TX-02",
+    "BH-04"
+   ],
+   "tra_loi": "Giá thuê 1 xe thành phố một ngày là 80.000 đồng.  \nThuê 6 xe: 6 × 80.000 = 480.000 đồng.  \nVì thuê từ 5 xe trở lên được giảm 10%, nên giảm: 480.000 × 10% = 48.000 đồng.  \nSố tiền còn lại: 480.000 - 48.000 = 432.000 đồng.  \n\nĐáp án: 432.000 đồng.  \n[CH-01]"
+  }
+ },
+ {
+  "cau_hoi": "Sinh nhật tháng này, tôi hạng Bạc, mua đèn 400 nghìn đồng thì được giảm bao nhiêu?",
+  "loai": "nhiều mục",
+  "dap_an": "60 nghìn đồng, phiếu 15% lợi hơn mức 3% và không cộng dồn",
+  "cu": {
+   "muc": [
+    "TV-04"
+   ],
+   "tra_loi": "Theo đoạn văn:\n\n- Thành viên được tặng **một phiếu giảm 15% cho một món phụ kiện**, tối đa **300 nghìn đồng**.\n- Phiếu **không cộng dồn** với giảm giá theo hạng (tức là không cộng thêm với giảm giá theo hạng Bạc).\n- Khách phải khai ngày sinh trước tháng sinh nhật ít nhất 7 ngày.\n\nBạn là hạng **Bạc**, mua **đèn 400 nghìn đồng**.\n\nTuy nhiên, phiếu giảm chỉ áp dụng cho **món phụ kiện**, và **tối đa 300 nghìn đồng** (tức là giảm tối đa 300.000 đồng, không phải theo tỷ lệ 15%).\n\nVì vậy, dù bạn là hạng Bạc, **phiếu giảm 15% không cộng dồn**, nên chỉ được hưởng **giảm tối đa 300.000 đồng** (vì đó là giới hạn về giá trị).\n\nDo đó, **số tiền giảm là 300.000 đồng**.\n\n✅ **Đáp án: 300.000 đồng**."
+  },
+  "moi": {
+   "muc": [
+    "TV-04",
+    "TV-02",
+    "TV-01",
+    "NV-04"
+   ],
+   "tra_loi": "Bạn là hạng Bạc, nên được giảm 3% cho phụ kiện theo [TV-02].  \nGiá đèn là 400 nghìn đồng, giảm 3%:  \n400.000 × 3% = 400.000 × 0.03 = 12.000 đồng.  \nTuy nhiên, theo [TV-04], có phiếu giảm 15% tối đa 300 nghìn đồng.  \nVì 400 nghìn > 300 nghìn, nên chỉ áp dụng giảm 15% cho phần tối đa 300 nghìn.  \nGiảm 15% trên 300.000: 300.000 × 15% = 45.000 đồng.  \n\nTuy nhiên, hệ thống tự lấy mức có lợi hơn cho khách (theo [TV-04]), nên so sánh:  \n- Giảm 3%: 12.000 đồng  \n- Giảm 15% (tối đa 300k): 45.000 đồng  \n\nMức có lợi hơn là 45.000 đồng.  \n\nVậy bạn được giảm 45.000 đồng.  \n[TV-02][TV-04]"
+  }
+ },
+ {
+  "cau_hoi": "Xe điện mua ở Huế bị lỗi E08, mang ra cửa hàng Hội An sửa được không?",
+  "loai": "nhiều mục",
+  "dap_an": "Không, Hội An không nhận sửa xe điện",
+  "cu": {
+   "muc": [
+    "CH-02"
+   ],
+   "tra_loi": "Không, xe điện mua ở Huế bị lỗi E08 không thể mang ra cửa hàng Hội An sửa được.\n\n**Lý do:**  \nTheo đoạn văn, cửa hàng Hội An **không nhận sửa xe điện**. Do đó, dù xe có lỗi E08 (một lỗi liên quan đến xe điện), thì Hội An không có khả năng sửa chữa loại xe này.  \n\n👉 **Đáp án: Không.**"
+  },
+  "moi": {
+   "muc": [
+    "CH-02",
+    "XD-05",
+    "TX-04",
+    "SC-03"
+   ],
+   "tra_loi": "Không, xe điện mua ở Huế bị lỗi E08 không thể mang ra cửa hàng Hội An sửa được. Vì lỗi E08 là lỗi hộp điều khiển, và theo [SC-03], Vòng Quay không mở hộp pin và hộp điều khiển của hãng khác, nên không thể sửa phần hộp điều khiển của xe điện mua ở nơi khác. Ngoài ra, [XD-05] cho biết lỗi E08 cần mang đến xưởng để xử lý, và [CH-02] cho thấy Hội An không có xưởng sửa chữa đầy đủ (chỉ có xưởng sơn, không có xưởng sửa chữa như Huế và Sơn Trà).  \n\n(Chú thích: [SC-03], [XD-05], [CH-02])"
+  }
+ },
+ {
+  "cau_hoi": "Nhân viên mua VQ-E1 giá nhân viên thì còn bao nhiêu tiền?",
+  "loai": "nhiều mục",
+  "dap_an": "10,875 triệu đồng, giảm 25% từ 14,5 triệu đồng",
+  "cu": {
+   "muc": [
+    "NV-04"
+   ],
+   "tra_loi": "Đoạn văn không cung cấp giá gốc của xe VQ-E1 hay giá cụ thể nào để tính toán số tiền còn lại sau khi giảm giá.\n\nTuy nhiên, đoạn văn nói rằng:\n\n> \"Nhân viên chính thức được mua tối đa 2 xe mỗi năm với giá giảm 25%...\"\n\nDo đó, nếu nhân viên mua xe VQ-E1 theo giá nhân viên, thì **giá sẽ giảm 25%** so với giá gốc.\n\nVì vậy, nhân viên mua xe VQ-E1 giá nhân viên thì còn **75% giá gốc**.\n\n👉 **Đáp án: 75% giá gốc** (tức là còn 75% so với giá ban đầu).\n\nNếu câu hỏi yêu cầu một con số cụ thể, thì cần biết giá gốc của xe VQ-E1. Vì không có giá cụ thể trong đoạn văn, nên chỉ có thể trả lời:\n\n**Nhân viên mua xe VQ-E1 giá nhân viên thì còn 75% giá gốc.** ✅"
+  },
+  "moi": {
+   "muc": [
+    "NV-04",
+    "XD-06",
+    "XD-01",
+    "NV-03"
+   ],
+   "tra_loi": "Giá xe VQ-E1 là 14,5 triệu đồng. Nhân viên được giảm 25%, nên giá sau khi giảm là:  \n14,5 × (1 - 0,25) = 14,5 × 0,75 = 10,875 triệu đồng.  \n\nVậy nhân viên mua VQ-E1 giá nhân viên còn 10,875 triệu đồng.  \n[NV-04] [XD-01]"
+  }
+ },
+ {
+  "cau_hoi": "Khách đòi đền 1,5 triệu đồng vì giao xe trễ, nhân viên quầy có được quyết không?",
+  "loai": "nhiều mục",
+  "dap_an": "Không, nhân viên quầy chỉ được tới 200 nghìn đồng, phải để trưởng cửa hàng quyết",
+  "cu": {
+   "muc": [
+    "KN-02"
+   ],
+   "tra_loi": "Không, nhân viên quầy **không được quyết** việc đền 1,5 triệu đồng vì giao xe trễ.\n\nLý do: Theo đoạn văn, nhân viên quầy chỉ được tự quyết định đền bù **tới 200 nghìn đồng** để giữ hòa khí. Trưởng cửa hàng được quyết tới **2 triệu đồng**. Trên mức đó (trên 2 triệu đồng) thì phải có **quản lý vùng đồng ý**.\n\nVì 1,5 triệu đồng **vượt quá mức 2 triệu đồng** của nhân viên quầy và **trên mức 2 triệu đồng** thì cần sự đồng ý của quản lý vùng, nên nhân viên quầy **không được quyết**."
+  },
+  "moi": {
+   "muc": [
+    "KN-02",
+    "TX-03",
+    "NV-03",
+    "GH-01"
+   ],
+   "tra_loi": "Theo [KN-02], nhân viên quầy chỉ được tự quyết đền bù tối đa 200 nghìn đồng để giữ hòa khí. Việc đền 1,5 triệu đồng vượt quá mức này và không được phép tự quyết. Do đó, nhân viên quầy không được quyết.  \n[KN-02]"
+  }
+ },
+ {
+  "cau_hoi": "Vòng Quay có bán xe máy điện không?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "CH-02"
+   ],
+   "tra_loi": "Dựa vào đoạn văn:\n\n- Hội An **chỉ bán xe thành phố và cho thuê xe**, **không nhận sửa xe điện**.  \n- Huế và Sơn Trà **có xưởng sửa chữa đầy đủ nhưng không có xưởng sơn**.  \n- Hải Châu **có đủ mọi mẫu xe và có xưởng sơn**.\n\nTừ đó suy ra:  \nHải Châu có đủ mọi mẫu xe → bao gồm xe máy điện.  \nHội An không nhận sửa xe điện, nhưng không nói rõ có bán xe máy điện hay không. Tuy nhiên, Hội An chỉ bán xe thành phố, nên không phải là xe máy điện.  \nHuế và Sơn Trà có xưởng sửa chữa, nhưng không có xưởng sơn – điều này không trực tiếp nói đến việc bán xe máy điện.\n\nTuy nhiên, **Hải Châu có đủ mọi mẫu xe**, nên **có bán xe máy điện**.\n\n👉 **Câu trả lời: Có, Vòng Quay có bán xe máy điện.**"
+  },
+  "moi": {
+   "muc": [
+    "SC-03",
+    "CH-02",
+    "CH-04",
+    "BH-04"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Cửa hàng Hải Châu nằm ở số mấy, đường nào?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "CH-02"
+   ],
+   "tra_loi": "Không có thông tin nào trong đoạn văn về địa chỉ cụ thể của cửa hàng Hải Châu, chẳng hạn như số nhà hay đường nào.\n\nVì vậy, **không thể trả lời câu hỏi** về số nhà và đường của cửa hàng Hải Châu dựa trên đoạn văn đã cho."
+  },
+  "moi": {
+   "muc": [
+    "CH-02",
+    "TX-01",
+    "SC-06",
+    "CH-01"
+   ],
+   "tra_loi": "Sổ tay không có thông tin. [CH-02]"
+  }
+ },
+ {
+  "cau_hoi": "Lương cơ bản của thợ bậc 2 là bao nhiêu?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "NV-06"
+   ],
+   "tra_loi": "Không có thông tin nào trong đoạn văn về lương cơ bản của thợ bậc 2.\n\n👉 **Trả lời: Không thể xác định được vì đoạn văn không cung cấp thông tin về lương.**"
+  },
+  "moi": {
+   "muc": [
+    "NV-06",
+    "KT-06",
+    "KT-03",
+    "NV-03"
+   ],
+   "tra_loi": "Sổ tay không có thông tin. [NV-06]"
+  }
+ },
+ {
+  "cau_hoi": "Tuần tới có chương trình giảm giá xe nguyên chiếc không?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "TV-02"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, chương trình giảm giá **không áp dụng cho xe nguyên chiếc**.\n\nVì vậy, **tuần tới không có chương trình giảm giá xe nguyên chiếc**.  \n\n👉 **Trả lời: Không, tuần tới không có chương trình giảm giá xe nguyên chiếc.**"
+  },
+  "moi": {
+   "muc": [
+    "TV-02",
+    "NV-04",
+    "CH-04",
+    "CH-01"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Xe VQ-M29 còn màu đỏ cỡ L không?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "KT-01"
+   ],
+   "tra_loi": "Dựa vào đoạn văn đã cho, không có thông tin nào về xe VQ-M29 hay các màu sắc (như màu đỏ) của sản phẩm này.\n\nDo đó, **không thể xác định** whether xe VQ-M29 còn màu đỏ cỡ L hay không.\n\n👉 **Trả lời: Không thể biết được từ đoạn văn đã cho.**"
+  },
+  "moi": {
+   "muc": [
+    "KT-06",
+    "KT-04",
+    "KT-02",
+    "XD-06"
+   ],
+   "tra_loi": "Sổ tay không có thông tin. [KT-06]"
+  }
+ },
+ {
+  "cau_hoi": "Có lớp dạy đi xe đạp cho người lớn không?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "CH-03"
+   ],
+   "tra_loi": "Không, đoạn văn không đề cập đến việc có lớp dạy đi xe đạp cho người lớn. Đoạn văn chỉ nói về việc chạy thử các mẫu xe (có thể là xe máy hoặc xe điện) và điều kiện tham gia, chứ không đề cập đến lớp dạy đi xe đạp. Do đó, không thể xác định được có lớp dạy đi xe đạp cho người lớn hay không từ nội dung đã cho."
+  },
+  "moi": {
+   "muc": [
+    "CH-03",
+    "TX-02",
+    "CH-02",
+    "SC-03"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Khung xe làm bằng nhôm hay thép?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "GH-03"
+   ],
+   "tra_loi": "Không thể xác định được khung xe làm bằng nhôm hay thép từ đoạn văn đã cho. Đoạn văn không đề cập đến vật liệu làm khung xe."
+  },
+  "moi": {
+   "muc": [
+    "BH-01",
+    "KT-01",
+    "KT-04",
+    "DT-04"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Ai là giám đốc của Vòng Quay?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "SC-03"
+   ],
+   "tra_loi": "Không có thông tin nào trong đoạn văn về ai là giám đốc của Vòng Quay. Do đó, không thể xác định được ai là giám đốc của Vòng Quay từ đoạn văn đã cho."
+  },
+  "moi": {
+   "muc": [
+    "SC-03",
+    "CH-02",
+    "BH-04",
+    "CH-01"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ }
+]

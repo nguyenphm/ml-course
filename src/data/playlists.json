@@ -231,6 +231,17 @@
     "description": "Từng khái niệm thống kê trong một video ngắn: phân phối, p-value, khoảng tin cậy, bootstrap."
   },
   {
+    "id": "PLDcUM9US4XdNOlqSyhe38US8mFgmqzI14",
+    "topic": "toan",
+    "title": "Statistical Rethinking 2026",
+    "source": "Richard McElreath",
+    "lang": "en",
+    "videos": 20,
+    "hours": 21,
+    "cover": "ztbYkBPDOgU",
+    "description": "Thống kê theo kiểu Bayes, dạy bằng câu chuyện và hình vẽ. Xem sau bài suy luận Bayes và bài Monte Carlo."
+  },
+  {
     "id": "PLaKukjQCR56ZRh2cAkweftiZCF2sTg11_",
     "topic": "ml",
     "title": "Tự học Machine Learning, Thân Quang Khoát",
@@ -295,6 +306,28 @@
     "description": "Khóa ML nặng toán của Stanford, bản mới nhất. Xem sau khi xong Module 2."
   },
   {
+    "id": "PLvcbYUQ5t0UHOLnBzl46_Q6QKtFgfMGc3",
+    "topic": "ml",
+    "title": "Time Series Talk",
+    "source": "ritvikmath",
+    "lang": "en",
+    "videos": 54,
+    "hours": 10,
+    "cover": "ZoJ2OctrFLA",
+    "description": "Chuỗi thời gian từng khái niệm một: chuỗi dừng, ACF, AR, MA, ARIMA, GARCH, có video code đi kèm."
+  },
+  {
+    "id": "PLoazKTcS0RzZ1SUgeOgc6SWt51gfT80N0",
+    "topic": "ml",
+    "title": "Introduction to Causal Inference",
+    "source": "Brady Neal - Causal Inference",
+    "lang": "en",
+    "videos": 15,
+    "hours": 12,
+    "cover": "DXBPtpBhGqo",
+    "description": "Khi nào được nói cái này gây ra cái kia: đồ thị nhân quả, thí nghiệm, biến công cụ, hiệu của hai hiệu."
+  },
+  {
     "id": "PLFOcj4yNRTxMlqteY_gVrHtRwmwe-SEuC",
     "topic": "deep-learning",
     "title": "Tự học Deep Learning từ A đến Z",
@@ -348,6 +381,83 @@
     "hours": 21,
     "cover": "2fq9wYslV0A",
     "description": "Thị giác máy tính: CNN, phát hiện vật thể, phân vùng ảnh, mô hình sinh ảnh."
+  },
+  {
+    "id": "PLyxSzL3F7485ARPrhaoAfrg-NtbTIlZiy",
+    "topic": "deep-learning",
+    "title": "Thị giác máy tính, TITV",
+    "source": "TITV",
+    "lang": "vi",
+    "videos": 32,
+    "hours": 13,
+    "cover": "NeVPUprDdas",
+    "description": "Xử lý ảnh bằng Python từ con số 0: đọc, cắt, xoay, lọc, cân bằng sáng, tìm đường biên. Hợp để quen với ảnh trước khi học CNN."
+  },
+  {
+    "id": "PLFOcj4yNRTxNLKeVElblUVDCojkjSDtEG",
+    "topic": "deep-learning",
+    "title": "Reinforcement Learning cơ bản",
+    "source": "Gà AI",
+    "lang": "vi",
+    "videos": 18,
+    "hours": 3,
+    "cover": "3BGDmjkfleI",
+    "description": "Học tăng cường bằng tiếng Việt, video ngắn: MDP, lặp giá trị, Monte Carlo, Q-learning và SARSA, có phần code."
+  },
+  {
+    "id": "PLqYmG7hTraZDM-OYHWgPebj2MfCFzFObQ",
+    "topic": "deep-learning",
+    "title": "Reinforcement Learning, David Silver",
+    "source": "Google DeepMind",
+    "lang": "en",
+    "videos": 10,
+    "hours": 16,
+    "cover": "2pWv7GOvuf0",
+    "description": "Mười buổi kinh điển của một trong những người làm ra AlphaGo. Chậm, kỹ, đi từ MDP tới policy gradient."
+  },
+  {
+    "id": "PLqnslRFeH2UrcDBWF5mfPGpqQDSta6VK4",
+    "topic": "deep-learning",
+    "title": "PyTorch Tutorials",
+    "source": "Patrick Loeber",
+    "lang": "en",
+    "videos": 22,
+    "hours": 7,
+    "cover": "EMXfZB8FVUA",
+    "description": "Mỗi video một mảnh của PyTorch: tensor, autograd, DataLoader, CNN, RNN, lưu và nạp mô hình. Mở kèm bài PyTorch của Module 3."
+  },
+  {
+    "id": "PL57nT7tSGAAXwjhDYcxEycx5W7YoSrZyt",
+    "topic": "deep-learning",
+    "title": "MIT 6.S184 Flow Matching and Diffusion Models, 2026",
+    "source": "Peter Holderrieth",
+    "lang": "en",
+    "videos": 6,
+    "hours": 7,
+    "cover": "9eJQQVrUUoI",
+    "description": "Toán đằng sau các mô hình vẽ ảnh, trình bày gọn và chặt. Xem sau bài diffusion."
+  },
+  {
+    "id": "PLV8yxwGOxvvoNkzPfCx2i8an--Tkt7O8Z",
+    "topic": "deep-learning",
+    "title": "Graph Neural Networks, DeepFindr",
+    "source": "DeepFindr",
+    "lang": "en",
+    "videos": 27,
+    "hours": 7,
+    "cover": "fOctJB4kVlM",
+    "description": "Mạng trên đồ thị: giải thích bằng hình, rồi làm một dự án phân tử với PyTorch Geometric."
+  },
+  {
+    "id": "PL-wATfeyAMNqIee7cH3q1bh4QJFAaeNv0",
+    "topic": "deep-learning",
+    "title": "Audio Signal Processing for Machine Learning",
+    "source": "Valerio Velardo - The Sound of AI",
+    "lang": "en",
+    "videos": 23,
+    "hours": 10,
+    "cover": "iCwMQJnKk2c",
+    "description": "Trọn phần xử lý âm thanh: sóng, Fourier, phổ, thang mel, MFCC. Xem kèm bài âm thanh và giọng nói."
   },
   {
     "id": "PL5wP62XSiQYJG1oroOCazXlbAVKzRbvQH",
@@ -405,6 +515,17 @@
     "description": "Thực hành RAG và agent: tìm kiếm, vector search, đánh giá, giám sát."
   },
   {
+    "id": "PLS01nW3RtgoqGkm4UeqNeZLccW-OGc1fJ",
+    "topic": "llm",
+    "title": "Agentic AI, UC Berkeley, Fall 2025",
+    "source": "Berkeley RDI",
+    "lang": "en",
+    "videos": 11,
+    "hours": 13,
+    "cover": "CvZDJxd4LKM",
+    "description": "Khách mời từ các phòng nghiên cứu nói về agent: huấn luyện, nhiều agent phối hợp, đánh giá, an toàn."
+  },
+  {
     "id": "PLvmLXlo5OR87Gifw5IT-YWllj67YHhaEw",
     "topic": "mle",
     "title": "MLOps Marathon 2023",
@@ -447,6 +568,61 @@
     "hours": 5,
     "cover": "NgWujOrCZFo",
     "description": "Andrew Ng nói về vòng đời dự án ML: lấy dữ liệu, gán nhãn, triển khai, theo dõi."
+  },
+  {
+    "id": "PLwJr0JSP7i8At14UIC-JR4r73G4hQ1CXO",
+    "topic": "mle",
+    "title": "Sử dụng Docker",
+    "source": "XuanThuLab",
+    "lang": "vi",
+    "videos": 21,
+    "hours": 7,
+    "cover": "r6JiWwh-08c",
+    "description": "Docker bằng tiếng Việt, gõ từng lệnh: image, container, volume, mạng, Dockerfile, Compose."
+  },
+  {
+    "id": "PLsvroIvFNP1KrW1x_W8nAi7095-R0lvaI",
+    "topic": "mle",
+    "title": "Khóa học Kubernetes thực tế",
+    "source": "DEVOPSEDU VN",
+    "lang": "vi",
+    "videos": 45,
+    "hours": 7,
+    "cover": "H31g_BPDx-c",
+    "description": "Kubernetes theo kiểu người đi làm: khi nào cần, dựng cụm, Pod, Deployment, Service, đưa một dự án lên chạy."
+  },
+  {
+    "id": "PL3MmuxUbc_hJed7dXYoJw8DoCuVHhGEQb",
+    "topic": "mle",
+    "title": "Data Engineering Zoomcamp",
+    "source": "DataTalksClub",
+    "lang": "en",
+    "videos": 69,
+    "hours": 18,
+    "cover": "JgspdlKXS-w",
+    "description": "Phần việc ngay trước ML: Docker, Terraform, điều phối pipeline, kho dữ liệu, xử lý dữ liệu lớn. Có bài tập về nhà."
+  },
+  {
+    "id": "PL80kAHvQbh-pT4lCkDT53zT8DKmhE0idB",
+    "topic": "mle",
+    "title": "MIT 6.5940 EfficientML",
+    "source": "MIT HAN Lab",
+    "lang": "en",
+    "videos": 45,
+    "hours": 54,
+    "cover": "rCFvPEQTxKI",
+    "description": "Làm mô hình nhỏ và nhanh: cắt tỉa, lượng tử hóa, chưng cất, huấn luyện phân tán. Mỗi buổi có hai bản ghi hình, chỉ cần xem một, chừng 27 giờ."
+  },
+  {
+    "id": "PLrtCHHeadkHqYX7O5cjHeWHzH2jzQqWg5",
+    "topic": "mle",
+    "title": "Machine Learning Interview Prep",
+    "source": "Aced (formerly Exponent)",
+    "lang": "en",
+    "videos": 26,
+    "hours": 11,
+    "cover": "whUAQe5nhmc",
+    "description": "Phỏng vấn thử có ghi hình: code k-means, thiết kế hệ thống gợi ý, xếp hạng bài đăng. Xem người khác trả lời rồi tự trả lời lại."
   },
   {
     "id": "PL01fPqVNMdrmtcb_Yui_Oh23X_3laoZoO",

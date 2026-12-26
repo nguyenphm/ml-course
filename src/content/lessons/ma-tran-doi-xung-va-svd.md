@@ -117,6 +117,22 @@ $$
 
 Danh sách giá trị suy biến còn cho biết thêm nhiều thứ: số $\sigma_i$ khác 0 là hạng của ma trận, tỉ số $\sigma_1/\sigma_r$ là số điều kiện, và $\sigma_1$ là mức phóng đại lớn nhất mà ma trận có thể gây ra cho một vector.
 
+### Chia cho một ma trận không chia được: giả nghịch đảo
+
+Ma trận dẹt, ma trận cao, ma trận có hai hàng trùng nhau đều không có nghịch đảo. Nhìn qua SVD thì gỡ được: $\boldsymbol{\Sigma}$ chỉ là các phép kéo giãn, muốn làm ngược thì chia lại cho $\sigma_i$. Hướng nào đã bị ép bẹp ($\sigma_i = 0$) thì không cách nào khôi phục, đành bỏ qua:
+
+$$
+\mathbf{A}^{+} = \mathbf{V}\boldsymbol{\Sigma}^{+}\mathbf{U}^\top,
+\qquad
+\Sigma^{+}_{ii} = \begin{cases} 1/\sigma_i & \sigma_i > 0 \\ 0 & \sigma_i = 0 \end{cases}
+$$
+
+- $\mathbf{A}^{+}$: $(n \times m)$, gọi là **giả nghịch đảo** (pseudo-inverse) Moore–Penrose.
+
+Nhờ nó, $\mathbf{x} = \mathbf{A}^{+}\mathbf{b}$ luôn cho một câu trả lời hợp lý. Hệ vô nghiệm thì ra nghiệm [bình phương tối thiểu](/lesson/truc-giao-va-hinh-chieu). Hệ có vô số nghiệm thì ra nghiệm **ngắn nhất**. Đó là việc `np.linalg.pinv` và `np.linalg.lstsq` làm.
+
+Chỗ nguy hiểm là những $\sigma_i$ nhỏ xíu mà khác 0: chia cho $10^{-9}$ là nhân nhiễu lên một tỉ lần. Vì vậy cả hai hàm đều coi số đủ nhỏ là 0. [Ridge](/lesson/overfitting-va-danh-gia-mo-hinh) làm mềm hơn: thay $1/\sigma_i$ bằng $\sigma_i / (\sigma_i^2 + \lambda)$, không bao giờ nổ.
+
 ## Trực quan hóa và video
 
 ![Bốn ảnh cùng một hình vẽ 120 x 160, giữ 1, 4, 12 lớp và ảnh gốc; càng nhiều lớp càng rõ. Bên phải là giá trị suy biến theo thứ tự, trục đứng theo thang log, giảm rất nhanh.](/images/svd-nen-anh.svg)

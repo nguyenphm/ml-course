@@ -120,6 +120,28 @@ $$
 Lấy dòng dưới trừ bình phương của dòng trên: $\frac{2}{\lambda^2} - \frac{1}{\lambda^2} = \frac{1}{\lambda^2}$.
 ````
 
+### Đếm khách và chờ khách là một chuyện: quá trình Poisson
+
+Poisson trả lời *bao nhiêu khách trong một giờ*. Phân phối mũ trả lời *phải chờ bao lâu tới khách kế tiếp*. Thật ra cả hai cùng kể về một dòng khách, gọi là **quá trình Poisson** (Poisson process): khách tới lắt nhắt, người này không liên quan người kia, tốc độ trung bình $\lambda$ khách mỗi giờ giữ nguyên.
+
+- Trong một khoảng dài $t$ giờ, số khách $N_t$ theo phân phối Poisson với trung bình $\lambda t$.
+- Khoảng cách giữa hai khách liền nhau theo phân phối mũ với tốc độ $\lambda$.
+
+Nối hai câu đó chỉ cần một nhận xét: "chờ quá $t$ giờ mà chưa thấy ai" cũng chính là "trong $t$ giờ có 0 khách".
+
+$$
+P(X > t) = P(N_t = 0) = \frac{(\lambda t)^0 e^{-\lambda t}}{0!} = e^{-\lambda t}
+$$
+
+**Ví dụ.** Quán có 20 khách mỗi giờ, pha một ly mất 3 phút. Nghe thì vừa khít: trung bình cứ 3 phút một người. Nhưng xác suất có ít nhất một người mới bước vào *trong lúc bạn đang pha* là $1 - e^{-1} \approx 63\%$. Vì khách tới lắt nhắt nên hàng vẫn dài ra, dù tính trung bình thì bạn làm vừa kịp.
+
+Hai tính chất rất tiện khi tính toán cho một dịch vụ:
+
+- **Gộp lại vẫn là Poisson.** Mỗi giờ có 12 đơn qua ứng dụng và 8 khách vào tận nơi, thì cả quán có một dòng Poisson 20 lượt mỗi giờ.
+- **Tách ra vẫn là Poisson.** Mỗi khách có 30% khả năng gọi trà sữa, không ai nhìn ai, thì riêng dòng trà sữa là Poisson 6 ly mỗi giờ.
+
+Giả định gãy khi khách rủ nhau tới, như giờ ra chơi cả lớp cùng ùa vào, hoặc khi tốc độ thay đổi theo giờ trong ngày. Lúc đó số đếm dao động mạnh hơn Poisson nói nhiều.
+
 ### Chuẩn hóa: đưa về cùng một thước
 
 $$
@@ -164,6 +186,95 @@ p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \lvert\boldsymbol{\Sigma}\rvert}}
 $$
 
 So với bản một chiều: $\sigma^2$ được thay bằng $\boldsymbol{\Sigma}$, phép chia được thay bằng nghịch đảo. Các đường đồng mức của nó là hình elip, trục của elip là vector riêng của $\boldsymbol{\Sigma}$. Bài về PCA sẽ dùng đúng ý này.
+
+### Kỳ vọng có điều kiện: tính trong từng nhóm rồi gộp lại
+
+Quán cà phê có ngày mưa và ngày nắng. Gọi $X$ là số ly bán được, $Y = 1$ là ngày mưa, $Y = 0$ là ngày nắng. Trung bình của **riêng những ngày mưa** là 40 ly, viết là $\mathbb{E}[X \mid Y = 1] = 40$, đọc là "kỳ vọng của X khi biết Y bằng 1". Đó là **kỳ vọng có điều kiện** (conditional expectation). Ngày nắng thì $\mathbb{E}[X \mid Y = 0] = 90$.
+
+Cứ 10 ngày có 3 ngày mưa. Trung bình chung là bao nhiêu? Không phải $(40 + 90)/2 = 65$, vì ngày nắng nhiều hơn. Phải nhân mỗi trung bình với tỉ lệ của nhóm: $0{,}3 \cdot 40 + 0{,}7 \cdot 90 = 75$ ly. Viết tổng quát thì đó là **công thức kỳ vọng toàn phần** (law of total expectation):
+
+$$
+\mathbb{E}[X] = \sum_y P(Y = y)\,\mathbb{E}[X \mid Y = y] = \mathbb{E}\big[\,\mathbb{E}[X \mid Y]\,\big]
+$$
+
+Vế cuối đọc từ trong ra ngoài: tính trung bình trong từng nhóm, rồi lấy trung bình của các con số đó theo tỉ lệ nhóm.
+
+Phương sai cũng tách được, nhưng phải đếm hai nguồn dao động:
+
+$$
+\operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{(a)} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{(b)}
+$$
+
+- Phần (a) là dao động **bên trong** nhóm: cùng là ngày mưa mà hôm bán 32 ly, hôm bán 47 ly.
+- Phần (b) là dao động **giữa** các nhóm: trung bình nhảy từ 40 lên 90 khi trời nắng.
+
+Giả sử độ lệch chuẩn là 10 ly ở ngày mưa và 15 ly ở ngày nắng. Phần (a) là $0{,}3 \cdot 10^2 + 0{,}7 \cdot 15^2 = 187{,}5$. Phần (b) là $0{,}3 \cdot (40 - 75)^2 + 0{,}7 \cdot (90 - 75)^2 = 525$. Tổng cộng 712,5, tức độ lệch chuẩn chung khoảng 26,7 ly.
+
+Đọc hai con số này thật kỹ: $525 / 712{,}5 \approx 74\%$ dao động là do thời tiết. Biết trước trời mưa hay nắng thì bạn gỡ được 74% phương sai, phần còn lại phải nhờ thông tin khác. Đó cũng chính là ý nghĩa của $R^2$ mà bạn sẽ gặp ở [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
+
+Vì sao ML quan tâm tới kỳ vọng có điều kiện? Vì nếu đã biết $Y$ mà phải đoán $X$ bằng một con số, và bị phạt theo bình phương độ lệch, thì $\mathbb{E}[X \mid Y]$ là câu trả lời tốt nhất, không cách đoán nào khác thắng được. Huấn luyện một mô hình với loss MSE chính là dạy nó bắt chước $\mathbb{E}[y \mid \mathbf{x}]$.
+
+```video
+{
+  "title": "Understanding Conditional Expectation: Iterated Expectation,Adam's Law, and Eve's Law",
+  "source": "Harvard Online",
+  "youtubeId": "_gRQ67i7yL8",
+  "searchQuery": "Harvard Online Understanding Conditional Expectation Iterated Expectation Adam s Law and Eve s Law",
+  "length": "6:15",
+  "lang": "en",
+  "note": "Kỳ vọng và phương sai có điều kiện, kể bằng hai cái tên vui là luật Adam và luật Eve. Xem để nhớ hai công thức trên."
+}
+```
+
+```video
+{
+  "title": "MAI391 | Chương 6 – Bài 05: Kỳ vọng, phương sai và kỳ vọng có điều kiện",
+  "source": "Lớp toán thầy Phương",
+  "youtubeId": "672KrPJnr64",
+  "searchQuery": "Lớp toán thầy Phương MAI391 Chương 6 Bài 05 Kỳ vọng phương sai và kỳ vọng có điều kiện",
+  "length": "29:32",
+  "lang": "vi",
+  "note": "Kỳ vọng, phương sai và kỳ vọng có điều kiện theo kiểu bài giảng, có ví dụ tính tay."
+}
+```
+
+### Họ hàng của sáu phân phối ấy
+
+Đọc tài liệu ML, bạn sẽ gặp thêm chừng mười cái tên nữa: Gamma, log-chuẩn, khi bình phương, t, đa thức... Không cần học thuộc. Gần như tất cả đều sinh ra từ sáu phân phối ở trên bằng một thao tác đơn giản, nên chỉ cần nhớ **câu chuyện** của từng cái:
+
+![Sơ đồ họ hàng các phân phối. Hàng trên là nhóm đếm: Bernoulli đếm qua n lần thử thành nhị thức; n rất lớn và p rất nhỏ thì thành Poisson; tốc độ mỗi ngày mỗi khác thì thành nhị thức âm. Bernoulli thử tới khi có thì ra hình học, nhị thức có hơn hai kết quả thì ra đa thức. Poisson chờ lần kế tiếp thì ra phân phối mũ, chờ đủ a lần thì ra Gamma. Cộng rất nhiều thứ nhỏ lại thì ra chuẩn; lấy e mũ thì ra log-chuẩn, cộng bình phương k số thì ra khi bình phương, từ đó ra F và t.](/images/ho-hang-phan-phoi.svg)
+
+| Phân phối | Câu chuyện | Trung bình | Phương sai |
+|---|---|---|---|
+| **Hình học** $(p)$ | Thử mấy lần mới có lần đầu | $\frac{1}{p}$ | $\frac{1-p}{p^2}$ |
+| **Nhị thức âm** $(\mu, r)$ | Đếm, nhưng tốc độ mỗi ngày mỗi khác | $\mu$ | $\mu + \frac{\mu^2}{r}$ |
+| **Siêu bội** $(N, K, n)$ | Bốc $n$ món từ hộp $N$ món có $K$ món hỏng, không trả lại | $n\frac{K}{N}$ | $n\frac{K}{N}\left(1 - \frac{K}{N}\right)\frac{N - n}{N - 1}$ |
+| **Đa thức** $(n, \mathbf{p})$ | $n$ lượt chọn trong $K$ món, món $k$ được mấy lượt | $n p_k$ | $n p_k (1 - p_k)$ |
+| **Gamma** $(a, b)$ | Chờ đủ $a$ khách, mỗi giờ trung bình $b$ khách | $\frac{a}{b}$ | $\frac{a}{b^2}$ |
+| **Log-chuẩn** $(\mu, \sigma^2)$ | Nhân rất nhiều thay đổi nhỏ với nhau | $e^{\mu + \sigma^2/2}$ | $(e^{\sigma^2} - 1)\,e^{2\mu + \sigma^2}$ |
+| **Khi bình phương** $(k)$ | Cộng bình phương của $k$ số chuẩn $\mathcal{N}(0, 1)$ | $k$ | $2k$ |
+| **t** $(\nu)$ | Như chuẩn, nhưng độ lệch chuẩn chỉ là ước lượng từ ít mẫu | $0$ | $\frac{\nu}{\nu - 2}$ |
+| **Beta** $(a, b)$ | Một tỉ lệ chưa biết, nằm giữa 0 và 1 | $\frac{a}{a+b}$ | $\frac{ab}{(a+b)^2(a+b+1)}$ |
+
+Bốn cái đáng dừng lại một chút.
+
+**Siêu bội** (hypergeometric) là nhị thức khi bốc xong *không bỏ lại*. Hộp 10 ly có 3 ly nứt, lấy ra 4 ly. Số cách lấy toàn ly lành là $\binom{7}{4} = 35$ trên tổng số $\binom{10}{4} = 210$ cách, nên xác suất là $\frac{1}{6}$. Nhị thức thì nói $0{,}7^4 = 0{,}24$, vì nó tưởng mỗi lần bốc hộp vẫn còn nguyên 10 ly. Hộp càng lớn so với số món lấy ra thì hai con số càng sát nhau. Đây cũng là phân phối nằm sau [kiểm định chính xác của Fisher](/lesson/chon-kiem-dinh-thong-ke).
+
+**Log-chuẩn** giải thích vì sao thu nhập, giá nhà, độ trễ của máy chủ đều có đuôi dài. Lương không *cộng thêm* 500 nghìn mỗi năm mà *nhân* với 1,05 hay 1,1. Lấy log thì phép nhân thành phép cộng, cộng nhiều thứ nhỏ lại thì ra hình chuông. Vì vậy với loại dữ liệu này, lấy log trước là bước rất tự nhiên. Trung vị của nó là $e^\mu$, còn trung bình $e^{\mu + \sigma^2/2}$ luôn lớn hơn, do vài giá trị khổng lồ kéo lên.
+
+**Đa thức** là nhị thức khi có nhiều hơn hai kết quả:
+
+$$
+P(N_1 = n_1, \dots, N_K = n_K) = \frac{n!}{n_1!\, n_2! \cdots n_K!}\; p_1^{n_1}\, p_2^{n_2} \cdots p_K^{n_K} \tag{3}
+$$
+
+- $\mathbf{p}$: $(K)$, xác suất của từng món, cộng lại bằng 1. $n_1 + \dots + n_K = n$.
+
+Khi $n = 1$, nó có tên riêng là phân phối **nhiều lớp** (categorical). Đó chính là thứ mà softmax tạo ra ở cuối mọi mô hình phân loại, và mỗi lần ChatGPT hay Claude viết thêm một từ là một lần bốc thăm từ phân phối này.
+
+**t** trông y hệt hình chuông nhưng đuôi dày hơn nhiều. Xác suất rơi xa quá 4 đơn vị là 0,006% với phân phối chuẩn, còn với t có 5 bậc tự do là 1%, gấp khoảng 160 lần. Mô hình giả định sai số theo phân phối chuẩn coi một điểm lệch 4 đơn vị là chuyện gần như không thể, nên nó sẽ bẻ cong mọi thứ để chiều điểm đó. Đổi sang t là một cách làm mô hình bớt hoảng trước dữ liệu lạ.
+
+Phân phối **F** là tỉ số của hai phương sai, bạn sẽ gặp khi [so sánh nhiều nhóm cùng lúc](/lesson/chon-kiem-dinh-thong-ke). **Beta** và **Gamma** là hai nhân vật chính của [suy luận Bayes](/lesson/suy-luan-bayes).
 
 ## Trực quan hóa và video
 
@@ -231,6 +342,18 @@ Nhìn hình rồi tự gán câu chuyện cho từng ô: số bánh bán đượ
 }
 ```
 
+```video
+{
+  "title": "The Connection Between the Exponential Distribution and the Poisson Process",
+  "source": "Steve Brunton",
+  "youtubeId": "OWYGlwy0lkI",
+  "searchQuery": "Steve Brunton The Connection Between the Exponential Distribution and the Poisson Process",
+  "length": "10:13",
+  "lang": "en",
+  "note": "Vì sao thời gian chờ theo phân phối mũ và số khách theo Poisson là hai mặt của cùng một dòng khách."
+}
+```
+
 ## Code thực hành
 
 ### Công thức đối chiếu với mô phỏng
@@ -261,6 +384,137 @@ P(hơn 20 khách): công thức 0.0116, mô phỏng 0.0116
 ```
 
 Trung bình 12 khách mà có giờ lên tới hơn 20 khách thì có cần thuê thêm người không? Giờ bạn có con số để quyết định: chuyện đó xảy ra khoảng 1% số giờ.
+
+### Kiểm tra sơ đồ họ hàng bằng mô phỏng
+
+Mỗi mũi tên trong sơ đồ là một câu chuyện, và câu chuyện nào cũng diễn lại được bằng số ngẫu nhiên. Trong mỗi cặp số dưới đây, số bên trái là kết quả diễn lại 200.000 lần, số bên phải là công thức:
+
+```python title="Diễn lại câu chuyện, rồi so với công thức"
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(0)
+n = 200_000
+
+
+def so_sanh(ten, mau, ly_thuyet):
+    """So mô phỏng với công thức: trung bình, phương sai, mốc 90%."""
+    mo_phong = (mau.mean(), mau.var(), np.quantile(mau, 0.9))
+    cong_thuc = (*ly_thuyet.stats("mv"), ly_thuyet.ppf(0.9))
+    print(f"{ten:<16}" + "".join(f"{a:8.2f} {b:7.2f}"
+                                 for a, b in zip(mo_phong, cong_thuc)))
+
+
+print(f"{'':<16}{'trung bình':>16}{'phương sai':>16}{'mốc 90%':>16}")
+# Chờ đủ 3 khách, trung bình 2 khách mỗi giờ: cộng ba lần chờ
+cho = rng.exponential(1 / 2, size=(n, 3)).sum(axis=1)
+so_sanh("Gamma(3, 2)", cho, stats.gamma(3, scale=1 / 2))
+# Tung tới khi ra "có" lần đầu, xác suất có là 0,2
+tung = (rng.random((n, 100)) < 0.2).argmax(axis=1) + 1
+so_sanh("Hình học", tung, stats.geom(0.2))
+# Mỗi ngày tăng giảm vài phần trăm, sau 50 ngày
+gia = np.exp(rng.normal(0, 0.1, size=(n, 50)).sum(axis=1))
+so_sanh("Log-chuẩn", gia, stats.lognorm(s=0.1 * np.sqrt(50)))
+# Cộng bình phương của 4 số chuẩn
+binh = (rng.normal(size=(n, 4)) ** 2).sum(axis=1)
+so_sanh("Khi bình phương", binh, stats.chi2(4))
+# Chia một số chuẩn cho độ lệch chuẩn ước lượng từ 5 bậc tự do
+t = rng.normal(size=n) / np.sqrt(rng.chisquare(5, n) / 5)
+so_sanh("t(5)", t, stats.t(5))
+# Tốc độ đông khách mỗi ngày mỗi khác, rồi mới đếm khách
+dem = rng.poisson(rng.gamma(4, 12 / 4, size=n))
+so_sanh("Nhị thức âm", dem, stats.nbinom(4, 4 / (4 + 12)))
+```
+
+```output
+                      trung bình      phương sai         mốc 90%
+Gamma(3, 2)         1.50    1.50    0.75    0.75    2.66    2.66
+Hình học            5.01    5.00   20.09   20.00   11.00   11.00
+Log-chuẩn           1.29    1.28    1.09    1.07    2.48    2.47
+Khi bình phương     4.01    4.00    8.08    8.00    7.79    7.78
+t(5)               -0.00    0.00    1.67    1.67    1.47    1.48
+Nhị thức âm        12.03   12.00   48.33   48.00   21.00   21.00
+```
+
+Dòng cuối đáng nhớ nhất. Trung bình vẫn là 12 khách như quán ở đầu bài, nhưng phương sai là 48 chứ không phải 12. Chỉ cần tốc độ đông khách thay đổi từ ngày này sang ngày khác là số khách "vón cục" lên gấp bốn lần Poisson. Khi dữ liệu đếm của bạn có phương sai lớn hơn trung bình nhiều, nhị thức âm thường hợp hơn.
+
+### Một dòng khách, hai cách nhìn
+
+Đoạn này chỉ sinh ra *khoảng cách* giữa các khách bằng phân phối mũ, rồi đếm xem mỗi giờ có bao nhiêu người:
+
+```python title="Quá trình Poisson: chờ là mũ, đếm là Poisson"
+import numpy as np
+
+rng = np.random.default_rng(3)
+TOC_DO = 20                     # khách mỗi giờ
+GIO = 20_000                    # mô phỏng bấy nhiêu giờ
+
+cho = rng.exponential(1 / TOC_DO, size=int(TOC_DO * GIO * 1.05))
+luc_toi = np.cumsum(cho)        # giờ mà từng khách bước vào
+luc_toi = luc_toi[luc_toi < GIO]
+
+moi_gio = np.bincount(luc_toi.astype(int), minlength=GIO)
+print(f"khách mỗi giờ:   trung bình {moi_gio.mean():.2f}, "
+      f"phương sai {moi_gio.var():.2f}")
+
+# Tách: mỗi khách có 30% khả năng gọi trà sữa
+tra_sua = luc_toi[rng.random(len(luc_toi)) < 0.3]
+dem = np.bincount(tra_sua.astype(int), minlength=GIO)
+print(f"trà sữa mỗi giờ: trung bình {dem.mean():.2f}, "
+      f"phương sai {dem.var():.2f}")
+
+# Pha một ly mất 3 phút: có ai tới trong lúc đó không?
+co_nguoi = (np.diff(luc_toi) < 3 / 60).mean()
+print(f"có người tới trong 3 phút: {co_nguoi:.1%}, "
+      f"công thức {1 - np.exp(-TOC_DO * 3 / 60):.1%}")
+```
+
+```output
+khách mỗi giờ:   trung bình 19.95, phương sai 20.04
+trà sữa mỗi giờ: trung bình 5.99, phương sai 6.00
+có người tới trong 3 phút: 63.1%, công thức 63.2%
+```
+
+Trung bình và phương sai gần như bằng nhau, đúng dấu hiệu của Poisson, dù trong code không có dòng nào nhắc tới Poisson.
+
+### Tách dao động theo nhóm
+
+```python title="Kỳ vọng và phương sai toàn phần trên 200.000 ngày mô phỏng"
+import numpy as np
+
+rng = np.random.default_rng(0)
+n = 200_000
+mua = rng.random(n) < 0.3                       # 30% là ngày mưa
+ban = np.where(mua, rng.normal(40, 10, n), rng.normal(90, 15, n))
+
+ti_le = np.array([mua.mean(), 1 - mua.mean()])
+tb = np.array([ban[mua].mean(), ban[~mua].mean()])
+ps = np.array([ban[mua].var(), ban[~mua].var()])
+
+chung = ti_le @ tb                              # kỳ vọng toàn phần
+trong = ti_le @ ps                              # dao động trong nhóm
+giua = ti_le @ (tb - chung) ** 2                # dao động giữa hai nhóm
+print(f"trung bình: gộp nhóm {chung:.3f}, tính thẳng {ban.mean():.3f}")
+print(f"phương sai: {trong:.1f} + {giua:.1f} = {trong + giua:.1f}, "
+      f"tính thẳng {ban.var():.1f}")
+print(f"thời tiết giải thích {giua / ban.var():.0%} dao động")
+
+# Đoán số ly của một ngày: biết thời tiết và không biết
+doan = np.where(mua, tb[0], tb[1])
+print(f"MSE khi đoán {chung:.0f} ly mỗi ngày:  "
+      f"{((ban - chung) ** 2).mean():.1f}")
+print(f"MSE khi đoán theo thời tiết: {((ban - doan) ** 2).mean():.1f}")
+```
+
+```output
+trung bình: gộp nhóm 75.044, tính thẳng 75.044
+phương sai: 187.7 + 526.6 = 714.3, tính thẳng 714.3
+thời tiết giải thích 74% dao động
+MSE khi đoán 75 ly mỗi ngày:  714.3
+MSE khi đoán theo thời tiết: 187.7
+```
+
+Hai cách tính trùng nhau tới từng chữ số, vì công thức này đúng cho mọi bảng dữ liệu chứ không chỉ đúng về lâu dài. Hai dòng cuối là lý do người ta đi tìm thêm đặc trưng: mỗi đặc trưng tốt chuyển bớt dao động từ "không biết vì sao" sang "đã giải thích được".
 
 ### Giới hạn trung tâm và mẫu chuẩn nhiều chiều
 
@@ -379,6 +633,16 @@ Chậm hơn trung bình: 31% số lần gọi
       { "text": "Gần phân phối chuẩn, tập trung quanh trung bình thật", "explanation": "Đúng, theo định lý giới hạn trung tâm, miễn là phương sai hữu hạn.", "correct": true },
       { "text": "Phân phối đều, vì nhóm nào cũng có 500 yêu cầu", "explanation": "Không có cơ chế nào tạo ra phân phối đều ở đây." },
       { "text": "Không biết được, trừ khi biết rõ dạng phân phối gốc", "explanation": "Định lý giới hạn trung tâm áp dụng cho mọi phân phối có phương sai hữu hạn." }
+    ]
+  },
+  {
+    "id": "ky-vong-toan-phan",
+    "prompt": "Lớp A có 40 bạn, điểm trung bình 6. Lớp B có 10 bạn, điểm trung bình 9. Điểm trung bình của cả 50 bạn là bao nhiêu?",
+    "options": [
+      { "text": "7,5 điểm", "explanation": "Đó là trung bình của hai trung bình, chỉ đúng khi hai lớp đông bằng nhau." },
+      { "text": "6,6 điểm", "explanation": "Đúng. Nhân mỗi trung bình với tỉ lệ của lớp: 0,8 × 6 + 0,2 × 9 = 6,6. Lớp đông kéo kết quả về phía mình.", "correct": true },
+      { "text": "8,4 điểm", "explanation": "Bạn đã gán nhầm tỉ lệ: lớp A chiếm 80% chứ không phải lớp B." },
+      { "text": "Chưa đủ dữ liệu để tính", "explanation": "Muốn tính trung bình chung thì chỉ cần trung bình và sĩ số của từng lớp." }
     ]
   }
 ]

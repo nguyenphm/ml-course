@@ -77,6 +77,43 @@ Cho phép bước một đoạn dài cố định theo hướng nào cũng đư�
 
 Nhớ chữ "bước nhích nhỏ". Bước quá dài thì xấp xỉ hỏng và loss có thể tăng. Đó là chuyện chọn learning rate ở [bài tối ưu](/lesson/toi-uu-voi-gradient-descent).
 
+### Đạo hàm theo hướng: đi lối này thì dốc bao nhiêu?
+
+Công thức (2) còn trả lời được một câu rộng hơn: đứng tại đây, đi theo **một hướng bất kỳ** thì dốc bao nhiêu? Ghi hướng đi bằng một vector $\mathbf{u}$: $(d)$ có độ dài đúng bằng 1. Độ dốc theo hướng đó gọi là **đạo hàm theo hướng** (directional derivative):
+
+$$
+D_{\mathbf{u}} f(\mathbf{x}) = \lim_{h \to 0} \frac{f(\mathbf{x} + h\mathbf{u}) - f(\mathbf{x})}{h} = \nabla f(\mathbf{x})^\top \mathbf{u},
+\qquad
+\lVert \mathbf{u} \rVert_2 = 1
+$$
+
+Thử lại với $f(x_1, x_2) = x_1^2 x_2$ tại $(3, 2)$, nơi $\nabla f = (12, 9)$:
+
+| Đi hướng nào | $\mathbf{u}$ | Độ dốc |
+|---|---|---|
+| Dọc theo trục $x_1$ | $(1;\, 0)$ | $12$, chính là đạo hàm riêng theo $x_1$ |
+| Chéo lên | $(0{,}6;\, 0{,}8)$ | $12 \cdot 0{,}6 + 9 \cdot 0{,}8 = 14{,}4$ |
+| Đúng hướng gradient | $(0{,}8;\, 0{,}6)$ | $12 \cdot 0{,}8 + 9 \cdot 0{,}6 = 15$ |
+| Vuông góc với gradient | $(-0{,}6;\, 0{,}8)$ | $-7{,}2 + 7{,}2 = 0$ |
+
+Không hướng nào dốc hơn 15, và 15 đúng bằng độ dài của gradient: $\sqrt{12^2 + 9^2} = 15$. Vậy gradient cho biết hai thứ cùng lúc: **hướng** của nó là hướng dốc nhất, **độ dài** của nó là dốc bao nhiêu.
+
+Dòng cuối của bảng cũng đáng nhớ. Đi vuông góc với gradient thì $f$ đứng yên, tức là bạn đang đi dọc **đường đồng mức**, như đi trên đường cùng độ cao của bản đồ leo núi. Vì vậy gradient luôn vuông góc với đường đồng mức. Bài sau dùng đúng hình ảnh này để tối ưu khi có [ràng buộc](/lesson/ham-loi-va-lagrange?muc=nhan-tu-lagrange).
+
+Bẫy khi làm bài tập: đề cho hướng $(3, 4)$ thì phải chia cho độ dài 5 trước. Quên chia, bạn ra $12 \cdot 3 + 9 \cdot 4 = 72$ thay vì $14{,}4$, to gấp 5 lần.
+
+```video
+{
+  "title": "Giải tích 2_ Đạo hàm theo hướng",
+  "source": "Thầy Đặng Văn Vinh",
+  "youtubeId": "6pIhobMnXO0",
+  "searchQuery": "Thầy Đặng Văn Vinh Giải tích 2_ Đạo hàm theo hướng",
+  "length": "13:27",
+  "lang": "vi",
+  "note": "Đạo hàm theo hướng và gradient trong môn Giải tích 2, có ví dụ tính tay."
+}
+```
+
 ### Chain rule: ảnh hưởng qua một chuỗi thì nhân với nhau
 
 Tỉ giá tăng 1% làm giá nhập tăng 2%. Giá nhập tăng 1% làm giá bán tăng 0,5%. Vậy tỉ giá tăng 1% làm giá bán tăng khoảng $2 \cdot 0{,}5 = 1$ phần trăm. Với đạo hàm cũng thế:
@@ -308,6 +345,43 @@ thắng cả 1000 hướng ngẫu nhiên: True
 ```
 
 Ta so bằng sai số **tương đối**, tức chênh lệch chia cho độ lớn của gradient, vì gradient có thể rất to hoặc rất bé. Mức tham khảo với `float64`: dưới $10^{-7}$ là tốt, trên $10^{-3}$ gần như chắc chắn có lỗi.
+
+### Đi hướng nào dốc nhất?
+
+```python title="Thử 360 hướng quanh điểm (3, 2)"
+import numpy as np
+
+
+def f(x):
+    return x[0] ** 2 * x[1]
+
+
+x = np.array([3.0, 2.0])
+grad = np.array([2 * x[0] * x[1], x[0] ** 2])  # tính tay: (12, 9)
+
+goc = np.deg2rad(np.arange(360))
+U = np.column_stack([np.cos(goc), np.sin(goc)])  # (360, 2), dài bằng 1
+h = 1e-5
+do_doc = np.array([(f(x + h * u) - f(x - h * u)) / (2 * h) for u in U])
+lech = abs(do_doc - U @ grad).max()
+print(f"lệch nhiều nhất so với công thức: {lech:.0e}")
+
+k = do_doc.argmax()
+print(f"dốc nhất ở {k} độ: {do_doc[k]:.3f}")
+print("độ dài gradient:", np.linalg.norm(grad))
+print(f"góc của gradient: {np.rad2deg(np.arctan2(*grad[::-1])):.2f} độ")
+print("gần bằng phẳng ở các góc:", np.where(abs(do_doc) < 0.2)[0])
+```
+
+```output
+lệch nhiều nhất so với công thức: 4e-10
+dốc nhất ở 37 độ: 15.000
+độ dài gradient: 15.0
+góc của gradient: 36.87 độ
+gần bằng phẳng ở các góc: [127 307]
+```
+
+Hướng dốc nhất trong 360 hướng là 37 độ, sát với góc 36,87 độ của gradient. Hai hướng gần như bằng phẳng nằm lệch đúng 90 độ về hai bên.
 
 ### Một neuron, tính xuôi rồi tính ngược
 

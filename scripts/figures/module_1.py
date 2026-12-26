@@ -10,6 +10,7 @@ Chạy từ thư mục gốc: python scripts/figures/module_1.py
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
+from matplotlib.ticker import ScalarFormatter
 
 SURFACE, TEXT, MUTED, LINE = "#242338", "#e8e6f1", "#aeabc6", "#3b3956"
 BLUE, ORANGE, GREEN, PINK = "#3987e5", "#e0662a", "#2bb795", "#d64ab8"
@@ -26,7 +27,18 @@ plt.rcParams.update(
 )
 
 
+class CommaFormatter(ScalarFormatter):
+    """Số trên trục viết dấu phẩy thập phân, giống trong bài."""
+
+    def __call__(self, x, pos=None):
+        return super().__call__(x, pos).replace(".", ",")
+
+
 def save(fig, name):
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            if type(axis.get_major_formatter()) is ScalarFormatter:
+                axis.set_major_formatter(CommaFormatter())
     fig.savefig(f"public/images/{name}.svg", metadata={"Date": None})
     plt.close(fig)
 

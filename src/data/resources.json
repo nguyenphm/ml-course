@@ -262,6 +262,41 @@
         "by": "Allen Downey",
         "lang": "en",
         "use": "Sách Python cho người chưa từng lập trình, chạy được từng ô code ngay trên web."
+      },
+      {
+        "title": "Speech and Language Processing",
+        "url": "https://web.stanford.edu/~jurafsky/slp3/",
+        "by": "Jurafsky, Martin",
+        "lang": "en",
+        "use": "Sách gốc của ngành xử lý ngôn ngữ, cập nhật đều. Đọc chương về n-gram, Transformer, nhận dạng tiếng nói khi muốn sâu hơn Module 4."
+      },
+      {
+        "title": "Forecasting: Principles and Practice, bản Python",
+        "url": "https://otexts.com/fpppy/",
+        "by": "Hyndman và các đồng tác giả",
+        "lang": "en",
+        "use": "Sách dự báo dễ đọc nhất: mùa vụ, làm trơn, ARIMA, cách chấm một dự báo. Đọc sau hai bài chuỗi thời gian."
+      },
+      {
+        "title": "Causal Inference for the Brave and True",
+        "url": "https://matheusfacure.github.io/python-causality-handbook/landing-page.html",
+        "by": "Matheus Facure",
+        "lang": "en",
+        "use": "Nhân quả bằng Python, giọng văn vui, ví dụ đời thường. Đọc sau bài A/B test và nhân quả."
+      },
+      {
+        "title": "Fairness and Machine Learning",
+        "url": "https://fairmlbook.org/",
+        "by": "Barocas, Hardt, Narayanan",
+        "lang": "en",
+        "use": "Khi nào một mô hình bị coi là thiên vị, và vì sao không thể công bằng theo mọi nghĩa cùng lúc."
+      },
+      {
+        "title": "Machine Learning Engineering Open Book",
+        "url": "https://github.com/stas00/ml-engineering",
+        "by": "Stas Bekman",
+        "lang": "en",
+        "use": "Sổ tay của người huấn luyện mô hình lớn thật: chọn GPU, mạng, lưu trữ, gỡ lỗi khi chạy nhiều máy."
       }
     ]
   },
@@ -304,6 +339,27 @@
         "by": "Goku Mohandas",
         "lang": "en",
         "use": "Đi trọn một dự án từ thiết kế tới triển khai, code gọn và có test."
+      },
+      {
+        "title": "The Missing Semester",
+        "url": "https://missing.csail.mit.edu/",
+        "by": "MIT",
+        "lang": "en",
+        "use": "Dòng lệnh, Git, trình soạn code, gỡ lỗi: những thứ ai cũng cần mà ít trường dạy. Học kèm bài dòng lệnh và Git."
+      },
+      {
+        "title": "Audio Course",
+        "url": "https://huggingface.co/learn/audio-course",
+        "by": "Hugging Face",
+        "lang": "en",
+        "use": "Nhận dạng tiếng nói, phân loại âm thanh, chuyển chữ thành tiếng bằng mô hình có sẵn. Làm sau bài âm thanh và giọng nói."
+      },
+      {
+        "title": "Spinning Up in Deep RL",
+        "url": "https://spinningup.openai.com/en/latest/",
+        "by": "OpenAI",
+        "lang": "en",
+        "use": "Học tăng cường sâu, có công thức, code gọn và bài tập. Làm sau bài policy gradient."
       }
     ]
   },
@@ -409,6 +465,20 @@
         "by": "Chip Huyen",
         "lang": "en",
         "use": "Quy trình phỏng vấn và ngân hàng câu hỏi ML. Mở khi bắt đầu nộp hồ sơ."
+      },
+      {
+        "title": "A Gentle Introduction to Graph Neural Networks",
+        "url": "https://distill.pub/2021/gnn-intro/",
+        "by": "Distill",
+        "lang": "en",
+        "use": "Bài viết có hình tương tác, kéo thả để thấy thông tin chảy trên đồ thị."
+      },
+      {
+        "title": "The System Design Primer",
+        "url": "https://github.com/donnemartin/system-design-primer",
+        "by": "Donne Martin",
+        "lang": "en",
+        "use": "Cân bằng tải, bộ nhớ đệm, hàng đợi, chia dữ liệu, kèm đề và lời giải mẫu. Ôn trước vòng thiết kế hệ thống."
       }
     ]
   },

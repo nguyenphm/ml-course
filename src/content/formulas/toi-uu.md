@@ -125,6 +125,14 @@ $$
 
 Kinh nghiệm cho SGD: batch gấp $k$ thì learning rate gấp $k$, kèm warmup. Với Adam người ta hay dùng $\sqrt{k}$.
 
+### Dồn gradient
+
+$$
+B_{\text{eff}} = B \cdot K \cdot N, \qquad \mathbf{g} = \frac{1}{KN}\sum_{k=1}^{K} \sum_{r=1}^{N} \mathbf{g}_{k, r}
+$$
+
+$B$ mẫu mỗi lượt, dồn $K$ lượt trên $N$ GPU rồi mới cập nhật một lần. Nhớ chia cho $K$, nếu không learning rate thực tế tăng $K$ lần. [Bài học](/lesson/huan-luyen-phan-tan).
+
 ## Hàm lồi và ràng buộc
 
 ### Hàm lồi
@@ -158,3 +166,63 @@ $$
 $$
 
 Cho ràng buộc bất đẳng thức. Ràng buộc nào không chạm tới thì nhân tử của nó bằng 0, nhờ đó SVM chỉ giữ support vector.
+
+### Phép ngưỡng mềm
+
+$$
+\operatorname*{arg\,min}_{x}\ \tfrac{1}{2}(x - v)^2 + \alpha \lvert x \rvert = \operatorname{sign}(v)\, \max(\lvert v \rvert - \alpha,\ 0)
+$$
+
+Kéo $v$ về phía 0 một đoạn $\alpha$, chạm 0 thì dừng. Đây là lý do L1 cho ra hệ số đúng bằng 0. [Luyện tập](/practice/lasso).
+
+### Chiếu lên tập xác suất
+
+$$
+x_i = \max(v_i - \lambda,\ 0), \qquad \lambda \text{ s.t. } \sum_i x_i = 1
+$$
+
+Phân phối xác suất gần $\mathbf{v}$ nhất theo khoảng cách Euclid. Khác softmax ở chỗ cho ra số 0 thật sự. [Luyện tập](/practice/chieu-len-don-hinh).
+
+### Mực nước chung khi chia ngân sách
+
+$$
+\max_{\mathbf{x} \ge 0} \sum_i a_i \log(1 + x_i) \ \text{ s.t. } \sum_i x_i = B \;\Rightarrow\; x_i = \max\!\left(\frac{a_i}{\lambda} - 1,\ 0\right)
+$$
+
+$\lambda$ là lợi ích của đồng cuối cùng, bằng nhau ở mọi nơi được chia tiền. [Luyện tập](/practice/chia-ngan-sach).
+
+## Đối ngẫu và quy hoạch tuyến tính
+
+### Cặp bài toán quy hoạch tuyến tính
+
+$$
+\max_{\mathbf{x} \ge \mathbf{0}} \mathbf{c}^\top\mathbf{x} \ \text{ s.t. } \mathbf{A}\mathbf{x} \le \mathbf{b}
+\qquad\longleftrightarrow\qquad
+\min_{\mathbf{y} \ge \mathbf{0}} \mathbf{b}^\top\mathbf{y} \ \text{ s.t. } \mathbf{A}^\top\mathbf{y} \ge \mathbf{c}
+$$
+
+Hai đáp số bằng nhau. $y_i$ là giá bóng: có thêm một đơn vị tài nguyên $i$ thì lời thêm $y_i$. [Giải thích](/lesson/quy-hoach-tuyen-tinh-va-doi-ngau).
+
+### Đối ngẫu yếu và độ lệch bù
+
+$$
+\mathbf{c}^\top\mathbf{x} \le \mathbf{y}^\top\mathbf{A}\mathbf{x} \le \mathbf{b}^\top\mathbf{y}, \qquad y_i^*\,(\mathbf{b} - \mathbf{A}\mathbf{x}^*)_i = 0
+$$
+
+Mọi $\mathbf{y}$ khả thi là một cái trần cho mọi $\mathbf{x}$ khả thi. Dấu sao chỉ lời giải tốt nhất: ở đó, tài nguyên còn thừa thì giá bóng bằng 0.
+
+### Hàm đối ngẫu Lagrange
+
+$$
+q(\boldsymbol{\lambda}) = \min_{\mathbf{x}} \Big[ f(\mathbf{x}) + \sum_i \lambda_i\,g_i(\mathbf{x}) \Big] \le p^*, \qquad \boldsymbol{\lambda} \ge \mathbf{0}
+$$
+
+$p^*$ là đáp số của bài gốc với ràng buộc $g_i(\mathbf{x}) \le 0$. Mỗi $\boldsymbol{\lambda}$ cho một cái sàn, và $q$ luôn là hàm lõm. Bài lồi có điểm nằm lọt trong mọi ràng buộc thì sàn cao nhất bằng đúng $p^*$.
+
+### Dưới đạo hàm
+
+$$
+g \in \partial f(x) \iff f(z) \ge f(x) + g\,(z - x) \ \ \forall z, \qquad x^* \text{ min} \iff 0 \in \partial f(x^*)
+$$
+
+Thay cho đạo hàm ở góc nhọn của hàm lồi. Với $\lvert x \rvert$ tại 0 là cả đoạn $[-1, 1]$, nên L1 giữ được trọng số ở đúng 0.

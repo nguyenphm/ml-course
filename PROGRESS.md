@@ -123,3 +123,17 @@ Chủ dự án hỏi SQL đâu. Trước đó SQL chỉ được nhắc tên ở
 - [x] 43 bài tập SQL tự chấm (13 dễ, 21 vừa, 9 khó); bộ chấm chỉ ra đúng hàng bị lệch và nhận ra các cách làm sai hay gặp
 - [x] Sổ tay 41 mẫu câu SQL bấm chạy được, 48 thuật ngữ, 8 khóa video trọn bộ, 9 trang luyện thêm, một notebook mẫu
 - [x] Các bài cũ nhắc tới SQL nay có link sang nhóm bài mới
+
+### Lấp phần còn thiếu và còn mỏng
+
+Chủ dự án yêu cầu tự rà cả khóa, chỗ nào thiếu hay còn sơ sài thì bổ sung hết.
+
+- [x] 49 bài mới, tổng cộng 106 bài: 6 bài ở Module 0, 6 ở Module 1, 11 ở Module 2, 8 ở Module 3, 10 ở Module 4, 8 ở Module 5
+- [x] Tách lộ trình chính 71 bài và 35 bài đào sâu; trang chủ, cuối bài và bài 0.2 đều chỉ rõ bài nào bỏ qua được
+- [x] Viết sâu thêm các bài cũ: toán phổ thông, đại số tuyến tính, giải tích, xác suất, thống kê, lý thuyết thông tin, cây quyết định, CNN, RNN, PyTorch, LLM, vận hành
+- [x] Hai dự án mới có code chạy thật: phân loại ảnh thú cưng (3.13) và trợ lý trả lời theo tài liệu (4.14)
+- [x] 214 bài tập code mới, tổng cộng 394; 14 bộ đề mới với 147 bài toán, tổng cộng 34 bộ và 379 bài
+- [x] 200 thẻ công thức mới, tổng cộng 530; 595 thuật ngữ mới, tổng cộng 1.017
+- [x] 304 video mới trong bài, tổng cộng 592; thêm 16 khóa video trọn bộ và 10 nguồn đọc
+- [x] Dữ liệu và hình minh họa đều có script dựng lại trong `scripts/`, nguồn gốc và giấy phép ghi trong `docs/`
+- [x] Hậu kiểm trong trình duyệt thật, notebook, ba loại CPU và 5 lớp tự động: xem [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md)

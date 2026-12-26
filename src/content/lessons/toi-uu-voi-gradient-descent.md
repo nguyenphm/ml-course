@@ -148,6 +148,8 @@ Trong khe hẹp, gradient theo hướng hai vách cứ đổi dấu qua lại n�
 
 (Đây là cách viết của PyTorch. Có tài liệu nhân thêm $1 - \beta$ vào $\mathbf{g}_t$, khi đó learning rate tương đương phải lớn hơn 10 lần.)
 
+Có một mẹo nhỏ làm viên bi khôn hơn: **Nesterov**. Biết chắc đà sẽ đẩy mình tới chỗ kia, thì tính gradient *ở chỗ đó* thay vì ở chỗ đang đứng. Bi nhìn trước một bước nên phanh kịp khi sắp lao quá đáy. Trong PyTorch chỉ cần thêm `nesterov=True`.
+
 ### RMSProp: mỗi tham số một cỡ bước
 
 Có tham số lúc nào cũng nhận gradient to, có tham số chỉ nhận gradient bé xíu. Dùng chung một learning rate thì không công bằng. RMSProp theo dõi độ lớn gradient của **từng** tham số rồi chia cho nó:
@@ -163,6 +165,8 @@ $$
 - $\rho$ (đọc "rô"): giữ lại bao nhiêu phần quá khứ, ở đây dùng $0{,}9$. $\epsilon$: một số rất nhỏ như $10^{-8}$ để không chia cho 0.
 
 Gradient to thì chia cho số to, gradient bé thì chia cho số bé. Kết quả là mọi tham số đều bước một đoạn cỡ $\eta$.
+
+Người đi trước của nó tên là **Adagrad**, cộng dồn bình phương gradient từ đầu tới giờ mà không quên gì. Vì tổng chỉ có tăng nên bước ngày càng ngắn, tới lúc gần như đứng yên. RMSProp sửa đúng chỗ đó bằng cách quên dần. Adagrad vẫn hợp với dữ liệu thưa như từ hiếm trong văn bản, vì từ lâu mới gặp một lần thì vẫn được bước dài.
 
 ### Adam: có đà, và mỗi tham số một cỡ bước
 
@@ -205,6 +209,20 @@ Vậy dùng cái nào? Gợi ý để bắt đầu:
   "note": "SGD, momentum, Adam: khi nào chọn cái nào, 10 phút."
 }
 ```
+
+### Sao scikit-learn không hỏi learning rate?
+
+Gọi `LogisticRegression()` bạn không phải chọn $\eta$ nào cả, vì nó dùng cả *độ cong*. **Phương pháp Newton** coi quanh chỗ đang đứng là một cái bát rồi nhảy thẳng xuống đáy bát đó:
+
+$$
+\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \mathbf{H}^{-1}\, \nabla \mathcal{L}(\boldsymbol{\theta})
+$$
+
+- $\mathbf{H}$: $(d \times d)$, Hessian tại chỗ đang đứng. $\nabla \mathcal{L}$ và $\boldsymbol{\theta}$: $(d)$.
+
+Hướng cong nhiều thì bước ngắn, hướng thoải thì bước dài, nên khe hẹp không còn làm khó. Cái giá là phải lập và giải một bảng $d \times d$. Một nghìn tham số thì được, một triệu tham số thì bảng có $10^{12}$ ô.
+
+**L-BFGS** đi đường vòng: nhớ khoảng mười bước gần nhất, xem gradient đã đổi thế nào qua từng bước, rồi đoán độ cong từ đó. Đây là lựa chọn mặc định của scikit-learn cho hồi quy logistic, và rất hợp khi tính được gradient trên **toàn bộ** dữ liệu. Mạng nơ-ron học theo từng mẻ, gradient rung lắc nên độ cong đoán được không đáng tin. Ở đó Adam vẫn thắng.
 
 ## Trực quan hóa và video
 

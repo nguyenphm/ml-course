@@ -105,6 +105,14 @@ $$
 
 Luôn có số 1 trong đạo hàm nên gradient đi thẳng về lớp đầu. Ý chính của ResNet và Transformer.
 
+### Mixup
+
+$$
+\tilde{\mathbf{x}} = \lambda \mathbf{x}_i + (1 - \lambda) \mathbf{x}_j, \qquad \tilde{\mathbf{y}} = \lambda \mathbf{y}_i + (1 - \lambda) \mathbf{y}_j, \qquad \lambda \sim \operatorname{Beta}(\alpha, \alpha)
+$$
+
+Trộn hai ảnh và trộn luôn hai nhãn. Mô hình bớt quá tự tin ở vùng giữa hai loại. $\alpha$ thường từ 0,1 tới 0,4.
+
 ## Tích chập
 
 ### Kích thước đầu ra
@@ -155,6 +163,14 @@ $$
 
 Tỉ lệ tham số so với tích chập thường. Với $k = 3$ thì rẻ hơn 8–9 lần, là ý chính của MobileNet.
 
+### Khối thắt eo
+
+$$
+\underbrace{c \cdot m}_{1 \times 1} + \underbrace{m \cdot m \cdot k^2}_{k \times k} + \underbrace{m \cdot c}_{1 \times 1}
+$$
+
+Ép $c$ kênh xuống $m$ kênh, tích chập, rồi mở ra lại. Với $c = 256$, $m = 64$, $k = 3$ thì tốn 69.632 tham số, so với 1.179.648 của hai lớp $3 \times 3$ giữ nguyên 256 kênh. [Luyện tập](/practice/dem-tham-so-cnn).
+
 ## Mạng hồi quy
 
 ### RNN
@@ -188,6 +204,40 @@ $$
 $$
 
 Tích của rất nhiều ma trận: chuẩn nhỏ hơn 1 thì tắt, lớn hơn 1 thì nổ.
+
+### Điểm của beam search
+
+$$
+s(\mathbf{y}) = \frac{1}{\lvert \mathbf{y} \rvert^{\alpha}} \sum_{t} \log p(y_t \mid y_{<t}, \mathbf{x})
+$$
+
+Giữ $k$ câu dở dang có tổng log xác suất cao nhất. Chia cho độ dài mũ $\alpha$ để câu ngắn khỏi được lợi. [Luyện tập](/practice/tim-chum).
+
+## Mạng đồ thị
+
+### GCN
+
+$$
+\mathbf{H}' = \sigma\!\left(\tilde{\mathbf{D}}^{-1/2}\, \tilde{\mathbf{A}}\, \tilde{\mathbf{D}}^{-1/2}\, \mathbf{H} \mathbf{W}\right), \qquad \tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}
+$$
+
+Mỗi nút lấy trung bình có chuẩn hóa của hàng xóm và của chính nó, rồi nhân $\mathbf{W}$. $\tilde{\mathbf{D}}$ là ma trận bậc của $\tilde{\mathbf{A}}$. [Luyện tập](/practice/chuan-hoa-do-thi).
+
+### GraphSAGE
+
+$$
+\mathbf{h}_v' = \sigma\!\left(\mathbf{W} \left[\mathbf{h}_v \,\Vert\, \operatorname{mean}_{u \in N(v)} \mathbf{h}_u\right]\right)
+$$
+
+Để riêng phần của mình và phần của hàng xóm thay vì trộn lẫn. Đồ thị lớn thì chỉ bốc vài hàng xóm mỗi lượt.
+
+### GAT
+
+$$
+\alpha_{vu} = \operatorname{softmax}_{u}\Bigl(\operatorname{LeakyReLU}\bigl(\mathbf{a}^\top [\mathbf{W}\mathbf{h}_v \,\Vert\, \mathbf{W}\mathbf{h}_u]\bigr)\Bigr), \qquad \mathbf{h}_v' = \sigma\!\left(\sum_{u} \alpha_{vu}\, \mathbf{W} \mathbf{h}_u\right)
+$$
+
+Tự học xem nên nghe hàng xóm nào nhiều hơn. $\Vert$ là phép nối hai vector.
 
 ## Các hàm loss khác
 
@@ -246,3 +296,111 @@ $$
 $$
 
 Thêm nhiễu theo từng mức rồi dạy mạng đoán ra nhiễu đã thêm. Sinh ảnh là gỡ nhiễu từng bước.
+
+## Mô hình sinh
+
+### KL trong loss của VAE
+
+$$
+D_{\mathrm{KL}}\bigl(\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2) \parallel \mathcal{N}(\mathbf{0}, \mathbf{I})\bigr) = \tfrac{1}{2} \sum_j \left(\mu_j^2 + \sigma_j^2 - \log \sigma_j^2 - 1\right)
+$$
+
+Kéo mọi bản đồ ẩn về quanh gốc, để rút một điểm bất kỳ cũng vẽ ra được. [Luyện tập](/practice/loss-vae).
+
+### GAN
+
+$$
+\min_G \max_D \ \mathbb{E}_{\mathbf{x}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z}}[\log(1 - D(G(\mathbf{z})))]
+$$
+
+$D$ học phân biệt thật giả, $G$ học đánh lừa $D$. Trong thực tế $G$ làm lớn $\log D(G(\mathbf{z}))$ để gradient lúc đầu không quá nhỏ.
+
+### FID
+
+$$
+\text{FID} = \lVert \boldsymbol{\mu}_1 - \boldsymbol{\mu}_2 \rVert^2 + \operatorname{tr}\!\left(\boldsymbol{\Sigma}_1 + \boldsymbol{\Sigma}_2 - 2 (\boldsymbol{\Sigma}_1 \boldsymbol{\Sigma}_2)^{1/2}\right)
+$$
+
+Hai đống ảnh, thật và máy vẽ, lệch nhau bao xa trong không gian đặc trưng. Càng nhỏ càng giống. Chỉ so được khi cùng số ảnh. [Luyện tập](/practice/khoang-cach-frechet).
+
+### Một bước DDIM
+
+$$
+\hat{\mathbf{x}}_0 = \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\, \hat{\boldsymbol{\varepsilon}}}{\sqrt{\bar{\alpha}_t}}, \qquad \mathbf{x}_s = \sqrt{\bar{\alpha}_s}\, \hat{\mathbf{x}}_0 + \sqrt{1 - \bar{\alpha}_s}\, \hat{\boldsymbol{\varepsilon}}
+$$
+
+Đoán ảnh sạch từ nhiễu đoán được, rồi rắc lại ít nhiễu hơn. Nhảy từ $t$ tới $s < t$ bất kỳ nên chỉ cần vài chục bước. [Luyện tập](/practice/lay-mau-ddim).
+
+### Flow matching
+
+$$
+\mathbf{x}_t = (1 - t)\, \mathbf{x}_0 + t\, \mathbf{x}_1, \qquad \mathcal{L} = \mathbb{E}\, \lVert \mathbf{v}_{\theta}(\mathbf{x}_t, t) - (\mathbf{x}_1 - \mathbf{x}_0) \rVert^2
+$$
+
+$\mathbf{x}_0$ là nhiễu, $\mathbf{x}_1$ là ảnh thật. Mạng học hướng đi thẳng từ nhiễu tới ảnh, lúc vẽ thì đi theo hướng đó.
+
+### Tăng độ nghe lời khi vẽ
+
+$$
+\tilde{\boldsymbol{\varepsilon}} = \boldsymbol{\varepsilon}_{\varnothing} + w\, (\boldsymbol{\varepsilon}_{c} - \boldsymbol{\varepsilon}_{\varnothing})
+$$
+
+Classifier-free guidance: đoán nhiễu hai lần, có và không có câu mô tả $c$, rồi đẩy mạnh theo phần khác nhau. $w$ quá lớn thì ảnh gắt và kém đa dạng.
+
+## Âm thanh và giọng nói
+
+### Lấy mẫu và mốc Nyquist
+
+$$
+f_{\mathrm{max}} = \frac{f_s}{2}, \qquad f_{\mathrm{alias}} = \bigl\lvert f - f_s \cdot \operatorname{round}(f / f_s) \bigr\rvert
+$$
+
+Đo $f_s$ lần mỗi giây thì chỉ ghi đúng được các tần số dưới $f_s / 2$. Tiếng $f$ cao hơn mốc bị ghi nhầm thành $f_{\mathrm{alias}}$. [Bài học](/lesson/am-thanh-va-giong-noi).
+
+### Biến đổi Fourier rời rạc
+
+$$
+X_k = \sum_{t=0}^{n-1} x_t\, e^{-2 \pi i k t / n}, \qquad f_k = \frac{k f_s}{n}
+$$
+
+Sóng $\mathbf{x}$ giống nốt thứ $k$ bao nhiêu. $\lvert X_k \rvert$ là độ to, $f_k$ là tần số tính bằng Hz. FFT cho đúng kết quả này với cỡ $n \log_2 n$ phép tính. [Luyện tập](/practice/not-nhac-nao).
+
+### Số khung và độ mịn của phổ
+
+$$
+T = 1 + \left\lfloor \frac{n - w}{h} \right\rfloor, \qquad \Delta f = \frac{f_s}{w}, \qquad \Delta t = \frac{w}{f_s}
+$$
+
+Khung dài $w$ lần đo, bước nhảy $h$. $\Delta f \cdot \Delta t = 1$ nên khung dài thì rõ tần số mà mờ thời gian, khung ngắn thì ngược lại.
+
+### Thang mel
+
+$$
+m = 2595 \log_{10}\left(1 + \frac{f}{700}\right), \qquad f = 700 \left(10^{m / 2595} - 1\right)
+$$
+
+Đổi hertz sang độ cao theo cảm nhận của tai: mịn ở phần trầm, thô ở phần bổng. Mốc dễ nhớ là 1.000 Hz bằng 1.000 mel.
+
+### CTC
+
+$$
+P(\mathbf{y} \mid \mathbf{X}) = \sum_{\mathbf{a} \in \mathcal{A}(\mathbf{y})} \prod_{t=1}^{T} P_{t, a_t}, \qquad \mathcal{L} = -\log P(\mathbf{y} \mid \mathbf{X})
+$$
+
+Cộng xác suất của mọi dãy $T$ ký hiệu mà gộp ký hiệu liền nhau rồi bỏ ô trống thì ra $\mathbf{y}$. Tính bằng quy hoạch động. [Luyện tập](/practice/gop-ctc).
+
+### Tỉ lệ lỗi từ (WER)
+
+$$
+\text{WER} = \frac{S + D + I}{M}
+$$
+
+Số từ bị thay, bị bỏ sót và bị chèn thêm, chia cho số từ $M$ của câu đúng. Có thể vượt 100%. [Luyện tập](/practice/ti-le-loi-tu).
+
+### Hệ số MFCC
+
+$$
+c_k = \sum_{j=1}^{M} s_j \cos\left( \frac{\pi k \left( j - \frac{1}{2} \right)}{M} \right)
+$$
+
+$s_j$ là log-mel ở dải $j$ của một khung. Giữ chừng 13 hệ số đầu là đủ mô tả dáng chung của phổ. [Bài học](/lesson/am-thanh-va-giong-noi).

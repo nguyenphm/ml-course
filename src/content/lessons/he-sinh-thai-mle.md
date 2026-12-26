@@ -207,7 +207,7 @@ uv sync --locked                   # cài đúng phiên bản trong uv.lock
 uv run python main.py              # chạy bằng môi trường của dự án
 ```
 
-`--locked` nghĩa là "cài đúng y như lockfile, có gì lệch thì báo lỗi". Không dùng `uv` cũng được: `python -m venv .venv` rồi `pip freeze > requirements.txt` làm được phần lớn việc này.
+`--locked` nghĩa là "cài đúng y như lockfile, có gì lệch thì báo lỗi". Không dùng `uv` cũng được: `python -m venv .venv` rồi `pip freeze > requirements.txt` làm được phần lớn việc này. Đọc dự án của người khác, bạn sẽ gặp thêm **Poetry**, cách dùng gần giống `uv`, và **conda**, cài được cả những thứ không phải Python như trình biên dịch hay CUDA. Một dự án chỉ nên dùng một công cụ, trộn conda với pip lâu ngày là môi trường hỏng mà không ai biết vì sao.
 
 ### Git: máy quay ngược thời gian cho code
 
@@ -503,4 +503,4 @@ Thử thêm bài [chia tập bằng hash](/practice/chia-tap-bang-hash) và [ki�
 
 Tới đây bạn đã viết được Python, xử lý được dữ liệu và biết giữ cho mọi thứ làm lại được. Còn một kỹ năng nữa mà dự án nào cũng cần: tự lấy dữ liệu ra khỏi cơ sở dữ liệu của công ty. Bài tiếp theo, [cơ sở dữ liệu và câu SELECT đầu tiên](/lesson/co-so-du-lieu-va-select), mở đầu bảy bài về SQL.
 
-Nếu bạn nóng lòng muốn biết các mô hình hoạt động nhờ đâu thì cứ sang [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml) trước. Nhóm bài SQL đứng riêng được, quay lại học lúc nào cũng được.
+Nếu bạn nóng lòng muốn biết các mô hình hoạt động nhờ đâu thì cứ sang [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml) trước. Bảy bài SQL và sáu bài công cụ theo sau nó đứng riêng được, quay lại học lúc nào cũng được.

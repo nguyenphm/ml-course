@@ -166,6 +166,20 @@ $$
 
 Phần đầu là đạo hàm của $-z_c$. Phần sau là đạo hàm của log: một chia cho tổng, nhân với đạo hàm của tổng. Kết quả lại là "dự đoán trừ sự thật". Với cả bảng thì $\frac{\partial \mathcal{L}}{\partial \mathbf{W}} = \frac{1}{n}\,\mathbf{X}^\top(\mathbf{P} - \mathbf{Y})$, shape $(d \times n)(n \times K) = (d \times K)$, khớp với $\mathbf{W}$.
 
+### Một mẫu có nhiều nhãn cùng lúc
+
+Softmax bắt các lớp chia nhau một cái bánh: lớp này tăng thì lớp kia phải giảm. Với chữ số thì đúng như vậy. Nhưng một bức ảnh có thể vừa có *biển* vừa có *hoàng hôn*. Bài toán đó gọi là **đa nhãn** (multi-label). Cách làm là bỏ softmax, dùng $K$ sigmoid riêng, mỗi cái tự trả lời có hay không:
+
+$$
+\mathcal{L} = -\frac{1}{n}\sum_{i=1}^{n}\sum_{k=1}^{K} \Bigl[ Y_{ik} \log \sigma(Z_{ik}) + (1 - Y_{ik}) \log \bigl(1 - \sigma(Z_{ik})\bigr) \Bigr]
+$$
+
+- $\mathbf{Y}$: $(n \times K)$, mỗi ô là 0 hoặc 1. Một hàng có thể có nhiều số 1, hoặc không có số nào. $\mathbf{Z}$: $(n \times K)$.
+
+Trong PyTorch đó là `BCEWithLogitsLoss` thay cho `CrossEntropyLoss`. Mỗi nhãn nên có ngưỡng riêng, vì nhãn hiếm thường cần ngưỡng thấp hơn 0,5.
+
+Bạn cũng sẽ gặp cụm từ **one-vs-rest**. Có mô hình chỉ biết phân hai lớp, chẳng hạn [SVM](/lesson/knn-naive-bayes-svm). Muốn dùng nó cho $K$ lớp thì huấn luyện $K$ mô hình "có phải lớp này không", rồi nghe theo mô hình nào tự tin nhất.
+
 ### Tính sao cho máy không tràn số
 
 Số lớn nhất mà `float64` ghi được cỡ $e^{709}$. Điểm bằng 1000 thì $e^{1000}$ thành vô hạn, vô hạn chia vô hạn ra `nan`. Mẹo: vì cộng trừ cùng một số không đổi kết quả, hãy trừ mọi điểm cho điểm lớn nhất $m$ trước khi lấy lũy thừa:

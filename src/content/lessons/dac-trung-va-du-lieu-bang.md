@@ -64,6 +64,8 @@ Tám tin là ít, nên ta chỉ tin một phần. Nhóm có 500 tin thì $m = 10
 
 Công thức (2) có dùng $y$, nên rất dễ làm lộ đáp án. Với mỗi dòng, phải tính từ những dòng **không phải nó**, thường là từ các phần khác của phép chia k-fold. scikit-learn có sẵn `TargetEncoder` làm đúng việc này.
 
+Còn khi số nhóm vừa rất lớn vừa mọc thêm mỗi ngày, như mã quảng cáo hay địa chỉ trang web, người ta hay dùng **feature hashing**: đưa tên qua một [hàm băm](/lesson/cau-truc-du-lieu) để chọn một trong, chẳng hạn, 1.024 cột. Không phải giữ từ điển, và tên mới toanh vẫn có chỗ ngay. Cái giá là vài tên khác nhau phải ngồi chung một cột.
+
 ### Logarit khi mọi thứ thay đổi theo phần trăm
 
 Người ta nói "có WC riêng thì đắt hơn khoảng 10%", không ai nói "đắt hơn đúng 300 nghìn" cho cả phòng 2 triệu lẫn căn hộ 9 triệu. Quan hệ kiểu nhân như vậy trở thành quan hệ cộng khi lấy logarit:
@@ -77,6 +79,49 @@ $$
 Mỗi đặc trưng giờ **nhân** giá lên một hệ số. Trọng số $w = 0{,}1$ của cột WC riêng nghĩa là nhân với $e^{0{,}1} \approx 1{,}105$, tức đắt hơn khoảng 10,5%, với mọi mức giá.
 
 Diện tích cũng nên lấy log: từ 10 lên 20 m² đáng tiền hơn nhiều so với từ 90 lên 100 m². Nếu $\log \hat{y} = \dots + 0{,}6 \log A$ thì diện tích gấp đôi làm giá nhân với $2^{0{,}6} \approx 1{,}52$.
+
+### Log hay căn bậc hai? Để dữ liệu chọn
+
+Có cột lấy log thì vừa đẹp, có cột chỉ cần căn bậc hai, có cột để nguyên là tốt nhất. **Box–Cox** gom tất cả vào một công thức với một cái núm $\lambda$:
+
+$$
+x^{(\lambda)} = \begin{cases} \dfrac{x^{\lambda} - 1}{\lambda} & \lambda \ne 0 \\[0.9em] \log x & \lambda = 0 \end{cases}
+$$
+
+Núm ở 1 là giữ nguyên hình dáng, ở 0,5 là căn bậc hai, ở 0 là log, ở −1 là nghịch đảo. Máy thử nhiều giá trị rồi giữ $\lambda$ nào làm cột giống hình chuông nhất:
+
+```python title="Ba cột, ba cái núm"
+import numpy as np
+from scipy import stats
+from sklearn.preprocessing import PowerTransformer
+
+rng = np.random.default_rng(0)
+cot = {
+    "thu nhập": rng.lognormal(1.0, 0.6, 2000),      # nhân nhiều thứ nhỏ
+    "diện tích": rng.normal(5, 1, 2000) ** 2,       # bình phương của cạnh
+    "chiều cao": rng.normal(162, 8, 2000),          # đã là hình chuông
+}
+for ten, x in cot.items():
+    moi, lam = stats.boxcox(x)
+    print(f"{ten:10s} núm = {lam:5.2f}, "
+          f"độ lệch {stats.skew(x):5.2f} thành {stats.skew(moi):5.2f}")
+
+# Lãi có thể âm: Box-Cox không nhận, Yeo-Johnson thì nhận
+lai = rng.lognormal(1.0, 0.6, 2000) - 2
+yj = PowerTransformer(method="yeo-johnson").fit(lai[:, None])
+moi = yj.transform(lai[:, None])[:, 0]
+print(f"lãi (có số âm) nhỏ nhất {lai.min():.2f}, "
+      f"độ lệch {stats.skew(lai):.2f} thành {stats.skew(moi):.2f}")
+```
+
+```output
+thu nhập   núm =  0.03, độ lệch  1.83 thành  0.00
+diện tích  núm =  0.38, độ lệch  0.64 thành -0.01
+chiều cao  núm =  0.85, độ lệch  0.02 thành -0.00
+lãi (có số âm) nhỏ nhất -1.64, độ lệch 1.75 thành 0.02
+```
+
+Ra 0,03 thì cứ dùng log cho dễ giải thích, ra 0,38 thì căn bậc hai cũng đủ tốt. **Yeo–Johnson** là bản mở rộng nhận cả số 0 lẫn số âm, và là mặc định của `PowerTransformer` trong scikit-learn. Nhớ `fit` trên tập huấn luyện thôi, như mọi phép biến đổi khác. Cây quyết định không cần bước này, vì nó chỉ hỏi "lớn hơn hay nhỏ hơn", mà lấy log hay lấy căn đều không đổi thứ tự.
 
 ### Đưa các cột số về cùng thang đo
 
@@ -132,6 +177,8 @@ $$
 
 Bỏ lọt mất 100 nghìn, kiểm tra nhầm tốn 5 nghìn thì $t^{*} = 5/105 \approx 0{,}048$. Ngưỡng hợp lý là 4,8% chứ không phải 50%. Thường chỉ cần đổi ngưỡng là đủ, không cần nhân bản dữ liệu.
 
+Bạn sẽ còn nghe nhắc tới **SMOTE**: tạo thêm mẫu hiếm bằng cách lấy hai mẫu hiếm gần nhau rồi chọn một điểm ở giữa. Nó sửa được tỉ lệ lớp nhưng không thêm thông tin mới, và khiến mô hình đoán xác suất của lớp hiếm cao hơn thật. Hãy thử theo thứ tự: đổi ngưỡng, rồi `class_weight`, cuối cùng mới tới SMOTE. Nếu dùng, chỉ làm trên phần train của từng fold. Làm trước khi chia thì điểm "ở giữa" mang thông tin của tập test sang tập train.
+
 ## Trực quan hóa và video
 
 ![Hai hình. Trái: sai số giảm dần từ 0,71 xuống 0,32 triệu khi lần lượt thêm loại nhà, khu, logarit, mùa và tương tác. Phải: giá so với tầng trệt theo số tầng, căn hộ mini tăng dần tới 12% còn phòng trọ giảm dần tới âm 8%.](/images/dac-trung-tung-buoc.svg)
@@ -183,6 +230,18 @@ Hình trái là kết quả của khối code thứ ba bên dưới. Bước nh�
   "length": "13:44",
   "lang": "en",
   "note": "Xử lý dữ liệu lệch lớp, trình bày theo kiểu trả lời phỏng vấn."
+}
+```
+
+```video
+{
+  "title": "What is Box Cox Transformation? - Time Series Analysis in Python",
+  "source": "Egor Howell",
+  "youtubeId": "YGb9GeRMBg4",
+  "searchQuery": "Egor Howell What is Box Cox Transformation - Time Series Analysis in Python",
+  "length": "6:52",
+  "lang": "en",
+  "note": "Box–Cox chọn cái núm lambda ra sao, kèm code Python ngắn."
 }
 ```
 

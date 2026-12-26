@@ -37,6 +37,14 @@ $$
 
 Còn phân vân bao nhiêu về $Y$ sau khi biết $X$. Biết thêm không bao giờ làm phân vân hơn, tính trung bình.
 
+### Quy tắc chuỗi của entropy
+
+$$
+H(X, Y) = H(X) + H(Y \mid X) \le H(X) + H(Y)
+$$
+
+Bất ngờ của cả cặp bằng bất ngờ của $X$ cộng phần còn lại của $Y$ khi đã biết $X$. Dấu bằng xảy ra khi hai biến độc lập.
+
 ## So hai phân phối
 
 ### Cross-entropy
@@ -71,6 +79,14 @@ $$
 
 Bản đối xứng của KL, luôn hữu hạn và không quá $\log 2$. Dùng để theo dõi dữ liệu bị lệch.
 
+### Hai chiều của KL
+
+$$
+D_{\mathrm{KL}}(p \parallel q) = \mathbb{E}_{p}\!\left[\log \frac{p}{q}\right] \ne D_{\mathrm{KL}}(q \parallel p)
+$$
+
+Làm nhỏ chiều thứ nhất theo $q$ thì $q$ cố phủ hết mọi chỗ $p$ có. Làm nhỏ chiều thứ hai thì $q$ co về một đỉnh của $p$. Hợp lý cực đại dùng chiều thứ nhất, suy luận biến phân dùng chiều thứ hai.
+
 ## Thông tin chung
 
 ### Thông tin tương hỗ
@@ -96,3 +112,37 @@ $$
 $$
 
 Mô hình ngôn ngữ phân vân như đang chọn giữa bao nhiêu từ. Chỉ so được khi dùng cùng bộ tách từ.
+
+### Thông tin tương hỗ từ ba entropy
+
+$$
+I(X; Y) = H(X) + H(Y) - H(X, Y)
+$$
+
+Phần hai biến nói trùng nhau. Viết kiểu này thì thấy ngay nó đối xứng. Khi tính từ bảng đếm, đây là cách nhanh nhất.
+
+### Bất đẳng thức xử lý dữ liệu
+
+$$
+I(g(X); Y) \le I(X; Y)
+$$
+
+Chế biến $X$ kiểu gì cũng không làm tăng thông tin về $Y$. Cột tự chế có ích vì đặt thông tin vào dạng mô hình dễ dùng, không phải vì có thêm thông tin.
+
+## Biến liên tục
+
+### Entropy vi phân
+
+$$
+h(X) = -\int f(x) \log f(x)\,dx, \qquad h(cX) = h(X) + \log \lvert c \rvert
+$$
+
+$f$ là mật độ. Có thể âm, và thay đổi theo đơn vị đo. Chỉ nên so hai con số đo trên cùng một đơn vị.
+
+### Entropy của phân phối chuẩn
+
+$$
+h(X) = \frac{1}{2}\log(2\pi e\,\sigma^2)
+$$
+
+Lớn nhất trong mọi phân phối có cùng phương sai $\sigma^2$. Độ rộng tăng gấp đôi thì thêm đúng 1 bit.

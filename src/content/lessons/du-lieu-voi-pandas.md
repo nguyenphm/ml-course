@@ -416,6 +416,99 @@ sau khi sửa: 3 hàng
 
 `merge` ghép hai bảng theo một cột chung. Bảng tra cứu có hai dòng Q1, nên mỗi căn ở Q1 bị ghép hai lần, và 3 hàng thành 5. Thêm `validate="many_to_one"` là nói với pandas: "bảng bên phải mỗi quận chỉ được có một dòng, không đúng thì báo lỗi". SQL cũng mắc đúng lỗi này khi [nối bảng](/lesson/sql-noi-bang), mà không có ai báo giúp.
 
+### Xoay bảng: dạng dài và dạng rộng
+
+Cùng một dữ liệu có hai cách kê:
+
+- **Dạng dài**: mỗi hàng một lần ghi nhận (quán A, thứ Hai, 100 nghìn). Hợp để lưu, lọc, gộp nhóm và đưa vào mô hình.
+- **Dạng rộng**: mỗi quán một hàng, mỗi ngày một cột. Hợp để người đọc nhìn và so sánh.
+
+`pivot_table` đi từ dài sang rộng, `melt` đi ngược lại:
+
+```python title="pivot_table và melt"
+import pandas as pd
+
+# Dạng dài: mỗi hàng một lần bán
+dai = pd.DataFrame({
+    "quan": ["A", "A", "A", "B", "B", "A"],
+    "thu": ["T2", "T2", "T3", "T2", "T3", "T3"],
+    "tien": [100, 50, 80, 60, 90, 20],
+})
+rong = dai.pivot_table(index="quan", columns="thu", values="tien",
+                       aggfunc="sum")
+print(rong)
+
+# melt đi ngược lại: từ bảng rộng về dạng dài
+lai = rong.reset_index().melt(id_vars="quan", value_name="tien")
+print(lai)
+print("tổng tiền giữ nguyên:", lai["tien"].sum() == dai["tien"].sum())
+```
+
+```output
+thu    T2   T3
+quan          
+A     150  100
+B      60   90
+  quan thu  tien
+0    A  T2   150
+1    B  T2    60
+2    A  T3   100
+3    B  T3    90
+tổng tiền giữ nguyên: True
+```
+
+Quán A bán hai lần vào thứ Hai, 100 và 50, nên ô đó cần một cách gộp. Mặc định `pivot_table` lấy **trung bình**, tức 75, và không nói gì với bạn. Hãy luôn ghi rõ `aggfunc`. Còn `pivot` (không có `_table`) thì báo lỗi ngay khi một ô có hai giá trị, tiện khi bạn tin chắc mỗi ô chỉ có một.
+
+### Nhìn sang hàng bên cạnh: `rolling`, `shift`, `transform`
+
+Ba công cụ này đều **giữ nguyên số hàng**, khác với `groupby(...).mean()` vốn gộp nhiều hàng thành một. Nhờ vậy kết quả gắn thẳng thành cột mới được. Dữ liệu là số ly bán mỗi ngày của một quán cà phê, do mình tạo ra:
+
+```python title="Cột mới từ các hàng lân cận"
+import pandas as pd
+
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"])
+df = df[df["so_ly"] < 2000]                  # bỏ một ngày gõ nhầm số
+df["thu"] = df["ngay"].dt.dayofweek          # 0 là thứ Hai
+df["thang"] = df["ngay"].dt.strftime("%Y-%m")
+
+# rolling: trung bình của 7 hàng gần nhất, tính cả hàng này
+df["tb7"] = df["so_ly"].rolling(7).mean()
+# shift: lấy số của hàng đứng trước
+df["hom_qua"] = df["so_ly"].shift(1)
+# transform: trung bình của nhóm, trả về đúng số hàng ban đầu
+df["tb_thu"] = df.groupby("thu")["so_ly"].transform("mean")
+cot = ["ngay", "thu", "so_ly", "hom_qua", "tb7", "tb_thu"]
+print(df[cot].iloc[4:9].to_string(index=False, float_format="%.1f"))
+
+dau_nam = df[df["ngay"] < "2023-05-01"]      # bốn tháng đầu
+bang = dau_nam.pivot_table(index="thang", columns="thu",
+                           values="so_ly", aggfunc="mean")
+print(bang.round(0).astype(int))
+```
+
+```output
+      ngay  thu  so_ly  hom_qua   tb7  tb_thu
+2023-01-05    3  195.0    131.0   NaN   218.8
+2023-01-06    4  158.0    195.0   NaN   243.5
+2023-01-07    5  187.0    158.0 166.4   284.2
+2023-01-08    6  220.0    187.0 165.6   260.8
+2023-01-09    0  164.0    220.0 169.9   210.9
+thu        0    1    2    3    4    5    6
+thang                                     
+2023-01  113  113  129  166  121  139  153
+2023-02  174  169  149  158  184  216  210
+2023-03  162  168  171  163  193  233  212
+2023-04  170  168  182  190  208  273  218
+```
+
+- `rolling(7)` cần đủ 7 hàng mới tính được, nên sáu hàng đầu là `NaN`.
+- `shift(1)` kéo số của hàng trước xuống. Ngày 6 tháng 1 nhận 195, đúng số ly của ngày 5.
+- `transform("mean")` trả về cho mỗi hàng con số trung bình của nhóm nó. Chia `so_ly` cho cột này là biết hôm đó đắt hay ế so với chính thứ ấy trong tuần.
+
+Bảng xoay ở cuối cho thấy ngay hai chuyện: tháng 1 ế hẳn vì nghỉ Tết, và từ tháng 2 trở đi cuối tuần (cột 5 và 6) đông hơn. Đọc cả nghìn hàng số thì không thấy.
+
+Có một cái bẫy ở đây. `rolling(7)` và `shift(1)` đếm theo **hàng**, không theo ngày. Bộ dữ liệu này thiếu vài ngày, nên "hàng trước" có lúc là hôm kia. Khi khoảng cách thời gian quan trọng, hãy đặt cột ngày làm chỉ mục rồi dùng `rolling("7D")`, hoặc điền đủ các ngày thiếu trước. [Bài chuỗi thời gian](/lesson/chuoi-thoi-gian) làm kỹ việc này.
+
 ### Bốn biểu đồ nên vẽ đầu tiên
 
 **Matplotlib** là thư viện vẽ hình cơ bản nhất của Python. `plt.subplots(2, 2)` mở một tờ giấy chia bốn khung, mỗi khung là một `ax` để vẽ vào. Chữ `lambda column: ...` là cách viết nhanh một hàm không cần đặt tên: nhận `column`, trả về biểu thức phía sau dấu hai chấm.

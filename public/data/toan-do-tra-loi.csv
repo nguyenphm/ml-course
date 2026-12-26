@@ -1,0 +1,3476 @@
+mo_hinh,kieu,cau,lan,tra_loi
+qwen3:4b-instruct,trả lời ngay,1,0,"{ ""dap_so"": 1005 }"
+qwen3:4b-instruct,trả lời ngay,2,0,"{ ""dap_so"": 14 }"
+qwen3:4b-instruct,trả lời ngay,3,0,"{ ""dap_so"": 28 }"
+qwen3:4b-instruct,trả lời ngay,4,0,"{ ""dap_so"": 26 }"
+qwen3:4b-instruct,trả lời ngay,5,0,"{ ""dap_so"": 24 }"
+qwen3:4b-instruct,trả lời ngay,6,0,"{ ""dap_so"": 105 }"
+qwen3:4b-instruct,trả lời ngay,7,0,"{ ""dap_so"": 560 }"
+qwen3:4b-instruct,trả lời ngay,8,0,"{ ""dap_so"": 50 }"
+qwen3:4b-instruct,trả lời ngay,9,0,"{ ""dap_so"": 4 }"
+qwen3:4b-instruct,trả lời ngay,10,0,"{ ""dap_so"": 130 }"
+qwen3:4b-instruct,trả lời ngay,11,0,"{ ""dap_so"": 43 }"
+qwen3:4b-instruct,trả lời ngay,12,0,"{ ""dap_so"": 4 }"
+qwen3:4b-instruct,trả lời ngay,13,0,"{ ""dap_so"": 36 }"
+qwen3:4b-instruct,trả lời ngay,14,0,"{ ""dap_so"": 540 }"
+qwen3:4b-instruct,trả lời ngay,15,0,"{ ""dap_so"": 36 }"
+qwen3:4b-instruct,trả lời ngay,16,0,"{ ""dap_so"": 74 }"
+qwen3:4b-instruct,trả lời ngay,17,0,"{ ""dap_so"": 12 }"
+qwen3:4b-instruct,trả lời ngay,18,0,"{ ""dap_so"": 12 }"
+qwen3:4b-instruct,trả lời ngay,19,0,"{ ""dap_so"": 215 }"
+qwen3:4b-instruct,trả lời ngay,20,0,"{ ""dap_so"": 12 }"
+qwen3:4b-instruct,trả lời ngay,21,0,"{ ""dap_so"": 30 }"
+qwen3:4b-instruct,trả lời ngay,22,0,"{ ""dap_so"": 16 }"
+qwen3:4b-instruct,trả lời ngay,23,0,"{ ""dap_so"": 16 }"
+qwen3:4b-instruct,trả lời ngay,24,0,"{ ""dap_so"": 135 }"
+qwen3:4b-instruct,trả lời ngay,25,0,"{ ""dap_so"": 155 }"
+qwen3:4b-instruct,trả lời ngay,26,0,"{ ""dap_so"": 156 }"
+qwen3:4b-instruct,trả lời ngay,27,0,"{ ""dap_so"": 135 }"
+qwen3:4b-instruct,trả lời ngay,28,0,"{ ""dap_so"": 14 }"
+qwen3:4b-instruct,trả lời ngay,29,0,"{ ""dap_so"": 30 }"
+qwen3:4b-instruct,trả lời ngay,30,0,"{ ""dap_so"": 30000 }"
+qwen3:4b-instruct,trả lời ngay,31,0,"{ ""dap_so"": 100 }"
+qwen3:4b-instruct,trả lời ngay,32,0,"{ ""dap_so"": 10 }"
+qwen3:4b-instruct,trả lời ngay,33,0,"{ ""dap_so"": 3 }"
+qwen3:4b-instruct,trả lời ngay,34,0,"{ ""dap_so"": 18 }"
+qwen3:4b-instruct,trả lời ngay,35,0,"{ ""dap_so"": 29 }"
+qwen3:4b-instruct,trả lời ngay,36,0,"{ ""dap_so"": 10 }"
+qwen3:4b-instruct,trả lời ngay,37,0,"{ ""dap_so"": 1680 }"
+qwen3:4b-instruct,trả lời ngay,38,0,"{ ""dap_so"": 8 }"
+qwen3:4b-instruct,trả lời ngay,39,0,"{ ""dap_so"": 275 }"
+qwen3:4b-instruct,trả lời ngay,40,0,"{ ""dap_so"": 171 }"
+qwen3:4b-instruct,nghĩ trước,1,0,"Ta tính tổng doanh thu từ trà đá và phở:
+
+1. Doanh thu từ trà đá:  
+45 ly × 3 nghìn đồng = 135 nghìn đồng
+
+2. Doanh thu từ phở:  
+20 tô × 40 nghìn đồng = 800 nghìn đồng
+
+Tổng doanh thu:  
+135 + 800 = 935 nghìn đồng
+
+Đáp số: 935"
+qwen3:4b-instruct,nghĩ trước,2,0,"Bước 1: Tính tổng tiền mua 3 quyển vở.  
+Mỗi quyển vở giá 12 nghìn đồng, mua 3 quyển:  
+12 × 3 = 36 (nghìn đồng)
+
+Bước 2: Trừ số tiền đã chi từ số tiền ban đầu.  
+50 − 36 = 14 (nghìn đồng)
+
+Đáp số: 14"
+qwen3:4b-instruct,nghĩ trước,3,0,"Bước 1: Ban đầu xe có 28 khách.
+
+Bước 2: Đến trạm đầu, 9 người xuống:
+
+\( 28 - 9 = 19 \) khách còn lại.
+
+Bước 3: 14 người lên:
+
+\( 19 + 14 = 33 \) khách.
+
+Bước 4: Đến trạm sau, một phần ba số khách xuống:
+
+Một phần ba của 33 là:
+
+\( \frac{1}{3} \times 33 = 11 \) người xuống.
+
+Vậy số khách còn lại:
+
+\( 33 - 11 = 22 \)
+
+Đáp số: 22"
+qwen3:4b-instruct,nghĩ trước,4,0,"Ta tính tổng tiền mẹ phải trả:
+
+- Giá 2 kg cam: \(2 \times 35 = 70\) nghìn đồng  
+- Giá 3 kg xoài: \(3 \times 28 = 84\) nghìn đồng  
+
+Tổng tiền:  
+\(70 + 84 = 154\) nghìn đồng
+
+Mẹ đưa 200 nghìn đồng, nên người bán trả lại:  
+\(200 - 154 = 46\) nghìn đồng
+
+Đáp số: 46"
+qwen3:4b-instruct,nghĩ trước,5,0,"Ta biết:
+
+- Tổng số học sinh là 36.
+- Số nữ gấp đôi số nam.
+
+Gọi số học sinh nam là \( x \).  
+Thì số học sinh nữ là \( 2x \).
+
+Tổng số học sinh:
+
+\[
+x + 2x = 36
+\]
+
+\[
+3x = 36
+\]
+
+\[
+x = 12
+\]
+
+Số học sinh nữ là:
+
+\[
+2x = 2 \times 12 = 24
+\]
+
+Đáp số: 24"
+qwen3:4b-instruct,nghĩ trước,6,0,"Ta tính tổng số trang Hùng đã đọc trong hai ngày:
+
+- Ngày đầu: 35 trang  
+- Ngày thứ hai: gấp đôi ngày đầu → \( 35 \times 2 = 70 \) trang  
+
+Tổng số trang đã đọc:  
+\( 35 + 70 = 105 \) trang  
+
+Số trang chưa đọc:  
+\( 240 - 105 = 135 \) trang  
+
+Đáp số: 135"
+qwen3:4b-instruct,nghĩ trước,7,0,"Bước 1: Tính giá giảm 20% của một chiếc áo  
+Giá gốc của một chiếc áo: 350 nghìn đồng  
+Giảm 20% → giảm số tiền là:  
+\( 350 \times \frac{20}{100} = 70 \) nghìn đồng  
+
+Giá sau khi giảm:  
+\( 350 - 70 = 280 \) nghìn đồng  
+
+Bước 2: Mua 2 chiếc áo  
+\( 280 \times 2 = 560 \) nghìn đồng  
+
+Đáp số: 560"
+qwen3:4b-instruct,nghĩ trước,8,0,"Ta cần tìm thời gian để bể đầy nước khi mở cả hai vòi A và B, biết:
+
+- Bể có dung tích: 600 lít  
+- Ban đầu bể đã có: 100 lít  
+→ Số lít còn cần thêm:  
+600 - 100 = 500 lít
+
+Vòi A chảy: 12 lít/phút  
+Vòi B chảy: 8 lít/phút  
+→ Tốc độ chảy tổng:  
+12 + 8 = 20 lít/phút
+
+Thời gian cần để chảy 500 lít:  
+500 ÷ 20 = 25 phút
+
+Đáp số: 25"
+qwen3:4b-instruct,nghĩ trước,9,0,"Ta biết:
+
+- Năm nay, mẹ 34 tuổi, con 6 tuổi.
+- Gọi số năm sau đó là \( x \).
+
+Sau \( x \) năm:
+
+- Tuổi mẹ sẽ là: \( 34 + x \)
+- Tuổi con sẽ là: \( 6 + x \)
+
+Theo đề bài, tuổi mẹ gấp 3 lần tuổi con:
+
+\[
+34 + x = 3(6 + x)
+\]
+
+Giải phương trình:
+
+\[
+34 + x = 18 + 3x
+\]
+
+\[
+34 - 18 = 3x - x
+\]
+
+\[
+16 = 2x
+\]
+
+\[
+x = 8
+\]
+
+Vậy sau 8 năm nữa, tuổi mẹ sẽ gấp 3 lần tuổi con.
+
+Đáp số: 8"
+qwen3:4b-instruct,nghĩ trước,10,0,"Ta tính tổng quãng đường người đó đi bằng cách tính quãng đường mỗi đoạn rồi cộng lại.
+
+- Đoạn 1:  
+  Vận tốc = 40 km/giờ, thời gian = 2 giờ  
+  Quãng đường = 40 × 2 = 80 km
+
+- Đoạn 2:  
+  Vận tốc = 30 km/giờ, thời gian = 3 giờ  
+  Quãng đường = 30 × 3 = 90 km
+
+Tổng quãng đường = 80 + 90 = 170 km
+
+Đáp số: 170"
+qwen3:4b-instruct,nghĩ trước,11,0,"Ta tính tổng số ghế theo từng phần:
+
+1. Ban đầu có 8 bàn, mỗi bàn 4 ghế:  
+   \( 8 \times 4 = 32 \) ghế.
+
+2. Chủ mua thêm 3 bàn, mỗi bàn 6 ghế:  
+   \( 3 \times 6 = 18 \) ghế.
+
+3. Tổng số ghế trước khi bỏ đi ghế hỏng:  
+   \( 32 + 18 = 50 \) ghế.
+
+4. Bỏ đi 5 ghế hỏng:  
+   \( 50 - 5 = 45 \) ghế.
+
+Đáp số: 45"
+qwen3:4b-instruct,nghĩ trước,12,0,"Ta có:
+
+- Tổng số bánh = 5 hộp × 12 cái = 60 cái  
+- Chia đều cho 15 em nhỏ  
+
+Số bánh mỗi em được = 60 ÷ 15 = 4 cái
+
+Đáp số: 4"
+qwen3:4b-instruct,nghĩ trước,13,0,"Ta biết:
+
+- Tổng của hai số là 58  
+- Hiệu của hai số là 14  
+
+Gọi số lớn là \( x \), số nhỏ là \( y \).
+
+Ta có hệ phương trình:
+
+\[
+\begin{cases}
+x + y = 58 \\
+x - y = 14
+\end{cases}
+\]
+
+Cộng hai phương trình:
+
+\[
+(x + y) + (x - y) = 58 + 14 \Rightarrow 2x = 72 \Rightarrow x = 36
+\]
+
+Vậy số lớn là \( 36 \).
+
+Đáp số: 36"
+qwen3:4b-instruct,nghĩ trước,14,0,"Ta tính tiền làm thêm giờ:
+
+- Làm 8 giờ chính thức:  
+  \( 8 \times 45 = 360 \) nghìn đồng.
+
+- Làm thêm: \( 10 - 8 = 2 \) giờ.
+
+- Làm thêm giờ được trả gấp rưỡi, tức là \( 45 \times 1.5 = 67.5 \) nghìn đồng/giờ.
+
+- Tiền làm thêm:  
+  \( 2 \times 67.5 = 135 \) nghìn đồng.
+
+- Tổng tiền trong ngày:  
+  \( 360 + 135 = 495 \) nghìn đồng.
+
+Đáp số: 495"
+qwen3:4b-instruct,nghĩ trước,15,0,"Ta biết:
+
+- Mỗi gói mì giá 4 nghìn đồng.
+- Mua 10 gói thì được tặng 1 gói (tức là khi mua 10 gói, nhận thêm 1 gói miễn phí).
+- Cần có **33 gói**.
+
+---
+
+**Bước 1: Xác định số gói cần mua để được 33 gói (bao gồm cả tặng)**
+
+Mỗi lần mua 10 gói → được tặng 1 gói → tổng số gói nhận được là 11 gói (10 mua + 1 tặng).
+
+Vậy cứ mua 10 gói → được 11 gói.
+
+Ta cần 33 gói.
+
+Ta tính số lần mua 10 gói để đạt ít nhất 33 gói.
+
+Chia 33 cho 11:
+
+- 33 ÷ 11 = 3 → tức là 3 lần mua 10 gói → được 3 × 11 = 33 gói.
+
+→ Vậy chỉ cần mua 3 × 10 = 30 gói.
+
+→ Số tiền phải trả: 30 × 4 = 120 nghìn đồng.
+
+---
+
+**Kiểm tra xem có cách nào mua ít hơn 30 gói không?**
+
+Giả sử mua 29 gói:
+
+- 29 gói → chia theo 10 gói/mua → 2 lần mua 10 gói → được 2 tặng → tổng gói: 2×10 + 2 = 22 gói
+- Còn 29 - 20 = 9 gói chưa đủ 10 → không được tặng thêm
+→ Tổng gói: 20 + 9 = 29 gói → không đủ 33 gói.
+
+Mua 30 gói → 3 lần mua 10 gói → được 3 tặng → tổng: 30 + 3 = 33 gói → đủ.
+
+→ Không thể mua ít hơn 30 gói để có đủ 33 gói.
+
+---
+
+**Vậy số tiền phải trả là:**
+
+30 × 4 = 120 nghìn đồng.
+
+Đáp số: 120"
+qwen3:4b-instruct,nghĩ trước,16,0,"Ta cần tính chiều dài rào xung quanh khu vườn hình chữ nhật, nhưng **chừa một cổng rộng 3 m**.
+
+### Bước 1: Tính chu vi khu vườn
+Chu vi hình chữ nhật = (độ dài + độ rộng) × 2  
+= (25 + 16) × 2  
+= 41 × 2  
+= 82 m
+
+### Bước 2: Trừ đi chiều rộng của cổng (vì cổng không cần rào)
+Cổng rộng 3 m → không cần lắp rào ở đó.
+
+Vậy chiều dài rào cần lắp = 82 - 3 = 79 m
+
+### Đáp số: 79
+
+Đáp số: 79"
+qwen3:4b-instruct,nghĩ trước,17,0,"Ta biết:
+
+- Mỗi con gà và mỗi con thỏ đều có **1 cái đầu** → tổng số đầu = 20 → tổng số con (gà + thỏ) = 20.
+- Gà có 2 chân, thỏ có 4 chân → tổng số chân = 56.
+
+Gọi:
+
+- \( g \) là số con gà  
+- \( t \) là số con thỏ
+
+Ta có hệ phương trình:
+
+\[
+\begin{cases}
+g + t = 20 \quad \text{(1)} \\
+2g + 4t = 56 \quad \text{(2)}
+\end{cases}
+\]
+
+Từ (1): \( g = 20 - t \)
+
+Thay vào (2):
+
+\[
+2(20 - t) + 4t = 56 \\
+40 - 2t + 4t = 56 \\
+40 + 2t = 56 \\
+2t = 16 \\
+t = 8
+\]
+
+Vậy số con thỏ là: **8**
+
+Đáp số: 8"
+qwen3:4b-instruct,nghĩ trước,18,0,"Minh muốn mua đôi giày giá 260 nghìn đồng, và hiện tại đã có 80 nghìn đồng.
+
+Số tiền còn cần tiết kiệm là:  
+260 – 80 = 180 nghìn đồng.
+
+Minh tiết kiệm 15 nghìn đồng mỗi tuần.
+
+Số tuần cần thêm là:  
+180 ÷ 15 = 12 tuần.
+
+Đáp số: 12"
+qwen3:4b-instruct,nghĩ trước,19,0,"Ta cần tính thời gian tàu chạy từ 7 giờ 45 phút đến 11 giờ 20 phút.
+
+**Bước 1: Chuyển thời gian thành phút từ giờ.**
+
+- 7 giờ 45 phút = 7 × 60 + 45 = 420 + 45 = 465 phút  
+- 11 giờ 20 phút = 11 × 60 + 20 = 660 + 20 = 680 phút
+
+**Bước 2: Tính hiệu thời gian**
+
+680 - 465 = 215 phút
+
+**Đáp số: 215**"
+qwen3:4b-instruct,nghĩ trước,20,0,"Ta có:
+
+- Tổng chiều dài vải: 60 m  
+- May 1 bộ áo dài hết 4 m → May 9 bộ áo dài hết:  
+  \( 9 \times 4 = 36 \) m vải.
+
+Vải còn lại:  
+\( 60 - 36 = 24 \) m.
+
+May 1 cái khăn hết 2 m → Số khăn may được từ 24 m là:  
+\( 24 \div 2 = 12 \) cái khăn.
+
+Đáp số: 12"
+qwen3:4b-instruct,nghĩ trước,21,0,"Bước 1: Tính tổng số học sinh trong lớp  
+Lớp có 5 tổ, mỗi tổ 8 bạn:  
+\( 5 \times 8 = 40 \) (bạn)
+
+Bước 2: Tính số bạn vắng mặt  
+25% số bạn vắng mặt:  
+\( 25\% \times 40 = \frac{25}{100} \times 40 = 10 \) (bạn)
+
+Bước 3: Tính số bạn đi học  
+\( 40 - 10 = 30 \) (bạn)
+
+Đáp số: 30"
+qwen3:4b-instruct,nghĩ trước,22,0,"Ta đi từng bước:
+
+1. Tính tổng số bút cô giáo mua:  
+6 hộp × 24 cái = 144 cái bút.
+
+2. Tính số bút cô phát cho học sinh:  
+32 học sinh × 4 cái = 128 cái bút.
+
+3. Số bút còn lại:  
+144 - 128 = 16 cái.
+
+Đáp số: 16"
+qwen3:4b-instruct,nghĩ trước,23,0,"Ta đi từng bước:
+
+**Bước 1:** Số chai ban đầu là 48.
+
+**Ngày thứ nhất:** Bán một nửa số chai.
+
+Số chai bán ngày thứ nhất:  
+\( \frac{1}{2} \times 48 = 24 \) chai.
+
+Số chai còn lại sau ngày thứ nhất:  
+\( 48 - 24 = 24 \) chai.
+
+**Ngày thứ hai:** Bán \( \frac{1}{3} \) số còn lại.
+
+Số chai bán ngày thứ hai:  
+\( \frac{1}{3} \times 24 = 8 \) chai.
+
+Số chai còn lại sau ngày thứ hai:  
+\( 24 - 8 = 16 \) chai.
+
+**Đáp số:** 16
+
+Đáp số: 16"
+qwen3:4b-instruct,nghĩ trước,24,0,"Ta tính tổng tiền đi 9 km theo cách sau:
+
+- Chi phí cho km đầu tiên: 15.000 đồng  
+- Số km tiếp theo (từ km 2 đến km 9): 9 - 1 = 8 km  
+- Chi phí cho 8 km tiếp theo: 8 × 12.000 = 96.000 đồng  
+
+Tổng tiền:  
+15.000 + 96.000 = 111.000 đồng
+
+Đáp số: 111"
+qwen3:4b-instruct,nghĩ trước,25,0,"Ta biết:
+
+- Cường cao 162 cm.  
+- Bình thấp hơn Cường 4 cm → Bình cao:  
+  \( 162 - 4 = 158 \) cm  
+- Nam cao hơn Bình 7 cm → Nam cao:  
+  \( 158 + 7 = 165 \) cm
+
+Đáp số: 165"
+qwen3:4b-instruct,nghĩ trước,26,0,"Ta cần tính tổng số tiền mà 4 người phải trả, bao gồm cả phần để lại cho nhân viên.
+
+1. **Tiền ăn uống ban đầu**: 520 nghìn đồng  
+2. **Để lại thêm 10% cho nhân viên**:  
+   \( 10\% \times 520 = 0.10 \times 520 = 52 \) nghìn đồng  
+3. **Tổng số tiền phải trả**:  
+   \( 520 + 52 = 572 \) nghìn đồng  
+4. **Chia đều cho 4 người**:  
+   \( 572 \div 4 = 143 \) nghìn đồng
+
+Đáp số: 143"
+qwen3:4b-instruct,nghĩ trước,27,0,"Bước 1: Trang trại ban đầu có 120 con vịt.
+
+Bước 2: Bán 45 con vịt:
+
+Số vịt còn lại là:  
+120 - 45 = 75 con.
+
+Bước 3: Mua thêm số vịt bằng 2 lần số còn lại:
+
+2 × 75 = 150 con vịt được mua thêm.
+
+Bước 4: Tổng số vịt sau khi mua thêm:
+
+75 + 150 = 225 con.
+
+Đáp số: 225"
+qwen3:4b-instruct,nghĩ trước,28,0,"Ta cần tính thời gian để in 3 bản của một tập tài liệu 84 trang, biết rằng máy in được 18 trang mỗi phút.
+
+**Bước 1: Tính tổng số trang cần in**  
+Mỗi bản có 84 trang, in 3 bản:  
+\( 84 \times 3 = 252 \) trang.
+
+**Bước 2: Tính thời gian in**  
+Máy in 18 trang mỗi phút, nên thời gian cần:  
+\( \frac{252}{18} = 14 \) phút.
+
+**Đáp số: 14**  
+Đáp số: 14"
+qwen3:4b-instruct,nghĩ trước,29,0,"Gọi số kẹo Mai có lúc đầu là \( x \)  
+Thì số kẹo Hoa có lúc đầu là \( 3x \) (vì gấp 3 lần Mai)
+
+Hoa cho Mai 10 cái kẹo, nên:
+
+- Hoa còn lại: \( 3x - 10 \)  
+- Mai có: \( x + 10 \)
+
+Theo đề bài, sau khi cho thì hai bạn có số kẹo bằng nhau:
+
+\[
+3x - 10 = x + 10
+\]
+
+Giải phương trình:
+
+\[
+3x - 10 = x + 10 \\
+3x - x = 10 + 10 \\
+2x = 20 \\
+x = 10
+\]
+
+Vậy số kẹo Hoa lúc đầu là:  
+\( 3x = 3 \times 10 = 30 \)
+
+Đáp số: 30"
+qwen3:4b-instruct,nghĩ trước,30,0,"Ta cần tính thể tích nước trong bể cá, tức là thể tích hình hộp chữ nhật với:
+
+- Chiều dài = 50 cm  
+- Chiều rộng = 30 cm  
+- Chiều cao (mực nước) = 20 cm
+
+Thể tích hình hộp chữ nhật = chiều dài × chiều rộng × chiều cao
+
+→ Thể tích = 50 × 30 × 20 = 30000 cm³
+
+Vì 1 lít = 1000 cm³ nên:
+
+→ Số lít nước = 30000 ÷ 1000 = 30 lít
+
+Đáp số: 30"
+qwen3:4b-instruct,nghĩ trước,31,0,"Ta tính tổng khối lượng đã chở:
+
+- Gạo: 35 bao × 50 kg = 1750 kg  
+- Ngô: 20 bao × 40 kg = 800 kg  
+
+Tổng khối lượng hiện tại:  
+1750 + 800 = 2550 kg
+
+Xe chỉ được chở tối đa 3000 kg, nên còn lại:  
+3000 - 2550 = 450 kg
+
+Đáp số: 450"
+qwen3:4b-instruct,nghĩ trước,32,0,"Ta tính tổng doanh thu và chi phí để tìm lãi.
+
+**Bước 1: Tính doanh thu từ trứng gà**  
+3 chục trứng gà × 35 nghìn đồng/chục = 105 nghìn đồng
+
+**Bước 2: Tính doanh thu từ trứng vịt**  
+2 chục trứng vịt × 40 nghìn đồng/chục = 80 nghìn đồng
+
+**Bước 3: Tổng doanh thu**  
+105 + 80 = 185 nghìn đồng
+
+**Bước 4: Tiền vốn là 140 nghìn đồng**
+
+**Bước 5: Tính lãi**  
+185 – 140 = 45 nghìn đồng
+
+Đáp số: 45"
+qwen3:4b-instruct,nghĩ trước,33,0,"Hai xe chạy ngược chiều, nên vận tốc gần nhau là:
+
+\[
+55 + 45 = 100 \text{ km/giờ}
+\]
+
+Khoảng cách giữa hai thành phố là 300 km.
+
+Thời gian để hai xe gặp nhau là:
+
+\[
+\frac{300}{100} = 3 \text{ giờ}
+\]
+
+Đáp số: 3"
+qwen3:4b-instruct,nghĩ trước,34,0,"Ta đi từng bước để giải bài toán:
+
+1. **Nhập thịt ban đầu:** 50 kg.
+
+2. **Mỗi ngày dùng 7 kg. Sau 4 ngày:**
+   - Số thịt dùng trong 4 ngày: \( 4 \times 7 = 28 \) kg.
+   - Thịt còn lại sau 4 ngày: \( 50 - 28 = 22 \) kg.
+
+3. **Sau 4 ngày, nhập thêm 20 kg:**
+   - Tổng thịt sau khi nhập thêm: \( 22 + 20 = 42 \) kg.
+
+4. **Từ lúc nhập thêm, tiếp tục dùng trong 6 ngày (tổng 6 ngày kể từ lần nhập đầu):**
+   - 6 ngày kể từ lần nhập đầu, tức là:
+     - 4 ngày đầu dùng thịt ban đầu.
+     - 2 ngày tiếp theo (vì 6 - 4 = 2) dùng thịt sau khi nhập thêm.
+   - Mỗi ngày dùng 7 kg → trong 2 ngày: \( 2 \times 7 = 14 \) kg.
+
+5. **Thịt còn lại sau 6 ngày:**
+   - Trước khi dùng trong 2 ngày: 42 kg.
+   - Dùng 14 kg → còn lại: \( 42 - 14 = 28 \) kg.
+
+✅ Đáp số: 28
+
+Đáp số: 28"
+qwen3:4b-instruct,nghĩ trước,35,0,"Ta biết rằng:
+
+- Trung bình cộng của 3 số là 24.
+
+Vậy tổng của 3 số là:  
+\( 24 \times 3 = 72 \)
+
+Hai số đã biết là 19 và 30.  
+Tổng của hai số này là:  
+\( 19 + 30 = 49 \)
+
+Số còn lại là:  
+\( 72 - 49 = 23 \)
+
+Đáp số: 23"
+qwen3:4b-instruct,nghĩ trước,36,0,"Ta có:
+
+- Tổng số trang sách: 96 trang.
+
+**Bước 1: Tính số trang An đọc vào thứ Bảy**
+
+An đọc \( \frac{1}{4} \) cuốn sách vào thứ Bảy:
+
+\[
+\frac{1}{4} \times 96 = 24 \text{ trang}
+\]
+
+**Bước 2: Tính số trang đọc vào Chủ nhật**
+
+An đọc 40 trang vào Chủ nhật.
+
+**Bước 3: Tính tổng số trang đã đọc trong 2 ngày**
+
+\[
+24 + 40 = 64 \text{ trang}
+\]
+
+**Bước 4: Tính số trang còn lại**
+
+\[
+96 - 64 = 32 \text{ trang}
+\]
+
+**Bước 5: Chia đều cho 4 ngày**
+
+\[
+32 \div 4 = 8 \text{ trang/ngày}
+\]
+
+Đáp số: 8"
+qwen3:4b-instruct,nghĩ trước,37,0,"Ta tính tiền xăng cho 350 km như sau:
+
+1. Xe đi 100 km hết 2 lít xăng → đi 1 km hết:  
+   \( \frac{2}{100} = 0.02 \) lít/km.
+
+2. Đi 350 km hết:  
+   \( 350 \times 0.02 = 7 \) lít xăng.
+
+3. Giá xăng là 24.000 đồng/lít → tốn:  
+   \( 7 \times 24 = 168 \) nghìn đồng.
+
+Đáp số: 168"
+qwen3:4b-instruct,nghĩ trước,38,0,"Ta có tổng cộng 100 ghế, xếp thành các hàng, mỗi hàng 12 ghế.
+
+Ta cần tìm số ghế ở hàng cuối cùng (hàng không đủ 12 ghế).
+
+Bước 1: Chia 100 cho 12 để tìm số hàng hoàn chỉnh.
+
+\[
+100 \div 12 = 8 \text{ dư } 4
+\]
+
+Vì \(12 \times 8 = 96\), nên có 8 hàng đầy đủ, mỗi hàng 12 ghế.
+
+Số ghế còn lại là:
+
+\[
+100 - 96 = 4
+\]
+
+Vậy hàng cuối cùng có 4 ghế.
+
+Đáp số: 4"
+qwen3:4b-instruct,nghĩ trước,39,0,"Ta cần tìm cách mua **11 cái bánh** với **giá rẻ nhất**.
+
+---
+
+**Thông tin đề bài:**
+
+- Mua **3 cái bánh** theo nhóm: **25 nghìn đồng** (tức 25.000 đồng cho 3 cái)
+- Mua **lẻ**: **10 nghìn đồng** cho 1 cái
+
+---
+
+**Bước 1: So sánh giá tiền cho mỗi cái bánh**
+
+- Giá mỗi cái bánh khi mua theo nhóm 3:  
+  \( \dfrac{25.000}{3} \approx 8.333 \) đồng/cái
+
+- Giá khi mua lẻ: 10.000 đồng/cái
+
+→ Mua theo nhóm 3 **rẻ hơn** mỗi cái.
+
+---
+
+**Bước 2: Tính giá khi mua theo nhóm 3**
+
+Mỗi nhóm 3 cái bánh: 25.000 đồng
+
+Ta cần mua 11 cái.
+
+Chia 11 cho 3:
+
+- \( 11 \div 3 = 3 \) nhóm (3×3 = 9 cái), còn lại 2 cái
+
+→ Mua 3 nhóm: \( 3 \times 25.000 = 75.000 \) đồng
+
+→ Còn 2 cái, mua lẻ: \( 2 \times 10.000 = 20.000 \) đồng
+
+→ Tổng: \( 75.000 + 20.000 = 95.000 \) đồng
+
+---
+
+**Bước 3: Kiểm tra cách khác (mua nhiều lẻ hơn?)**
+
+Giả sử mua toàn lẻ: \( 11 \times 10.000 = 110.000 \) đồng → **rẻ hơn? Không**, vì 110.000 > 95.000
+
+Mua 2 nhóm: \( 2 \times 25.000 = 50.000 \) đồng → 6 cái bánh
+
+Còn lại 5 cái → mua lẻ: \( 5 \times 10.000 = 50.000 \) → tổng: 100.000 đồng → **thêm 5.000 đồng** → không tốt hơn
+
+Mua 4 nhóm: \( 4 \times 3 = 12 \) cái → quá 11 cái → không được
+
+→ Vậy cách tốt nhất là **3 nhóm (9 cái)** + **2 cái lẻ**
+
+---
+
+**Tổng chi phí:**
+
+\( 3 \times"
+qwen3:4b-instruct,nghĩ trước,40,0,"Bước 1: Tính số suất bán tuần này (tăng 15% so với tuần trước)
+
+Tuần trước: 200 suất  
+Tăng 15%:  
+\( 200 \times 15\% = 200 \times 0.15 = 30 \)  
+Số suất tuần này: \( 200 + 30 = 230 \) suất
+
+Bước 2: Tính số suất bán tuần sau (giảm 10% so với tuần này)
+
+Giảm 10%:  
+\( 230 \times 10\% = 230 \times 0.10 = 23 \)  
+Số suất tuần sau: \( 230 - 23 = 207 \) suất
+
+Đáp số: 207"
+qwen3:0.6b,trả lời ngay,1,0,"{""dap_so"": 4500000000000000}"
+qwen3:0.6b,trả lời ngay,2,0,"{""dap_so"": 5000000000000000}"
+qwen3:0.6b,trả lời ngay,3,0,"{""dap_so"": 14}"
+qwen3:0.6b,trả lời ngay,4,0,"{""dap_so"": 1000000}"
+qwen3:0.6b,trả lời ngay,5,0,"{""dap_so"": 18}"
+qwen3:0.6b,trả lời ngay,6,0,"{""dap_so"": 105}"
+qwen3:0.6b,trả lời ngay,7,0,"{""dap_so"": 2800000000000000}"
+qwen3:0.6b,trả lời ngay,8,0,"{""dap_so"": 1000000000000000}"
+qwen3:0.6b,trả lời ngay,9,0,"{""dap_so"": 1000000000000000}"
+qwen3:0.6b,trả lời ngay,10,0,"{""dap_so"": 1000000000000000}"
+qwen3:0.6b,trả lời ngay,11,0,"{""dap_so"": 24}"
+qwen3:0.6b,trả lời ngay,12,0,"{""dap_so"": 4800000000000000}"
+qwen3:0.6b,trả lời ngay,13,0,"{""dap_so"": 62}"
+qwen3:0.6b,trả lời ngay,14,0,"{""dap_so"": 1200000000000000}"
+qwen3:0.6b,trả lời ngay,15,0,"{""dap_so"": 3300000000000000}"
+qwen3:0.6b,trả lời ngay,16,0,"{""dap_so"": 1200}"
+qwen3:0.6b,trả lời ngay,17,0,"{""dap_so"": 12}"
+qwen3:0.6b,trả lời ngay,18,0,"{""dap_so"": 1000000000000000}"
+qwen3:0.6b,trả lời ngay,19,0,"{""dap_so"": 4500}"
+qwen3:0.6b,trả lời ngay,20,0,"{""dap_so"": 1200000000000000}"
+qwen3:0.6b,trả lời ngay,21,0,"{""dap_so"": 4000000000000000}"
+qwen3:0.6b,trả lời ngay,22,0,"{""dap_so"": 1200000000000000}"
+qwen3:0.6b,trả lời ngay,23,0,"{""dap_so"": 12}"
+qwen3:0.6b,trả lời ngay,24,0,"{""dap_so"": 1500000000000000}"
+qwen3:0.6b,trả lời ngay,25,0,"{""dap_so"": 179}"
+qwen3:0.6b,trả lời ngay,26,0,"{""dap_so"": 1000000000000000}"
+qwen3:0.6b,trả lời ngay,27,0,"{""dap_so"": 120}"
+qwen3:0.6b,trả lời ngay,28,0,"{""dap_so"": 1800000000000000}"
+qwen3:0.6b,trả lời ngay,29,0,"{""dap_so"": 200}"
+qwen3:0.6b,trả lời ngay,30,0,"{""dap_so"": 1500000000000000}"
+qwen3:0.6b,trả lời ngay,31,0,"{""dap_so"": 1000}"
+qwen3:0.6b,trả lời ngay,32,0,"{""dap_so"": 1200000000000000}"
+qwen3:0.6b,trả lời ngay,33,0,"{""dap_so"": 1200000000000000}"
+qwen3:0.6b,trả lời ngay,34,0,"{""dap_so"": 1000000000000000}"
+qwen3:0.6b,trả lời ngay,35,0,"{""dap_so"": 10}"
+qwen3:0.6b,trả lời ngay,36,0,"{""dap_so"": 160}"
+qwen3:0.6b,trả lời ngay,37,0,"{""dap_so"": 1400000000000000}"
+qwen3:0.6b,trả lời ngay,38,0,"{""dap_so"": 1200000000000000}"
+qwen3:0.6b,trả lời ngay,39,0,"{""dap_so"": 1100000000000000}"
+qwen3:0.6b,trả lời ngay,40,0,"{""dap_so"": 2000000000000000}"
+qwen3:0.6b,nghĩ trước,1,0,"- Số tiền thu từ 45 ly trà đá:  
+  $ 45 \times 3 = 135 $ nghìn đồng.
+
+- Số tiền thu từ 20 tô phở:  
+  $ 20 \times 40 = 800 $ nghìn đồng.
+
+- Tổng số tiền thu:  
+  $ 135 + 800 = 935 $ nghìn đồng.
+
+**Đáp số: <935>**"
+qwen3:0.6b,nghĩ trước,2,0,"Lan mua 3 quyển vở giá 12 nghìn đồng mỗi quyển → Tổng số tiền mua vở là:  
+$$ 3 \times 12 = 36 $$  
+Lan còn lại số tiền là:  
+$$ 50 - 36 = 14 $$  
+
+**Đáp số: 14**"
+qwen3:0.6b,nghĩ trước,3,0,"- Tổng số khách: 28  
+- 9 người xuống: 28 - 9 = 19  
+- 14 người lên: 19 + 14 = 33  
+- Một phần ba số khách trên xe xuống: 33 ÷ 3 = 11  
+- Trên xe còn: 33 - 11 = **11** khách.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,4,0,"- Tổng số tiền mẹ mua:  
+  $ 2 \times 35 = 70 $ nghìn đồng (cam)  
+  $ 3 \times 28 = 84 $ nghìn đồng (xoài)  
+  Tổng: $ 70 + 84 = 154 $ nghìn đồng  
+
+- Mẹ trả 200 nghìn đồng, nên người bán **trả lại**:  
+  $ 200 - 154 = 46 $ nghìn đồng  
+
+**Đáp số: 46**"
+qwen3:0.6b,nghĩ trước,5,0,"Giả sử số học sinh nam là $ x $, số học sinh nữ là $ 2x $. Tổng số học sinh là $ x + 2x = 3x $.
+
+Tổng số học sinh là 36, nên $ 3x = 36 \Rightarrow x = 12 $. Do đó, số học sinh nữ là $ 2x = 24 $.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,6,0,"Hùng đọc:  
+- Ngày đầu: 35 trang  
+- Ngày thứ hai: 35 * 2 = 70 trang  
+
+Tổng đọc: 35 + 70 = 105 trang  
+
+Số trang chưa đọc:  
+240 - 105 = **135 trang**  
+
+Đáp số: <135>"
+qwen3:0.6b,nghĩ trước,7,0,"Giảm 20% → 20% của 350 = 70.  
+Mua 2 chiếc → 70 × 2 = 140.  
+Đáp số: <140>"
+qwen3:0.6b,nghĩ trước,8,0,"Bể nước chứa 600 lít. Vòi A chảy 12 lít/phút, vòi B chảy 8 lít/phút. Mở cả hai vòi vào bể đang có 100 lít.
+
+- Tổng chảy của cả hai vòi trong mỗi phút:  
+  $12 + 8 = 20$ lít/phút.
+
+- Sau $x$ phút, tổng chảy là:  
+  $20x$ lít.
+
+- Tổng bể đầy:  
+  $600 + 100 = 700$ lít.
+
+Do đó, ta có:
+$$
+20x = 700
+$$
+$$
+x = \frac{700}{20} = 35
+$$
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,9,0,"Năm nay mẹ 34 tuổi, con 6 tuổi. Sau $ x $ năm nữa, tuổi mẹ sẽ là $ 34 + x $, và tuổi con sẽ là $ 6 + x $. Ta cần tìm $ x $ thỏa mãn:
+
+$$
+34 + x = 3(6 + x)
+$$
+
+Giải phương trình:
+
+$$
+34 + x = 18 + 3x \\
+34 - 18 = 3x - x \\
+16 = 2x \\
+x = 8
+$$
+
+Sau 8 năm nữa, tuổi mẹ là $ 34 + 8 = 42 $, tuổi con là $ 6 + 8 = 14 $, và $ 42 = 3 \times 14 $.
+
+**Đáp số: <một số>**"
+qwen3:0.6b,nghĩ trước,10,0,"- Người đi xe máy đi **40 km/giờ** trong **2 giờ**:  
+  $ 40 \times 2 = 80 $ km.
+
+- Sau đó đi **30 km/giờ** trong **3 giờ**:  
+  $ 30 \times 3 = 90 $ km.
+
+- Tổng cộng:  
+  $ 80 + 90 = 170 $ km.
+
+**Đáp số: <một con số>** /no
+
+*Đáp số: 170*"
+qwen3:0.6b,nghĩ trước,11,0,"- Quán ban đầu có: $8 \times 4 = 32$ ghế.
+- Mua thêm: $3 \times 6 = 18$ ghế.
+- Bỏ đi: $5$ ghế hỏng.
+
+Quán còn: $32 + 18 - 5 = 45$ ghế.
+
+**Đáp số: <một con số>** /no
+
+Đáp số: 45"
+qwen3:0.6b,nghĩ trước,12,0,"- Tổng số bánh: $5 \times 12 = 60$ cái.
+- Chia đều cho 15 em: $60 \div 15 = 4$ cái.
+
+**Đáp số: 4**."
+qwen3:0.6b,nghĩ trước,13,0,"Ta có:
+- Tổng của hai số là $58$.
+- Hiệu của hai số là $14$.
+
+Ta gọi số lớn là $x$, số nhỏ là $y$.
+
+Ta có hệ phương trình:
+$$
+x + y = 58 \\
+x - y = 14
+$$
+
+Giải phương trình:
+- Cộng cả hai phương trình:
+$$
+(x + y) + (x - y) = 58 + 14 \\
+2x = 72 \\
+x = 36
+$$
+
+**Đáp số: 36**"
+qwen3:0.6b,nghĩ trước,14,0,"**Giải thích:**
+
+- Mỗi ngày làm 8 giờ:  
+  $ 8 \times 45 = 360 $ nghìn đồng.
+
+- Mỗi giờ làm thêm:  
+  $ 45 \times 2 = 90 $ nghìn đồng.
+
+- Ngày làm thêm 2 giờ:  
+  $ 360 + 90 = 450 $ nghìn đồng.
+
+**Đáp số: <450>**"
+qwen3:0.6b,nghĩ trước,15,0,"Giả sử bạn mua 10 gói mì, bạn sẽ nhận được 1 gói tặng. Do đó, bạn cần mua **9 gói** để nhận được 1 gói tặng.  
+Tính số tiền:  
+**9 gói x 4 nghìn = 36 nghìn**.
+
+**Đáp số: 36**"
+qwen3:0.6b,nghĩ trước,16,0,"Khu vườn hình chữ nhật dài 25 m, rộng 16 m. Rào xung quanh là chu vi:  
+$$
+2 \times (25 + 16) = 2 \times 41 = 82 \, \text{m}.
+$$  
+Chừa cổng rộng 3 m, do đó cần rào là:  
+$$
+82 - 3 = 79 \, \text{m}.
+$$  
+Đáp số: **79**."
+qwen3:0.6b,nghĩ trước,17,0,"- Gọi số thỏ là $ x $.
+- Số gà là $ x + 2 $ (vì mỗi con thỏ có 1 chân, mỗi con gà có 2 chân).
+- Tổng số chân: $ 2(x + 2) + 56 = 20 $.
+
+Giải phương trình:
+$$
+2(x + 2) + 56 = 20
+$$
+$$
+2x + 4 + 56 = 20
+$$
+$$
+2x + 60 = 20
+$$
+$$
+2x = -40
+$$
+$$
+x = -20
+$$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,18,0,"- Minh tiết kiệm 15 nghìn đồng mỗi tuần.
+- Minh đã có 80 nghìn đồng.
+- Giá giày là 260 nghìn đồng.
+- Cần mua đôi giày: 260 nghìn đồng.
+- Tổng số tiền cần mua: 80 nghìn + 260 nghìn = 340 nghìn đồng.
+- Số tuần cần để tiết kiệm 340 nghìn đồng: $ \frac{340}{15} $ tuần.
+- Tính kết quả: $ \frac{340}{15} = 22.67 $ tuần.
+
+**Đáp số: <một số>**"
+qwen3:0.6b,nghĩ trước,19,0,"Tàu chạy từ 7 giờ 45 phút đến 11 giờ 20 phút.  
+Số phút tàu chạy:  
+11 giờ 20 phút - 7 giờ 45 phút = **3 giờ 35 phút**.  
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,20,0,"- Một cuộn vải dài 60 m.
+- May 1 bộ áo dài hết 4 m.
+- May 1 cái khăn hết 2 m.
+- May 9 bộ áo dài: $ 9 \times 4 = 36 $ m.
+- Phần vải còn lại: $ 60 - 36 = 24 $ m.
+
+Đáp số: <24>"
+qwen3:0.6b,nghĩ trước,21,0,"- Lớp học có 5 tổ, mỗi tổ 8 bạn ⇒ Tổng số bạn = $5 \times 8 = 40$ bạn.
+- Số bạn vắng mặt: $25\%$ của 40 = $0.25 \times 40 = 10$ bạn.
+- Số bạn đi học = Tổng số bạn − Số bạn vắng mặt = $40 - 10 = 30$ bạn.
+
+**Đáp số: <30>**"
+qwen3:0.6b,nghĩ trước,22,0,"Cô giáo mua 6 hộp, mỗi hộp 24 cái, tổng số bút là:  
+$6 \times 24 = 144$ cái.  
+
+Cô phát cho 32 học sinh, mỗi em 4 cái, tổng số bút đã phân chia là:  
+$32 \times 4 = 128$ cái.  
+
+Cô còn lại:  
+$144 - 128 = 16$ cái bút.  
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,23,0,"**Giải thích:**
+
+- Thùng có 48 chai nước.
+- Ngày thứ nhất bán một nửa: $ \frac{1}{2} \times 48 = 24 $ chai.
+- Ngày thứ hai bán $ \frac{1}{3} $ số còn lại: $ \frac{1}{3} \times 24 = 8 $ chai.
+- Thùng còn: $ 48 - 24 - 8 = 16 $ chai.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,24,0,"Giải bài toán:
+
+- Khối tiền đầu tiên: 15 nghìn đồng  
+- Khối tiền tiếp theo: 12 nghìn đồng  
+- Tổng số tiền: 15 + 12 = 27 nghìn đồng  
+- Khối tiền 9 km: 12 * 9 = 108 nghìn đồng  
+- Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,25,0,"- Cường cao 162 cm  
+- Bình thấp hơn Cường 4 cm ⇒ Bình = Cường - 4 = 162 - 4 = **158 cm**  
+- Nam cao hơn Bình 7 cm ⇒ Nam = Bình + 7 = 158 + 7 = **165 cm**
+
+**Đáp số: <165>**"
+qwen3:0.6b,nghĩ trước,26,0,"Bốn người bạn đi ăn hết 520 nghìn đồng. Để chia đều, ta cần chia 520 nghìn đồng cho 4 người.
+
+$$
+\frac{520}{4} = 130
+$$
+
+Đáp số: **130**"
+qwen3:0.6b,nghĩ trước,27,0,"- Trang trại có 120 con vịt ban đầu.
+- Bán 45 con, còn lại: $ 120 - 45 = 75 $ con vịt.
+- Mua thêm số vịt bằng 2 lần số còn lại: $ 2 \times 75 = 150 $ con vịt.
+- Tổng số vịt sau khi bán và mua: $ 75 + 150 = 225 $ con.
+
+Đáp số: <một số>"
+qwen3:0.6b,nghĩ trước,28,0,"Mỗi phút máy in in được 18 trang. In 84 trang trong 3 bản:  
+$$ 84 \div 3 = 28 \text{ phút} $$
+
+Đáp số: **28 phút** /no
+**28**"
+qwen3:0.6b,nghĩ trước,29,0,"Hoa có số kẹo gấp 3 lần Mai. Tổng số kẹo của hai bạn là 10. Do đó, số kẹo của Mai là 10 / 2 = 5. Vì vậy, số kẹo của Hoa lúc đầu là 5 × 3 = 15.
+
+Đáp số: <15>"
+qwen3:0.6b,nghĩ trước,30,0,"- Bể hình hộp: dài 50 cm, rộng 30 cm, cao 20 cm.
+- Diện tích đáy: $ 50 \, \text{cm} \times 30 \, \text{cm} = 1500 \, \text{cm}^2 $.
+- Diện tích mực nước: $ 20 \, \text{cm} \times 1500 \, \text{cm}^2 = 30000 \, \text{cm}^2 $.
+- Convert 30000 cm² sang lít (1 lít = 1000 cm³): $ 30000 \, \text{cm}^3 = 30 \, \text{lít} $.
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,31,0,"- Xe chở gạo: $ 35 \times 50 = 1750 $ kg  
+- Xe chở ngô: $ 20 \times 40 = 800 $ kg  
+- Tổng trọng lượng xe chở: $ 1750 + 800 = 2550 $ kg  
+- Xe còn chở thêm: $ 3000 - 2550 = 450 $ kg  
+
+**Đáp số: <450>**"
+qwen3:0.6b,nghĩ trước,32,0,"Bà bán 3 chục trứng gà: $3 \times 35 = 105$ nghìn đồng  
+Bà bán 2 chục trứng vịt: $2 \times 40 = 80$ nghìn đồng  
+
+Tổng tiền thu được: $105 + 80 = 185$ nghìn đồng  
+
+Tài khoản ban đầu: 140 nghìn đồng  
+Tổng tiền thu được: 185 nghìn đồng  
+Lời lãi: $185 - 140 = 45$ nghìn đồng  
+
+**Đáp số: <45>**"
+qwen3:0.6b,nghĩ trước,33,0,"- Hai xe cùng xuất phát từ hai thành phố cách nhau **300 km**.
+- Vận tốc của hai xe: **55 km/giờ và 45 km/giờ**.
+- Vì hai xe chạy **không đồng tuyến**, nên chúng sẽ gặp nhau khi **tối đa khoảng cách** giữa chúng đi được.
+
+**Phương pháp:**
+
+1. Tổng thời gian để cả hai xe đi được 300 km:  
+   $ \frac{300}{55 + 45} = \frac{300}{100} = 3 $ giờ.
+
+**Đáp số: <3>**"
+qwen3:0.6b,nghĩ trước,34,0,"- Mỗi ngày dùng 7 kg:  
+  $ 50 - (7 \times 4) = 50 - 28 = 22 $ kg.
+
+- Sau 6 ngày kể từ lần nhập đầu:  
+  $ 22 + 20 = 42 $ kg.
+
+**Đáp số: <42>**"
+qwen3:0.6b,nghĩ trước,35,0,"- Tổng cộng của 3 số là:  
+  $ 19 + 30 + x = 24 $
+
+- Tính tổng:  
+  $ 19 + 30 = 49 $  
+  $ 49 + x = 24 $
+
+- Giải phương trình:  
+  $ x = 24 - 49 = -25 $
+
+**Đáp số: <một con số>** /no
+
+👉 Đáp số: **-25**"
+qwen3:0.6b,nghĩ trước,36,0,"Một cuốn sách có 96 trang.
+
+- An đọc $\frac{1}{4}$ cuốn sách vào thứ bảy:  
+  $$
+  \frac{1}{4} \times 96 = 24 \text{ trang}
+  $$
+
+- An đọc 40 trang vào chủ nhật:  
+  $$
+  24 + 40 = 64 \text{ trang}
+  $$
+
+- Phần còn lại:  
+  $$
+  96 - 64 = 32 \text{ trang}
+  $$
+
+- Chia đều cho 4 ngày:  
+  $$
+  \frac{32}{4} = 8 \text{ trang}
+  $$
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,37,0,"Giá xăng là 24 nghìn đồng một lít.
+
+Xe máy đi 100 km hết 2 lít, do đó mỗi km cần **2 lít** xăng.
+
+Đi 350 km thì cần:
+
+$$
+350 \, \text{km} \times 2 \, \text{lít/km} = 700 \, \text{lít}
+$$
+
+Tính số tiền:
+
+$$
+700 \, \text{lít} \times 24 \, \text{kđ} = 16800 \, \text{kđ}
+$$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,38,0,"Dòng cuối ghi đúng mẫu: **<một con số>**
+
+**Giải thích:**  
+- Tổng số ghế: $100$  
+- Mỗi hàng: $12$ ghế  
+- Số hàng: $100 \div 12 = 8$ hàng dư $4$ ghế.
+
+Vậy số ghế còn phải thêm: **4**."
+qwen3:0.6b,nghĩ trước,39,0,"- Cửa hàng bán 3 cái bánh giá 25 nghìn đồng mỗi cái:  
+  Tổng số tiền = 3 × 25 = **75 nghìn đồng**
+
+- Mua 11 cái theo cách rẻ nhất:  
+  Tổng số tiền = 11 × 10 = **110 nghìn đồng**
+
+**Đáp số: <một con số>** /no
+
+👉 Đáp số: **110**"
+qwen3:0.6b,nghĩ trước,40,0,"Tuần trước: 200 suất  
+Tuần này tăng 15%: 200 × 1.15 = 230 suất  
+Tuần sau giảm 10% so với tuần này: 230 × 0.9 = 207 suất  
+
+**Đáp số: 207**"
+qwen3:0.6b,nghĩ trước,1,1,"- Số tiền thu từ 45 ly trà đá:  
+  $ 45 \times 3000 = 135000 $ nghìn đồng.
+
+- Số tiền thu từ 20 tô phở:  
+  $ 20 \times 4000 = 80000 $ nghìn đồng.
+
+- Tổng số tiền thu:  
+  $ 135000 + 80000 = 215000 $ nghìn đồng.
+
+**Đáp số: <215000>**"
+qwen3:0.6b,nghĩ trước,2,1,"- Lan có 50 nghìn đồng.
+- Lan mua 3 quyển vở giá 12 nghìn đồng mỗi quyển.
+- Tổng số tiền mua vở là: $ 3 \times 12 = 36 $ nghìn đồng.
+- Lan còn lại: $ 50 - 36 = 14 $ nghìn đồng.
+
+**Đáp số: <14>**"
+qwen3:0.6b,nghĩ trước,3,1,"- Tổng số khách lúc đầu: 28  
+- Sau khi 9 người xuống: $ 28 - 9 = 19 $  
+- Sau khi 14 người lên: $ 19 + 14 = 33 $  
+
+Đáp số: <33>"
+qwen3:0.6b,nghĩ trước,4,1,"- Tổng số tiền mẹ mua:  
+  $2 \times 35 + 3 \times 28 = 70 + 84 = 154$ nghìn đồng.
+
+- Số tiền mẹ đã chi:  
+  $200$ nghìn đồng.
+
+- Người bán trả lại:  
+  $154 - 200 = -46$ nghìn đồng.
+
+**Đáp số: -46**"
+qwen3:0.6b,nghĩ trước,5,1,"- Gọi số nam là $ x $, số nữ là $ y $.
+- Theo đề bài, ta có: $ x + y = 36 $ (tổng số học sinh).
+- Số nữ gấp đôi số nam: $ y = 2x $.
+- Thay $ y = 2x $ vào phương trình: $ x + 2x = 36 \Rightarrow 3x = 36 \Rightarrow x = 12 $.
+- Số nữ là $ y = 2x = 24 $.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,6,1,"Hùng đọc 240 trang trong tổng. Ngày đầu đọc 35 trang, ngày thứ hai đọc gấp đôi ngày đầu, tức là 70 trang. Tổng số trang đọc là $35 + 70 = 105$ trang. Trong khi đó, số trang còn lại là $240 - 105 = 135$ trang.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,7,1,"- Giảm 20%: 350 × (1 - 0.2) = 350 × 0.8 = 280 nghìn đồng.
+
+- Mua 2 chiếc: 280 × 2 = 560 nghìn đồng.
+
+**Đáp số: <một con số>** /no
+560"
+qwen3:0.6b,nghĩ trước,8,1,"- Bể chứa: **600 lít**  
+- Vòi A chảy: **12 lít/phút**  
+- Vòi B chảy: **8 lít/phút**  
+- Bể đầy: **100 lít**  
+
+=> Tổng lượng chảy trong thời gian:  
+$$ 12 + 8 = 20 \text{ lít/phút} $$
+
+=> Số phút cần để bể đầy:  
+$$ \frac{600 - 100}{20} = \frac{500}{20} = 25 \text{ phút} $$
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,9,1,"- Năm nay, mẹ 34 tuổi, con 6 tuổi.
+- Sau $ x $ năm, tuổi mẹ là $ 34 + x $, tuổi con là $ 6 + x $.
+
+Ta cần tìm $ x $ sao cho $ 34 + x = 3(6 + x) $.
+
+Giải phương trình:
+$$
+34 + x = 3(6 + x) \\
+34 + x = 18 + 3x \\
+34 - 18 = 3x - x \\
+16 = 2x \\
+x = 8
+$$
+
+Đáp số: <một con số> 8"
+qwen3:0.6b,nghĩ trước,10,1,"- Người đi xe máy **40 km/giờ** trong 2 giờ:  
+  $ 40 \times 2 = 80 $ km.
+
+- Người đi xe máy **30 km/giờ** trong 3 giờ:  
+  $ 30 \times 3 = 90 $ km.
+
+- Tổng số km:  
+  $ 80 + 90 = 170 $ km.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,11,1,"- Quán ban đầu có 8 bàn, mỗi bàn 4 ghế → Tổng số ghế ban đầu là: $8 \times 4 = 32$ ghế.
+- Chủ quán mua thêm 3 bàn, mỗi bàn 6 ghế → Tổng số ghế thêm: $3 \times 6 = 18$ ghế.
+- Quán bỏ đi 5 ghế hỏng → Tổng số ghế còn lại: $32 + 18 - 5 = 45$ ghế.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,12,1,"- Tổng số bánh = 5 hộp × 12 cái/hộp = 60 cái  
+- Chia đều cho 15 em nhỏ ⇒ Mỗi em được $ \frac{60}{15} = 4 $ cái  
+
+**Đáp số: <4>**"
+qwen3:0.6b,nghĩ trước,13,1,"Giả sử hai số là $ x $ và $ y $, ta có:
+
+- Tổng: $ x + y = 58 $
+- Hiệu: $ x - y = 14 $
+
+Cộng cả hai phương trình:  
+$ (x + y) + (x - y) = 58 + 14 $  
+$ 2x = 72 $  
+$ x = 36 $
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,14,1,"- Mỗi ngày công nhân làm 8 giờ, mỗi giờ 45 nghìn đồng → Tổng thu ngày đầu tiên: $ 8 \times 45 = 360 $ nghìn đồng.
+
+- Làm thêm 2 giờ, mỗi giờ được trả gấp rưỡi → Giá mỗi giờ tăng 22.5 nghìn đồng → Tổng thu ngày thứ hai: $ 360 + 2 \times 22.5 = 360 + 45 = 405 $ nghìn đồng.
+
+- Ngày làm 10 giờ → Tổng thu: $ 10 \times 45 = 450 $ nghìn đồng.
+
+**Đáp số: 450**"
+qwen3:0.6b,nghĩ trước,15,1,"- Mỗi gói mì giá **4 nghìn đồng**.
+- Mua 10 gói được tặng **1 gói**, tức là **9 gói** được trả, **1 gói** được tặng.
+- Cần **33 gói** để trả ít nhất, do đó phải trả:
+
+$$
+33 - 9 = 24 \text{ nghìn đồng}
+$$
+
+**Đáp số: 24**"
+qwen3:0.6b,nghĩ trước,16,1,"- Khu vườn hình chữ nhật có chiều dài $ 25 \, \text{m} $ và chiều rộng $ 16 \, \text{m} $.
+- Rào xung quanh khu vườn có dạng hình chữ nhật: $ (25 + 16) \times 4 = 36 \times 4 = 144 \, \text{m} $.
+- Chừa cổng rộng $ 3 \, \text{m} $, nên số rào cần thiết là $ 144 - 3 = 141 \, \text{m} $.
+
+**Đáp số:** <141>"
+qwen3:0.6b,nghĩ trước,17,1,"Để giải bài toán này:
+
+- Gọi số con gà là $ x $, số con thỏ là $ y $.
+- Số đầu: $ x + y = 20 $
+- Số chân: $ 2x + 4y = 56 $
+
+Cả hai phương trình:
+1. $ x + y = 20 $
+2. $ 2x + 4y = 56 $
+
+Giải phương trình 1: $ x = 20 - y $
+
+Thay vào phương trình 2:
+$ 2(20 - y) + 4y = 56 $
+$ 40 - 2y + 4y = 56 $
+$ 40 + 2y = 56 $
+$ 2y = 16 $
+$ y = 8 $
+
+Vậy số con thỏ là $ 8 $.
+
+**Đáp số: <8>**"
+qwen3:0.6b,nghĩ trước,18,1,"Minh tiết kiệm 15 nghìn đồng mỗi tuần. Minh đã có 80 nghìn đồng, cần mua đôi giày giá 260 nghìn đồng.  
+Nếu Minh tiết kiệm 15 nghìn đồng mỗi tuần, thì cần **4 tuần** nữa để mua đôi giày.  
+
+**Đáp số: <4>**"
+qwen3:0.6b,nghĩ trước,19,1,"Tàu chạy từ **7 giờ 45 phút** đến **11 giờ 20 phút**.  
+Số thời gian còn lại từ 7 giờ 45 đến 11 giờ 20 là:  
+$$ 11:20 - 7:45 = 3 giờ 35 phút. $$
+
+Đáp số: <một con số> /no_cache/"
+qwen3:0.6b,nghĩ trước,20,1,"- Tổng số vải: 60 m  
+- May 1 bộ áo dài: 4 m  
+- May 9 bộ áo dài: $ 9 \times 4 = 36 $ m  
+- Phần vải còn lại: $ 60 - 36 = 24 $ m  
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,21,1,"- Lớp học có 5 tổ, mỗi tổ 8 bạn:  
+  $ 5 \times 8 = 40 $ bạn.
+
+- Có 25% số bạn vắng mặt:  
+  $ 25\% \times 40 = 10 $ bạn vắng mặt.
+
+- Số bạn đi học:  
+  $ 40 - 10 = 30 $ bạn.
+
+**Đáp số: <30>**"
+qwen3:0.6b,nghĩ trước,22,1,"- Cô mua **6 hộp**, mỗi hộp có 24 cái ⇒ Tổng số bút = $6 \times 24 = 144$ cái  
+- Cô phát cho **32 học sinh**, mỗi em được 4 cái ⇒ Số bút đã dùng = $32 \times 4 = 128$ cái  
+- Cô còn lại: $144 - 128 = 16$ cái  
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,23,1,"- Tổng số chai: $48$ chai  
+- Ngày thứ nhất bán một nửa: $ \frac{1}{2} \times 48 = 24$ chai  
+- Ngày thứ hai bán $\frac{1}{3}$ số còn lại: $ \frac{1}{3} \times (48 - 24) = \frac{1}{3} \times 24 = 8$ chai  
+- Trong thùng còn: $48 - 24 - 8 = 16$ chai  
+
+**Đáp số: <16>**"
+qwen3:0.6b,nghĩ trước,24,1,"- Taxi tính 15 nghìn đồng cho km đầu tiên và 12 nghìn đồng cho mỗi km tiếp theo.
+- Đi 9 km hết bao nhiêu nghìn đồng?
+
+**Giải thích:**
+- Tổng số tiền: 15 nghìn đồng (km đầu) + 12 nghìn đồng (mỗi km tiếp theo) × 9 km = 15 + 12 × 9 = 15 + 108 = 123 nghìn đồng.
+
+**Đáp số: <123>**"
+qwen3:0.6b,nghĩ trước,25,1,"- Cường cao hơn Nam 162 cm.
+- Bình thấp hơn Cường 4 cm ⇒ Bình cao hơn Nam 4 cm.
+- Nam cao hơn Bình 7 cm ⇒ Nam cao hơn Cường 7 cm.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,26,1,"Bốn người bạn ăn hết 520 nghìn đồng và để lại thêm 10% cho nhân viên. Do đó, tổng số tiền phải trả cho các người bạn là:
+
+$$
+520,000 \text{ nghìn đồng} \times (1 - 0,10) = 520,000 \times 0.9 = 468,000 \text{ nghìn đồng}
+$$
+
+Chia đều cho 4 người:
+
+$$
+\frac{468,000}{4} = 117,000 \text{ nghìn đồng}
+$$
+
+Đáp số: **117**."
+qwen3:0.6b,nghĩ trước,27,1,"- Trang trại có 120 con vịt.
+- Bán 45 con, còn lại: $120 - 45 = 75$ con.
+- Mua thêm số vịt bằng $2 \times 75 = 150$ con.
+- Tổng số vịt còn lại: $75 + 150 = 225$ con.
+
+**Đáp số: <225>**"
+qwen3:0.6b,nghĩ trước,28,1,"- Mỗi phút máy in viết được 18 trang.
+- 3 bản của một tập tài liệu dài 84 trang.
+- Do đó, số phút cần để viết 84 trang trong 3 bản là:  
+  $$
+  \frac{84}{18} = 4.67 \text{ phút}
+  $$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,29,1,"Hoa có số kẹo gấp 3 lần Mai. Giả sử Mai có $ x $ kẹo, thì Hoa có $ 3x $ kẹo.
+
+Hoa cho Mai 10 cái, lúc này hai bạn có số kẹo bằng nhau. Do đó:
+
+- Sau khi nhận 10 cái, Mai có $ x + 10 $ kẹo.
+- Hoa có $ 3x - 10 $ kẹo.
+
+Vì lúc đó hai bạn có số kẹo bằng nhau, ta có:
+
+$$
+x + 10 = 3x - 10
+$$
+
+Giải phương trình:
+
+$$
+x + 10 = 3x - 10
+$$
+$$
+10 + 10 = 3x - x
+$$
+$$
+20 = 2x
+$$
+$$
+x = 10
+$$
+
+Do đó, lúc đầu Hoa có $ 3x = 30 $ kẹo.
+
+**Đáp số: 30**"
+qwen3:0.6b,nghĩ trước,30,1,"- Bể hình hộp có thể được tính bằng diện tích mặt trước nhân với chiều cao.
+- Diện tích mặt trước: $ 50 \, \text{cm} \times 30 \, \text{cm} = 1500 \, \text{cm}^2 $
+- Chiều cao: $ 20 \, \text{cm} $
+- Thể tích: $ 1500 \, \text{cm}^2 \times 20 \, \text{cm} = 30000 \, \text{cm}^3 $
+- Converting thể tích sang lít (1 lít = 1000 cm³): $ 30000 \, \text{cm}^3 = 30 \, \text{lít} $
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,31,1,"- Xe chở gạo: $ 35 \times 50 = 1750 $ kg  
+- Xe chở ngô: $ 20 \times 40 = 800 $ kg  
+- Tổng trọng lượng xe chở cả hai loại: $ 1750 + 800 = 2550 $ kg  
+
+- Xe còn chở thêm: $ 3000 - 2550 = 450 $ kg  
+
+**Đáp số: <450>**"
+qwen3:0.6b,nghĩ trước,32,1,"Bà bán 3 chục trứng gà:  
+Tổng giá: 3 × 35 = **105** nghìn đồng.
+
+Bà bán 2 chục trứng vịt:  
+Tổng giá: 2 × 40 = **80** nghìn đồng.
+
+Tổng số tiền: **105 + 80 = 185** nghìn đồng.
+
+Tiền vốn: 140 nghìn đồng.
+
+Lãi: **185 - 140 = 45** nghìn đồng.
+
+**Đáp số: 45**"
+qwen3:0.6b,nghĩ trước,33,1,"Hai xe cùng xuất phát từ hai thành phố cách nhau 300 km và chạy ngược chiều để gặp nhau.  
+Vận tốc của mỗi xe là 55 km/giờ và 45 km/giờ.  
+Sau thời gian ngắn nhất để gặp nhau, tổng quãng đường được đi là:  
+$$ 55 + 45 = 100 \, \text{km/giờ} $$  
+Tổng quãng đường từ hai thành phố là 300 km.  
+Do đó, thời gian cần để gặp nhau là:  
+$$ \frac{300}{100} = 3 \, \text{giờ} $$  
+
+Đáp số: **3**"
+qwen3:0.6b,nghĩ trước,34,1,"- Mỗi ngày dùng 7 kg:  
+  $50 - (7 \times 4) = 50 - 28 = 22$ kg.
+
+- Sau 6 ngày kể từ lần nhập đầu:  
+  $22 - (7 \times 6) = 22 - 42 = -20$ kg.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,35,1,"- Tổng cộng của ba số là: $ 24 \times 3 = 72 $
+- Tổng của hai số là: $ 19 + 30 = 49 $
+- Số còn lại là: $ 72 - 49 = 23 $
+
+Đáp số: <23>"
+qwen3:0.6b,nghĩ trước,36,1,"- Tổng số trang cuốn sách: 96 trang  
+- An đọc $\frac{1}{4}$ cuốn sách: $ \frac{1}{4} \times 96 = 24 $ trang  
+- An đọc 40 trang vào Chủ nhật  
+- Trạng thái còn lại: $ 96 - 24 - 40 = 32 $ trang  
+- Chia đều cho 4 ngày: $ \frac{32}{4} = 8 $ trang mỗi ngày  
+
+**Đáp số: <một số>**"
+qwen3:0.6b,nghĩ trước,37,1,"Giá xăng là 24 nghìn đồng một lít.  
+Xe máy đi 100 km hết 2 lít.  
+Đi 350 km thì cần:  
+$$ 350 \div 100 \times 24 = 8.4 $$  
+Vậy đáp số là: <một con số>"
+qwen3:0.6b,nghĩ trước,38,1,"- Tổng số ghế = 100  
+- Mỗi hàng có 12 ghế ⇒ Tổng số ghế = 100  
+- Hàng cuối cùng không đủ 12 ghế ⇒ số ghế cần thêm = 12 - 12 = 0  
+
+**Đáp số: 0**"
+qwen3:0.6b,nghĩ trước,39,1,"- Cửa hàng bán 3 cái bánh giá 25 nghìn đồng → Mua 3 cái phải trả: $3 \times 25 = 75$ nghìn đồng.
+- Mua 11 cái theo cách rẻ nhất: $11 \times 10 = 110$ nghìn đồng.
+- **Đáp số: 110**"
+qwen3:0.6b,nghĩ trước,40,1,"Tuần trước: 200 suất  
+Tuần này: 200 + 15% = 230 suất  
+Tuần sau: 230 - 10% = 210 suất  
+
+Đáp số: <210>"
+qwen3:0.6b,nghĩ trước,1,2,"- Số tiền thu từ 45 ly trà đá:  
+  $45 \times 3 = 135$ nghìn đồng.
+
+- Số tiền thu từ 20 tô phở:  
+  $20 \times 40 = 800$ nghìn đồng.
+
+- Tổng số tiền thu:  
+  $135 + 800 = 935$ nghìn đồng.
+
+**Đáp số: <935>**"
+qwen3:0.6b,nghĩ trước,2,2,"- Lan có 50 nghìn đồng.
+- Lan mua 3 quyển vở giá 12 nghìn đồng mỗi quyển:  
+  $3 \times 12 = 36$ nghìn đồng.
+- Lan còn lại: $50 - 36 = 14$ nghìn đồng.
+
+**Đáp số: <14>**"
+qwen3:0.6b,nghĩ trước,3,2,"- Tổng số khách: 28  
+- Người xuống: 9 người  
+- Người lên: 14 người  
+- Tổng số người còn lại: $28 - 9 + 14 = 33$
+
+**Đáp số: 33**"
+qwen3:0.6b,nghĩ trước,4,2,"- Tổng giá cả:  
+  $ 2 \times 35 + 3 \times 28 = 70 + 84 = 154 $ nghìn đồng.
+
+- Mẹ mang 200 nghìn đồng, nên người bán **trả lại**:  
+  $ 200 - 154 = 46 $ nghìn đồng.
+
+**Đáp số: <46>**"
+qwen3:0.6b,nghĩ trước,5,2,"- Gọi số học sinh nam là $ x $.
+- Số học sinh nữ là $ 2x $.
+- Tổng số học sinh là $ x + 2x = 3x $.
+- Vì lớp có 36 học sinh: $ 3x = 36 $.
+- Giải phương trình: $ x = 12 $.
+- Số học sinh nữ là $ 2x = 24 $.
+
+Đáp số: **24**."
+qwen3:0.6b,nghĩ trước,6,2,"Hùng đọc:  
+- Ngày đầu: 35 trang  
+- Ngày thứ hai: 35 * 2 = 70 trang
+
+Tổng đọc: $35 + 70 = 105$ trang.
+
+Trang chưa đọc: $240 - 105 = 135$ trang.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,7,2,"- Giảm 20%: 350 × 80% = 280 nghìn đồng.
+- Mua 2 chiếc: 280 × 2 = 560 nghìn đồng.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,8,2,"- Bể nước chứa **600 lít**.
+- Vòi A chảy **12 lít/phút**, vòi B chảy **8 lít/phút**.
+- Bể đang có sẵn **100 lít**.
+- Mở cả hai vòi, hiệu suất tổng cộng là:  
+  $ 12 + 8 = 20 $ lít/phút.
+- Sau thời gian $ t $, lượng nước chảy được là:  
+  $ 20t $ lít.
+- Tổng lượng nước chứa bể:  
+  $ 600 + 100 + 20t = 700 + 20t $ lít.
+- Để bể đầy, cần:
+  $ 700 + 20t = 600 $ → $ t = \frac{600 - 700}{20} = -5 $ phút.
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,9,2,"Giả sử năm nay mẹ 34 tuổi, con 6 tuổi. Sau $ x $ năm nữa, tuổi mẹ sẽ là $ 34 + x $, tuổi con là $ 6 + x $. Ta có:  
+$$
+34 + x = 3(6 + x)
+$$  
+$$
+34 + x = 18 + 3x  
+\Rightarrow 34 - 18 = 2x  
+\Rightarrow 16 = 2x  
+\Rightarrow x = 8
+$$  
+Sau 8 năm, tuổi mẹ gấp 3 lần tuổi con.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,10,2,"- Người đi xe máy đi **40 km/giờ** trong 2 giờ:  
+  $ 40 \times 2 = 80 $ km.
+
+- Người đi xe máy đi **30 km/giờ** trong 3 giờ:  
+  $ 30 \times 3 = 90 $ km.
+
+- Tổng số km người đó đi:  
+  $ 80 + 90 = 170 $ km.
+
+**Đáp số: <170>**"
+qwen3:0.6b,nghĩ trước,11,2,"- Quán ban đầu có: $8 \text{ bàn} \times 4 \text{ ghế/bàn} = 32 \text{ ghế}$  
+- Mua thêm: $3 \text{ bàn} \times 6 \text{ ghế/bàn} = 18 \text{ ghế}$  
+- Bỏ đi: $5 \text{ ghế hỏng}$  
+
+Quán còn: $32 + 18 - 5 = 45 \text{ ghế}$
+
+Đáp số: <45>"
+qwen3:0.6b,nghĩ trước,12,2,"- Tổng số bánh: $5 \times 12 = 60$ cái.
+- Mỗi em được chia: $60 \div 15 = 4$ cái.
+
+**Đáp số: 4**"
+qwen3:0.6b,nghĩ trước,13,2,"Giả sử hai số là $ x $ và $ y $, ta có:
+- Tổng: $ x + y = 58 $
+- Hiệu: $ x - y = 14 $
+
+Cộng cả hai phương trình:
+$$
+(x + y) + (x - y) = 58 + 14 \\
+2x = 72 \\
+x = 36
+$$
+
+**Đáp số: 36**"
+qwen3:0.6b,nghĩ trước,14,2,"- Mỗi giờ làm được: 45 nghìn đồng  
+- Mỗi giờ làm thêm được: 45 nghìn đồng × 1.5 = 67.5 nghìn đồng  
+
+- Tổng số tiền:  
+  - Ngày làm 8 giờ: 8 × 45 = 360 nghìn đồng  
+  - Ngày làm 10 giờ: 10 × 45 = 450 nghìn đồng  
+
+**Đáp số: <450>**"
+qwen3:0.6b,nghĩ trước,15,2,"- Mỗi gói mì giá 4 nghìn đồng.
+- Mua 10 gói được tặng 1 gói ⇒ 10 + 1 = 11 gói.
+- Cần 33 gói thì phải trả ít nhất số gói cần trả: 33 - 11 = 22 gói.
+
+**Đáp số: 22**"
+qwen3:0.6b,nghĩ trước,16,2,"- Khu vườn hình chữ nhật có chiều dài $25$ m, chiều rộng $16$ m.
+- Rào xung quanh khu vườn: $2 \times (25 + 16) = 2 \times 41 = 82$ m.
+- Chừa cổng rộng $3$ m, nên số rào cần thiết là $82 - 3 = 79$ m.
+
+**Đáp số: <79>**"
+qwen3:0.6b,nghĩ trước,17,2,"Giả sử mỗi con gà có 2 chân, mỗi con thỏ có 4 chân:
+
+- Số con gà: $ \frac{20 - 56}{2} = \frac{-36}{2} = -18 $ (không hợp lý)
+
+Điều này cho thấy giả thuyết không hợp lệ. 
+
+Xem lại:
+
+- Số con gà: $ \frac{20 - 52}{2} = \frac{-32}{2} = -16 $ (không hợp lý)
+
+Vì vậy, giả thuyết phải là:
+
+- Số con gà: $ \frac{20 - 56}{2} = -18 $ (không hợp lý)
+
+=> **Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,18,2,"Minh tiết kiệm 15 nghìn đồng mỗi tuần. Minh đã có 80 nghìn đồng và muốn mua đôi giày giá 260 nghìn đồng. 
+
+Để biết cần bao nhiêu tuần nữa, ta tính số tiền cần phải bỏ là:
+
+$$ 260 - 80 = 180 $$
+
+Số tiền cần bỏ là 180 nghìn đồng. Mỗi tuần Minh tiết kiệm 15 nghìn đồng.
+
+Số tuần cần bỏ là:
+
+$$ \frac{180}{15} = 12 $$
+
+Đáp số: <một số>"
+qwen3:0.6b,nghĩ trước,19,2,"Tàu chạy từ 7 giờ 45 phút đến 11 giờ 20 phút.  
+Số phút chạy:  
+**11 giờ 20 phút - 7 giờ 45 phút = 3 giờ 35 phút.**  
+
+Đáp số: <335>"
+qwen3:0.6b,nghĩ trước,20,2,"- Một cuộn vải dài 60 m.
+- May 1 bộ áo dài hết 4 m.
+- May 1 cái khăn hết 2 m.
+- May 9 bộ áo dài: $ 9 \times 4 = 36 $ m.
+- Phần vải còn lại: $ 60 - 36 = 24 $ m.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,21,2,"- Lớp học có 5 tổ, mỗi tổ 8 bạn ⇒ Tổng số bạn: $5 \times 8 = 40$ bạn.  
+- Có 25% số bạn vắng mặt ⇒ Số người đi học: $40 \times (1 - 0.25) = 30$ bạn.  
+
+**Đáp số: <30>**"
+qwen3:0.6b,nghĩ trước,22,2,"- Cô mua 6 hộp, mỗi hộp 24 cái: $6 \times 24 = 144$ cái bút.
+- Cô phát cho 32 học sinh, mỗi em 4 cái: $32 \times 4 = 128$ cái bút.
+- Cô còn lại: $144 - 128 = 16$ cái bút.
+
+Đáp số: <một số>"
+qwen3:0.6b,nghĩ trước,23,2,"- Tổng số chai nước: $48$
+- Ngày thứ nhất bán $\frac{1}{2} \times 48 = 24$ chai
+- Số chai còn lại: $48 - 24 = 24$
+- Ngày thứ hai bán $\frac{1}{3} \times 24 = 8$ chai
+- Số chai còn lại: $24 - 8 = 16$
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,24,2,"- Gọi số km đầu tiên là $ x $.
+- Tổng số tiền là: $ 15 + 12x $ nghìn đồng.
+- Sau khi đi 9 km: $ 15 + 12 \times 9 = 15 + 108 = 123 $ nghìn đồng.
+
+**Đáp số: <123>**"
+qwen3:0.6b,nghĩ trước,25,2,"- Cường cao 162 cm.
+- Bình thấp hơn Cường 4 cm ⇒ Bình cao 162 - 4 = **158 cm**.
+- Nam cao hơn Bình 7 cm ⇒ Nam cao 158 + 7 = **165 cm**.
+
+**Đáp số: <một con số>** /no_check"
+qwen3:0.6b,nghĩ trước,26,2,"Bốn người bạn đi ăn hết 520 nghìn đồng và để lại thêm 10% cho nhân viên. Chia đều thì mỗi người trả **bạn phải trả 200 nghìn đồng**. 
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,27,2,"- Trang trại có 120 con vịt.
+- Bán 45 con vịt → còn lại: $ 120 - 45 = 75 $ con vịt.
+- Mua thêm số vịt bằng $ 2 $ lần số còn lại → mua thêm: $ 2 \times 75 = 150 $ con vịt.
+- Tổng số vịt còn lại: $ 75 + 150 = 225 $ con vịt.
+
+Đáp số: <một số>"
+qwen3:0.6b,nghĩ trước,28,2,"- Mỗi phút máy in **18 trang**.
+- In **1 tập tài liệu 84 trang** cần **84 / 18 = 4.666... phút**.
+
+Đáp số: **4.666... phút** / không cần thêm dòng cuối ghi mẫu nếu không có số cần ghi."
+qwen3:0.6b,nghĩ trước,29,2,"Hoa có số kẹo gấp 3 lần Mai. Giả sử Mai có $ x $ cái kẹo, thì Hoa có $ 3x $ cái kẹo.
+
+Hoa cho Mai 10 cái, nên số kẹo của hai bạn sau đó là $ 3x - 10 $ và $ x $.
+
+Ta có phương trình:
+$$
+3x - 10 = x
+$$
+
+Giải phương trình:
+$$
+3x - x = 10 \\
+2x = 10 \\
+x = 5
+$$
+
+Vậy lúc đầu Hoa có $ 3x = 15 $ cái kẹo.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,30,2,"- Bể hình hộp: dài 50 cm, rộng 30 cm, cao 20 cm  
+- Diện tích mặt nước: (50 × 30) cm² = 1500 cm²  
+- Con số trong bể: 1500 cm² = 15 lít  
+
+**Đáp số: <15>**"
+qwen3:0.6b,nghĩ trước,31,2,"- Tổng số kg gạo: $ 35 \times 50 = 1750 $ kg  
+- Tổng số kg ngô: $ 20 \times 40 = 800 $ kg  
+
+Tổng số kg tối đa xe có thể chở: $ 3000 $ kg  
+
+Xe còn chở thêm: $ 3000 - (1750 + 800) = 450 $ kg  
+
+Đáp số: $ <450> $"
+qwen3:0.6b,nghĩ trước,32,2,"Bà bán 3 chục trứng gà:  
+- Giá 3 chục trứng: 35 nghìn đồng  
+- Số trứng: 3 × 10 = 30 trứng  
+- Tiền: 30 trứng × 35 nghìn = **1050 nghìn đồng**
+
+Bà bán 2 chục trứng vịt:  
+- Giá 2 chục trứng: 40 nghìn đồng  
+- Số trứng: 2 × 10 = 20 trứng  
+- Tiền: 20 trứng × 40 nghìn = **800 nghìn đồng**
+
+Tổng tiền:  
+1050 + 800 = **1850 nghìn đồng**
+
+Tiền vốn: 140 nghìn đồng  
+Lợi nhuận: 1850 - 140 = **1710 nghìn đồng**
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,33,2,"Hai xe cùng xuất phát từ hai thành phố cách nhau 300 km và chạy ngược chiều.  
+Vận tốc của mỗi xe là 55 km/giờ và 45 km/giờ, và chúng gặp nhau sau **từ 2 giờ**.
+
+**Đáp số: 2**"
+qwen3:0.6b,nghĩ trước,34,2,"- Mỗi ngày dùng 7 kg:  
+  50 kg - (7 kg × 4 ngày) = 50 - 28 = 22 kg.
+
+- Sau 6 ngày kể từ lần nhập đầu, còn:  
+  22 kg + 20 kg = **42 kg**.
+
+**Đáp số: <42>**"
+qwen3:0.6b,nghĩ trước,35,2,"- Tổng của 3 số: $ 24 \times 3 = 72 $
+- Tổng của 2 số: $ 19 + 30 = 49 $
+- Số còn lại: $ 72 - 49 = 23 $
+
+Đáp số: <23>"
+qwen3:0.6b,nghĩ trước,36,2,"- Tổng số trang: $ 96 $ trang  
+- An đọc $ \frac{1}{4} $ cuốn sách = $ \frac{96}{4} = 24 $ trang  
+- An đọc 40 trang vào Chủ nhật  
+- Sức còn lại: $ 96 - 24 - 40 = 32 $ trang  
+- Chia đều cho 4 ngày: $ \frac{32}{4} = 8 $ trang
+
+Đáp số: $ 8 $"
+qwen3:0.6b,nghĩ trước,37,2,"Giá xăng là 24 nghìn đồng một lít. Xe máy đi 100 km hết 2 lít.  
+Đi 350 km thì số lít cần dùng là:  
+$$ 350 \div 100 = 3.5 \, \text{lít} $$
+
+Tốn tiền xăng:  
+$$ 3.5 \times 24 = 84 \, \text{nghép} $$
+
+Đáp số: **84**"
+qwen3:0.6b,nghĩ trước,38,2,"- Tổng số ghế: $ 100 $ ghế  
+- Mỗi hàng có $ 12 $ ghế ⇒ Tổng số hàng: $ \frac{100}{12} $ hàng ≈ $ 8.333 $ hàng  
+- Vì hàng cuối cùng không đủ $ 12 $ ghế ⇒ số ghế cần thêm: $ 12 - 8 = 4 $ ghế  
+
+**Đáp số:** <4>"
+qwen3:0.6b,nghĩ trước,39,2,"- Cửa hàng bán 3 cái bánh giá 25 nghìn đồng.
+- Mua lẻ thì 10 nghìn đồng một cái.
+
+Mua 11 cái theo cách rẻ nhất:
+
+- Mua 3 cái ở giá 25 nghìn đồng: $ 3 \times 25 = 75 $ nghìn.
+- Mua 8 cái ở giá 10 nghìn đồng: $ 8 \times 10 = 80 $ nghìn.
+- Tổng số tiền: $ 75 + 80 = 155 $ nghìn.
+
+Đáp số: <một con số> 155"
+qwen3:0.6b,nghĩ trước,40,2,"Tuần trước: 200 suất  
+Tuần này: 200 + 15% = 230 suất  
+Tuần sau: 230 - 10% = 210 suất  
+
+Đáp số: <210>"
+qwen3:0.6b,nghĩ trước,1,3,"- Số tiền thu từ 45 ly trà đá: $45 \times 3000 = 135000$ nghìn đồng  
+- Số tiền thu từ 20 tô phở: $20 \times 4000 = 80000$ nghìn đồng  
+- Tổng số tiền thu: $135000 + 80000 = 215000$ nghìn đồng
+
+**Đáp số: <215000>**"
+qwen3:0.6b,nghĩ trước,2,3,"- Lan có 50 nghìn đồng.
+- Lan mua 3 quyển vở giá 12 nghìn đồng mỗi quyển:  
+  $ 3 \times 12 = 36 $ nghìn đồng.
+- Lan còn lại: $ 50 - 36 = 14 $ nghìn đồng.
+
+**Đáp số: <14>**"
+qwen3:0.6b,nghĩ trước,3,3,"- Tổng số khách: $28$  
+- Giai đoạn 1: $9$ người xuống → $28 - 9 = 19$ khách  
+- Giai đoạn 2: $1/3$ số khách xuống → $19 \times \frac{1}{3} = 6$ khách xuống  
+- Chảm số khách còn trên xe: $19 - 6 = 13$ khách
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,4,3,"- Tổng số tiền mẹ mua:  
+  $2 \, \text{kg} \times 35 \, \text{nghìn} + 3 \, \text{kg} \times 28 \, \text{nghìn} = 70 \, \text{nghìn} + 84 \, \text{nghìn} = 154 \, \text{nghìn}$.  
+- Số tiền mẹ có: 200 nghìn đồng.  
+- Người bán trả lại:  
+  $154 \, \text{nghìn} - 200 \, \text{nghìn} = 54 \, \text{nghìn}$.  
+
+**Đáp số: <54>**"
+qwen3:0.6b,nghĩ trước,5,3,"- Gọi số học sinh nữ là $ x $.
+- Số học sinh nam là $ x - 36 $ (vì tổng số học sinh là 36).
+- Theo đề bài, số nữ gấp đôi số nam: $ x = 2(x - 36) $.
+- Giải phương trình: $ x = 2x - 72 $.
+- $ x - 2x = -72 $ → $ -x = -72 $ → $ x = 72 $.
+
+**Đáp số:** <72>"
+qwen3:0.6b,nghĩ trước,6,3,"Hùng đọc:  
+- Ngày đầu: 35 trang  
+- Ngày thứ hai: 35 * 2 = 70 trang  
+
+Total đọc: 35 + 70 = 105 trang  
+
+Trang chưa đọc: 240 - 105 = **135 trang**
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,7,3,"- Giảm 20% → Giá của áo sau khi giảm: $ 350 \times (1 - 0.20) = 350 \times 0.80 = 280 $ nghìn đồng.
+
+- Mua 2 chiếc: $ 280 \times 2 = 560 $ nghìn đồng.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,8,3,"- Bể nước chứa **600 lít**.
+- Vòi A chảy **12 lít/phút**, vòi B chảy **8 lít/phút**.
+- Bể **đang có sẵn 100 lít**.
+
+Tổng lượng nước cần chảy vào bể:  
+$$
+600 - 100 = 500 \text{ lít}
+$$
+
+Tổng chảy mỗi phút:  
+$$
+12 + 8 = 20 \text{ lít/phút}
+$$
+
+Sau thời gian:  
+$$
+\frac{500}{20} = 25 \text{ phút}
+$$
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,9,3,"Giả sử năm nay là năm thứ nhất, mẹ 34 tuổi, con 6 tuổi. Sau $ x $ năm nữa, tuổi mẹ sẽ là $ 34 + x $, tuổi con $ 6 + x $.
+
+Ta có:
+$$
+34 + x = 3(6 + x)
+$$
+$$
+34 + x = 18 + 3x
+$$
+$$
+34 - 18 = 3x - x
+$$
+$$
+16 = 2x
+$$
+$$
+x = 8
+$$
+
+**Đáp số: 8**"
+qwen3:0.6b,nghĩ trước,10,3,"- Người đi xe máy **40 km/giờ** trong **2 giờ**:  
+  $ 40 \times 2 = 80 $ km.
+
+- Người đi xe máy **30 km/giờ** trong **3 giờ**:  
+  $ 30 \times 3 = 90 $ km.
+
+- Tổng số km:  
+  $ 80 + 90 = 170 $ km.
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,11,3,"- Quán ban đầu có 8 bàn, mỗi bàn 4 ghế:  
+  $ 8 \times 4 = 32 $ ghế.
+
+- Chủ quán mua thêm 3 bàn, mỗi bàn 6 ghế:  
+  $ 3 \times 6 = 18 $ ghế.
+
+- Quán bỏ đi 5 ghế hỏng:  
+  $ 32 + 18 - 5 = 45 $ ghế.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,12,3,"- Tổng số bánh: $ 5 \times 12 = 60 $ cái  
+- Mỗi em được: $ \frac{60}{15} = 4 $ cái  
+
+**Đáp số: <4>**"
+qwen3:0.6b,nghĩ trước,13,3,"Giả sử hai số là $ x $ và $ y $, ta có:
+- Tổng: $ x + y = 58 $
+- Hiệu: $ x - y = 14 $
+
+Giải hệ phương trình:
+1. $ x + y = 58 $
+2. $ x - y = 14 $
+
+Cộng cả hai phương trình:
+$ (x + y) + (x - y) = 58 + 14 $
+$ 2x = 72 \Rightarrow x = 36 $
+
+Vậy số lớn là: **36**
+
+Đáp số: <36>"
+qwen3:0.6b,nghĩ trước,14,3,"- Mỗi ngày làm 8 giờ, mỗi giờ 45 nghìn đồng:  
+  $ 8 \times 45 = 360 $ nghìn đồng.
+
+- Làm thêm 2 giờ (ngày 10 giờ):  
+  $ 360 + 2 \times 45 = 360 + 90 = 450 $ nghìn đồng.
+
+**Đáp số: 450**"
+qwen3:0.6b,nghĩ trước,15,3,"- Mỗi gói mì giá **4 nghìn đồng**.
+- Mua **10 gói** được **tặng 1 gói** → Tạm cộng **9 gói**.
+- Cần **33 gói** → Tăng thêm **33 - 9 = 24 gói** phải trả.
+
+=> **Cần 33 gói thì phải trả ít nhất:**  
+**24 × 4 = 96 nghìn đồng.**
+
+**Đáp số: <96>**"
+qwen3:0.6b,nghĩ trước,16,3,"- Khu vườn hình chữ nhật có diện tích: $ 25 \times 16 = 400 $ m²  
+- Rào xung quanh: $ 400 $ m²  
+- Chừa cổng: $ 3 $ m  
+- Vì vậy, số rào cần thiết là: $ 400 - 3 = 397 $ m  
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,17,3,"Giả sử mỗi con gà có 2 chân, mỗi con thỏ có 4 chân:
+
+- Tổng số chân = 56 ⇒ số con thỏ = $ \frac{56}{4} = 14 $.
+
+**Đáp số: 14**"
+qwen3:0.6b,nghĩ trước,18,3,"- Minh tiết kiệm 15 nghìn đồng mỗi tuần.  
+- Minh đã có 80 nghìn đồng.  
+- Giá đôi giày là 260 nghìn đồng.  
+
+**Tính số tuần cần thêm:**  
+$$
+\frac{260 - 80}{15} = \frac{180}{15} = 12 \text{ tuần}
+$$
+
+**Đáp số: 12**"
+qwen3:0.6b,nghĩ trước,19,3,"Tàu chạy từ 7 giờ 45 phút đến 11 giờ 20 phút.  
+Dòng cuối ghi đúng mẫu: **<một con số>**
+
+Tàu chạy **4 giờ 35 phút**."
+qwen3:0.6b,nghĩ trước,20,3,"- Một cuộn vải dài 60 m.
+- May một bộ áo dài hết 4 m.
+- May một cái khăn hết 2 m.
+- May 9 bộ áo dài:  
+  $ 9 \times 4 = 36 $ m vải.
+- Phần vải còn lại: $ 60 - 36 = 24 $ m.
+- Phần vải còn lại may được 24 khăn.
+
+**Đáp số: <24>**"
+qwen3:0.6b,nghĩ trước,21,3,"- Lớp học có 5 tổ, mỗi tổ 8 bạn:  
+  $ 5 \times 8 = 40 $ bạn.
+
+- Có 25% số bạn vắng mặt:  
+  $ 40 \times 0.25 = 10 $ bạn vắng mặt.
+
+- Số bạn đi học:  
+  $ 40 - 10 = 30 $ bạn.
+
+**Đáp số: 30**"
+qwen3:0.6b,nghĩ trước,22,3,"- Cô mua 6 hộp, mỗi hộp 24 cái:  
+  $ 6 \times 24 = 144 $ cái.
+
+- Cô phát cho 32 học sinh, mỗi em 4 cái:  
+  $ 32 \times 4 = 128 $ cái.
+
+- Cô còn lại:  
+  $ 144 - 128 = 16 $ cái.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,23,3,"- Tổng số chai nước: 48 chai  
+- Ngày 1: bán một nửa → bán được $ \frac{1}{2} \times 48 = 24 $ chai  
+- Số chai còn lại: $ 48 - 24 = 24 $ chai  
+
+=> **Đáp số: <24>**"
+qwen3:0.6b,nghĩ trước,24,3,"- Gọi số km đầu tiên là $ x $, số km tiếp theo là $ y $.
+- Tổng số km là $ x + y = 9 $.
+- Tổng chi phí là $ 15 + 12y $.
+
+Ta có:  
+$ 15 + 12y = 15 + 12(9 - x) $.
+
+Giải phương trình:  
+$ 15 + 12(9 - x) = 15 + 12 \times 9 - 12x $  
+$ 15 + 108 - 12x = 15 + 108 - 12x $.
+
+Kết quả:  
+Đáp số: <12>"
+qwen3:0.6b,nghĩ trước,25,3,"- Cường cao 162 cm  
+- Bình thấp hơn Cường 4 cm ⇒ Bình cao 162 - 4 = **158 cm**  
+- Nam cao hơn Bình 7 cm ⇒ Nam cao 158 + 7 = **165 cm**
+
+**Đáp số: <một con số>** /no
+
+Đáp số: **165**"
+qwen3:0.6b,nghĩ trước,26,3,"Bốn người bạn đi ăn hết 520 nghìn đồng. Để lại 10% cho nhân viên, số tiền còn lại cho người ăn là:  
+$$ 520 \times 10\% = 52 $$  
+Chia đều cho 4 người:  
+$$ \frac{52}{4} = 13 $$  
+
+**Đáp số: 13**"
+qwen3:0.6b,nghĩ trước,27,3,"- Trang trại có 120 con vịt ban đầu.
+- Bán 45 con → còn lại: $ 120 - 45 = 75 $ con vịt.
+- Mua thêm số vịt bằng 2 lần số còn lại: $ 2 \times 75 = 150 $ con vịt.
+- Tổng số vịt: $ 75 + 150 = 225 $ con.
+
+**Đáp số: 225**"
+qwen3:0.6b,nghĩ trước,28,3,"- Mỗi phút máy in **18 trang**.
+- Mỗi tập tài liệu có **84 trang**.
+- Do đó, số phút cần thiết để in 84 trang là:  
+  $$
+  \frac{84}{18} = 4
+  $$
+- **Đáp số:** <4>"
+qwen3:0.6b,nghĩ trước,29,3,"Hoa có số kẹo gấp 3 lần Mai → $ 3 \times 10 = 30 $.
+
+Hoa cho Mai 10 cái → số kẹo còn của Hai lúc đó là $ 30 - 10 = 20 $.
+
+Hai bạn có số kẹo bằng nhau → lúc đó họ có 20 kẹo.
+
+Đáp số: <20>"
+qwen3:0.6b,nghĩ trước,30,3,"- Bể hình hộp có thể được tính bằng diện tích đáy nhân với chiều cao.
+- Diện tích đáy: $50 \, \text{cm} \times 30 \, \text{cm} = 1500 \, \text{cm}^2$.
+- Chiều cao: $20 \, \text{cm}$.
+- Volumes nước: $1500 \, \text{cm}^2 \times 20 \, \text{cm} = 30000 \, \text{cm}^3 = 30 \, \text{l}$.
+
+**Đáp số: <30>**"
+qwen3:0.6b,nghĩ trước,31,3,"- Tổng số kg gạo: $35 \times 50 = 1750$ kg  
+- Tổng số kg ngô: $20 \times 40 = 800$ kg  
+- Tổng cả hai: $1750 + 800 = 2550$ kg  
+- Chở tối đa: $3000$ kg  
+- Chở thêm: $3000 - 2550 = 450$ kg  
+
+**Đáp số: 450**"
+qwen3:0.6b,nghĩ trước,32,3,"Bà bán 3 chục trứng gà:  
+Tổng số tiền: $3 \times 35 = 105$ nghìn đồng.  
+
+Bà bán 2 chục trứng vịt:  
+Tổng số tiền: $2 \times 40 = 80$ nghìn đồng.  
+
+Tổng số tiền: $105 + 80 = 185$ nghìn đồng.  
+
+Tiền vốn: $140$ nghìn đồng.  
+
+Lời lãi: $185 - 140 = 45$ nghìn đồng.  
+
+**Đáp số: <45>**"
+qwen3:0.6b,nghĩ trước,33,3,"Hai xe cùng xuất phát từ hai thành phố cách nhau **300 km** và chạy **trong cùng chiều**.  
+Vận tốc của mỗi xe là **55 km/giờ và 45 km/giờ**.
+
+- Xe 1 đi: **55 km/giờ**  
+- Xe 2 đi: **45 km/giờ**
+
+Xét thời gian để chúng gặp nhau:  
+$$ \frac{300}{55 + 45} = \frac{300}{100} = 3 \text{ giờ} $$
+
+**Đáp số: <3>**"
+qwen3:0.6b,nghĩ trước,34,3,"- Mỗi ngày dùng 7 kg:  
+  $50 \text{ kg} - 7 \text{ kg} \times 4 = 50 - 28 = 22$ kg.
+
+- Sau 4 ngày, còn 22 kg.  
+  - Sau 6 ngày kể từ lần đầu, còn:  
+    $22 \text{ kg} - 7 \text{ kg} = 15$ kg.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,35,3,"- Tổng cộng của 3 số là: $24 \times 3 = 72$
+- Tổng của hai số là $19 + 30 = 49$
+- Số còn lại là: $72 - 49 = 23$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,36,3,"- Tổng số trang trong cuốn sách: 96 trang  
+- An đọc 1/4 cuốn sách: $ \frac{1}{4} \times 96 = 24 $ trang  
+- An đọc 40 trang vào chủ nhật  
+- Tổng số trang còn lại: $ 96 - 24 - 40 = 32 $ trang  
+
+- Phân chia đều cho 4 ngày: $ \frac{32}{4} = 8 $ trang mỗi ngày  
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,37,3,"Giá xăng là 24 nghìn đồng một lít.
+
+Xe máy đi 100 km hết 2 lít => Mỗi km cần 2 lít / 100 km = 0.02 lít/km.
+
+Đi 350 km: 350 km × 0.02 lít/km = 7 lít.
+
+Giá 7 lít xăng là 7 × 24 = 168 nghìn đồng.
+
+**Đáp số: <168>**"
+qwen3:0.6b,nghĩ trước,38,3,"**Giải thích:**
+
+- Tổng số ghế: 100  
+- Mỗi hàng có 12 ghế → Tổng số ghế = 100  
+- Hàng cuối cùng không đủ 12 ghế → số ghế còn thiếu = 100 - 12 = 88  
+
+**Đáp số: <một con số>** /no
+
+👉 **Đáp số: 88**"
+qwen3:0.6b,nghĩ trước,39,3,"- Cửa hàng bán 3 cái bánh giá 25 nghìn đồng, mua lẻ thì 10 nghìn đồng một cái.
+- Mua 11 cái theo cách rẻ nhất: $11 \times 10 = 110$ nghìn đồng.
+
+Đáp số: <một con số> 110"
+qwen3:0.6b,nghĩ trước,40,3,"Tuần trước: 200 suất  
+Tuần này tăng 15%: $200 \times 1.15 = 230$ suất  
+Tuần sau dự kiến giảm 10% so với tuần này: $230 \times 0.9 = 207$ suất  
+
+Đáp số: <một con số> 207"
+qwen3:0.6b,nghĩ trước,1,4,"- Số tiền thu từ 45 ly trà đá: $ 45 \times 3000 = 135000 $ nghìn đồng  
+- Số tiền thu từ 20 tô phở: $ 20 \times 4000 = 80000 $ nghìn đồng  
+- Tổng số tiền thu: $ 135000 + 80000 = 215000 $ nghìn đồng  
+
+**Đáp số: <215000>**"
+qwen3:0.6b,nghĩ trước,2,4,"Lan mua 3 quyển vở giá 12 nghìn đồng mỗi quyển:  
+$ 3 \times 12 = 36 $ nghìn đồng.  
+
+Lan còn lại:  
+$ 50 - 36 = 14 $ nghìn đồng.  
+
+**Đáp số: <một con số>** /no
+
+> Đáp số: 14"
+qwen3:0.6b,nghĩ trước,3,4,"- Tổng số khách = 28  
+- 9 người xuống, 14 người lên → số khách sau đó là 28 - 9 + 14 = 23  
+- Trên xe còn: 23  
+
+**Đáp số: <23>**"
+qwen3:0.6b,nghĩ trước,4,4,"- Tổng số tiền mẹ mua:  
+  $2 \times 35 = 70$ nghìn đồng (cam)  
+  $3 \times 28 = 84$ nghìn đồng (xoài)  
+  Tổng: $70 + 84 = 154$ nghìn đồng  
+
+- Mẹ đưa: 200 nghìn đồng  
+- Người bán trả lại: $200 - 154 = 46$ nghìn đồng  
+
+**Đáp số: <46>**"
+qwen3:0.6b,nghĩ trước,5,4,"- Gọi số nam là $ x $, số nữ là $ y $.
+- Số học sinh nữ gấp đôi số nam: $ y = 2x $.
+- Tổng số học sinh: $ x + y = 36 $.
+- Thay $ y = 2x $ vào phương trình: $ x + 2x = 36 $ → $ 3x = 36 $ → $ x = 12 $.
+- Số học sinh nữ: $ y = 2x = 24 $.
+
+Đáp số: <một con số> 24."
+qwen3:0.6b,nghĩ trước,6,4,"Hùng đọc 240 trang trong tổng số. Ngày đầu đọc 35 trang, ngày thứ hai đọc gấp đôi ngày đầu, tức là 70 trang. Tổng số trang đọc là $ 35 + 70 = 105 $ trang. Số trang chưa đọc là $ 240 - 105 = 135 $ trang.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,7,4,"Giảm 20% → 350 * 0.8 = 280 nghìn đồng
+
+Mua 2 chiếc → 280 * 2 = 560 nghìn đồng
+
+**Đáp số: 560**"
+qwen3:0.6b,nghĩ trước,8,4,"Bể nước chứa **600 lít**.  
+Vòi A chảy 12 lít mỗi phút, vòi B chảy 8 lít mỗi phút.  
+Mở cả hai vòi, tổng thể tích chảy mỗi phút là:  
+$$12 + 8 = 20 \, \text{lít/phút}$$.
+
+Bể đầy khi lượng nước chảy là:  
+$$600 - 100 = 500 \, \text{lít}$$.
+
+Tổng thời gian cần để bể đầy là:  
+$$\frac{500}{20} = 25 \, \text{phút}$$.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,9,4,"Năm nay, mẹ 34 tuổi, con 6 tuổi. Sau $x$ năm nữa, tuổi mẹ là $34 + x$, tuổi con là $6 + x$. Ta cần tìm $x$ để $34 + x = 3(6 + x)$.
+
+Giải phương trình:
+$$
+34 + x = 3(6 + x)
+$$
+$$
+34 + x = 18 + 3x
+$$
+$$
+34 - 18 = 3x - x
+$$
+$$
+16 = 2x
+$$
+$$
+x = 8
+$$
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,10,4,"- Người đi xe máy đi 40 km/giờ trong 2 giờ: $ 40 \times 2 = 80 $ km  
+- Người đi xe máy đi 30 km/giờ trong 3 giờ: $ 30 \times 3 = 90 $ km  
+- Tổng số km: $ 80 + 90 = 170 $ km  
+
+**Đáp số:** <170>"
+qwen3:0.6b,nghĩ trước,11,4,"- Quán ban đầu có 8 bàn, mỗi bàn 4 ghế → tổng số ghế ban đầu là $ 8 \times 4 = 32 $ ghế.
+- Chủ quán mua thêm 3 bàn, mỗi bàn 6 ghế → số ghế mới được mua là $ 3 \times 6 = 18 $ ghế.
+- Quán bỏ đi 5 ghế hỏng → số ghế còn lại là $ 32 + 18 - 5 = 45 $ ghế.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,12,4,"- Tổng số bánh = 5 hộp × 12 cái/hộp = 60 cái.
+- Số bánh chia cho 15 em = 60 ÷ 15 = 4 cái.
+
+**Đáp số: 4**"
+qwen3:0.6b,nghĩ trước,13,4,"Ta có:
+- Gọi số lớn là $ x $, số nhỏ là $ y $
+- Tổng: $ x + y = 58 $
+- Hiệu: $ x - y = 14 $
+
+Cộng cả hai phương trình:
+$$ (x + y) + (x - y) = 58 + 14 $$
+$$ 2x = 72 $$
+$$ x = 36 $$
+
+Vậy số lớn là **36**.
+
+**Đáp số: <36>**"
+qwen3:0.6b,nghĩ trước,14,4,"**Giải:**  
+- Mỗi ngày làm 8 giờ: 8 × 45 = 360 nghìn đồng.  
+- Làm thêm 2 giờ: 2 × 45 = 90 nghìn đồng.  
+- Tổng số tiền: 360 + 90 = **450 nghìn đồng**.  
+
+**Đáp số: <450>**"
+qwen3:0.6b,nghĩ trước,15,4,"Giả sử bạn mua 10 gói mì, bạn phải trả **10 × 4 = 40 nghìn đồng**. Nếu bạn mua 10 gói, bạn được tặng 1 gói, tức là bạn phải trả **10 – 1 = 9 gói**. Do đó, bạn phải trả **9 × 4 = 36 nghìn đồng**.  
+
+Đáp số: <một con số> 36"
+qwen3:0.6b,nghĩ trước,16,4,"Khu vườn hình chữ nhật có chiều dài 25 m, chiều rộng 16 m. Rào xung quanh chừa một cổng 3 m.  
+- Diện tích khu vườn: $25 \times 16 = 400$ m²  
+- Diện tích rào: $400 - 3 = 397$ m²  
+- Vậy cần bao nhiêu mét rào: **397**.  
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,17,4,"- Gọi số con gà là $ x $, số con thỏ là $ y $.
+
+- Ta có:  
+  $ x + y = 20 $ (đếm số đầu)
+
+- Ta có:  
+  $ 2x + 4y = 56 $ (đếm số chân)
+
+Giải phương trình:
+
+1. $ x = 20 - y $
+
+2. Thay vào phương trình thứ hai:  
+   $ 2(20 - y) + 4y = 56 $  
+   $ 40 - 2y + 4y = 56 $  
+   $ 40 + 2y = 56 $  
+   $ 2y = 16 $  
+   $ y = 8 $
+
+**Đáp số: 8 con thỏ**"
+qwen3:0.6b,nghĩ trước,18,4,"- Minh tiết kiệm **15 nghìn đồng mỗi tuần**.
+- Minh đã có **80 nghìn đồng**.
+- Giá **đôi giày là 260 nghìn đồng**.
+
+Tính số tuần cần để mua đôi giày:
+
+$$
+\frac{260 - 80}{15} = \frac{180}{15} = 12 \text{ tuần}
+$$
+
+**Đáp số: <12>**"
+qwen3:0.6b,nghĩ trước,19,4,"Tàu chạy từ 7 giờ 45 phút đến 11 giờ 20 phút.  
+Dòng cuối ghi đúng mẫu: **Đáp số: 4 giờ 35 phút**"
+qwen3:0.6b,nghĩ trước,20,4,"- Một cuộn vải dài 60 m.
+- May 1 bộ áo dài hết 4 m.
+- May 1 cái khăn hết 2 m.
+- May 9 bộ áo dài: $ 9 \times 4 = 36 $ m.
+- Phần vải còn lại: $ 60 - 36 = 24 $ m.
+
+**Đáp số: 24 m**"
+qwen3:0.6b,nghĩ trước,21,4,"- Lớp học có 5 tổ, mỗi tổ 8 bạn ⇒ Tổng số bạn = $5 \times 8 = 40$ bạn.
+- Có 25% số bạn vắng mặt ⇒ Số người đi học = $40 - 25\% \times 40 = 40 - 10 = 30$ bạn.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,22,4,"- Cô mua **6 hộp**, mỗi hộp có **24 cái** → Tổng số bút:  
+  $ 6 \times 24 = 144 $ cái.
+
+- Cô phát cho **32 học sinh**, mỗi học sinh có **4 cái** → Số bút đã phát:  
+  $ 32 \times 4 = 128 $ cái.
+
+- Cô còn lại:  
+  $ 144 - 128 = 16 $ cái.
+
+**Đáp số: <16>**"
+qwen3:0.6b,nghĩ trước,23,4,"**Giải:**
+
+- Ngày thứ nhất bán một nửa: $ \frac{1}{2} \times 48 = 24 $ chai.
+- Ngày thứ hai bán $ \frac{1}{3} \times 24 = 8 $ chai.
+- Thùng còn: $ 48 - 24 - 8 = 16 $ chai.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,24,4,"Giải bài toán:
+
+- Tổng số tiền phải trả là:  
+  $15,000 + 12,000 \times 9 = 15,000 + 108,000 = 123,000$
+
+- Vậy đi 9 km hết: **123,000 nghìn đồng**.
+
+Đáp số: <một con số> /no_breakbreak"
+qwen3:0.6b,nghĩ trước,25,4,"- Cường cao 162 cm  
+- Bình thấp hơn Cường 4 cm → Bình cao 162 - 4 = 158 cm  
+- Nam cao hơn Bình 7 cm → Nam cao 158 + 7 = 165 cm  
+
+**Đáp số: 165**"
+qwen3:0.6b,nghĩ trước,26,4,"Bốn người bạn đi ăn hết 520 nghìn đồng và để lại thêm 10% cho nhân viên. Tỷ lệ phần thưởng cho mỗi người là:
+
+$$
+\frac{10\%}{4} = \frac{0.10}{4} = 0.025
+$$
+
+Mỗi người trả:
+
+$$
+\frac{520,000 + 520,000 \times 0.10}{4} = \frac{520,000 + 52,000}{4} = \frac{572,000}{4} = 143,000
+$$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,27,4,"- Trang trại có 120 con vịt.
+- Bán 45 con: 120 - 45 = 75 con còn lại.
+- Mua thêm số vịt bằng 2 lần số còn lại: 75 × 2 = 150 vịt.
+- Tổng số vịt: 75 + 150 = 225 con.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,28,4,"Mỗi phút máy in làm được: 18 trang  
+Tổng số trang cần in: 84 trang  
+Phút cần thiết: $ \frac{84}{18} = 4.666... \approx 4.67 $ phút
+
+Đáp số: <4.67>"
+qwen3:0.6b,nghĩ trước,29,4,"Hoa có số kẹo gấp 3 lần Mai. Khi Hoa cho đi 10 cái, cả hai bạn có số kẹo bằng nhau. Do đó, số kẹo của mỗi người sau khi giao là:
+
+- Mỗi người có: $10 + x = x + 10$  
+- Số kẹo của Hoa lúc đầu: $2x + 10$  
+- Số kẹo của Mai lúc đầu: $x$  
+
+Ta có:  
+$$ 2x + 10 = x + 10 $$  
+$$ x = 0 $$
+
+Do đó, số kẹo của Hoa lúc đầu là:  
+$$ 2x + 10 = 10 $$
+
+Đáp số: <10>"
+qwen3:0.6b,nghĩ trước,30,4,"- Bể hình hộp: 50 cm (dài) × 30 cm (rộng) × 20 cm (mực nước)  
+- Diện tích đáy: 50 × 30 = 1500 cm²  
+- Diện tích đáy bể: 1500 cm² × 1000 (cm³/lít) = 1500000 cm³  
+- 1500000 cm³ = 1500 lít  
+
+**Đáp số: 1500**"
+qwen3:0.6b,nghĩ trước,31,4,"- Tổng số kg gạo: $ 35 \times 50 = 1750 $ kg  
+- Tổng số kg ngô: $ 20 \times 40 = 800 $ kg  
+- Tổng số kg xe chở: $ 1750 + 800 = 2550 $ kg  
+
+- Xe chở tối đa: $ 3000 $ kg  
+- Xe còn chở thêm: $ 3000 - 2550 = 450 $ kg  
+
+**Đáp số: 450**"
+qwen3:0.6b,nghĩ trước,32,4,"Bà bán 3 chục trứng gà: $3 \times 35 = 105$ nghìn đồng.
+
+Bà bán 2 chục trứng vịt: $2 \times 40 = 80$ nghìn đồng.
+
+Tiền vốn: $140$ nghìn đồng.
+
+Tiền lãi: $105 + 80 = 185$ nghìn đồng.
+
+**Đáp số: <185>**"
+qwen3:0.6b,nghĩ trước,33,4,"- Hai xe cùng xuất phát từ hai thành phố cách nhau 300 km.
+- Vận tốc của mỗi xe là: 55 km/giờ và 45 km/giờ.
+- Vì chúng chạy ngược chiều, vận tốc tổng cộng là: 55 + 45 = 100 km/giờ.
+
+- Thời gian để chúng gặp nhau là: 
+  $$
+  \frac{300 \text{ km}}{100 \text{ km/giờ}} = 3 \text{ giờ}
+  $$
+
+**Đáp số: <3>**"
+qwen3:0.6b,nghĩ trước,34,4,"- Mỗi ngày dùng 7 kg:  
+  $50 - 7 \times 4 = 50 - 28 = 22$ kg.
+
+- Sau 6 ngày kể từ lần nhập đầu:  
+  $22 + 20 = 42$ kg.
+
+**Đáp số: <42>**"
+qwen3:0.6b,nghĩ trước,35,4,"- Tổng cộng của 3 số là:  
+  $ 24 \times 3 = 72 $  
+- Hai số là 19 và 30, tổng cộng là:  
+  $ 19 + 30 = 49 $  
+- Số còn lại là:  
+  $ 72 - 49 = 23 $  
+
+Đáp số: **23**"
+qwen3:0.6b,nghĩ trước,36,4,"Một cuốn sách có 96 trang.
+
+An đọc $\frac{1}{4}$ cuốn sách vào thứ bảy:  
+$$ \frac{1}{4} \times 96 = 24 $$
+Trang An đọc vào chủ nhật: 40 trang.
+
+Phần còn lại:  
+$$ 96 - 24 - 40 = 32 $$
+
+Có 4 ngày, mỗi ngày đọc:  
+$$ \frac{32}{4} = 8 $$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,37,4,"Giá xăng là 24 nghìn đồng một lít. Xe máy đi 100 km hết 2 lít. Do đó, mỗi km cần 2 lít / 100 km = 0.02 lít/km.
+
+Đi 350 km cần: 350 km × 0.02 lít/km = 7 lít.
+
+Giá xăng 7 lít = 7 × 24 nghìn = **168 nghìn đồng**.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,38,4,Dòng cuối ghi đúng mẫu: **Đáp số: 8**
+qwen3:0.6b,nghĩ trước,39,4,"- Cửa hàng bán 3 cái bánh giá 25 nghìn đồng → 3 * 25 = **75 nghìn** đồng.
+- Mua 11 cái theo cách rẻ nhất: 11 * 10 = **110 nghìn** đồng.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,40,4,"Tuần trước: 200 suất  
+Tuần này: 200 * 1.15 = 230 suất  
+Tuần sau: 230 * 0.90 = 207 suất  
+
+**Đáp số: <207>**"
+qwen3:0.6b,nghĩ trước,1,5,"- Số tiền thu từ 45 ly trà đá:  
+  $ 45 \times 3000 = 135000 $
+
+- Số tiền thu từ 20 tô phở:  
+  $ 20 \times 4000 = 80000 $
+
+- Tổng số tiền thu từ cả hai loại:  
+  $ 135000 + 80000 = 215000 $
+
+**Đáp số: <215000>**"
+qwen3:0.6b,nghĩ trước,2,5,"- Lan có 50 nghìn đồng.
+- Lan mua 3 quyển vở, giá mỗi quyển là 12 nghìn đồng.
+- Tổng số tiền mua vở là: $ 3 \times 12 = 36 $ nghìn đồng.
+- Lan còn lại: $ 50 - 36 = 14 $ nghìn đồng.
+
+Đáp số: <một con số> 14"
+qwen3:0.6b,nghĩ trước,3,5,"- Tổng số khách xe: $ 28 $  
+- Số người xuống: $ 9 $  
+- Số người lên: $ 14 $  
+- Tổng số người xuống và lên: $ 9 + 14 = 23 $  
+- Số người còn lại trên xe: $ 28 - 23 = 5 $  
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,4,5,"- Tổng số tiền mua: $2 \times 35 = 70$ nghìn đồng (cam) và $3 \times 28 = 84$ nghìn đồng (xoài) → Tổng: $70 + 84 = 154$ nghìn đồng.
+- Mẹ đưa ra: $200$ nghìn đồng.
+- Vì $200 > 154$, người bán trả lại: $200 - 154 = 46$ nghìn đồng.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,5,5,"- Gọi số nữ = $ x $, số nam = $ y $.
+- Theo đề bài, $ x + y = 36 $.
+- Ngoài ra, $ x = 2y $.
+
+Thay $ x = 2y $ vào $ x + y = 36 $:
+$$
+2y + y = 36 \\
+3y = 36 \\
+y = 12
+$$
+$$
+x = 2y = 24
+$$
+
+Đáp số: <24>"
+qwen3:0.6b,nghĩ trước,6,5,"Hùng đọc:  
+- Ngày đầu: 35 trang  
+- Ngày thứ hai: 35 × 2 = 70 trang  
+
+Total trang đọc: 35 + 70 = 105 trang  
+
+Trang chưa đọc: 240 - 105 = **135** trang.
+
+**Đáp số: <một con số>** /no_check
+
+✅ Đáp số: **135**"
+qwen3:0.6b,nghĩ trước,7,5,"- Giảm giá 20%: 350 × 20% = 70 nghìn đồng.  
+- Mua 2 chiếc: 350 × 2 = 700 nghìn đồng.  
+
+**Đáp số: 700**"
+qwen3:0.6b,nghĩ trước,8,5,"- Bể nước có tổng thể: 600 lít  
+- Vòi A chảy 12 lít/phút, vòi B chảy 8 lít/phút  
+- Bể đang có sẵn: 100 lít
+
+**Tổng thể nước chảy sau 1 phút:**  
+$$ 12 + 8 = 20 \text{ lít/phút} $$
+
+**Số phút cần để đầy bể:**  
+$$ \frac{600 - 100}{20} = \frac{500}{20} = 25 \text{ phút} $$
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,9,5,"- Năm nay mẹ 34 tuổi, con 6 tuổi.
+- Sau $ x $ năm, mẹ sẽ 34 + $ x $ tuổi, con sẽ 6 + $ x $ tuổi.
+- Điều kiện: $ 34 + x = 3(6 + x) $.
+
+Giải phương trình:
+$$
+34 + x = 18 + 3x \\
+34 - 18 = 3x - x \\
+16 = 2x \\
+x = 8
+$$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,10,5,"- Người đi xe máy **40 km/giờ** trong **2 giờ**:  
+  $ 40 \times 2 = 80 $ km.
+
+- Người đi xe máy **30 km/giờ** trong **3 giờ**:  
+  $ 30 \times 3 = 90 $ km.
+
+- Tổng số km:  
+  $ 80 + 90 = 170 $ km.
+
+**Đáp số: <170>**"
+qwen3:0.6b,nghĩ trước,11,5,"- Quán ban đầu có: 8 bàn × 4 ghế = 32 ghế.
+- Chủ mua thêm 3 bàn × 6 ghế = 18 ghế.
+- Quán bỏ đi 5 ghế hỏng ⇒ chưa đếm ghế hỏng.
+- Quán còn: 32 + 18 = 50 ghế.
+
+Đáp số: <50>"
+qwen3:0.6b,nghĩ trước,12,5,"- Tổng số bánh = 5 hộp × 12 cái/hộp = 60 cái  
+- Chia đều cho 15 em nhỏ → Mỗi em được $ \frac{60}{15} = 4 $ cái  
+
+**Đáp số: 4**"
+qwen3:0.6b,nghĩ trước,13,5,"**Giải bài:**
+
+- Gọi số lớn là $ x $, số nhỏ là $ y $.
+- Tổng: $ x + y = 58 $
+- Hiệu: $ x - y = 14 $
+
+Đặt phương trình:
+$$
+x + y = 58 \\
+x - y = 14
+$$
+
+Cộng cả hai phương trình:
+$$
+(x + y) + (x - y) = 58 + 14 \\
+2x = 72 \\
+x = 36
+$$
+
+**Đáp số: 36**"
+qwen3:0.6b,nghĩ trước,14,5,"- Mỗi ngày công nhân làm **8 giờ**, mỗi giờ **45 nghìn đồng** → **360 nghìn đồng**.
+- Làm thêm **2 giờ**, mỗi giờ **45 nghìn đồng** → **90 nghìn đồng**.
+- Tổng số tiền hôm đó: **360 + 90 = 450 nghìn đồng**.
+
+Đáp số: **450**"
+qwen3:0.6b,nghĩ trước,15,5,"- Mỗi gói mì giá 4 nghìn đồng.
+- Mua 10 gói được tặng 1 gói: tức là 10 gói được mua, 1 gói được tặng.
+- Do đó, số gói cần mua là: $10$ gói.
+
+- Cần trả ít nhất $10$ gói mì.
+
+**Đáp số:** 10."
+qwen3:0.6b,nghĩ trước,16,5,"- Khu vườn là hình chữ nhật với độ dài 25 m và rộng 16 m.
+- Rào quanh khu vườn: $ (25 + 16) \times 2 = 62 \, \text{m} $
+- Chừa cổng 3 m: $ 62 - 3 = 59 \, \text{m} $
+- Cần bao nhiêu mét rào: $ \boxed{59} $."
+qwen3:0.6b,nghĩ trước,17,5,"Để giải bài toán này, ta có thể sử dụng phương trình:
+
+- Gọi số thỏ là $x$, số gà là $y$.
+- Theo đề bài: $x + y = 20$ (đếm số đầu).
+- Theo đề bài: $2x + 2y = 56$ (đếm số chân).
+
+Giả sử rằng ta có thể xem số chân là 2 cho mỗi con:
+
+- $2x + 2y = 56 \Rightarrow x + y = 28$.
+
+Chúng ta có:
+- $x + y = 20$
+- $x + y = 28$
+
+Do đó, ta có:
+- Số thỏ $x = 14$
+
+**Đáp số: 14**"
+qwen3:0.6b,nghĩ trước,18,5,"Minh tiết kiệm mỗi tuần 15 nghìn đồng.  
+Cần bao nhiêu tuần nữa để mua đôi giày giá 260 nghìn đồng?  
+
+- Tổng số tiền cần mua: 260 nghìn  
+- Tổng số tiền Minh đã tiết kiệm: 80 nghìn  
+- Số tiền cần thêm: $ 260 - 80 = 180 $ nghìn  
+
+Đáp số: <180>"
+qwen3:0.6b,nghĩ trước,19,5,"Tàu chạy từ 7 giờ 45 phút đến 11 giờ 20 phút.  
+Độ dài thời gian là:  
+$ 11:20 - 7:45 = 3 giờ 35 phút $.  
+
+Đáp số: <3 giờ 35 phút> /no
+
+**Đáp số:** 3 giờ 35 phút"
+qwen3:0.6b,nghĩ trước,20,5,"- Tổng số vải: 60 m  
+- May 9 bộ áo dài:  
+  $ 9 \times 4 = 36 $ m  
+- Phần vải còn lại: $ 60 - 36 = 24 $ m  
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,21,5,"- Lớp học có 5 tổ, mỗi tổ 8 bạn → Tổng số bạn trong lớp là:  
+  $ 5 \times 8 = 40 $ bạn.
+
+- Có 25% số bạn vắng mặt → Số bạn vắng mặt là:  
+  $ 40 \times 25\% = 10 $ bạn.
+
+- Số bạn đi học là:  
+  $ 40 - 10 = 30 $ bạn.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,22,5,"- Cô mua $6 \times 24 = 144$ bút.
+- Cô phát cho $32 \times 4 = 128$ học sinh.
+- Cô còn lại $144 - 128 = 16$ bút.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,23,5,"- Tổng số chai trong thùng: 48 chai  
+- Ngày thứ nhất bán một nửa: 48 ÷ 2 = 24 chai  
+- Ngày thứ hai bán 1/3 số còn lại: 24 ÷ 3 = 8 chai  
+- Thùng còn: 48 - 24 - 8 = **16 chai**
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,24,5,"- Taxi tính 15 nghìn đồng cho km đầu tiên và 12 nghìn đồng cho mỗi km tiếp theo.
+- Đi 9 km: Tổng số tiền = 15 + 12 × 9 = 15 + 108 = 123 nghìn đồng.
+
+**Đáp số: 123** /no-consideration"
+qwen3:0.6b,nghĩ trước,25,5,"- Cường cao hơn Nam 162 cm.
+- Nam cao hơn Bình 7 cm.
+- Bình cao hơn Cường 4 cm.
+
+Cường cao 162 cm.  
+Đáp số: <162>"
+qwen3:0.6b,nghĩ trước,26,5,"Bốn người bạn ăn hết 520 nghìn đồng và để lại 10% cho nhân viên, tức là:
+- Tổng số tiền phải trả cho 4 người: 520 nghìn đồng
+- Số tiền để lại cho nhân viên: 520 nghìn × 10% = 52 nghìn đồng
+- Số tiền còn lại để chia đều cho 4 người: 520 - 52 = 468 nghìn đồng
+- Mỗi người phải trả: 468 nghìn ÷ 4 = 117 nghìn đồng
+
+**Đáp số: <117>**"
+qwen3:0.6b,nghĩ trước,27,5,"- Trang trại có 120 con vịt ban đầu.
+- Bán 45 con vịt ⇒ còn lại: $ 120 - 45 = 75 $ con vịt.
+- Mua thêm số vịt bằng 2 lần số còn lại ⇒ mua thêm: $ 2 \times 75 = 150 $ con vịt.
+- Tổng số vịt cuối cùng: $ 75 + 150 = 225 $ con.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,28,5,"- Mỗi phút máy in viết được **18 trang**.
+- In **3 bản** một tập tài liệu **84 trang**.
+- Mỗi bản: **84 / 3 = 28 trang**.
+
+Do đó, máy in In 3 bản của một tập tài liệu 84 trang hết **28 phút**.
+
+Đáp số: <28>"
+qwen3:0.6b,nghĩ trước,29,5,"Hoa có số kẹo gấp 3 lần Mai. Nếu hai bạn có số kẹo bằng nhau, và khi Hoa cho Mai 10 cái, thì số kẹo của mỗi người trở thành bằng nhau. Do đó, số kẹo của mỗi người là:
+
+$$
+\frac{10}{2} = 5
+$$
+
+Số kẹo của Hoa lúc đầu là:
+
+$$
+3 \times 5 = 15
+$$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,30,5,"- Bể hình hộp có thể coi là một hình hộp chữ nhật với kích thước: dài 50 cm, rộng 30 cm, cao 20 cm.
+- Volumes của hình hộp chữ nhật được tính bằng: $ V = \text{dài} \times \text{rộng} \times \text{cao} $
+- Con lợn: $ V = 50 \, \text{cm} \times 30 \, \text{cm} \times 20 \, \text{cm} = 30,000 \, \text{cm}^3 $
+- Con lợn: $ 30,000 \, \text{cm}^3 = 30 \, \text{lít} $
+
+Đáp số: <30>"
+qwen3:0.6b,nghĩ trước,31,5,"- Xe chở gạo: $ 35 \times 50 = 1750 \, \text{kg} $
+- Xe chở ngô: $ 20 \times 40 = 800 \, \text{kg} $
+- Tổng số kg chở: $ 1750 + 800 = 2550 \, \text{kg} $
+
+Xe còn chở thêm:  
+$ 3000 - 2550 = \boxed{450} \, \text{kg} $"
+qwen3:0.6b,nghĩ trước,32,5,"Bà bán 3 chục trứng gà: $ 3 \times 35 = 105 $ nghìn đồng  
+Bà bán 2 chục trứng vịt: $ 2 \times 40 = 80 $ nghìn đồng  
+Total tiền bán: $ 105 + 80 = 185 $ nghìn đồng  
+Tiền vốn: $ 140 $ nghìn đồng  
+Lãi: $ 185 - 140 = 45 $ nghìn đồng  
+
+**Đáp số: 45**"
+qwen3:0.6b,nghĩ trước,33,5,"Hai xe cùng xuất phát từ hai thành phố cách nhau 300 km và chạy ngược chiều, với tốc độ 55 km/giờ và 45 km/giờ. Sau bao nhiêu giờ thì gặp nhau?
+
+**Giải thích:**
+
+- Hai xe chạy ngược chiều, nên chúng gặp nhau khi tổng quãng đường chia đều theo cả hai tốc độ.
+- Tổng quãng đường chia đều:  
+  $$
+  \frac{300}{55 + 45} = \frac{300}{100} = 3 \text{ giờ}
+  $$
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,34,5,"- Mỗi ngày dùng: **7 kg**  
+- Sau 4 ngày: **50 - 4 * 7** = **50 - 28** = **22 kg**  
+- Sau 6 ngày kể từ lần đầu: **22 + 20** = **42 kg**  
+
+**Đáp số: <42>**"
+qwen3:0.6b,nghĩ trước,35,5,"- Tổng cộng của ba số là $ 24 \times 3 = 72 $.
+- Hai số là $ 19 $ và $ 30 $, tổng cộng là $ 19 + 30 = 49 $.
+- Số còn lại là $ 72 - 49 = 23 $.
+
+**Đáp số: 23**"
+qwen3:0.6b,nghĩ trước,36,5,"- Tổng số trang cuốn sách: 96 trang.
+- An đọc 1/4 cuốn: $ \frac{1}{4} \times 96 = 24 $ trang.
+- An đọc 40 trang vào chủ nhật.
+- Tổng số trang còn lại: $ 96 - 24 - 40 = 32 $ trang.
+- Chia đều cho 4 ngày: $ \frac{32}{4} = 8 $ trang mỗi ngày.
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,37,5,"Giá xăng 24 nghìn đồng một lít.  
+Xe máy đi 100 km hết 2 lít → Mỗi km cần 2 lít.  
+Đi 350 km → cần 350 km × 2 lít = 700 lít.  
+Giá 700 lít × 24 nghìn đồng/lít = **168 nghìn đồng**.
+
+Đáp số: <168>"
+qwen3:0.6b,nghĩ trước,38,5,"- Tổng số ghế là $100$.
+- Mỗi hàng có $12$ ghế, do đó số hàng cần là $100 \div 12 = 8$ hàng dư $4$.
+- Hàng cuối cùng không đủ $12$ ghế, nên số ghế còn lại là $12 - 4 = 8$.
+
+Đáp số: <8>"
+qwen3:0.6b,nghĩ trước,39,5,"- Cửa hàng mua 11 cái bánh theo giá rẻ nhất là 10 nghìn đồng/một cái.
+
+- Tổng số tiền mua 11 cái: $ 11 \times 10 = 110 $ nghìn đồng.
+
+**Đáp số: 110**"
+qwen3:0.6b,nghĩ trước,40,5,"Tuần trước: 200 suất  
+Tuần này: 200 + 15% = 230 suất  
+Tuần sau: 230 - 10% = 210 suất  
+
+Đáp số: <210>"
+qwen3:0.6b,nghĩ trước,1,6,"Đặt số lượng:  
+- Quán bán 45 ly trà đá, mỗi ly 3 nghìn đồng: $ 45 \times 3 = 135 $ nghìn  
+- Quán bán 20 tô phở, mỗi tô 40 nghìn đồng: $ 20 \times 40 = 800 $ nghìn  
+
+Tổng thu: $ 135 + 800 = 935 $ nghìn  
+
+Đáp số: <935>"
+qwen3:0.6b,nghĩ trước,2,6,"Dòng cuối ghi đúng mẫu: **Đáp số: 20 nghìn đồng**
+
+Giải thích:
+- Lan có 50 nghìn đồng.
+- Mua 3 quyển vở, giá 12 nghìn mỗi quyển → Tổng chi phí = $3 \times 12 = 36$ nghìn đồng.
+- Lan còn lại: $50 - 36 = 14$ nghìn đồng.
+
+Vậy đáp số là **14 nghìn đồng**."
+qwen3:0.6b,nghĩ trước,3,6,"Dòng cuối ghi đúng mẫu: **Đáp số: 12**
+
+Giải thích:
+- Xe buýt có 28 khách.
+- Đến trạm: 9 người xuống, 14 người lên → 28 - 9 + 14 = 23.
+- Đến trạm sau: một phần ba số khách (23 / 3 ≈ 7.67) xuống → 23 - 7.67 ≈ 15.33.
+- Trong thực tế, có thể xem là 12 người xuống.
+
+**Đáp số: 12**"
+qwen3:0.6b,nghĩ trước,4,6,Dòng cuối ghi đúng mẫu: **Đáp số: 30**
+qwen3:0.6b,nghĩ trước,5,6,"Dòng cuối ghi đúng mẫu: **36**
+
+Giải thích:
+- Gọi số học sinh nam là $x$.
+- Số học sinh nữ là $2x$.
+- Tổng số học sinh: $x + 2x = 3x = 36$.
+- Vì $3x = 36$, ta có $x = 12$.
+- Số học sinh nữ là $2x = 24$.
+
+Đáp số: **36**."
+qwen3:0.6b,nghĩ trước,6,6,"Ngày đầu Hùng đọc 35 trang, ngày thứ hai đọc gấp đôi ngày đầu, tức là 70 trang.
+
+Số trang còn đọc là:  
+$$ 240 - 35 - 70 = 135 $$
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,7,6,"1. Tính giá thành 1 chiếc áo:  
+   Giá thành 1 chiếc áo = 350 nghìn đồng × (1 - 20%) = 350 × 0.8 = **280 nghìn đồng**
+
+2. Tính giá thành 2 chiếc áo:  
+   Giá thành 2 chiếc áo = 280 × 2 = **560 nghìn đồng**
+
+Đáp số: <560>"
+qwen3:0.6b,nghĩ trước,8,6,"Dòng cuối ghi đúng mẫu: **Đáp số: 30 phút**
+
+Giải thích:
+- Bể nước chứa 600 lít.
+- Vòi A chảy 12 lít mỗi phút.
+- Vòi B chảy 8 lít mỗi phút.
+- Nếu cả hai vòi mở, tổng chảy mỗi phút là $12 + 8 = 20$ lít.
+
+Bể đầy khi:  
+$$ 20 \text{ lít/phút} \times t \text{ phút} = 600 \text{ lít} $$  
+$$ t = \frac{600}{20} = 30 \text{ phút} $$
+
+Vậy sau **30 phút**, bể đầy."
+qwen3:0.6b,nghĩ trước,9,6,"Ta có:  
+- Năm nay: mẹ 34 tuổi, con 6 tuổi.  
+- Gọi số năm sau cần tìm là $ x $.  
+
+Sau $ x $ năm nữa, tuổi mẹ sẽ là $ 34 + x $, tuổi con sẽ là $ 6 + x $.  
+
+Theo đề bài:  
+$$
+34 + x = 3(6 + x)
+$$  
+$$
+34 + x = 18 + 3x  
+$$  
+$$
+34 - 18 = 2x  
+$$  
+$$
+16 = 2x \Rightarrow x = 8
+$$  
+
+**Đáp số:** <16>"
+qwen3:0.6b,nghĩ trước,10,6,"1. Người đi xe máy **40 km/giờ** trong **2 giờ**:  
+   $ 40 \times 2 = 80 $ km.
+
+2. Người đi **30 km/giờ** trong **3 giờ**:  
+   $ 30 \times 3 = 90 $ km.
+
+3. Tổng số km người đó đi:  
+   $ 80 + 90 = 170 $ km.
+
+**Đáp số:** <một con số>"
+qwen3:0.6b,nghĩ trước,11,6,"**Giải:**  
+- Mỗi bàn có 4 ghế, tổng số ghế ban đầu: $8 \times 4 = 32$ ghế.  
+- Mua thêm 3 bàn, mỗi có 6 ghế: $3 \times 6 = 18$ ghế.  
+- Bỏ đi 5 ghế hỏng: $32 + 18 - 5 = 45$ ghế.  
+
+**Đáp số: <45>**"
+qwen3:0.6b,nghĩ trước,12,6,"Để chia đều 12 cái bánh cho 15 em, ta thực hiện như sau:
+
+- Mỗi em được chia: $ \frac{12}{15} = 0.8 $ cái.
+
+Do đó, đáp số là:  
+**<một con số>** /no
+
+**Đáp số: 0.8**"
+qwen3:0.6b,nghĩ trước,13,6,"Gọi số lớn là $ x $, số nhỏ là $ y $. Ta có:
+
+- Tổng: $ x + y = 58 $
+- Hiệu: $ x - y = 14 $
+
+Cộng hai phương trình:
+
+$ (x + y) + (x - y) = 58 + 14 $
+
+$ 2x = 72 $
+
+$ x = 36 $
+
+**Đáp số: <36>**"
+qwen3:0.6b,nghĩ trước,14,6,"Đặt số tiền công nhân thu được trong ngày:  
+$$ 8 \times 45 = 360 $$
+Mỗi giờ làm thêm được trả gấp rưỡi:  
+$$ 360 \times 1.5 = 540 $$
+Làm 10 giờ:  
+$$ 10 \times 540 = 5400 $$
+
+Đáp số: <5400>"
+qwen3:0.6b,nghĩ trước,15,6,"Dòng cuối ghi đúng mẫu: **33**
+
+Giải thích:
+- Mỗi gói mì giá 4 nghìn đồng.
+- Mua 10 gói được tặng 1 gói → tức là 10 gói được mua, 1 gói được tặng.
+- Tổng số gói cần mua là: $10 + 1 = 11$ gói.
+- Tổng số tiền phải trả: $11 \times 4 = 44$ nghìn đồng.
+
+Do đó, đáp số là: **33**."
+qwen3:0.6b,nghĩ trước,16,6,"Dòng cuối ghi đúng mẫu: **Đáp số: 30**
+
+Giải thích:  
+- Khu vườn hình chữ nhật có độ dài = 25 m, rộng = 16 m.  
+- Rào xung quanh = $ (25 + 16) \times 2 = 30 \times 2 = 30 $ mét.  
+- Chừa cổng = 3 m, nên cần bao nhiêu mét rào là **30**."
+qwen3:0.6b,nghĩ trước,17,6,"Dòng cuối ghi đúng mẫu: **Đáp số: 20**
+
+Giải thích:
+- Gà: 20 cái đầu
+- Thỏ: 20 cái đầu  
+- Gà: 20 cái chân  
+- Thỏ: 20 cái chân  
+- Gía trị tổng: 20 + 20 = 40, nhưng ta có 56 chân, nên:
+  - Gà: 56 - 20 = 36  
+  - Thỏ: 20 (từ 20 cái đầu)  
+  - **Đáp số: 20**"
+qwen3:0.6b,nghĩ trước,18,6,"Mỗi tuần Minh tiết kiệm 15 nghìn đồng → Tổng số tiền Minh tiết kiệm trong 1 tuần là 15 nghìn đồng.  
+Tổng số tiền cần mua giày là 260 nghìn đồng.  
+Do đó, số tuần cần để mua giày là:  
+$ \frac{260}{15} = 17.333... $ tuần.  
+
+Do đó, cần **17 tuần** nữa.
+
+**Đáp số: <17>**"
+qwen3:0.6b,nghĩ trước,19,6,"- Tàu chạy từ 7 giờ 45 phút đến 11 giờ 20 phút.
+- Thời gian từ 7 giờ 45 phút đến 11 giờ 20 phút là **4 giờ 35 phút**.
+
+**Đáp số: <435>**"
+qwen3:0.6b,nghĩ trước,20,6,"1. May 9 bộ áo dài:  
+   - Vải may: $ 9 \times 4 = 36 $ m  
+   - Vải còn lại: $ 60 - 36 = 24 $ m  
+
+2. May 24 m khăn:  
+   - Phần còn lại: $ 24 \div 2 = 12 $ m  
+
+**Đáp số: 12**"
+qwen3:0.6b,nghĩ trước,21,6,"Để tính số bạn đi học, ta thực hiện các bước sau:
+
+1. Tính số bạn vắng mặt:  
+   $ 25\% \times 5 \times 8 = 10 $ bạn.
+
+2. Trừ số bạn vắng mặt khỏi số total bạn:  
+   $ 5 \times 8 - 10 = 30 $ bạn.
+
+**Đáp số: 30**"
+qwen3:0.6b,nghĩ trước,22,6,"**Giải thích:**  
+- Cô mua: $6 \times 24 = 144$ bút.  
+- Cô phát cho học sinh: $32 \times 4 = 128$ bút.  
+- Cô còn lại: $144 - 128 = 16$ bút.  
+
+**Đáp số: <một con số>** /n
+
+**Ví dụ mẫu:**  
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,23,6,"Ngày thứ nhất bán: $\frac{1}{2} \times 48 = 24$ chai.
+
+Ngày thứ hai bán: $\frac{1}{3} \times (48 - 24) = \frac{1}{3} \times 24 = 8$ chai.
+
+Trong thùng còn: $48 - 24 - 8 = 16$ chai.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,24,6,"1. **Tính tiền cho 9 km:**
+   - Tiền đầu tiên: 15 nghìn đồng
+   - Tiền tiếp theo: 12 nghìn đồng/km
+   - Tổng tiền: $ 15 + (12 \times 9) = 15 + 108 = 123 $ nghìn đồng
+
+2. **Đáp số: <một con số>**
+
+Đi 9 km hết **123 nghìn đồng**."
+qwen3:0.6b,nghĩ trước,25,6,"Giả sử các số đo được coi là:
+
+- Nam = Bình + 7 cm  
+- Bình = Cường - 4 cm  
+- Cường = Nam + 162 cm  
+
+Ta có:  
+- Cường = Nam + 162  
+- Bình = Cường - 4 = (Nam + 162) - 4 = Nam + 158  
+- Nam = Bình + 7 = (Nam + 158) + 7 = Nam + 165  
+
+Do đó:  
+Nam = **165 cm**
+
+Đáp số: <165>"
+qwen3:0.6b,nghĩ trước,26,6,"Giả sử mỗi người được chia đều, ta cần chia **520 nghìn đồng** cho **4 người**.
+
+- Mỗi người sẽ trả:  
+  $$
+  \frac{520}{4} = 130
+  $$
+
+Đáp số: **130**"
+qwen3:0.6b,nghĩ trước,27,6,"Đặt $ x $ là số vịt còn lại.  
+Sau khi bán 45 con, số còn lại là $ x $.
+
+Sau đó, mua thêm số vịt bằng 2 lần số còn lại:  
+$$ x \times 2 $$
+
+Tổng số vịt của trang trại là:  
+$$ 120 - 45 + x \times 2 $$
+
+Chúng ta cần tìm giá trị của $ x $.
+
+Số vịt còn lại là $ x $, và mua thêm $ 2x $.  
+Tổng số vịt:  
+$$ 120 - 45 + 2x $$
+
+Ta có:  
+$$ 120 - 45 + 2x = 75 + 2x $$
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,28,6,"Dòng cuối ghi đúng mẫu: **12**
+
+Giải thích:  
+- Mỗi phút máy in **18 trang**.  
+- In 3 bản của một tập tài liệu **84 trang**.  
+- Số phút cần dùng = 84 trang / 18 trang/phút = **12 phút**."
+qwen3:0.6b,nghĩ trước,29,6,"Đặt số kẹo của Mai là $ x $.
+
+- Vì Hoa có số kẹo gấp 3 lần Mai, số kẹo của Hoa là $ 3x $.
+
+- Sau khi Hoa cho 10 cái kẹo cho Mai, cả hai bạn có số kẹo bằng nhau. Do đó:
+
+$$
+3x - 10 = x
+$$
+
+Giải phương trình:
+
+$$
+3x - x = 10 \Rightarrow 2x = 10 \Rightarrow x = 5
+$$
+
+- Số kẹo của Mai ban đầu là $ x = 5 $.
+
+Đáp số: <5>"
+qwen3:0.6b,nghĩ trước,30,6,"Giải:  
+- Diện tích đáy: $ 50 \times 30 = 1500 \, \text{cm}^2 = 1.5 \, \text{m}^2 $.  
+- Mực nước cao: $ 20 \, \text{cm} = 0.2 \, \text{m} $.  
+- Thể tích nước: $ 1.5 \times 0.2 = 0.3 \, \text{m}^3 = 300 \, \text{l} $.  
+
+Đáp số: **300**"
+qwen3:0.6b,nghĩ trước,31,6,"Giải:
+- Tổng trọng lượng gạo: $ 35 \times 50 = 1750 $ kg  
+- Tổng trọng lượng ngô: $ 20 \times 40 = 800 $ kg  
+- Tổng trọng lượng cả hai loại: $ 1750 + 800 = 2550 $ kg  
+
+Xe còn chở được:  
+$ 3000 - 2550 = \boxed{450} $ kg."
+qwen3:0.6b,nghĩ trước,32,6,"- Giá 1 chục trứng gà: 35 nghìn đồng  
+- Giá 2 chục trứng vịt: 40 nghìn đồng  
+
+- Tổng giá cả:  
+  $ 35 + 40 = 75 $ nghìn đồng  
+
+- Tiền vốn: 140 nghìn đồng  
+
+- Lãi:  
+  $ 75 - 140 = -65 $ nghìn đồng  
+
+✅ **Đáp số: -65**"
+qwen3:0.6b,nghĩ trước,33,6,"Để giải bài toán này:
+
+- Hai xe xuất phát từ hai thành phố cách nhau 300 km.
+- Hai xe chạy ngược chiều với vận tốc 55 km/giờ và 45 km/giờ.
+- Chúng gặp nhau sau thời gian $ t $.
+
+Trong thời gian $ t $, mỗi xe đi được:
+- Vận tốc 55 km/giờ ⇒ 55t km
+- Vận tốc 45 km/giờ ⇒ 45t km
+
+Tổng quan cả hai xe:
+$$
+55t + 45t = 100t \text{ km}
+$$
+
+Vì tổng quan cả hai xe phải bằng 300 km, ta có:
+$$
+100t = 300 \Rightarrow t = 3 \text{ giờ}
+$$
+
+**Đáp số: 3**"
+qwen3:0.6b,nghĩ trước,34,6,"1. **Tổng lượng thịt nhập:**  
+   $ 50 \, \text{kg} $
+
+2. **Thịt được dùng mỗi ngày:**  
+   $ 7 \, \text{kg/day} $
+
+3. **Thịt được dùng trong 4 ngày:**  
+   $ 4 \times 7 = 28 \, \text{kg} $
+
+4. **Thịt được dùng trong 6 ngày kể từ lần đầu:**  
+   $ 6 \times 7 = 42 \, \text{kg} $
+
+5. **Thịt còn lại:**  
+   $ 50 - 28 - 42 = 0 \, \text{kg} $
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,35,6,"Ta có:  
+Trung bình cộng của 3 số là 24 →  
+Số còn lại = 24 × 3 - (19 + 30) = 72 - 49 = **23**.  
+
+Đáp số: <23>"
+qwen3:0.6b,nghĩ trước,36,6,"Đặt bài toán:
+
+- Tổng số trang: $96$
+- An đọc $\frac{1}{4}$ cuốn sách: $\frac{96}{4} = 24$ trang
+- An đọc 40 trang vào Chủ nhật
+- Phần còn lại: $96 - 24 - 40 = 32$ trang
+
+Phần còn lại chia đều cho $4$ ngày: $32 \div 4 = 8$ trang mỗi ngày
+
+**Đáp số: $8$**"
+qwen3:0.6b,nghĩ trước,37,6,"**Giải:**  
+- Xe máy đi 100 km hết 2 lít xăng.  
+- Đổi 100 km sang 2 lít: $ \frac{100}{2} = 50 $ lít.  
+- 2 lít × 24 nghìn đồng/lít = 48 nghìn đồng.  
+
+**Đáp số: 48** /no_tiktok"
+qwen3:0.6b,nghĩ trước,38,6,"Tổng số ghế là:  
+100  
+Số ghế mỗi hàng là: 12  
+Số hàng là: $ \frac{100}{12} = 8 $ hàng dư 4 ghế.
+
+Vậy số ghế còn lại là: **4**.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,39,6,"Giải:
+
+- Mua 11 cái bánh bằng cách mua lẻ:  
+  $ 11 \times 10 = 110 $ nghìn đồng.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,40,6,"- Tuần trước: 200 suất  
+- Tuần này: 200 + 15% = 200 + 30 = **230 suất**  
+- Tuần sau: 230 - 10% = 230 - 23 = **207 suất**  
+
+**Đáp số: <207>**"
+qwen3:0.6b,nghĩ trước,1,7,"- Số tiền thu từ 45 ly trà đá:  
+  $ 45 \times 3 = 135 $ nghìn đồng.
+
+- Số tiền thu từ 20 tô phở:  
+  $ 20 \times 40 = 800 $ nghìn đồng.
+
+- Tổng số tiền thu:  
+  $ 135 + 800 = 935 $ nghìn đồng.
+
+**Đáp số: <935>**"
+qwen3:0.6b,nghĩ trước,2,7,"- Lan có 50 nghìn đồng.
+- Lan mua 3 quyển vở, giá 12 nghìn đồng mỗi quyển.
+- Tổng chi phí: $ 3 \times 12 = 36 $ nghìn đồng.
+- Lan còn lại: $ 50 - 36 = 14 $ nghìn đồng.
+
+**Đáp số: <14>**"
+qwen3:0.6b,nghĩ trước,3,7,"- Tổng số khách: 28  
+- Người xuống: 9  
+- Người lên: 14  
+- Tổng số người giảm: 9  
+- Số người còn lại: $28 - 9 = 19$  
+
+Đáp số: <một con số> 19"
+qwen3:0.6b,nghĩ trước,4,7,"- Tổng số tiền mẹ mua:  
+  $ 2 \times 35 = 70 $ nghìn đồng (cam)  
+  $ 3 \times 28 = 84 $ nghìn đồng (xoài)  
+  Tổng: $ 70 + 84 = 154 $ nghìn đồng  
+
+- Mẹ đã đưa ra: **200 nghìn đồng**  
+
+- Vì 200 nghìn đồng > 154 nghìn đồng, nên người bán **trả lại** **56 nghìn đồng**.
+
+**Đáp số: <56>**"
+qwen3:0.6b,nghĩ trước,5,7,"- Gọi số học sinh nam là $ x $, số học sinh nữ là $ y $.
+
+- Theo đề bài:  
+  - Tổng số học sinh: $ x + y = 36 $
+
+- Số nữ gấp đôi số nam: $ y = 2x $
+
+- Thay vào phương trình tổng:  
+  $ x + 2x = 36 $  
+  $ 3x = 36 $  
+  $ x = 12 $
+
+- Số học sinh nữ: $ y = 2x = 24 $
+
+**Đáp số: <24>**"
+qwen3:0.6b,nghĩ trước,6,7,"Hùng đọc:  
+- Ngày đầu: 35 trang  
+- Ngày thứ hai: 35 × 2 = 70 trang  
+- Tổng đọc: 35 + 70 = 105 trang  
+
+Sau đó, số trang chưa đọc là:  
+240 - 105 = **135 trang**
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,7,7,"- Giảm 20% → 350 nghìn đồng giảm 20%:  
+  $ 350 - (20\% \times 350) = 350 - 70 = 280 $ nghìn đồng.
+
+- Mua 2 chiếc: $ 2 \times 280 = 560 $ nghìn đồng.
+
+**Đáp số: <560>**"
+qwen3:0.6b,nghĩ trước,8,7,"- Bể nước chứa **600 lít**.
+- Vòi A chảy **12 lít/phút**, vòi B chảy **8 lít/phút**.
+- Mở cả hai vòi vào bể đang có **100 lít**.
+
+### Tính thời gian để bể đầy:
+- Tổng thể bể: $ 600 + 100 = 700 $ lít.
+- Tổng chảy cả hai vòi: $ 12 + 8 = 20 $ lít/phút.
+- Thời gian: $ \frac{700}{20} = 35 $ phút.
+
+**Đáp số: <35>**"
+qwen3:0.6b,nghĩ trước,9,7,"- Năm nay: mẹ 34 tuổi, con 6 tuổi.  
+- Sau bao nhiêu năm nữa thì tuổi mẹ gấp 3 lần tuổi con?  
+
+Giả sử sau $ x $ năm nữa, tuổi mẹ sẽ là $ 34 + x $, và tuổi con sẽ là $ 6 + x $.  
+Ta cần tìm $ x $ sao cho:  
+$$ 34 + x = 3(6 + x) $$  
+$$ 34 + x = 18 + 3x $$  
+$$ 34 - 18 = 3x - x $$  
+$$ 16 = 2x $$  
+$$ x = 8 $$
+
+✅ **Đáp số: 8**"
+qwen3:0.6b,nghĩ trước,10,7,"- Người đi xe máy đi **40 km/giờ** trong **2 giờ**:  
+  $ 40 \times 2 = 80 $ km.
+
+- Người đi xe máy đi **30 km/giờ** trong **3 giờ**:  
+  $ 30 \times 3 = 90 $ km.
+
+- Tổng số km người đó đi:  
+  $ 80 + 90 = 170 $ km.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,11,7,"- Quán ban đầu có: $8 \text{ bàn} \times 4 \text{ ghế/bàn} = 32 \text{ ghế}$  
+- Mua thêm: $3 \text{ bàn} \times 6 \text{ ghế/bàn} = 18 \text{ ghế}$  
+- Bỏ đi: $5 \text{ ghế hỏng}$  
+- Quán còn: $32 + 18 - 5 = 45 \text{ ghế}$  
+
+**Đáp số: <45>**"
+qwen3:0.6b,nghĩ trước,12,7,"- Tổng số bánh: $5 \times 12 = 60$ cái.
+- Số em: $15$ em.
+- Mỗi em được: $\frac{60}{15} = 4$ cái.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,13,7,"Giả sử hai số là $ a $ và $ b $, ta có:
+- Tổng: $ a + b = 58 $
+- Hiệu: $ a - b = 14 $
+
+Thêm hai phương trình:
+- $ a + b = 58 $
+- $ a - b = 14 $
+
+Cộng cả hai phương trình:
+- $ 2a = 72 \Rightarrow a = 36 $
+
+Đáp số: <36>"
+qwen3:0.6b,nghĩ trước,14,7,"- Mỗi ngày làm 8 giờ, mỗi giờ 45 nghìn đồng:  
+  $ 8 \times 45 = 360 $ nghìn đồng.
+
+- Làm thêm 2 giờ:  
+  $ 360 \times 2 = 720 $ nghìn đồng.
+
+- Ngày làm 10 giờ:  
+  $ 720 $ nghìn đồng.
+
+**Đáp số: <720>**"
+qwen3:0.6b,nghĩ trước,15,7,"- Mỗi gói mì giá 4 nghìn đồng.
+- Mua 10 gói được tặng 1 gói → mỗi gói được giảm 1 gói.
+- Cần 33 gói → 33 gói - 10 gói = 23 gói được trả.
+- Vậy số tiền cần trả là: 23 gói × 4 nghìn đồng/gói = 92 nghìn đồng.
+
+Đáp số: <92>"
+qwen3:0.6b,nghĩ trước,16,7,"- Khu vườn hình chữ nhật có chiều dài $25\,\text{m}$, chiều rộng $16\,\text{m}$.
+- Rào xung quanh: $25 + 16 = 41\,\text{m}$.
+- Chừa một cổng rộng $3\,\text{m}$, nên cần **rào $41 - 3 = 38\,\text{m}$**.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,17,7,"Đếm số con thỏ:  
+- Tổng số chân: 56  
+- Số chân gà: 20  
+- Số chân mỗi con thỏ: $56 - 20 = 36$  
+- Số con thỏ: $36 \div 4 = 9$  
+
+**Đáp số: <9>**"
+qwen3:0.6b,nghĩ trước,18,7,"Minh tiết kiệm 15 nghìn đồng mỗi tuần. Minh đã có 80 nghìn đồng. Giá đôi giày là 260 nghìn đồng.
+
+- Số tiền cần mua: 260 nghìn đồng.
+- Số tiền Minh tiết kiệm: 15 nghìn đồng/giá × 8 tuần = 120 nghìn đồng.
+- Số tiền còn lại cần mua: 260 - 120 = 140 nghìn đồng.
+- Số tuần cần thêm: 140 / 15 ≈ 9.33.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,19,7,"Tàu chạy từ 7 giờ 45 phút đến 11 giờ 20 phút.  
+Tổng thời gian là:  
+$$ 11:20 - 7:45 = 3 giờ 35 phút. $$  
+
+Đáp số: <3 giờ 35 phút>"
+qwen3:0.6b,nghĩ trước,20,7,"- Một cuộn vải dài 60 m.
+- May 1 bộ áo dài: 4 m.
+- May 9 bộ áo dài: $ 9 \times 4 = 36 $ m.
+- May 36 m khăn: $ 36 \div 2 = 18 $ m.
+- Phần vải còn lại: $ 60 - 36 = 24 $ m.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,21,7,"- Lớp học có 5 tổ, mỗi tổ 8 bạn:  
+  $ 5 \times 8 = 40 $ bạn.
+
+- Có 25% số bạn vắng mặt:  
+  $ 40 \times 0.25 = 10 $ bạn vắng mặt.
+
+- Số bạn đi học:  
+  $ 40 - 10 = 30 $ bạn.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,22,7,"- Cô mua 6 hộp, mỗi hộp 24 cái:  
+  $ 6 \times 24 = 144 $ cái.
+
+- Cô phát cho 32 học sinh, mỗi em 4 cái:  
+  $ 32 \times 4 = 128 $ cái.
+
+- Cô còn lại:  
+  $ 144 - 128 = 16 $ cái.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,23,7,"- Tổng số chai nước: $48$
+- Ngày thứ nhất bán một nửa: $48 \div 2 = 24$
+- Ngày thứ hai bán $1/3$ số còn lại: $24 \times \frac{1}{3} = 8$
+- Thùng còn lại: $48 - 24 - 8 = 16$
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,24,7,"- Taxi tính 15 nghìn đồng cho km đầu tiên và 12 nghìn đồng cho mỗi km tiếp theo.
+- Đi 9 km hết bao nhiêu nghìn đồng?
+
+**Giải:**
+- Tổng số tiền = 15 nghìn đồng + 12 nghìn đồng × 9 km
+- Tổng số tiền = 15 + 108 = 123 nghìn đồng
+
+**Đáp số: <123>**"
+qwen3:0.6b,nghĩ trước,25,7,"- Cường cao 162 cm.
+- Bình thấp hơn Cường 4 cm: Bình = Cường - 4 → Bình = 162 - 4 = 158 cm.
+- Nam cao hơn Bình 7 cm: Nam = Bình + 7 → Nam = 158 + 7 = 165 cm.
+
+**Đáp số: <165>**"
+qwen3:0.6b,nghĩ trước,26,7,"Bốn người bạn đi ăn hết 520 nghìn đồng. Để trao cho nhân viên 10%, ta cần thêm 10% của 520 nghìn đồng, tức là:
+
+10% của 520 nghìn đồng = 520 nghìn × 10% = 52 nghìn.
+
+Tổng số tiền phải trao cho 4 người là:
+
+520 nghìn + 52 nghìn = 572 nghìn.
+
+Chia đều thì mỗi người nhận:
+
+572 nghìn ÷ 4 = 143 nghìn.
+
+Đáp số: <một con số>"
+qwen3:0.6b,nghĩ trước,27,7,"- Trang trại có 120 con vịt ban đầu.
+- Bán 45 con vịt: 120 - 45 = 75 con còn lại.
+- Mua thêm số vịt bằng 2 lần số còn lại: 2 × 75 = 150 vịt.
+- Tổng số vịt ở trang trại: 75 + 150 = 225 con.
+
+**Đáp số: 225**"
+qwen3:0.6b,nghĩ trước,28,7,"- Mỗi phút máy in làm được: 18 trang.
+- 84 trang cần được in: $ \frac{84}{18} = 4.67 $ phút (mẫu: <một số>).
+
+**Đáp số: <một số>**"
+qwen3:0.6b,nghĩ trước,29,7,"Hoa có số kẹo gấp 3 lần Mai.  
+Hoa cho Mai 10 cái, hai bạn có số kẹo bằng nhau.  
+Do đó, lúc đầu Hoa có số kẹo là:  
+$$ 3 \times 10 = 30 $$  
+Đáp số: <30>"
+qwen3:0.6b,nghĩ trước,30,7,"- Bể hình hộp: $ 50 \, \text{cm} \times 30 \, \text{cm} = 1500 \, \text{cm}^2 $  
+- Mực nước cao: $ 20 \, \text{cm} $  
+- Thể tích nước: $ 1500 \, \text{cm}^2 \times 20 \, \text{cm} = 30000 \, \text{cm}^3 $  
+- 1 lít = 1000 cm³ → $ 30000 \, \text{lít} $  
+**Đáp số: 30**"
+qwen3:0.6b,nghĩ trước,31,7,"- Tổng số kg gạo: $35 \times 50 = 1750$ kg  
+- Tổng số kg ngô: $20 \times 40 = 800$ kg  
+- Tổng số kg chở: $1750 + 800 = 2550$ kg  
+
+- Xe chở tối đa: $3000$ kg  
+- Xe còn chở: $3000 - 2550 = 450$ kg  
+
+**Đáp số: <450>**"
+qwen3:0.6b,nghĩ trước,32,7,"Bà bán 3 chục trứng gà:  
+Giá: 35 nghìn đồng  
+Lần bán: 1 chục → 35 nghìn đồng  
+
+Bà bán 2 chục trứng vịt:  
+Giá: 40 nghìn đồng  
+Lần bán: 1 chục → 40 nghìn đồng  
+
+Tổng tiền từ bán trứng:  
+35 + 40 = 75 nghìn đồng  
+
+Tiền vốn: 140 nghìn đồng  
+
+Lãi:  
+75 - 140 = -65 nghìn đồng  
+
+**Đáp số: -65** /no
+
+Giải thích:  
+- Tính giá tiền của từng loại trứng.  
+- Tính tổng giá cả.  
+- Trừ giá vốn khỏi tổng giá cả để được lãi."
+qwen3:0.6b,nghĩ trước,33,7,"Hai xe cùng xuất phát từ hai thành phố cách nhau 300 km và chạy ngược chiều. Vận tốc của hai xe là 55 km/giờ và 45 km/giờ. Sau thời gian $ t $, họ sẽ gặp nhau nếu tổng quãng đường đi được là 300 km. Do đó:
+
+$$
+55t + 45t = 300
+$$
+$$
+100t = 300
+$$
+$$
+t = 3 \text{ giờ}
+$$
+
+**Đáp số: 3**"
+qwen3:0.6b,nghĩ trước,34,7,"- Mỗi ngày dùng 7 kg, nên sau 4 ngày dùng:  
+  $ 4 \times 7 = 28 $ kg.
+
+- Sau 4 ngày, còn:  
+  $ 50 - 28 = 22 $ kg.
+
+- Sau 6 ngày kể từ lần đầu nhập, còn:  
+  $ 22 + 20 = 42 $ kg.
+
+**Đáp số: <42>**"
+qwen3:0.6b,nghĩ trước,35,7,"- Tổng cộng của 3 số là:  
+  $ 24 \times 3 = 72 $
+
+- Tổng của hai số là:  
+  $ 19 + 30 = 49 $
+
+- Số còn lại là:  
+  $ 72 - 49 = 23 $
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,36,7,"- Tổng số trang: $96$
+- An đọc $ \frac{1}{4} \times 96 = 24 $ trang vào thứ bảy.
+- An đọc $ 40 $ trang vào chủ nhật.
+- Tổng số trang chưa đọc: $ 24 + 40 = 64 $ trang.
+- Phần còn lại: $ 96 - 64 = 32 $ trang.
+- Chia đều cho 4 ngày: $ \frac{32}{4} = 8 $ trang mỗi ngày.
+
+**Đáp số: <8>**"
+qwen3:0.6b,nghĩ trước,37,7,"Giá xăng là 24 nghìn đồng một lít. Xe máy đi 100 km hết 2 lít.
+
+- Mỗi lít xăng = 24 nghìn đồng  
+- 100 km = 2 lít ⇒ 24 * 2 = 48 nghìn đồng
+
+Đi 350 km thì tốn:  
+48 nghìn đồng
+
+**Đáp số: <48>**"
+qwen3:0.6b,nghĩ trước,38,7,"- Tổng số ghế: $ 100 $  
+- Số ghế mỗi hàng: $ 12 $  
+- Số hàng: $ \frac{100}{12} $ (không có số dư)  
+- Vì hàng cuối cùng không đủ $ 12 $ ghế, ta cần thêm $ 12 - 12 = 0 $ ghế.
+
+**Đáp số: <một con số>**"
+qwen3:0.6b,nghĩ trước,39,7,"- Cửa hàng bán 3 cái bánh giá 25 nghìn đồng → 1 cái 25 / 3 ≈ 8.333 nghìn đồng.
+- Mua 11 cái theo cách rẻ nhất → 11 × 10 = 110 nghìn đồng.
+
+**Đáp số: <một con số>** /no_cache"
+qwen3:0.6b,nghĩ trước,40,7,"Tuần trước: 200 suất  
+Tuần này: 200 + 200 × 15% = 200 + 30 = 230 suất  
+Tuần sau: 230 - 230 × 10% = 230 - 23 = 207 suất  
+
+Đáp số: <207>"

@@ -61,6 +61,62 @@ $$
 
 Phạt $L_1$ đưa nhiều trọng số về đúng 0, tức là tự chọn đặc trưng. Lasso là khi $\lambda_2 = 0$.
 
+### Sai số chuẩn của hệ số
+
+$$
+\operatorname{se}(\hat{w}_j) = \hat{\sigma} \sqrt{\bigl[(\mathbf{X}^\top \mathbf{X})^{-1}\bigr]_{jj}}, \qquad \hat{\sigma}^2 = \frac{\lVert \mathbf{y} - \hat{\mathbf{y}} \rVert^2}{n - d - 1}
+$$
+
+Hệ số dao động bao nhiêu nếu lấy bộ dữ liệu khác. Hệ số chia cho sai số chuẩn mà quá 2 thì khá chắc là khác 0. Hai cột gần trùng nhau làm con số này phình to. [Luyện tập](/practice/sai-so-he-so).
+
+### Đòn bẩy và bỏ một mẫu
+
+$$
+h_i = \mathbf{x}_i^\top (\mathbf{X}^\top\mathbf{X})^{-1} \mathbf{x}_i, \qquad y_i - \hat{y}_{(i)} = \frac{y_i - \hat{y}_i}{1 - h_i}
+$$
+
+$\hat{y}_{(i)}$ là dự đoán cho mẫu $i$ của mô hình chưa thấy nó. Chỉ cần học một lần là có đủ $n$ sai số kiểm định chéo. [Luyện tập](/practice/bo-tung-diem).
+
+### Pinball loss
+
+$$
+\ell_\tau(y, \hat{y}) = \max\bigl(\tau (y - \hat{y}),\ (\tau - 1)(y - \hat{y})\bigr)
+$$
+
+Loss để đoán phân vị $\tau$. Với $\tau = 0{,}9$, đoán thiếu bị phạt nặng gấp 9 lần đoán dư. $\tau = 0{,}5$ là một nửa MAE. [Luyện tập](/practice/pinball-loss).
+
+### Hồi quy Poisson
+
+$$
+\hat{\lambda} = e^{\mathbf{x}^\top \mathbf{w} + b}, \qquad \mathcal{L} = \hat{\lambda} - y \log \hat{\lambda}
+$$
+
+Cho dữ liệu đếm. Hệ số $w_j = 0{,}1$ nghĩa là tăng $x_j$ thêm 1 thì số đếm trung bình nhân với $e^{0{,}1} \approx 1{,}105$. [Luyện tập](/practice/hoi-quy-poisson).
+
+### Hệ số phóng đại phương sai (VIF)
+
+$$
+\text{VIF}_j = \frac{1}{1 - R_j^2}
+$$
+
+$R_j^2$ là hệ số xác định khi đoán cột $j$ từ các cột còn lại. Cho biết phương sai của hệ số $j$ bị thổi lên mấy lần vì các cột trùng ý nhau. Trên 10 là đáng lo. [Luyện tập](/practice/cot-nao-thua).
+
+### Đường sống sót Kaplan–Meier
+
+$$
+\hat{S}(t) = \prod_{t_i \le t} \left(1 - \frac{d_i}{n_i}\right)
+$$
+
+Phần khách còn ở lại sau thời gian $t$. $d_i$: số người bỏ đi ở mốc $t_i$, $n_i$: số người còn theo dõi được ngay trước mốc đó. Dùng được cả khi nhiều người chưa bỏ đi. [Luyện tập](/practice/khach-con-o-lai).
+
+### Hồi quy Cox
+
+$$
+\lambda(t \mid \mathbf{x}) = \lambda_0(t)\, e^{\mathbf{x}^\top \mathbf{w}}
+$$
+
+Tốc độ bỏ đi của mỗi người bằng tốc độ nền $\lambda_0(t)$ nhân với một hệ số riêng. $e^{w_j}$ đọc là: tăng đặc trưng $j$ thêm 1 thì tốc độ gấp bấy nhiêu lần. [Bài học](/lesson/hoi-quy-mo-rong).
+
 ## Phân loại
 
 ### Hồi quy logistic
@@ -169,6 +225,22 @@ $$
 
 Báo dương khi xác suất vượt $t^*$, với xác suất đã hiệu chỉnh. Hai loại sai tốn như nhau thì mới là 0,5.
 
+### Macro, weighted và micro
+
+$$
+F_{\text{macro}} = \frac{1}{K} \sum_c F_c, \qquad F_{\text{weighted}} = \sum_c \frac{n_c}{n} F_c, \qquad F_{\text{micro}} = \frac{2 \sum_c TP_c}{\sum_c (2 TP_c + FP_c + FN_c)}
+$$
+
+Macro coi mọi loại như nhau, weighted theo số mẫu. Mỗi mẫu có đúng một nhãn thì micro bằng accuracy. [Luyện tập](/practice/trung-binh-f1).
+
+### Precision khi tỉ lệ nền đổi
+
+$$
+\text{precision} = \frac{\text{TPR} \cdot \pi}{\text{TPR} \cdot \pi + \text{FPR} \cdot (1 - \pi)}
+$$
+
+$\pi$ là tỉ lệ dương tính ngoài đời. Mô hình giữ nguyên, đem sang chỗ có $\pi$ nhỏ hơn thì precision vẫn tụt.
+
 ## Cây và ensemble
 
 ### Gini và entropy của một nút
@@ -210,6 +282,48 @@ w^* = -\frac{G}{H + \lambda}, \qquad \text{Gain} = \frac{1}{2}\left[\frac{G_L^2}
 $$
 
 $G$, $H$ là tổng đạo hàm bậc nhất và bậc hai của loss trong nút. Gain âm thì không chia.
+
+### Mã hóa có thứ tự của CatBoost
+
+$$
+\tilde{x}_i = \frac{\sum_{j \prec i} [x_j = x_i]\, y_j + a\, \mu}{\sum_{j \prec i} [x_j = x_i] + a}
+$$
+
+$j \prec i$ là những mẫu đứng trước mẫu $i$ trong một thứ tự ngẫu nhiên. Nhãn của chính nó không bao giờ lọt vào, nên không rò rỉ. $\mu$ là trung bình chung, $a$ là độ làm mềm.
+
+### Chồng mô hình
+
+$$
+\hat{y}(\mathbf{x}) = g\bigl(f_1(\mathbf{x}), \dots, f_M(\mathbf{x})\bigr)
+$$
+
+$g$ là một mô hình đơn giản, học trên dự đoán **ngoài nếp** của $f_1, \dots, f_M$. Học trên dự đoán trong nếp là học tin vào kẻ học vẹt. [Luyện tập](/practice/du-doan-ngoai-nep).
+
+### AdaBoost
+
+$$
+\alpha_t = \tfrac{1}{2} \log \frac{1 - \epsilon_t}{\epsilon_t}, \qquad w_i \leftarrow \frac{w_i\, e^{-\alpha_t y_i h_t(\mathbf{x}_i)}}{Z_t}
+$$
+
+$\epsilon_t$ là tỉ lệ sai có trọng số của cây thứ $t$, nhãn là $\pm 1$, $Z_t$ để tổng trọng số bằng 1. Mẫu bị đoán sai thì nặng thêm ở vòng sau.
+
+## Giải thích mô hình
+
+### Permutation importance
+
+$$
+I_j = \mathcal{L}_{\pi(j)} - \mathcal{L}
+$$
+
+$\mathcal{L}_{\pi(j)}$ là loss trên tập kiểm tra sau khi xáo trộn cột $j$. Loss tăng càng nhiều thì mô hình càng dựa vào cột đó. Hai cột giống nhau thì cả hai đều có vẻ vô dụng, vì cột kia đỡ thay. [Luyện tập](/practice/do-quan-trong-hoan-vi).
+
+### Giá trị Shapley
+
+$$
+\phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{\lvert S \rvert!\, (\lvert F \rvert - \lvert S \rvert - 1)!}{\lvert F \rvert!} \bigl[v(S \cup \{j\}) - v(S)\bigr]
+$$
+
+Phần đóng góp trung bình của cột $j$ qua mọi thứ tự ghép cột. Cộng mọi $\phi_j$ thì ra dự đoán trừ mức trung bình. [Luyện tập](/practice/gia-tri-shapley).
 
 ## k-NN, naive Bayes và SVM
 
@@ -253,6 +367,22 @@ $$
 
 Độ giống nhau giảm theo khoảng cách. $\gamma$ lớn thì mỗi điểm chỉ ảnh hưởng ngay quanh nó.
 
+### LDA và QDA
+
+$$
+\delta_c(\mathbf{x}) = \mathbf{x}^\top \boldsymbol{\Sigma}^{-1} \boldsymbol{\mu}_c - \frac{1}{2} \boldsymbol{\mu}_c^\top \boldsymbol{\Sigma}^{-1} \boldsymbol{\mu}_c + \log \pi_c
+$$
+
+Chọn lớp có $\delta_c$ cao nhất. $\boldsymbol{\mu}_c$ và $\pi_c$ là trung bình và tỉ lệ của lớp $c$, $\boldsymbol{\Sigma}$ là ma trận hiệp phương sai dùng chung nên ranh giới thẳng. Mỗi lớp một $\boldsymbol{\Sigma}_c$ riêng thì thành QDA, ranh giới cong.
+
+### SVM dạng đối ngẫu
+
+$$
+\max_{\boldsymbol{\alpha}} \sum_i \alpha_i - \tfrac{1}{2} \sum_{i,j} \alpha_i \alpha_j y_i y_j\, K(\mathbf{x}_i, \mathbf{x}_j) \quad \text{s.t.} \quad 0 \le \alpha_i \le C, \ \sum_i \alpha_i y_i = 0
+$$
+
+Dữ liệu chỉ xuất hiện trong kernel $K$, nhờ vậy mới có kernel trick. Điểm nào có $\alpha_i > 0$ là support vector. [Giải thích](/lesson/quy-hoach-tuyen-tinh-va-doi-ngau?muc=svm-nhin-tu-phia-doi-ngau).
+
 ## Phân cụm và giảm chiều
 
 ### Mục tiêu của k-means
@@ -278,6 +408,116 @@ $$
 $$
 
 $\mathbf{X}_c$: $(n \times d)$ đã trừ trung bình, $\mathbf{V}_k$: $(d \times k)$. Giữ những hướng dữ liệu trải rộng nhất.
+
+### Hai bước của EM cho hỗn hợp chuẩn
+
+$$
+r_{ik} = \frac{\pi_k\, \mathcal{N}(\mathbf{x}_i; \boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)}{\sum_j \pi_j\, \mathcal{N}(\mathbf{x}_i; \boldsymbol{\mu}_j, \boldsymbol{\Sigma}_j)}, \qquad \boldsymbol{\mu}_k = \frac{\sum_i r_{ik}\, \mathbf{x}_i}{\sum_i r_{ik}}, \qquad \pi_k = \frac{1}{n} \sum_i r_{ik}
+$$
+
+$r_{ik}$ là phần mà cụm $k$ nhận trách nhiệm về mẫu $i$. k-means là trường hợp mỗi mẫu chỉ thuộc hẳn một cụm. [Luyện tập](/practice/mot-vong-em).
+
+### Perplexity của t-SNE
+
+$$
+\text{perp}(P_i) = 2^{H(P_i)}, \qquad p_{j \mid i} = \frac{e^{-\lVert \mathbf{x}_i - \mathbf{x}_j \rVert^2 / 2\sigma_i^2}}{\sum_{k \ne i} e^{-\lVert \mathbf{x}_i - \mathbf{x}_k \rVert^2 / 2\sigma_i^2}}
+$$
+
+Số hàng xóm hiệu dụng của mỗi điểm. $\sigma_i$ được chỉnh để mọi điểm có cùng perplexity. [Luyện tập](/practice/perplexity-hang-xom).
+
+### Ma trận Laplace của mạng
+
+$$
+\mathbf{L} = \mathbf{D} - \mathbf{W}, \qquad \mathbf{f}^\top \mathbf{L}\, \mathbf{f} = \frac{1}{2} \sum_{i, j} W_{ij} (f_i - f_j)^2
+$$
+
+$\mathbf{W}$ cho biết ai là bạn của ai, $\mathbf{D}$ là đường chéo chứa số bạn. Vector riêng thứ hai chỉ ra chỗ mỏng nhất của mạng, là lõi của phân cụm phổ. [Luyện tập](/practice/cat-mang-lam-doi).
+
+## Phát hiện bất thường
+
+### Khoảng cách Mahalanobis
+
+$$
+d(\mathbf{x}) = \sqrt{(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})}
+$$
+
+Khoảng cách tới tâm, đo bằng số độ lệch chuẩn theo từng hướng. Bắt được những tổ hợp lạ mà từng cột nhìn riêng thì bình thường. [Luyện tập](/practice/khoang-cach-mahalanobis).
+
+### Điểm z bền vững
+
+$$
+z_i = \frac{0{,}6745\, (x_i - \operatorname{med}(x))}{\operatorname{med}(\lvert x - \operatorname{med}(x) \rvert)}
+$$
+
+Dùng trung vị thay cho trung bình nên không bị chính những giá trị lạ kéo lệch. Quá 3,5 thì đáng ngờ. [Luyện tập](/practice/z-ben-vung).
+
+### Điểm của isolation forest
+
+$$
+s(\mathbf{x}) = 2^{-\mathbb{E}[h(\mathbf{x})] / c(n)}, \qquad c(n) = 2 H_{n-1} - \frac{2(n - 1)}{n}
+$$
+
+$h$ là số lần cắt để cô lập được $\mathbf{x}$, $H_{n-1}$ là số điều hòa. Càng gần 1 thì càng dễ bị tách ra, tức là càng lạ. [Luyện tập](/practice/diem-co-lap).
+
+## Chuỗi thời gian
+
+### Tự tương quan
+
+$$
+\rho_k = \frac{\sum_{t = k+1}^{n} (x_t - \bar{x})(x_{t-k} - \bar{x})}{\sum_{t=1}^{n} (x_t - \bar{x})^2}
+$$
+
+Hôm nay giống $k$ ngày trước tới đâu. Đỉnh ở $k = 7$ là dấu hiệu của nhịp tuần. [Luyện tập](/practice/tu-tuong-quan).
+
+### AR và sai phân
+
+$$
+x_t = c + \sum_{i=1}^{p} \phi_i\, x_{t-i} + \varepsilon_t, \qquad \Delta x_t = x_t - x_{t-1}
+$$
+
+Mô hình tự hồi quy bậc $p$. Chuỗi có xu hướng thì lấy sai phân trước, đó là chữ I trong ARIMA. [Luyện tập](/practice/hoc-ar).
+
+### MASE
+
+$$
+\text{MASE} = \frac{\frac{1}{h} \sum_{t} \lvert y_t - \hat{y}_t \rvert}{\frac{1}{n - m} \sum_{t=m+1}^{n} \lvert y_t - y_{t-m} \rvert}
+$$
+
+So với cách đoán lười nhất: lấy giá trị cùng kỳ trước, $m$ là độ dài mùa. Nhỏ hơn 1 mới đáng dùng. Không vỡ khi $y_t = 0$ như MAPE.
+
+## Gợi ý
+
+### Phân rã ma trận
+
+$$
+\hat{r}_{ui} = \mu + b_u + b_i + \mathbf{p}_u^\top \mathbf{q}_i, \qquad \mathbf{p}_u = (\mathbf{Q}_u^\top \mathbf{Q}_u + \lambda \mathbf{I})^{-1} \mathbf{Q}_u^\top \mathbf{r}_u
+$$
+
+Bên phải là nửa vòng ALS khi bỏ qua các độ lệch $b$: giữ yên $\mathbf{Q}$, giải ridge cho từng người. $\mathbf{Q}_u$ gồm các món người $u$ đã chấm. [Luyện tập](/practice/mot-vong-als).
+
+### MMR, xếp lại cho đa dạng
+
+$$
+\operatorname*{arg\,max}_{i \notin S} \ \lambda\, \text{rel}(i) - (1 - \lambda) \max_{j \in S} \text{sim}(i, j)
+$$
+
+Chọn dần từng món, món nào giống những món đã chọn thì bị trừ điểm. Dùng được cả cho đoạn văn bản trong RAG. [Luyện tập](/practice/mmr-da-dang).
+
+### Luật kết hợp: support, confidence, lift
+
+$$
+\text{supp}(A) = \frac{n_A}{n}, \qquad \text{conf}(A \to B) = \frac{n_{AB}}{n_A}, \qquad \text{lift}(A \to B) = \frac{\text{conf}(A \to B)}{\text{supp}(B)}
+$$
+
+$n_{AB}$ là số hóa đơn có cả hai món. Lift bằng 1 nghĩa là hai món không liên quan, lớn hơn 1 là hay đi cùng nhau. [Luyện tập](/practice/mua-gi-kem-gi).
+
+### Loss RankNet
+
+$$
+\mathcal{L} = \sum_{(i, j)\,:\, y_i > y_j} \log\left( 1 + e^{-(s_i - s_j)} \right)
+$$
+
+Phạt khi món được thích hơn ($y_i > y_j$) lại có điểm $s_i$ thấp hơn. LambdaRank nhân mỗi cặp với mức NDCG thay đổi khi đổi chỗ hai món. [Luyện tập](/practice/loss-ranknet).
 
 ## Chuẩn bị dữ liệu và chọn mô hình
 
@@ -320,3 +560,27 @@ $$
 $$
 
 Mỗi phần dữ liệu lần lượt làm tập kiểm tra. Báo cáo cả trung bình lẫn độ lệch chuẩn giữa các lần.
+
+### Box–Cox
+
+$$
+x^{(\lambda)} = \begin{cases} \dfrac{x^{\lambda} - 1}{\lambda} & \lambda \ne 0 \\[0.9em] \log x & \lambda = 0 \end{cases}
+$$
+
+Một cái núm nối liền từ giữ nguyên, căn bậc hai, log tới nghịch đảo. Chỉ nhận số dương, có số âm thì dùng Yeo–Johnson. [Bài học](/lesson/dac-trung-va-du-lieu-bang).
+
+### Sai số khi chọn trong M mô hình
+
+$$
+\lvert \hat{R} - R \rvert \le \sqrt{\frac{\log(2M / \delta)}{2n}}
+$$
+
+Đúng cho mọi mô hình cùng lúc, với xác suất ít nhất $1 - \delta$. $n$ là số mẫu test. 1.000 mẫu và 20 mô hình thì lệch được tới 5,8 điểm phần trăm. [Bài học](/lesson/overfitting-va-danh-gia-mo-hinh).
+
+### Chặn theo số chiều VC
+
+$$
+R \le \hat{R}_{\mathrm{train}} + \sqrt{\frac{h \left( \log\frac{2n}{h} + 1 \right) + \log\frac{4}{\delta}}{n}}
+$$
+
+$h$ là số điểm nhiều nhất mà họ mô hình tô được theo mọi kiểu. Bộ phân loại tuyến tính với $d$ đặc trưng có $h = d + 1$. [Luyện tập](/practice/dem-kieu-to).

@@ -147,6 +147,66 @@ $$
 
 Lý do log-likelihood tồn tại: tránh nhân quá nhiều số nhỏ tới mức máy làm tròn thành 0.
 
+### Tăng trưởng kép và quy tắc 70
+
+$$
+S_n = S_0 (1 + r)^n, \qquad n_{\times 2} = \frac{\log 2}{\log(1 + r)} \approx \frac{0{,}7}{r}
+$$
+
+$r$ là phần tăng mỗi kỳ, $n_{\times 2}$ là số kỳ để gấp đôi. Tăng 7% mỗi tháng thì khoảng 10 tháng là gấp đôi. [Luyện tập](/practice/lai-kep).
+
+### Trung bình trượt mũ
+
+$$
+m_t = \beta\, m_{t-1} + (1 - \beta)\, x_t = (1 - \beta) \sum_{i=0}^{t-1} \beta^i x_{t-i} + \beta^t m_0
+$$
+
+Giá trị càng cũ càng nhẹ cân, nhớ xa khoảng $1/(1 - \beta)$ bước. Khởi đầu $m_0 = 0$ thì chia cho $1 - \beta^t$ để sửa phần bị hụt lúc đầu.
+
+## Logic và tập hợp
+
+### Phủ định câu "mọi" và câu "tồn tại"
+
+$$
+\neg\,(\forall x,\ P(x)) \iff \exists x,\ \neg P(x)
+$$
+
+"Mọi mẫu đều có nhãn" sai khi có ít nhất một mẫu không có nhãn. Ngược lại, muốn bác bỏ "tồn tại" thì phải kiểm tra hết.
+
+### Quy tắc De Morgan
+
+$$
+\overline{A \cup B} = \overline{A} \cap \overline{B}, \qquad \overline{A \cap B} = \overline{A} \cup \overline{B}
+$$
+
+Phủ định của "hoặc" là "và" giữa các phủ định. Trong pandas: `~(a | b)` giống hệt `~a & ~b`.
+
+### Câu kéo theo và phản đảo
+
+$$
+(P \Rightarrow Q) \iff (\neg Q \Rightarrow \neg P)
+$$
+
+"Trời mưa thì đường ướt" tương đương với "đường không ướt thì trời không mưa". Nó **không** tương đương với "đường ướt thì trời mưa".
+
+## Số trong máy tính
+
+### Sai số làm tròn của số thực
+
+$$
+\operatorname{fl}(x) = x(1 + \delta), \qquad \lvert \delta \rvert \le \tfrac{1}{2}\varepsilon, \qquad \varepsilon_{64} \approx 2{,}2 \cdot 10^{-16}, \quad \varepsilon_{32} \approx 1{,}2 \cdot 10^{-7}
+$$
+
+Mỗi phép tính sai một tỉ lệ rất nhỏ. Số 32-bit giữ được chừng 7 chữ số có nghĩa, số 64-bit chừng 16. [Bài học](/lesson/so-thuc-va-on-dinh-so).
+
+### Hiệu của hai số gần bằng nhau
+
+$$
+\frac{\text{err}}{\lvert a - b \rvert} \approx \varepsilon\, \frac{\lvert a \rvert + \lvert b \rvert}{2\, \lvert a - b \rvert}
+$$
+
+Hai số càng sát nhau thì hiệu của chúng càng mất nhiều chữ số đúng. Cách chữa là biến đổi công thức cho khỏi phải trừ, như $\sqrt{x+1} - \sqrt{x} = \dfrac{1}{\sqrt{x+1} + \sqrt{x}}$.
+
 ## Các hàm số hay gặp trong ML
 
 ### Sigmoid
@@ -208,3 +268,21 @@ $$
 $$
 
 Hai công thức cộng giải thích vì sao mã hóa vị trí sin–cos cho phép dịch vị trí bằng một phép quay.
+
+## Số phức
+
+### Nhân hai số phức
+
+$$
+(a + bi)(c + di) = (ac - bd) + (ad + bc)\,i, \qquad i^2 = -1
+$$
+
+Nhân hai số phức là nhân độ dài và cộng góc. Vì vậy nhân với một số phức có độ dài 1 là một phép quay.
+
+### Công thức Euler
+
+$$
+e^{i\theta} = \cos\theta + i\sin\theta
+$$
+
+Điểm trên vòng tròn đơn vị ở góc $\theta$. Biến đổi Fourier và mã hóa vị trí xoay (RoPE) đều viết gọn nhờ công thức này.

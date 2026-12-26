@@ -155,6 +155,45 @@ Mức mỗi kiểm định = 0.0025
 $1 - 0{,}95^{20} \approx 0{,}64$. Bonferroni: $\frac{0{,}05}{20} = 0{,}0025$. Khi so 20 mô hình trên cùng một tập test, bạn cũng đang làm đúng việc này.
 ````
 
+## Biết ít thì chặn được tới đâu? {#markov-chebyshev van-dung}
+
+Một API có thời gian trả lời trung bình 200 ms, độ lệch chuẩn 50 ms. Bạn không biết gì thêm về phân phối. Theo Markov, phần yêu cầu chậm từ 1.000 ms trở lên nhiều nhất là bao nhiêu? Theo Chebyshev, phần yêu cầu lệch khỏi trung bình từ 200 ms trở lên nhiều nhất là bao nhiêu?
+
+```answer
+Theo Markov = 0.2
+Theo Chebyshev = 0.0625
+```
+
+```hint
+Markov: $P(X \ge a) \le \mathbb{E}[X]/a$ với $X$ không âm. Chebyshev: $P(\lvert X - \mu \rvert \ge k\sigma) \le 1/k^2$.
+```
+
+````solution
+Markov: $200/1000 = 0{,}2$. Chebyshev: 200 ms là 4 độ lệch chuẩn, nên phần đó nhiều nhất $1/16 = 6{,}25\%$.
+
+Biết thêm độ lệch chuẩn thì chặn chặt hơn nhiều: từ 1.000 ms trở lên là lệch 800 ms, tức 16 độ lệch chuẩn, nên nhiều nhất $1/256 \approx 0{,}4\%$ thay vì 20%.
+````
+
+## Tập test phải lớn cỡ nào? {#hoeffding-tap-test van-dung}
+
+Bạn muốn accuracy đo trên tập test lệch không quá 5 điểm phần trăm so với accuracy thật, với độ tin cậy 99%. Theo Hoeffding cần ít nhất bao nhiêu mẫu?
+
+```answer
+Số mẫu = 1060
+```
+
+```hint
+$P(\lvert \hat{p} - p \rvert \ge t) \le 2e^{-2nt^2}$. Cho vế phải bằng 0,01 rồi giải ra $n$.
+```
+
+````solution
+$$
+n \ge \frac{\log(2/0{,}01)}{2 \cdot 0{,}05^2} = \frac{5{,}298}{0{,}005} \approx 1059{,}7
+$$
+
+Làm tròn lên: 1.060 mẫu. Con số này không phụ thuộc vào mô hình hay loại dữ liệu, chỉ cần mẫu được lấy độc lập và mô hình chưa từng nhìn thấy tập test.
+````
+
 ## Hệ số tương quan {#he-so-tuong-quan van-dung}
 
 Tính hệ số tương quan của ba cặp $(1, 2)$, $(2, 4)$, $(3, 5)$.

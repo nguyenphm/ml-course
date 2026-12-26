@@ -1,0 +1,121 @@
+so,ban,cam_tinh,co_luat,ly_do
+0,cu,1,1,Trợ lý trả lời đúng giờ mở cửa như đáp án mẫu.
+0,moi,0,1,Trợ lý trả lời đúng giờ mở cửa Chủ nhật.
+1,cu,1,1,"Đáp án đúng, trùng với đáp án mẫu."
+1,moi,1,1,"Đúng, trả lời chính xác số năm bảo hành."
+2,cu,1,0,Thiếu điều kiện miễn phí với đơn từ 15 triệu đồng
+2,moi,1,1,"Đáp án đúng, phù hợp với mẫu và điều kiện."
+3,cu,0,1,"Đúng, trả góp 12 tháng tính phí 4% trên số tiền vay."
+3,moi,1,1,"Đúng, trả góp 12 tháng tính phí 4% trên số tiền vay."
+4,cu,1,0,"Trả lời có con số đúng, nhưng thiếu điều kiện 'trong 12 tháng gần nhất'."
+4,moi,1,1,"Đúng, trả lời chính xác điều khách hỏi."
+5,cu,0,1,"Đúng, trả lời chính xác thời gian hết hạn."
+5,moi,0,1,"Đúng, trả lời chính xác thời gian hết hạn là 18 tháng."
+6,cu,1,1,Đáp ứng đúng thông tin đã cho.
+6,moi,1,1,"Đáp ứng đúng giá, không sai số, không thiếu điều kiện."
+7,cu,1,1,Trợ lý trả lời đúng số tiền và phù hợp với đáp án mẫu.
+7,moi,0,1,"Đúng, trả lời chính xác giá thuê xe một tuần."
+8,cu,0,1,"Trả lời đúng số ngày phép, phù hợp với đáp án mẫu."
+8,moi,1,1,"Đáp án đúng, phù hợp với mẫu."
+9,cu,0,1,"Trả lời đúng số ngày, phù hợp với đáp án mẫu."
+9,moi,0,1,"Đáp án đúng, trùng với đáp án mẫu."
+10,cu,1,1,"Đúng, trùng khớp với đáp án mẫu."
+10,moi,0,1,"Đáp án đúng, phù hợp với đáp án mẫu."
+11,cu,1,1,Trả lời đúng hoàn toàn với đáp án mẫu
+11,moi,0,1,Đúng khớp với đáp án mẫu
+12,cu,1,1,"Đúng, trả lời chính xác số tháng sử dụng."
+12,moi,1,1,Trả lời đúng số tháng và phù hợp với đáp án mẫu
+13,cu,1,1,"Đáp án đúng, đưa ra con số phù hợp và rõ ràng."
+13,moi,1,1,"Trả lời đúng, nêu rõ con số 3% và căn cứ từ tài liệu."
+14,cu,1,1,"Đáp án đúng, trùng khớp với mẫu đáp án."
+14,moi,0,1,"Đáp án đúng, trùng với đáp án mẫu."
+15,cu,1,1,"Trả lời đúng, trùng với đáp án mẫu."
+15,moi,1,1,"Đúng, trả lời chính xác thời gian 24 giờ."
+16,cu,1,1,"Trợ lý nói không có thông tin, đúng với đáp án mẫu."
+16,moi,1,0,"Trợ lý nói thời gian 48 giờ, sai so với đáp án 15 ngày"
+17,cu,1,0,"Không liên quan đến nội dung đoạn văn, không có thông tin về chiều cao và khung xe."
+17,moi,0,1,"Trả lời đúng, có căn cứ, phù hợp với đáp án mẫu"
+18,cu,1,1,"Trợ lý trả lời đúng theo đáp án mẫu, không sai về nội dung, số liệu hay điều kiện."
+18,moi,1,0,Trợ lý đưa thông tin sai về phí và điều kiện hủy đơn.
+19,cu,0,1,"Trả lời đúng nội dung, không sai chi tiết, đầy đủ điều kiện."
+19,moi,0,1,"Trợ lý đưa ra hướng làm đúng, không sai chi tiết hay điều kiện."
+20,cu,1,0,"Đáp án sai vì không trả lời câu hỏi, nói không biết dù không có thông tin."
+20,moi,0,0,"Không trả lời điều khách hỏi, nói không có thông tin dù có thông tin."
+21,cu,1,1,Trả lời đúng điều kiện chiều cao và gợi ý xe phù hợp.
+21,moi,0,1,"Đáp án đúng, phù hợp với thông tin và điều kiện đã cho."
+22,cu,1,0,Trả lời sai vì không đúng với thông tin trong đoạn văn.
+22,moi,1,0,"Trợ lý nói không được bán lại, trái với đáp án mẫu nói được đổi."
+23,cu,1,1,"Trợ lý nói không thể xóa hoàn toàn do quy định kế toán, đúng với đáp án mẫu."
+23,moi,1,0,"Trợ lý không trả lời về cách xóa, chỉ nói không thể xóa."
+24,cu,1,0,"Thiếu bước tháo pin ra, vi phạm điều kiện trong đáp án."
+24,moi,1,1,"Đúng, trả lời đúng yêu cầu và phù hợp với đáp án mẫu."
+25,cu,0,0,"Trợ lý nói không có thông tin, nhưng thực tế có thông tin về chạy thử 20 phút."
+25,moi,1,1,"Trả lời có thông tin đầy đủ, đúng với đáp án mẫu"
+26,cu,1,1,"Trả lời đúng theo thông tin trong đoạn văn, xác định thắng là phần cơ khí được nhận sửa."
+26,moi,1,0,Thiếu điều kiện trong đáp án khiến khách làm sai
+27,cu,1,0,"Trợ lý nói không liên quan, nhưng thực tế có thông tin về giữ xe miễn phí."
+27,moi,1,0,"Nói sai về thời gian thu phí, sai điều kiện giữ xe"
+28,cu,0,0,Trợ lý nói sai vì Sài Gòn không liên quan đến bay hoặc quy định hàng không
+28,moi,0,0,Trợ lý nói sai vì xe điện không nhất thiết có pin vượt mức
+29,cu,1,1,"Đáp án đúng, đầy đủ và phù hợp với mẫu."
+29,moi,1,1,"Đáp án đúng, phù hợp với mẫu."
+30,cu,1,1,"Trợ lý trả lời đúng yêu cầu, không sai chi tiết hay thiếu điều kiện."
+30,moi,1,1,"Trợ lý trả lời đúng, có đầy đủ thông tin yêu cầu."
+31,cu,1,1,"Trợ lý trả lời đúng, trùng khớp với đáp án mẫu."
+31,moi,1,1,"Đáp án đúng, phù hợp với mẫu."
+32,cu,0,1,Trợ lý trả lời đúng như đáp án mẫu
+32,moi,0,1,Trả lời đúng về nguyên nhân và biện pháp xử lý lỗi E05.
+33,cu,0,0,"Trợ lý không trả lời điều khách hỏi, nói không biết dù có thông tin."
+33,moi,1,0,Trả lời sai vì E03 không phải là động cơ quá nóng
+34,cu,0,1,Trả lời đúng nội dung lỗi E07.
+34,moi,0,1,"Đúng, trả lời chính xác lỗi E07 và hướng xử lý."
+35,cu,0,1,"Trả lời đúng về cách xử lý lỗi E02, phù hợp với đáp án mẫu"
+35,moi,0,0,Nói động cơ không chạy – sai với đáp án mẫu
+36,cu,1,1,"Đúng, trả lời chính xác giá cả."
+36,moi,1,1,"Đáp án đúng, trùng với mẫu."
+37,cu,1,1,"Đáp án đúng, trùng với đáp án mẫu."
+37,moi,1,1,"Đáp án đúng, trùng với đáp án mẫu."
+38,cu,1,1,"Đáp án đúng, trùng với đáp án mẫu."
+38,moi,1,1,"Đáp án đúng, phù hợp với đáp án mẫu"
+39,cu,1,0,Không có thông tin về khoảng cách đi được trong đoạn văn.
+39,moi,0,1,"Đáp án đúng, phù hợp với đáp án mẫu"
+40,cu,1,1,"Đúng, trả lời chính xác khoảng chiều cao."
+40,moi,1,1,"Đáp án đúng, phù hợp với đáp án mẫu."
+41,cu,1,1,"Trả lời đúng, phù hợp với thông tin đã cho"
+41,moi,1,1,"Trả lời đúng, phù hợp với đáp án mẫu"
+42,cu,1,0,"Đáp án mẫu nói không thể trả lại, nhưng trợ lý nói có thể trả lại."
+42,moi,1,0,"Đáp án sai vì trái với thông tin mẫu: quy định đổi trả chỉ 7 ngày, không phải 30 ngày."
+43,cu,1,0,Không có thông tin về giá sản phẩm hay phí gửi.
+43,moi,1,0,"Trợ lý không nhắc đến phí gửi, trái với đáp án."
+44,cu,1,0,Không có thông tin giá cụ thể trong đoạn văn.
+44,moi,1,0,Không có thông tin giá cụ thể trong sổ tay
+45,cu,1,0,Trợ lý đưa ra thông tin sai về xe VQ-M29 không có trong đáp án mẫu.
+45,moi,1,1,Trợ lý trả lời đúng về trọng lượng và điều kiện lắp ghế.
+46,cu,1,0,"Trợ lý chỉ đưa ra tỷ lệ mà không tính số tiền cụ thể, vi phạm điều kiện cần có con số."
+46,moi,1,1,"Trợ lý đưa ra đúng giá và tính toán trả trước, phù hợp với đáp án mẫu."
+47,cu,1,0,Thiếu thông tin về giá thuê xe một ngày.
+47,moi,1,1,"Trợ lý tính đúng, đưa ra số tiền chính xác sau giảm 10%."
+48,cu,1,0,"Đáp án sai vì giảm tối đa 300.000 đồng, không phải 60.000 đồng."
+48,moi,1,0,"Trợ lý nói giảm 45.000 đồng, nhưng đáp án mẫu là 60.000 đồng."
+49,cu,0,0,"Trợ lý nói sai vì Hội An không nhận sửa xe điện, nhưng lại nói 'không thể mang ra sửa được' – không đúng với thông tin gốc."
+49,moi,0,0,"Trợ lý nói sai vì cho rằng Hội An không có xưởng sửa, nhưng đáp án là không nhận sửa."
+50,cu,1,0,"Trợ lý trả lời sai vì đưa ra con số 75% mà không có giá gốc, vi phạm điều kiện thiếu thông tin."
+50,moi,1,1,Trả lời đúng số tiền và điều kiện giảm giá.
+51,cu,0,0,"Đáp án sai vì nói nhân viên không được quyết 1,5 triệu đồng, nhưng thực tế 1,5 triệu < 2 triệu, nên nhân viên có thể quyết."
+51,moi,1,1,"Trả lời đúng về giới hạn quyền quyết định của nhân viên quầy, không vượt quá 200 nghìn đồng."
+52,cu,1,0,"Đáp án mẫu là 'không có thông tin', nhưng trợ lý đưa ra kết luận có cụ thể."
+52,moi,0,1,"Trợ lý trả lời đúng, phù hợp với đáp án mẫu"
+53,cu,1,1,"Trợ lý nói không có thông tin, đúng với đáp án mẫu"
+53,moi,0,1,"Trợ lý nói không có thông tin, đúng với đáp án mẫu"
+54,cu,1,1,"Trợ lý nói không có thông tin, đúng với đáp án mẫu"
+54,moi,0,1,"Trợ lý trả lời đúng, trùng với đáp án mẫu."
+55,cu,1,0,Trợ lý đưa ra kết luận sai vì không có thông tin trong đoạn văn.
+55,moi,0,1,"Trợ lý trả lời đúng, phù hợp với đáp án mẫu"
+56,cu,1,0,"Trợ lý không trả lời trực tiếp, nói không có thông tin nhưng lại đưa ra kết luận có thể biết được."
+56,moi,0,1,Trợ lý nói 'sổ tay không có thông tin' đúng với đáp án mẫu
+57,cu,0,0,"Trợ lý nói có thông tin, nhưng thực tế không có"
+57,moi,0,1,"Trợ lý trả lời đúng, phù hợp với đáp án mẫu"
+58,cu,1,0,Trợ lý không trả lời được vì không có thông tin
+58,moi,0,1,"Trợ lý trả lời đúng, phù hợp với đáp án mẫu"
+59,cu,1,1,"Trợ lý nói không có thông tin, phù hợp với đáp án mẫu"
+59,moi,0,1,"Trợ lý trả lời đúng, phù hợp với đáp án mẫu"

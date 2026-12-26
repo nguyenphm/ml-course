@@ -86,6 +86,8 @@ $$
 - $a_i$: khoảng cách trung bình từ điểm $i$ tới các bạn cùng nhóm. $b_i$: tới nhóm hàng xóm gần nhất. Mỗi cái là một con số.
 - $s_i$ nằm từ $-1$ tới 1. Gần 1 là nằm gọn trong nhóm, gần 0 là đứng ở ranh giới, âm là có lẽ vào nhầm nhóm.
 
+Silhouette phải đo khoảng cách giữa mọi cặp điểm, nên chậm khi có trăm nghìn dòng. Hai thước đo nhẹ hơn, đều có sẵn trong scikit-learn, là **Davies–Bouldin** (nhóm to và sát nhau thì điểm cao, càng *thấp* càng tốt) và **Calinski–Harabasz** (phương sai giữa các nhóm chia cho phương sai trong nhóm, càng *cao* càng tốt). Cả ba đều thiên vị nhóm hình tròn, giống K-Means.
+
 ### PCA: tìm hướng trải rộng nhất
 
 ```video
@@ -160,6 +162,18 @@ $$
 - $\mathbf{V}$: $(d \times r)$, các cột chính là các thành phần chính. $\mathbf{S}$: $(r \times r)$, đường chéo là các giá trị suy biến $s_j$. $r = \min(n, d)$.
 
 Cách này chính xác hơn vì không phải nhân $\mathbf{X}_c$ với chính nó, cùng lý do nên dùng `lstsq` ở [bài hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
+
+### Họ hàng của PCA
+
+| Cách | Khác PCA ở đâu | Dùng khi |
+|---|---|---|
+| Kernel PCA | Làm PCA ở không gian nhiều chiều hơn, bằng [mẹo kernel](/lesson/knn-naive-bayes-svm) | dữ liệu uốn cong, vài nghìn dòng trở xuống |
+| ICA | Tìm các nguồn **độc lập** thay vì các hướng vuông góc | tách tiếng nói bị trộn, lọc sóng não |
+| NMF | Chỉ cho số không âm, nên các phần chỉ cộng vào chứ không trừ nhau | ảnh, số đếm, [gom chủ đề](/lesson/van-ban-va-tf-idf) |
+| t-SNE, UMAP | Chỉ cố giữ hàng xóm, bỏ qua khoảng cách xa | [vẽ ra để nhìn](/lesson/tsne-va-umap) |
+| Autoencoder | Thay phép chiếu thẳng bằng mạng nơ-ron | [nhiều dữ liệu, cấu trúc phức tạp](/lesson/autoencoder-vae-gan) |
+
+Cứ bắt đầu bằng PCA. Nó nhanh, không có gì để vặn, và cho biết ngay đã giữ lại bao nhiêu phần trăm.
 
 ## Trực quan hóa và video
 

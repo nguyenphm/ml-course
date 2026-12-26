@@ -137,6 +137,54 @@ $I(X; Y) = H(Y) - H(Y \mid X)$. Biết $X$ thì $Y$ phân bố $(0{,}8;\ 0{,}2)$
 $P(Y = 1) = 0{,}5$ nên $H(Y) = 1$. $H(Y \mid X) = -0{,}8\log_2 0{,}8 - 0{,}2\log_2 0{,}2 \approx 0{,}722$. Vậy $I = 0{,}278$ bit. Biết $X$ giúp đoán đúng $Y$ 80% số lần, nhưng mới chỉ loại bỏ được 28% sự bất định.
 ````
 
+## Hai cảm biến cùng canh một cửa {#entropy-chung van-dung}
+
+Hai cảm biến $X$ và $Y$ cùng báo có người hay không. Chúng báo giống nhau trong $\frac{3}{4}$ số lần: cùng báo có là $\frac{3}{8}$, cùng báo không là $\frac{3}{8}$. Hai kiểu báo ngược nhau, mỗi kiểu $\frac{1}{8}$. Tính entropy chung, entropy của $Y$ khi đã biết $X$, và thông tin tương hỗ, đều bằng bit.
+
+```answer
+$H(X, Y)$ = 1.811
+$H(Y \mid X)$ = 0.811
+$I(X; Y)$ = 0.189
+```
+
+```hint
+Mỗi cảm biến đứng riêng là một đồng xu cân. Dùng $H(X, Y) = H(X) + H(Y \mid X)$.
+```
+
+````solution
+Cộng theo hàng, mỗi cảm biến báo có người với xác suất $\frac{3}{8} + \frac{1}{8} = \frac{1}{2}$, nên $H(X) = H(Y) = 1$ bit.
+
+Biết $X$ rồi thì $Y$ giống nó với xác suất $\frac{3}{4}$, khác nó với xác suất $\frac{1}{4}$, dù $X$ báo gì. Vậy
+
+$$
+H(Y \mid X) = \tfrac{3}{4}\log_2 \tfrac{4}{3} + \tfrac{1}{4}\log_2 4 \approx 0{,}811
+$$
+
+Entropy chung là $1 + 0{,}811 = 1{,}811$, và thông tin tương hỗ là $1 - 0{,}811 = 0{,}189$ bit.
+
+Giống nhau tới 75% số lần mà cảm biến này chỉ nói hộ cảm biến kia chưa tới một phần năm bit. Đoán bừa cũng đã giống nhau 50% rồi.
+````
+
+## Entropy của biến liên tục {#entropy-vi-phan nang-cao}
+
+Chiều dài một chi tiết máy phân phối đều từ 0 tới 0,25 mét. Tính entropy vi phân theo bit. Đo bằng centimét thì con số này thành bao nhiêu? Câu cuối: một phân phối chuẩn có $\sigma$ tăng gấp 4 thì entropy vi phân tăng thêm bao nhiêu bit?
+
+```answer
+Đo bằng mét = -2
+Đo bằng centimét = 4.644
+Phần tăng thêm = 2
+```
+
+```hint
+Phân phối đều trên đoạn dài $a$ có $h = \log_2 a$. Với phân phối chuẩn, $h = \frac{1}{2}\log_2(2\pi e\,\sigma^2)$.
+```
+
+````solution
+Theo mét: $\log_2 0{,}25 = -2$ bit. Theo centimét, đoạn dài 25, nên $\log_2 25 \approx 4{,}644$ bit. Hai số chênh nhau đúng $\log_2 100 \approx 6{,}644$. Cùng một chi tiết máy, chỉ khác cái thước, nên đừng đọc entropy vi phân như một lượng thông tin tuyệt đối.
+
+Với phân phối chuẩn, thay $\sigma$ bằng $4\sigma$ thì trong logarit có thêm thừa số 16, và $\frac{1}{2}\log_2 16 = 2$ bit. Cứ gấp đôi độ rộng thì thêm đúng 1 bit.
+````
+
 ## Entropy lớn nhất khi chia đều {#entropy-lon-nhat nang-cao}
 
 Dùng $D_{\mathrm{KL}}(\mathbf{p} \Vert \mathbf{u}) \ge 0$ với $\mathbf{u}$ là phân phối đều trên $K$ giá trị để chứng minh $H(\mathbf{p}) \le \log K$.

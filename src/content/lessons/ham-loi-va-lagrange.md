@@ -381,4 +381,4 @@ Xúc xắc đều, log 6 =           1.7918
 ```
 ````
 
-Có thêm bài ở [bộ đề hàm lồi và Lagrange](/problems/ham-loi-lagrange). Bài sau đem tất cả vào thực tế: [gradient descent và các biến thể](/lesson/toi-uu-voi-gradient-descent).
+Có thêm bài ở [bộ đề hàm lồi và Lagrange](/problems/ham-loi-lagrange). Bài sau đem tất cả vào thực tế: [gradient descent và các biến thể](/lesson/toi-uu-voi-gradient-descent). Khi nào muốn hiểu vì sao nhân tử Lagrange lại là một cái giá, hãy đọc bài đào sâu về [quy hoạch tuyến tính và đối ngẫu](/lesson/quy-hoach-tuyen-tinh-va-doi-ngau).

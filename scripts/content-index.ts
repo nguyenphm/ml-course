@@ -67,13 +67,13 @@ export interface ContentCounts {
   problems: number
   formulas: number
   videos: number
-  /** Thời gian tự làm ngoài bài học, ước lượng bằng phút: bài tập code, bài toán và hai dự án. */
+  /** Thời gian tự làm ngoài bài học, ước lượng bằng phút: bài tập code, bài toán và bốn dự án. */
   practiceMinutes: number
 }
 
 const PROBLEM_MINUTES = 10
-/** Dự án giá thuê nhà (bài 2.8) và dự án tổng kết (bài 5.5), mỗi dự án khoảng 12 giờ. */
-const PROJECT_MINUTES = 2 * 12 * 60
+/** Bốn dự án: giá thuê nhà (2.8), ảnh thú cưng (3.13), trợ lý tài liệu (4.14) và dự án tổng kết (5.5), mỗi dự án khoảng 12 giờ. */
+const PROJECT_MINUTES = 4 * 12 * 60
 
 function countsOf({ exercises, problemSets, formulaTopics, videos }: ContentIndex): ContentCounts {
   const problems = problemSets.reduce((sum, { count }) => sum + count, 0)

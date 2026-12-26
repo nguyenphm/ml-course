@@ -13,7 +13,7 @@ import { useContent } from '../hooks/useContent'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useSections, type TocItem } from '../hooks/useSections'
 import { exercisesOf, problemSetsOf } from '../lib/catalog'
-import { findLesson, lessonEntries, moduleColor, splitTitle, type LessonEntry } from '../lib/curriculum'
+import { findLesson, isExtra, lessonEntries, moduleColor, splitTitle, type LessonEntry } from '../lib/curriculum'
 import { setCompleted, setPlace, useProgress } from '../lib/progress'
 import { colabUrl } from '../lib/site'
 import { NotFoundPage } from './NotFoundPage'
@@ -74,6 +74,7 @@ function LessonView({ entry }: { entry: LessonEntry }) {
           <div className="mt-5 space-y-2 border-y border-line py-4 text-sm">
             <p className="flex items-center gap-2">
               <Clock size={15} className="text-muted" aria-hidden /> Khoảng {lesson.estimatedMinutes} phút
+              {isExtra(lesson) && <span className="text-muted">Bài đào sâu, chưa cần thì để sau cũng được</span>}
             </p>
             {lesson.prerequisites.length > 0 && <Prerequisites slugs={lesson.prerequisites} />}
             <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -239,6 +240,8 @@ function Prerequisites({ slugs }: { slugs: string[] }) {
 function Pager({ index }: { index: number }) {
   const previous = lessonEntries[index - 1]
   const next = lessonEntries[index + 1]
+  // Bài sau là bài đào sâu thì chỉ thêm lối đi tắt tới bài kế tiếp của lộ trình chính.
+  const shortcut = next && isExtra(next.lesson) ? lessonEntries.slice(index + 2).find(({ lesson }) => !isExtra(lesson)) : undefined
   const style = 'flex min-h-16 items-center gap-3 rounded-md border border-line px-4 py-3 hover:border-control hover:bg-surface'
   return (
     <nav aria-label="Bài trước và bài sau" className="grid gap-3 sm:grid-cols-2">
@@ -259,6 +262,14 @@ function Pager({ index }: { index: number }) {
           </span>
           <ArrowRight size={18} className="shrink-0 text-muted" aria-hidden />
         </Link>
+      )}
+      {shortcut && (
+        <p className="text-sm text-muted sm:col-span-2 sm:text-right">
+          Bài sau là bài đào sâu, bỏ qua cũng được.{' '}
+          <Link to={`/lesson/${shortcut.lesson.slug}`} className="link">
+            Đi tiếp lộ trình chính: {shortcut.lesson.id} {splitTitle(shortcut.lesson.title).main}
+          </Link>
+        </p>
       )}
     </nav>
   )

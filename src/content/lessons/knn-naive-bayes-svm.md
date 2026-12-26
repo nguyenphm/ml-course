@@ -80,11 +80,13 @@ $$
 
 "Huấn luyện" chỉ là tính các trung bình và độ lệch chuẩn này. Một lượt qua dữ liệu là xong.
 
+**Họ hàng gần: LDA và QDA.** Gaussian naive Bayes coi các đặc trưng không dính gì nhau, nên mỗi lớp là một đám mây bầu dục nằm *thẳng* theo trục. **Linear discriminant analysis** (LDA) cho phép đám mây nằm nghiêng, nhưng bắt mọi lớp dùng chung một hình dạng. Nhờ dùng chung nên khi so hai lớp, phần bình phương triệt tiêu và ranh giới là đường thẳng. Cho mỗi lớp một hình dạng riêng thì được **QDA**, ranh giới cong. Cả hai chỉ cần tính trung bình và [hiệp phương sai](/lesson/phan-phoi-xac-suat), không có vòng lặp nào, nên là mốc so sánh rất rẻ.
+
 ### SVM: tìm lằn ranh rộng nhất
 
 Hai lớp có nhãn $y_i \in \{-1, +1\}$. Ta tìm siêu phẳng $\mathbf{w}^\top\mathbf{x} + b = 0$ tách chúng ra. Nếu tách được thì có vô số cách. Nên chọn cái nào?
 
-Từ bài [vector và ma trận](/lesson/vector-va-ma-tran), khoảng cách từ $\mathbf{x}_i$ tới siêu phẳng là $\lvert \mathbf{w}^\top\mathbf{x}_i + b \rvert / \lVert \mathbf{w} \rVert$. Nhân cả $\mathbf{w}$ và $b$ với cùng một số thì siêu phẳng không đổi, nên ta được quyền chọn thang sao cho điểm gần nhất có $\lvert \mathbf{w}^\top\mathbf{x}_i + b \rvert = 1$. Khi đó dải trống giữa hai lớp, gọi là **lề** (margin), rộng:
+Từ [mục khoảng cách tới một mặt phẳng](/lesson/truc-giao-va-hinh-chieu?muc=khoang-cach-tu-mot-diem-toi-mat-phang), khoảng cách từ $\mathbf{x}_i$ tới siêu phẳng là $\lvert \mathbf{w}^\top\mathbf{x}_i + b \rvert / \lVert \mathbf{w} \rVert$. Nhân cả $\mathbf{w}$ và $b$ với cùng một số thì siêu phẳng không đổi, nên ta được quyền chọn thang sao cho điểm gần nhất có $\lvert \mathbf{w}^\top\mathbf{x}_i + b \rvert = 1$. Khi đó dải trống giữa hai lớp, gọi là **lề** (margin), rộng:
 
 $$
 \text{margin} = \frac{2}{\lVert \mathbf{w} \rVert} \tag{5}
@@ -142,6 +144,8 @@ $$
 Điều kiện cuối của KKT nói rằng với mỗi điểm, hoặc $\alpha_i = 0$, hoặc ngoặc vuông bằng 0, tức là điểm đó nằm đúng trên mép lề. Vì vậy chỉ các support vector góp mặt trong $\mathbf{w}$.
 
 Thử với hai điểm ở trên: $\mathbf{w} = \alpha_2 (2, 0) - \alpha_1 (0, 0) = (1, 0)$, nên $\alpha_1 = \alpha_2 = 0{,}5$. Với lề mềm (7) thì nghiệm vẫn có dạng này, chỉ thêm giới hạn $\alpha_i \le C$.
+
+Thay $\mathbf{w}$ ngược lại vào $L$ thì được một bài toán chỉ còn $\boldsymbol{\alpha}$, gọi là bài toán đối ngẫu. [Bài đào sâu về đối ngẫu](/lesson/quy-hoach-tuyen-tinh-va-doi-ngau?muc=svm-nhin-tu-phia-doi-ngau) viết nó ra và giải bằng code.
 ````
 
 Thay nghiệm đó vào thì dự đoán chỉ còn cần **tích vô hướng**:

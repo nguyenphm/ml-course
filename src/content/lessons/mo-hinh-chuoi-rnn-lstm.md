@@ -52,7 +52,52 @@ $$
 
 - $P(a, b)$: tỉ lệ số lần $a$ và $b$ đứng gần nhau. $P(a)$, $P(b)$: tỉ lệ xuất hiện của từng từ. Mỗi cái là một con số.
 
-Nếu hai từ chẳng liên quan thì $P(a, b) = P(a)P(b)$, tỉ số bằng 1 và log bằng 0. Gặp nhau nhiều hơn mức tình cờ thì số này dương. Những lần gặp *ít* hơn mức tình cờ thì bỏ qua, cho bằng 0. Mỗi từ có một hàng PPMI rất dài, nén nó lại bằng [SVD](/lesson/ma-tran-doi-xung-va-svd) là ra vector ngắn. **Word2vec** và embedding trong các mô hình lớn học theo cách khác, nhưng cùng ý tưởng.
+Nếu hai từ chẳng liên quan thì $P(a, b) = P(a)P(b)$, tỉ số bằng 1 và log bằng 0. Gặp nhau nhiều hơn mức tình cờ thì số này dương. Những lần gặp *ít* hơn mức tình cờ thì bỏ qua, cho bằng 0. Mỗi từ có một hàng PPMI rất dài, nén nó lại bằng [SVD](/lesson/ma-tran-doi-xung-va-svd) là ra vector ngắn.
+
+### Word2vec: học bằng cách đoán hàng xóm
+
+Cách đếm phải giữ một bảng $V \times V$. Với 100.000 từ, bảng đó có 10 tỉ ô. **Word2vec** bỏ cái bảng đi và học thẳng vector bằng một trò đố: đưa ra hai từ, hãy đoán chúng là hàng xóm thật hay bị ghép bừa.
+
+Lấy câu "tôi ăn phở rất ngon". Từ đứng giữa là "phở", một hàng xóm thật là "ăn". Bốc thêm $K$ từ ngẫu nhiên trong từ điển làm hàng xóm giả, chẳng hạn "huế" và "qua". Mỗi từ có hai vector: $\mathbf{v}$ dùng khi nó đứng giữa, $\mathbf{u}$ dùng khi nó làm hàng xóm. Tích vô hướng cho biết hai từ hợp nhau tới đâu, và loss là cross-entropy của câu hỏi "thật hay giả":
+
+$$
+\mathcal{L} = -\log \sigma(\mathbf{u}_o^\top \mathbf{v}_c) - \sum_{k=1}^{K} \log \sigma(-\mathbf{u}_{n_k}^\top \mathbf{v}_c)
+$$
+
+- $\mathbf{v}_c$: $(d)$, vector của từ đứng giữa. $\mathbf{u}_o$: $(d)$, hàng xóm thật. $\mathbf{u}_{n_k}$: $(d)$, hàng xóm giả thứ $k$.
+- $\sigma$: hàm sigmoid. Khi học xong thì lấy $\mathbf{v}$ làm vector của từ.
+
+Kiểu này tên đầy đủ là **skip-gram với negative sampling**. Vì sao cần hàng xóm giả? Nếu chỉ kéo các cặp thật lại gần thì dồn mọi vector vào cùng một hướng là loss đã rất nhỏ mà chẳng học được gì. Phải vừa kéo cặp thật, vừa đẩy cặp giả. Bạn sẽ gặp lại ý này ở [học biểu diễn](/lesson/hoc-bieu-dien).
+
+Hai con đường gặp nhau ở cuối: [Levy và Goldberg](https://proceedings.neurips.cc/paper/2014/hash/b78666971ceae55a8e87efb7cbfd9ad4-Abstract.html) chứng minh rằng khi học đủ lâu và đủ chiều, $\mathbf{u}_o^\top\mathbf{v}_c$ tiến về đúng cái log trong công thức PPMI trừ đi $\log K$. Word2vec đang ngầm nén cái bảng mà nó không hề lưu.
+
+Hai người họ hàng nên biết tên. **GloVe** quay lại với bảng đếm, nhưng khớp tích vô hướng với log số lần gặp nhau. **fastText** coi vector của một từ là tổng vector của các mẩu chữ bên trong nó, nên từ gõ sai như "phởo" hay từ chưa từng gặp vẫn có vector. Điều đó rất hợp với bình luận trên mạng.
+
+Cả ba có chung một điểm yếu: mỗi từ chỉ có **một** vector. "Đá" trong "đá bóng" và "đá" trong "ly nước đá" dùng chung một chỗ. Muốn vector đổi theo câu thì phải đọc cả câu, bắt đầu từ RNN ngay dưới đây và tới [BERT](/lesson/bert-va-hugging-face).
+
+```video
+{
+  "title": "Word2vec - Mô hình hóa từ bằng mạng học sâu",
+  "source": "ProtonX",
+  "youtubeId": "akRbuXokLSo",
+  "searchQuery": "ProtonX Word2vec - Mô hình hóa từ bằng mạng học sâu",
+  "length": "22:24",
+  "lang": "vi",
+  "note": "Word2vec giảng bằng tiếng Việt: skip-gram, CBOW và cách huấn luyện."
+}
+```
+
+```video
+{
+  "title": "Word Embedding and Word2Vec, Clearly Explained!!!",
+  "source": "StatQuest with Josh Starmer",
+  "youtubeId": "viZrOnJclY0",
+  "searchQuery": "StatQuest with Josh Starmer Word Embedding and Word2Vec Clearly Explained",
+  "length": "16:12",
+  "lang": "en",
+  "note": "Từ một mạng neural nhỏ tới word2vec và negative sampling, vẽ từng con số."
+}
+```
 
 ### RNN: mẩu giấy nhớ được viết lại sau mỗi từ
 
@@ -145,6 +190,23 @@ $$
 Hãy tưởng tượng bạn phải nghe hết một đoạn văn, tóm tắt vào đúng một mẩu giấy nhỏ, rồi người khác chỉ nhìn mẩu giấy đó mà dịch. Câu 5 từ thì ổn, câu 50 từ thì chịu. Đây là **nút cổ chai**.
 
 **Attention** gỡ nút này: trong lúc dịch, decoder được phép nhìn lại **toàn bộ** câu gốc, cần từ nào nhìn từ đó. Transformer đi thêm một bước nữa: bỏ luôn RNN. Module 4 bắt đầu từ đây.
+
+### Viết câu ra thế nào: tham lam hay giữ nhiều đường?
+
+Decoder cho xác suất của từ kế tiếp, còn chọn từ nào để viết là việc của ta. Cách đơn giản nhất là **tham lam**: bước nào cũng lấy từ có xác suất cao nhất. Nhưng từ hay nhất lúc này có thể dẫn vào ngõ cụt. Giống như đi đường: ngã tư đầu tiên rẽ vào con phố rộng nhất chưa chắc đã tới nơi nhanh nhất.
+
+Thứ ta thật sự muốn là **cả câu** có xác suất cao nhất, tức tích của mọi bước. Thử hết mọi câu thì không xuể: từ điển 30.000 từ, câu 10 từ là $30.000^{10}$ câu. **Beam search** (tìm theo chùm) đi đường giữa: lúc nào cũng giữ $k$ câu dở dang tốt nhất. Mỗi bước, nối thêm mọi từ có thể vào cả $k$ câu, rồi lại chỉ giữ $k$ câu tốt nhất. $k = 1$ chính là tham lam.
+
+Có một chỗ phải chỉnh. Mỗi từ thêm vào nhân thêm một số nhỏ hơn 1, nên câu càng dài điểm càng thấp, và beam search mê những câu cụt. Vì vậy người ta chia bớt cho độ dài:
+
+$$
+\operatorname{score}(\mathbf{y}) = \frac{1}{T^{\alpha}} \sum_{t=1}^{T} \log P(y_t \mid y_1, \dots, y_{t-1}, \mathbf{x})
+\tag{7}
+$$
+
+- $\mathbf{y}$: câu viết ra, dài $T$ từ. $\mathbf{x}$: câu gốc. $\alpha$ từ 0 (không chỉnh) tới 1 (lấy trung bình mỗi từ), hay dùng khoảng $0{,}6$ tới $1$.
+
+Dịch máy và nhận dạng giọng nói hay dùng beam search với $k$ từ 4 tới 10, vì chúng có gần như một đáp án đúng. Trò chuyện và viết văn thì không: câu có xác suất cao nhất thường nhạt và hay lặp, nên các chatbot [bốc thăm](/lesson/llm-va-fine-tuning) thay vì tìm câu tốt nhất.
 
 ## Trực quan hóa và video
 
@@ -293,6 +355,69 @@ trà và cà_phê: 1.00
 ```
 
 "Phở" và "cơm" chưa bao giờ đứng cùng câu, nhưng có chung những người bạn "ăn", "rất ngon", nên vector gần trùng nhau. "Phở" và "trà" giống nhau một phần. Đây là văn bản mô phỏng rất sạch. Với văn bản thật, bạn cần hàng triệu câu và kết quả nhiễu hơn.
+
+### Word2vec từ đầu, cũng trên những câu đó
+
+```python title="Skip-gram với negative sampling"
+import numpy as np
+
+food, drink = ["phở", "cơm", "bánh_mì"], ["trà", "cà_phê", "sữa"]
+city = ["huế", "đà_nẵng", "hà_nội"]
+rng = np.random.default_rng(0)
+sentences = []
+for _ in range(3000):  # đúng những câu của khối trước
+    who = rng.choice(["tôi", "anh", "chị", "bạn"])
+    sentences += [[who, "ăn", rng.choice(food), "rất", "ngon"],
+                  [who, "uống", rng.choice(drink), "rất", "ngon"],
+                  [who, "đi", rng.choice(city), "hôm", "qua"]]
+vocab = sorted({w for s in sentences for w in s})
+index = {w: i for i, w in enumerate(vocab)}
+pairs = np.array([(index[s[i]], index[s[j]]) for s in sentences
+                  for i in range(len(s))
+                  for j in range(max(0, i - 2), min(len(s), i + 3))
+                  if i != j])  # (số cặp, 2): từ giữa và hàng xóm thật
+freq = np.bincount(pairs[:, 1], minlength=len(vocab)) ** 0.75
+freq /= freq.sum()  # bốc hàng xóm giả theo tần suất, đã làm phẳng bớt
+
+V = rng.normal(0, 0.1, (len(vocab), 8))  # vector khi đứng giữa
+U = np.zeros((len(vocab), 8))            # vector khi làm hàng xóm
+K, epochs = 5, 3
+for epoch in range(epochs):
+    lr = 0.05 * (1 - epoch / epochs)  # giảm dần learning rate
+    rng.shuffle(pairs)
+    total = 0.0
+    for batch in np.array_split(pairs, len(pairs) // 64):
+        c, o = batch[:, 0], batch[:, 1]
+        fake = rng.choice(len(vocab), (len(c), K), p=freq)
+        cand = np.column_stack([o, fake])  # (B, 1 + K), cột 0 là thật
+        y = np.zeros(cand.shape)
+        y[:, 0] = 1
+        score = np.einsum("bkd,bd->bk", U[cand], V[c])
+        p = 1 / (1 + np.exp(-score))
+        total -= np.log(np.where(y == 1, p, 1 - p)).sum()
+        err = p - y  # gradient theo điểm số, như ở hồi quy logistic
+        grad_v = np.einsum("bk,bkd->bd", err, U[cand])
+        np.add.at(U, cand, -lr * err[..., None] * V[c][:, None])
+        np.add.at(V, c, -lr * grad_v)
+    print(f"vòng {epoch + 1}: loss {total / len(pairs):.2f}")
+
+E = V / np.linalg.norm(V, axis=1, keepdims=True)
+for a, b in (("phở", "cơm"), ("phở", "trà"), ("phở", "huế"),
+             ("trà", "cà_phê")):
+    print(f"{a:3s} và {b:6s}: {E[index[a]] @ E[index[b]]:.2f}")
+```
+
+```output
+vòng 1: loss 2.05
+vòng 2: loss 1.94
+vòng 3: loss 1.88
+phở và cơm   : 1.00
+phở và trà   : 0.54
+phở và huế   : 0.06
+trà và cà_phê: 0.99
+```
+
+Không có bảng đếm nào, không có SVD, mà bức tranh vẫn vậy: hai món ăn trùng nhau, món ăn và đồ uống giống một phần, món ăn và thành phố thì xa. `np.add.at` cần thiết vì một từ có thể xuất hiện nhiều lần trong cùng một lô, và mọi lần đều phải được cộng vào.
 
 ### RNN và lan truyền ngược qua thời gian
 
@@ -476,6 +601,60 @@ LSTM     1.00   1.00   0.50   0.24
 
 Từ độ dài 20, RNN thường đã đoán bừa. LSTM nhớ hoàn hảo ở độ dài 20, bắt đầu đuối ở 60, và cũng đoán bừa ở 120. Nó đẩy giới hạn ra xa chứ không xóa bỏ.
 
+### Tham lam thua ở đâu?
+
+Một mô hình tí hon với xác suất do mình đặt, chỉ để nhìn rõ hai cách viết:
+
+```python title="Beam search với k = 1 và k = 2"
+import math
+
+# Xác suất từ kế tiếp, chỉ phụ thuộc từ đứng trước (số do mình đặt)
+SAU = {
+    "<đầu>": {"tôi": 0.55, "trời": 0.45},
+    "tôi": {"đang": 0.4, "rất": 0.35, "không": 0.25},
+    "đang": {"ăn": 0.35, "chờ": 0.35, "nghĩ": 0.3},
+    "rất": {"vui": 0.4, "mệt": 0.3, "bận": 0.3},
+    "không": {"biết": 0.6, "rõ": 0.4},
+    "trời": {"mưa": 0.9, "nắng": 0.1},
+    "mưa": {"to": 0.85, "nhỏ": 0.15},
+    "nắng": {"gắt": 1.0},
+}
+
+
+def tim_chum(k: int) -> list[tuple[float, list[str]]]:
+    """Beam search: mỗi bước giữ lại k câu dở dang tốt nhất."""
+    chum = [(0.0, ["<đầu>"])]
+    for _ in range(3):                      # câu dài đúng ba từ
+        moi = [(diem + math.log(p), cau + [tu])
+               for diem, cau in chum
+               for tu, p in SAU[cau[-1]].items()]
+        chum = sorted(moi, reverse=True)[:k]
+        print("   giữ:", " | ".join(
+            f"{' '.join(c[1:])} {math.exp(d):.3f}" for d, c in chum))
+    return chum
+
+
+for k in (1, 2):
+    print(f"k = {k}")
+    diem, cau = tim_chum(k)[0]
+    print(f"   chọn: {' '.join(cau[1:])}, xác suất {math.exp(diem):.3f}")
+```
+
+```output
+k = 1
+   giữ: tôi 0.550
+   giữ: tôi đang 0.220
+   giữ: tôi đang ăn 0.077
+   chọn: tôi đang ăn, xác suất 0.077
+k = 2
+   giữ: tôi 0.550 | trời 0.450
+   giữ: trời mưa 0.405 | tôi đang 0.220
+   giữ: trời mưa to 0.344 | tôi đang ăn 0.077
+   chọn: trời mưa to, xác suất 0.344
+```
+
+Tham lam chọn *tôi* vì 0,55 lớn hơn 0,45, rồi mắc kẹt trong những nhánh chia đều. Giữ thêm một đường nữa thì thấy *trời mưa to*: từ đầu tiên kém hơn một chút, nhưng cả câu có xác suất cao gấp hơn bốn lần. Beam search cũng không bảo đảm tìm được câu tốt nhất: nếu đường đúng rơi khỏi $k$ chỗ ngay từ sớm thì nó mất luôn.
+
 ## Bẫy thường gặp trong production
 
 ### Phần đệm làm bẩn mẩu giấy cuối
@@ -631,4 +810,6 @@ Luyện thêm:
 - Viết code có máy chấm: [một ô RNN](/practice/o-rnn), [cosine từng cặp](/practice/cosine-tung-cap), [TF-IDF](/practice/tf-idf).
 - [Bộ đề mạng nơ-ron](/problems/mang-neural): đếm tham số của RNN và LSTM.
 
-RNN còn một nhược điểm: phải đọc lần lượt từng từ, nên GPU phần lớn thời gian ngồi chơi. Bài [self-attention](/lesson/self-attention) có ý tưởng táo bạo hơn: để mỗi từ nhìn thẳng vào mọi từ khác, cùng một lúc.
+RNN còn một nhược điểm: phải đọc lần lượt từng từ, nên GPU phần lớn thời gian ngồi chơi. Bài [self-attention](/lesson/self-attention) mở đầu Module 4 có ý tưởng táo bạo hơn: để mỗi từ nhìn thẳng vào mọi từ khác, cùng một lúc.
+
+Trước đó, Module 3 còn vài chuyên đề về ảnh, mô hình sinh, học tăng cường, đồ thị, rồi một dự án. Học lần lượt thì bài kế là [phát hiện vật thể](/lesson/phat-hien-vat-the-va-phan-vung). Đi theo lộ trình chính thì sang [học biểu diễn](/lesson/hoc-bieu-dien).

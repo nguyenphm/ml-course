@@ -380,6 +380,56 @@ khớp sklearn: True
 
 Cách trực tiếp dễ đọc hơn, nhưng nó tạo ra một mảng trung gian $(n \times m \times d)$. Với 10.000 điểm mỗi bên và 100 tọa độ, mảng đó cần 80 GB, trong khi kết quả chỉ cần 0,8 GB. Bỏ được vòng lặp không có nghĩa là tiết kiệm bộ nhớ.
 
+### Gọi tên từng trục với `einsum`
+
+Mảng có ba, bốn trục thì `@` và `sum(axis=...)` bắt đầu khó đọc: trục nào nhân với trục nào, rồi cộng theo trục nào? `np.einsum` cho bạn đặt tên mỗi trục bằng một chữ cái rồi viết thẳng công thức ra. Chỉ có hai luật:
+
+1. Chữ nào có mặt ở nhiều mảng thì các trục đó đi cặp với nhau: ô thứ 0 nhân ô thứ 0, ô thứ 1 nhân ô thứ 1.
+2. Chữ nào không còn ở bên phải mũi tên thì bị cộng dồn.
+
+Một chuỗi có 3 quán, 4 món, ghi số ly bán được trong 7 ngày. Muốn biết doanh thu của mỗi quán mỗi ngày, ta viết `"qmn,m->qn"`: chữ `m` có ở cả bảng số ly lẫn bảng giá nên số ly của món nào nhân với giá món đó, và `m` biến mất ở vế phải nên tiền các món được cộng lại.
+
+```python title="Doanh thu của chuỗi quán, viết bằng einsum"
+import numpy as np
+
+rng = np.random.default_rng(0)
+ban = rng.integers(0, 30, size=(3, 4, 7))     # quán, món, ngày
+gia = np.array([25, 30, 35, 45])              # nghìn đồng, theo món
+
+# q = quán, m = món, n = ngày
+theo_ngay = np.einsum("qmn,m->qn", ban, gia)  # mất m: cộng theo món
+theo_quan = np.einsum("qmn,m->q", ban, gia)   # mất cả m lẫn n
+theo_mon = np.einsum("qmn->m", ban)           # chỉ cộng, không nhân
+print("mỗi quán, mỗi ngày:", theo_ngay.shape)
+print("cả tuần của ba quán:", theo_quan)
+print("số ly từng món:", theo_mon)
+
+# Cùng phép tính, viết bằng broadcasting
+cach_cu = (ban * gia[None, :, None]).sum(axis=1)
+print("khớp broadcasting:", np.array_equal(theo_ngay, cach_cu))
+
+# Ba phép bạn đã biết
+A, B = rng.normal(size=(2, 3)), rng.normal(size=(3, 5))
+print("nhân ma trận:", np.allclose(np.einsum("ij,jk->ik", A, B), A @ B))
+print("chuyển vị:", np.array_equal(np.einsum("ij->ji", A), A.T))
+tung_hang = np.einsum("ij,ij->i", A, A)       # hàng nhân với chính nó
+print("tích từng hàng:", np.allclose(tung_hang, (A**2).sum(axis=1)))
+```
+
+```output
+mỗi quán, mỗi ngày: (3, 7)
+cả tuần của ba quán: [14340 13230 15265]
+số ly từng món: [323 291 295 349]
+khớp broadcasting: True
+nhân ma trận: True
+chuyển vị: True
+tích từng hàng: True
+```
+
+Dòng cuối là chiêu hay dùng: tích vô hướng của **từng cặp hàng**, không phải của mọi cặp. Nếu viết `A @ A.T` rồi lấy đường chéo thì bạn tính cả bảng $(n \times n)$ chỉ để dùng $n$ ô.
+
+Công thức attention ở Module 4 có bốn trục, và trong nhiều thư viện nó được viết đúng một dòng: `"bhqd,bhkd->bhqk"`. Đọc theo hai luật trên: mỗi câu `b`, mỗi đầu `h`, lấy tích vô hướng theo `d` của từng cặp `q`, `k`. `einsum` không biết bạn có đặt nhầm tên hay không: hai trục khác ý nghĩa mà tình cờ dài bằng nhau thì nó vẫn nhân. Đặt tên theo nghĩa (`q` là quán, `m` là món) giúp mắt bạn bắt lỗi đó.
+
 ## Bẫy thường gặp trong production
 
 ### (n,) gặp (n, 1) thì thành (n, n)

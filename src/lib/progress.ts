@@ -1,4 +1,4 @@
-import { lessonEntries, type LessonEntry, type Module } from './curriculum'
+import { lessonEntries, mainEntries, type LessonEntry, type Module } from './curriculum'
 import { createStore, isRecord } from './store'
 
 export interface QuizRecord {
@@ -114,9 +114,11 @@ export function countCompleted(progress: Pick<Progress, 'completed'>, module?: M
   return lessons.filter((lesson) => progress.completed[lesson.slug] !== undefined).length
 }
 
-/** Bài học tiếp theo nên mở: bài chưa xong đầu tiên theo thứ tự khóa học. */
-export const nextLesson = (progress: Pick<Progress, 'completed'>): LessonEntry | undefined =>
-  lessonEntries.find((entry) => progress.completed[entry.lesson.slug] === undefined)
+/** Bài học tiếp theo nên mở: bài chưa xong đầu tiên của lộ trình chính, hết rồi mới tới các bài đào sâu. */
+export const nextLesson = (progress: Pick<Progress, 'completed'>): LessonEntry | undefined => {
+  const unfinished = ({ lesson }: LessonEntry) => progress.completed[lesson.slug] === undefined
+  return mainEntries.find(unfinished) ?? lessonEntries.find(unfinished)
+}
 
 /** Tổng điểm cao nhất của các quiz đã làm xong trong một bài. */
 export function quizScore(progress: Progress, slug: string): { best: number; total: number } | null {

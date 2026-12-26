@@ -3,6 +3,7 @@
 - vong-tron-don-vi.svg: cos và sin là tọa độ của đầu kim, radian là quãng đường nó đi.
 - he-phuong-trinh-hai-cach-nhin.svg: hệ 2 ẩn nhìn theo hàng và theo cột.
 - hinh-chieu-len-mat-phang.svg: hình chiếu lên mặt phẳng, và trung bình cộng là một phép chiếu.
+- chuoi-fourier-song-vuong.svg: hai sóng vuông góc với nhau, ghép các sóng sin thành sóng vuông.
 - svd-nen-anh.svg: một ảnh dựng lại từ 1, 4, 12 lớp SVD.
 - dao-ham-taylor-tich-phan.svg: cát tuyến thành tiếp tuyến, khai triển Taylor, tổng Riemann.
 - ham-loi-va-lagrange.svg: hàm lồi, hàm không lồi, điểm tiếp xúc của bài toán có ràng buộc.
@@ -10,6 +11,7 @@
 - cac-phan-phoi.svg: năm phân phối hay gặp và định lý giới hạn trung tâm.
 - khoang-tin-cay-va-p-value.svg: 40 khoảng tin cậy và ý nghĩa của p-value.
 - entropy-va-kl.svg: entropy của đồng xu, loss -log q, KL theo hai chiều.
+- entropy-hai-bien.svg: entropy chung và thông tin tương hỗ, ba phân phối liên tục cùng phương sai.
 
 Chạy từ thư mục gốc: python scripts/figures/toan.py
 """
@@ -18,9 +20,12 @@ import math
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.ticker import FuncFormatter
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
+
+COMMA = FuncFormatter(lambda value, _: f"{value:g}".replace(".", ","))
 
 
 def unit_circle():
@@ -110,6 +115,41 @@ def projection():
     right.set_xticks([1, 2, 3])
     fig.tight_layout()
     save(fig, "hinh-chieu-len-mat-phang")
+
+
+def fourier():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.2, 4.4), width_ratios=(1, 1.25, 1))
+    ticks, labels = [0, np.pi, 2 * np.pi], ["0", "π", "2π"]
+    t = np.linspace(0, 2 * np.pi, 1201)
+    product = np.sin(t) * np.sin(2 * t)
+    left.axhline(0, color=LINE, lw=1.6)
+    left.fill_between(t, product, where=product > 0, color=GREEN, alpha=0.5, lw=0)
+    left.fill_between(t, product, where=product < 0, color=ORANGE, alpha=0.5, lw=0)
+    left.plot(t, product, color=TEXT, lw=2.2)
+    left.text(np.pi, 0.93, "phần xanh bằng phần cam,\ncộng lại bằng 0", ha="center", va="bottom")
+    left.set(ylim=(-0.95, 1.35), yticks=(-0.5, 0, 0.5), title="sin t nhân sin 2t")
+    left.yaxis.set_major_formatter(COMMA)
+
+    square = np.where(t < np.pi, 1.0, -1.0)
+    middle.plot(t, square, color=MUTED, lw=2, ls=(0, (4, 3)))
+    for waves, color, width in ((1, ORANGE, 2.2), (3, BLUE, 2.2), (15, GREEN, 2.2)):
+        total = sum(4 / np.pi / k * np.sin(k * t) for k in range(1, 2 * waves, 2))
+        middle.plot(t, total, color=color, lw=width, label=f"{waves} sóng")
+    middle.set(ylim=(-1.4, 1.95), yticks=(-1, 0, 1), title="Ghép dần thành sóng vuông")
+    middle.legend(frameon=False, labelcolor=TEXT, fontsize=12, loc="upper right", ncols=3, columnspacing=1.0, handlelength=1.2)
+    for ax in (left, middle):
+        ax.set(xlabel="t")
+        ax.set_xticks(ticks, labels)
+
+    k = np.arange(1, 10)
+    size = np.where(k % 2, 4 / np.pi / k, 0)
+    right.bar(k, size, color=BLUE, width=0.62)
+    for wave in (1, 3, 5, 7, 9):
+        right.text(wave, size[wave - 1] + 0.03, f"{size[wave - 1] ** 2 / 2:.0%}", ha="center", va="bottom", color=TEXT, fontweight="bold")
+    right.set(ylim=(0, 1.5), xticks=k, yticks=(0, 0.5, 1), xlabel="k", title="Hệ số của sin kt,\nvà phần năng lượng nó giữ")
+    right.yaxis.set_major_formatter(COMMA)
+    fig.tight_layout()
+    save(fig, "chuoi-fourier-song-vuong")
 
 
 def svd_layers():
@@ -326,10 +366,48 @@ def information():
     save(fig, "entropy-va-kl")
 
 
+def joint_entropy():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.4, 4.2), width_ratios=(1.25, 1))
+    joint, first, second = 1.5, 1.0, 0.811
+    start = joint - second
+    rows = (
+        (3, 0, joint, start / 2, MUTED, "H(X, Y) = 1,5"),
+        (2, 0, first, start / 2, BLUE, "H(X) = 1"),
+        (1, start, second, (first + joint) / 2, ORANGE, "H(Y) = 0,811"),
+        (0, start, first - start, (start + first) / 2, GREEN, "I = 0,311"),
+    )
+    for row, begin, width, middle, color, label in rows:
+        left.barh(row, width, left=begin, height=0.62, color=color, alpha=0.55, edgecolor=color, lw=1.6)
+        left.text(middle, row, label, ha="center", va="center", color=TEXT, fontweight="bold")
+    for x in (start, first):
+        left.plot([x, x], [-0.31, 3.31], color=TEXT, ls=(0, (4, 3)), lw=1.4)
+    left.text(start / 2, 0, "H(X | Y) = 0,689", ha="center", va="center", color=MUTED)
+    left.text((first + joint) / 2, 0, "H(Y | X) = 0,5", ha="center", va="center", color=MUTED)
+    left.set(xlim=(-0.02, 1.52), ylim=(-0.5, 3.6), yticks=[], xlabel="bit", title="Hai biến chồng lên nhau bao nhiêu?")
+    left.set_xticks([0, 0.5, 1, 1.5])
+    left.xaxis.set_major_formatter(COMMA)
+
+    x = np.linspace(-3.6, 3.6, 1441)
+    half = math.sqrt(3)
+    curves = (
+        (np.exp(-(x**2) / 2) / math.sqrt(2 * math.pi), GREEN, "chuẩn: 2,05 bit"),
+        (np.exp(-math.sqrt(2) * np.abs(x)) / math.sqrt(2), ORANGE, "Laplace: 1,94 bit"),
+        (np.where(np.abs(x) < half, 1 / (2 * half), 0), BLUE, "đều: 1,79 bit"),
+    )
+    for density, color, label in curves:
+        right.plot(x, density, color=color, lw=2.6, label=label)
+    right.legend(frameon=False, labelcolor=TEXT, fontsize=12, loc="upper right")
+    right.set(xlim=(-3.6, 3.6), ylim=(0, 0.95), yticks=(0, 0.4, 0.8), xlabel="x", title="Cùng phương sai 1,\nphân phối chuẩn khó đoán nhất")
+    right.yaxis.set_major_formatter(COMMA)
+    fig.tight_layout()
+    save(fig, "entropy-hai-bien")
+
+
 if __name__ == "__main__":
     unit_circle()
     linear_system()
     projection()
+    fourier()
     svd_layers()
     calculus()
     convexity()
@@ -337,3 +415,4 @@ if __name__ == "__main__":
     distributions()
     inference()
     information()
+    joint_entropy()

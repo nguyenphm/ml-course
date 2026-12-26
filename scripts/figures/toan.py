@@ -11,6 +11,7 @@
 - cac-phan-phoi.svg: năm phân phối hay gặp và định lý giới hạn trung tâm.
 - khoang-tin-cay-va-p-value.svg: 40 khoảng tin cậy và ý nghĩa của p-value.
 - entropy-va-kl.svg: entropy của đồng xu, loss -log q, KL theo hai chiều.
+- entropy-hai-bien.svg: entropy chung và thông tin tương hỗ, ba phân phối liên tục cùng phương sai.
 
 Chạy từ thư mục gốc: python scripts/figures/toan.py
 """
@@ -365,6 +366,43 @@ def information():
     save(fig, "entropy-va-kl")
 
 
+def joint_entropy():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.4, 4.2), width_ratios=(1.25, 1))
+    joint, first, second = 1.5, 1.0, 0.811
+    start = joint - second
+    rows = (
+        (3, 0, joint, start / 2, MUTED, "H(X, Y) = 1,5"),
+        (2, 0, first, start / 2, BLUE, "H(X) = 1"),
+        (1, start, second, (first + joint) / 2, ORANGE, "H(Y) = 0,811"),
+        (0, start, first - start, (start + first) / 2, GREEN, "I = 0,311"),
+    )
+    for row, begin, width, middle, color, label in rows:
+        left.barh(row, width, left=begin, height=0.62, color=color, alpha=0.55, edgecolor=color, lw=1.6)
+        left.text(middle, row, label, ha="center", va="center", color=TEXT, fontweight="bold")
+    for x in (start, first):
+        left.plot([x, x], [-0.31, 3.31], color=TEXT, ls=(0, (4, 3)), lw=1.4)
+    left.text(start / 2, 0, "H(X | Y) = 0,689", ha="center", va="center", color=MUTED)
+    left.text((first + joint) / 2, 0, "H(Y | X) = 0,5", ha="center", va="center", color=MUTED)
+    left.set(xlim=(-0.02, 1.52), ylim=(-0.5, 3.6), yticks=[], xlabel="bit", title="Hai biến chồng lên nhau bao nhiêu?")
+    left.set_xticks([0, 0.5, 1, 1.5])
+    left.xaxis.set_major_formatter(COMMA)
+
+    x = np.linspace(-3.6, 3.6, 1441)
+    half = math.sqrt(3)
+    curves = (
+        (np.exp(-(x**2) / 2) / math.sqrt(2 * math.pi), GREEN, "chuẩn: 2,05 bit"),
+        (np.exp(-math.sqrt(2) * np.abs(x)) / math.sqrt(2), ORANGE, "Laplace: 1,94 bit"),
+        (np.where(np.abs(x) < half, 1 / (2 * half), 0), BLUE, "đều: 1,79 bit"),
+    )
+    for density, color, label in curves:
+        right.plot(x, density, color=color, lw=2.6, label=label)
+    right.legend(frameon=False, labelcolor=TEXT, fontsize=12, loc="upper right")
+    right.set(xlim=(-3.6, 3.6), ylim=(0, 0.95), yticks=(0, 0.4, 0.8), xlabel="x", title="Cùng phương sai 1,\nphân phối chuẩn khó đoán nhất")
+    right.yaxis.set_major_formatter(COMMA)
+    fig.tight_layout()
+    save(fig, "entropy-hai-bien")
+
+
 if __name__ == "__main__":
     unit_circle()
     linear_system()
@@ -377,3 +415,4 @@ if __name__ == "__main__":
     distributions()
     inference()
     information()
+    joint_entropy()

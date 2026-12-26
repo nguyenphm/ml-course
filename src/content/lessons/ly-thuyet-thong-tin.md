@@ -91,6 +91,8 @@ $$
 -D_{\mathrm{KL}} = \sum_i p_i \log\frac{q_i}{p_i} \le \sum_i p_i\left(\frac{q_i}{p_i} - 1\right) = \sum_i q_i - \sum_i p_i = 0
 $$
 
+Khi cần một con số đối xứng, người ta trộn hai phân phối thành $\mathbf{m} = \frac{1}{2}(\mathbf{p} + \mathbf{q})$ rồi lấy trung bình của $D_{\mathrm{KL}}(\mathbf{p} \Vert \mathbf{m})$ và $D_{\mathrm{KL}}(\mathbf{q} \Vert \mathbf{m})$. Đó là **độ lệch Jensen–Shannon**. Nó luôn nằm trong khoảng từ 0 tới 1 bit, kể cả khi $\mathbf{q}$ bằng 0 ở chỗ $\mathbf{p}$ dương, lúc mà KL đã thành vô cùng. [GAN](/lesson/autoencoder-vae-gan) bản đầu tiên ngầm làm nhỏ đúng đại lượng này.
+
 ### Perplexity: phân vân giữa mấy lựa chọn
 
 $$
@@ -111,11 +113,107 @@ $H(Y \mid X)$ là **entropy có điều kiện**: mức phân vân còn lại v�
 
 Nó bằng 0 khi và chỉ khi hai biến độc lập, và bắt được cả những quan hệ không theo đường thẳng mà hệ số tương quan bỏ sót. Khi [cây quyết định](/lesson/cay-quyet-dinh-va-ensemble) chọn câu hỏi để chia dữ liệu, nó tìm câu có thông tin tương hỗ với đáp án lớn nhất. Đúng là trò 20 câu hỏi.
 
+### Entropy của hai biến cùng lúc
+
+Bạn hẹn ở đầu kia thành phố. Có hai thứ chưa biết: trời thế nào ($X$) và đường ra sao ($Y$). Bảng dưới là **xác suất chung** (joint probability) của từng cặp:
+
+| | Đường thông | Kẹt xe | Cộng hàng |
+|---|---|---|---|
+| **Nắng** | 1/2 | 0 | 1/2 |
+| **Mưa** | 1/4 | 1/4 | 1/2 |
+| **Cộng cột** | 3/4 | 1/4 | 1 |
+
+**Entropy chung** là entropy của cả bảng, coi mỗi ô là một kết quả:
+
+$$
+H(X, Y) = \tfrac{1}{2} \cdot 1 + \tfrac{1}{4} \cdot 2 + \tfrac{1}{4} \cdot 2 = 1{,}5 \text{ bit}
+$$
+
+Giờ nghe từng tin một. Tin thời tiết là một đồng xu cân, $H(X) = 1$ bit. Trời nắng thì đường chắc chắn thông, không còn gì để hỏi. Trời mưa thì thông hay kẹt là năm ăn năm thua, còn 1 bit. Trung bình phần còn lại là $H(Y \mid X) = \frac{1}{2} \cdot 0 + \frac{1}{2} \cdot 1 = 0{,}5$ bit. Cộng lại đúng bằng 1,5:
+
+$$
+H(X, Y) = H(X) + H(Y \mid X)
+$$
+
+Đây là **quy tắc dây chuyền** (chain rule) của entropy. Biến nhiều hơn hai thì cứ nối tiếp: bất ngờ của tin đầu, rồi bất ngờ của tin hai khi đã biết tin đầu, rồi tin ba khi đã biết hai tin trước. Mô hình ngôn ngữ dùng đúng cách này. Độ bất ngờ của cả câu là tổng độ bất ngờ của từng token khi đã đọc phần trước nó, nên chỉ cần dạy mô hình đoán token kế tiếp.
+
+Nếu trời và đường chẳng liên quan gì nhau thì tổng phải là $H(X) + H(Y) = 1 + 0{,}811 = 1{,}811$ bit. Thực tế chỉ có 1,5. Phần chênh là thứ hai tin nói trùng nhau, tức thông tin tương hỗ:
+
+$$
+I(X; Y) = H(X) + H(Y) - H(X, Y) = 0{,}311 \text{ bit}
+$$
+
+Viết kiểu này thì thấy ngay nó đối xứng. Nhìn trời giúp đoán đường được bao nhiêu thì nhìn đường cũng giúp đoán trời được bấy nhiêu.
+
+### Chế biến thêm không sinh ra thông tin
+
+Giả sử bản tin chia mưa làm hai mức. Mưa nhỏ thì hiếm khi kẹt, mưa to thì hay kẹt: ba hàng của bảng là nắng $(0{,}5;\ 0)$, mưa nhỏ $(0{,}2;\ 0{,}05)$, mưa to $(0{,}05;\ 0{,}2)$. Thông tin tương hỗ giữa trời và đường lúc này là 0,450 bit. Gộp hai mức mưa lại thì được đúng cái bảng ở trên, và con số tụt xuống 0,311.
+
+Điều này đúng tổng quát. Nếu $Z$ được tính ra chỉ từ $X$, thì $Z$ không thể biết về $Y$ nhiều hơn $X$:
+
+$$
+I(Z; Y) \le I(X; Y)
+$$
+
+Đây là **bất đẳng thức xử lý dữ liệu** (data processing inequality). Nó nhắc bạn vài điều rất thực tế:
+
+- Làm tròn, gom nhóm, giảm chiều chỉ có thể giữ nguyên hoặc làm mất thông tin. Bù lại, ta được dữ liệu gọn và ít nhiễu hơn.
+- Cột tự chế, ví dụ chỉ số BMI tính từ chiều cao và cân nặng, không mang thêm thông tin nào. Nó vẫn có ích, vì nó đặt thông tin sẵn có vào dạng mà mô hình đơn giản dùng được.
+- Không thuật toán nào lấy lại được chi tiết đã mất trong một tấm ảnh mờ. Mô hình làm nét ảnh *đoán* chi tiết dựa trên hàng triệu ảnh khác, nên đừng dùng kết quả của nó làm bằng chứng.
+
+### Biến liên tục: entropy có thể âm
+
+Với biến liên tục như nhiệt độ, ta thay tổng bằng tích phân và thay xác suất bằng mật độ $f(x)$:
+
+$$
+h(X) = -\int f(x) \log_2 f(x)\,dx
+$$
+
+Đại lượng này gọi là **entropy vi phân** (differential entropy). Nó cư xử hơi lạ. Phân phối đều trên đoạn dài $a$ có mật độ $1/a$, nên $h = \log_2 a$: đoạn dài 8 cho 3 bit, đoạn dài 1 cho 0 bit, đoạn dài $\frac{1}{4}$ cho **−2 bit**. Âm không phải là lỗi. Mật độ khác với xác suất, nó được phép lớn hơn 1. Vì vậy khi huấn luyện mô hình dự báo số thực bằng $-\log f(x)$, bạn có thể thấy loss xuống dưới 0.
+
+Nó cũng phụ thuộc đơn vị đo. Đổi từ mét sang centimét thì mọi con số to gấp 100, và entropy vi phân tăng thêm $\log_2 100 \approx 6{,}64$ bit dù chẳng có gì mới. Riêng KL và thông tin tương hỗ là hiệu của hai đại lượng như vậy, phần đơn vị triệt tiêu, nên vẫn so sánh được bình thường.
+
+Phân phối chuẩn có một vị trí đặc biệt ở đây:
+
+$$
+h(X) = \tfrac{1}{2} \log_2 (2\pi e\,\sigma^2)
+$$
+
+Với $\sigma = 1$, con số này là 2,05 bit. Trong tất cả những phân phối có cùng phương sai, **phân phối chuẩn có entropy lớn nhất**. Nói cách khác, khi chỉ biết trung bình và phương sai, chọn phân phối chuẩn là cách thú nhận nhiều nhất rằng mình không biết gì thêm. Đó là một lý do nó xuất hiện khắp nơi.
+
 ## Trực quan hóa và video
 
 ![Ba hình. Trái: entropy của đồng xu theo xác suất ra ngửa, cao nhất 1 bit tại 0,5. Giữa: loss trừ log q theo xác suất q gán cho lớp đúng, lao lên rất cao khi q gần 0. Phải: phân phối thật p và niềm tin q trên bốn khả năng, kèm giá trị KL theo hai chiều khác nhau.](/images/entropy-va-kl.svg)
 
 Hình giữa đáng ghi vào đầu: từ 0,9 lên 0,99 loss giảm không đáng kể, còn từ 0,1 xuống 0,01 thì loss tăng vọt. Vì vậy vài mẫu bị dán nhãn sai có thể chiếm phần lớn tổng loss của cả lô dữ liệu.
+
+![Trái: bốn thanh ngang tính bằng bit cho ví dụ thời tiết và đường sá. Entropy chung dài 1,5. H của X dài 1 nằm bên trái, H của Y dài 0,811 nằm bên phải, chúng chồng nhau một đoạn 0,311 là thông tin tương hỗ. Phải: mật độ của phân phối chuẩn, Laplace và đều có cùng phương sai 1, entropy lần lượt là 2,05, 1,94 và 1,79 bit.](/images/entropy-hai-bien.svg)
+
+Hình trái gom mọi công thức về hai biến vào một chỗ. Thanh xanh lá là phần hai tin nói trùng nhau. Quên công thức nào thì bạn vẽ lại bốn thanh này là suy ra được.
+
+```video
+{
+  "title": "Lý thuyết thông tin - ENTROPY Kết hợp, ENTROPY Có điều kiện - PTIT",
+  "source": "Hoàng Bùi",
+  "youtubeId": "IpMNMwuGxnU",
+  "searchQuery": "Hoàng Bùi Lý thuyết thông tin - ENTROPY Kết hợp ENTROPY Có điều kiện - PTIT",
+  "length": "1:04:12",
+  "lang": "vi",
+  "note": "Entropy kết hợp và entropy có điều kiện, bài giảng đại học có tính tay trên bảng xác suất."
+}
+```
+
+```video
+{
+  "title": "Mutual Information, Clearly Explained!!!",
+  "source": "StatQuest with Josh Starmer",
+  "youtubeId": "eJIp_mgVLwE",
+  "searchQuery": "StatQuest with Josh Starmer Mutual Information Clearly Explained",
+  "length": "16:14",
+  "lang": "en",
+  "note": "Thông tin tương hỗ tính từng bước trên một bảng nhỏ."
+}
+```
 
 ```video
 {
@@ -196,6 +294,51 @@ print(f"KL(p||q) = {kl(p, q):.4f}, KL(q||p) = {kl(q, p):.4f} nat")
 H(p) = 1.648 bit
 H(p, q) = 2.000 bit
 KL(p||q) = 0.2442, KL(q||p) = 0.3112 nat
+```
+
+### Hai biến: kiểm tra bảng thời tiết và kẹt xe
+
+```python title="Entropy chung, quy tắc dây chuyền, thông tin tương hỗ"
+import numpy as np
+from sklearn.metrics import mutual_info_score
+
+
+def H(p) -> float:
+    """Entropy (bit) của một bảng xác suất có shape bất kỳ."""
+    p = p[p > 0]                         # lấy các ô dương, thành (số ô,)
+    return float((p * np.log2(1 / p)).sum())
+
+
+def tuong_ho(bang) -> float:
+    """I(X; Y). bang: xác suất chung, hàng là X, cột là Y."""
+    return H(bang.sum(axis=1)) + H(bang.sum(axis=0)) - H(bang)
+
+
+bang = np.array([[0.50, 0.00],           # nắng: thông, kẹt
+                 [0.25, 0.25]])          # mưa
+hang, cot = bang.sum(axis=1), bang.sum(axis=0)
+print(f"H(X) = {H(hang):.3f}, H(Y) = {H(cot):.3f}, H(X,Y) = {H(bang):.3f}")
+
+# H(Y|X): entropy của từng hàng, nhân với xác suất của hàng đó
+con_lai = sum(p * H(dong / p) for p, dong in zip(hang, bang))
+print(f"H(Y|X) = {con_lai:.3f}, cộng H(X) được {H(hang) + con_lai:.3f}")
+
+dem = (bang * 100).astype(int)           # scikit-learn nhận bảng đếm
+nat = mutual_info_score(None, None, contingency=dem)
+print(f"I(X;Y) = {tuong_ho(bang):.3f} bit, sklearn {nat / np.log(2):.3f}")
+
+ba_muc = np.array([[0.5, 0.0], [0.2, 0.05], [0.05, 0.2]])
+gop = np.array([ba_muc[0], ba_muc[1] + ba_muc[2]])
+print(f"Mưa chia hai mức: {tuong_ho(ba_muc):.3f} bit")
+print(f"Gộp lại một mức:  {tuong_ho(gop):.3f} bit")
+```
+
+```output
+H(X) = 1.000, H(Y) = 0.811, H(X,Y) = 1.500
+H(Y|X) = 0.500, cộng H(X) được 1.500
+I(X;Y) = 0.311 bit, sklearn 0.311
+Mưa chia hai mức: 0.450 bit
+Gộp lại một mức:  0.311 bit
 ```
 
 ### Entropy là giới hạn nén: tự làm mã Huffman
@@ -311,6 +454,26 @@ Tính ngây thơ: [ nan -inf -inf]
       { "text": "$\\mathbf{q}$ có entropy bằng 0", "explanation": "Entropy của q có thể là bất kỳ." },
       { "text": "$\\mathbf{p}$ và $\\mathbf{q}$ giống hệt nhau", "explanation": "Đúng, đó là điều kiện để dấu bằng xảy ra.", "correct": true },
       { "text": "Mô hình đã huấn luyện xong", "explanation": "Chỉ đúng nếu q là mô hình và p là phân phối thật, mà p thì ta không biết." }
+    ]
+  },
+  {
+    "id": "cot-tu-che",
+    "prompt": "Bảng đã có chiều cao và cân nặng. Bạn thêm cột BMI tính từ hai cột đó, và hồi quy tuyến tính dự đoán tốt hơn. Giải thích nào hợp lý nhất?",
+    "options": [
+      { "text": "Cột BMI mang thêm thông tin về nhãn mà hai cột cũ không có", "explanation": "Bất đẳng thức xử lý dữ liệu nói điều này không thể: BMI tính ra chỉ từ hai cột đó." },
+      { "text": "Thông tin vẫn vậy, nhưng cột BMI đặt nó vào dạng mà đường thẳng dùng được", "explanation": "Đúng. Mô hình tuyến tính không tự chia và bình phương được, nên bạn làm hộ nó.", "correct": true },
+      { "text": "Đây là rò rỉ dữ liệu, vì cột mới được suy ra từ các cột khác", "explanation": "Rò rỉ là khi dùng thứ chỉ biết được sau khi đã có nhãn. BMI tính được trước lúc dự đoán." },
+      { "text": "Kết quả chỉ là may mắn, vì thông tin không tăng thì điểm không thể tăng", "explanation": "Điểm số phụ thuộc cả vào việc mô hình khai thác được bao nhiêu thông tin sẵn có." }
+    ]
+  },
+  {
+    "id": "loss-am",
+    "prompt": "Mô hình dự báo nhiệt độ học bằng cách làm nhỏ $-\\log f(x)$ với $f$ là mật độ chuẩn. Loss trên tập validation là −0,8. Bạn nghĩ gì?",
+    "options": [
+      { "text": "Chắc chắn code sai, vì loss kiểu log thì không bao giờ âm", "explanation": "Điều đó đúng với xác suất, tức biến rời rạc. Mật độ thì được phép lớn hơn 1." },
+      { "text": "Mô hình đã khớp hoàn hảo, vì loss xuống dưới mức thấp nhất là 0", "explanation": "Với biến liên tục, 0 không phải là mức thấp nhất. Đổi đơn vị đo là con số đã khác." },
+      { "text": "Có thể bình thường, vì mật độ lớn hơn 1 thì âm log của nó âm", "explanation": "Đúng. Muốn biết tốt hay không, hãy so với một mô hình khác tính trên cùng đơn vị đo.", "correct": true },
+      { "text": "Cần đổi sang $\\log_2$ thì loss mới dương trở lại", "explanation": "Đổi cơ số chỉ nhân với một hằng số dương, không làm đổi dấu." }
     ]
   }
 ]

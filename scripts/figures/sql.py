@@ -7,6 +7,7 @@
 - sql-nhan-hang.svg: nối với bên "nhiều" thì hàng bên "một" bị chép ra.
 - sql-window.svg: GROUP BY gộp hàng lại, window function giữ nguyên từng hàng.
 - sql-chi-muc.svg: đọc cả bảng và đi theo chỉ mục.
+- sql-ngay-chot.svg: đặc trưng lấy từ trước ngày chốt, nhãn lấy từ sau ngày chốt.
 
 Chạy từ thư mục gốc: python scripts/figures/sql.py
 """
@@ -235,11 +236,36 @@ def index():
     save(fig, "sql-chi-muc")
 
 
+def snapshot():
+    fig, ax = canvas(12.4, 4.4, (9.6, 3.4))
+    ax.set_ylim(0.15, 4.05)
+    start, cut, end = 0.4, 7.3, 11.9
+    base = 1.75
+    ax.add_patch(Rectangle((start, base), cut - start, 1.5, facecolor=BLUE, alpha=0.16, lw=0))
+    ax.add_patch(Rectangle((cut, base), end - cut, 1.5, facecolor=ORANGE, alpha=0.16, lw=0))
+    ax.text((start + cut) / 2, 3.62, "90 ngày trước: tính đặc trưng", fontsize=13, fontweight="bold", ha="center")
+    ax.text((cut + end) / 2, 3.62, "60 ngày sau: chỉ tính nhãn", fontsize=13, fontweight="bold", ha="center")
+    # Hai khách, mỗi chấm là một lần mua.
+    for y, name, days in ((2.9, "An", (0.9, 2.1, 3.0, 4.4, 5.2, 6.6, 8.0, 9.7)), (2.15, "Bình", (1.4, 2.6, 4.9))):
+        ax.plot([start, end], [y, y], color=LINE, lw=1.4, zorder=1)
+        ax.plot([x for x in days], [y] * len(days), "o", color=TEXT, ms=8, zorder=3)
+        ax.text(start + 0.12, y + 0.2, name, fontsize=12, color=TEXT, va="center")
+    ax.plot([cut, cut], [base - 0.15, 3.45], color=TEXT, lw=2.4)
+    ax.text(cut, 1.38, "ngày chốt", fontsize=13, fontweight="bold", ha="center", va="center")
+    ax.text((start + cut) / 2, 0.88, "An: vắng 9 ngày, mua 6 lần", fontsize=12, ha="center", color=MUTED)
+    ax.text((start + cut) / 2, 0.45, "Bình: vắng 31 ngày, mua 3 lần", fontsize=12, ha="center", color=MUTED)
+    ax.text((cut + end) / 2, 0.88, "An: có quay lại, nhãn 0", fontsize=12, ha="center", color=MUTED)
+    ax.text((cut + end) / 2, 0.45, "Bình: bặt tăm, nhãn 1", fontsize=12, ha="center", color=MUTED)
+    fig.tight_layout(pad=0.5)
+    save(fig, "sql-ngay-chot")
+
+
 if __name__ == "__main__":
-    index()
-    window()
     group_by()
     execution_order()
     schema()
     joins()
     fan_out()
+    window()
+    index()
+    snapshot()

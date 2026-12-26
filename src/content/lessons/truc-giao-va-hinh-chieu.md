@@ -221,8 +221,8 @@ Gram–Schmidt dễ hiểu, nhưng mỗi bước trừ lại để lọt một �
 Gương là mặt phẳng qua gốc, vuông góc với vector đơn vị $\mathbf{u}$. Từ $\mathbf{x}$ đi tới gương thì phải bỏ phần $(\mathbf{u}^\top\mathbf{x})\,\mathbf{u}$. Ảnh ở phía bên kia, xa đúng bằng ngần ấy, nên bỏ hai lần:
 
 $$
-\mathbf{x} - 2\,(\mathbf{u}^\top\mathbf{x})\,\mathbf{u} = \mathbf{H}\mathbf{x}
-\qquad\text{,}\qquad
+\mathbf{x} - 2\,(\mathbf{u}^\top\mathbf{x})\,\mathbf{u} = \mathbf{H}\mathbf{x},
+\qquad
 \mathbf{H} = \mathbf{I} - 2\,\mathbf{u}\mathbf{u}^\top
 $$
 

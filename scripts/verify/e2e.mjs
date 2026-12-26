@@ -1,7 +1,7 @@
 /*
   Lớp 5: mở bản đã build bằng Chromium và dùng thử như người học.
   Mỗi lần gọi testBuild kiểm tra một bản build: mở mọi trang. Với `full` thì mở ở cả hai cỡ màn hình, và dùng thử
-  7 mô phỏng, các chức năng chung cùng phần chạy Python thật. `only` giới hạn lại ở những trang và chức năng có
+  7 mô phỏng, các chức năng chung, phần chạy SQL và phần chạy Python thật. `only` giới hạn lại ở những trang và chức năng có
   tên chứa chuỗi đó, để chạy lại đúng chỗ vừa sửa.
 */
 import { readFileSync } from 'node:fs'
@@ -11,7 +11,7 @@ import { parseProblemSet } from '../../src/lib/content/problemSet.ts'
 import { questionsOf } from '../../src/lib/content/quiz.ts'
 import { slugify } from '../../src/lib/text.ts'
 import { buildIndex, readContent } from '../content-index.ts'
-import { newPage, open, PYODIDE_HOST, setCode, settle, VIEWPORTS, withSite } from './browser.mjs'
+import { newPage, open, PYODIDE_HOST, readBlock, setCode, settle, VIEWPORTS, withSite } from './browser.mjs'
 
 // Phần lớn thời gian là chờ trang tải chứ không phải tính toán, nên mở nhiều tab hơn số nhân CPU.
 const WORKERS = availableParallelism() * 2
@@ -33,8 +33,8 @@ const ROUTES = [
   ...index.exercises.map(({ id }) => ({ path: `/practice/${id}`, check: checkExercise })),
   ...index.problemSets.map(({ id, count }) => ({ path: `/problems/${id}`, check: (page) => expectCount(page.locator('main form, main button[aria-pressed]'), count) })),
   ...index.formulaTopics.map(({ id, names }) => ({ path: `/formulas?chuong=${id}`, check: (page) => expectCount(page.locator('main article'), names.length) })),
-  // Mở bài thành notebook: một bài nhập môn, một bài có PyTorch, một dự án.
-  ...['python-list-dict-chuoi', 'pytorch-va-training-loop', 'du-an-tong-ket'].map((slug) => ({ path: `/notebook?bai=${slug}`, check: checkNotebook })),
+  // Mở bài thành notebook: một bài nhập môn, một bài SQL, một bài có PyTorch, một dự án.
+  ...['python-list-dict-chuoi', 'sql-gom-nhom', 'pytorch-va-training-loop', 'du-an-tong-ket'].map((slug) => ({ path: `/notebook?bai=${slug}`, check: checkNotebook })),
 ]
 /** Trang mà link trong khóa học được phép trỏ tới, không kể phần sau dấu hỏi (check-content đã kiểm tra phần đó). */
 const known = new Set([
@@ -467,33 +467,72 @@ async function sectionsButton(page, url) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Chạy Python thật trong trình duyệt. Lần chạy đầu phải tải Pyodide nên chờ lâu hơn.
+// Chạy code trong bài. SQLite nằm sẵn trong trang; Python thì lần chạy đầu phải tải Pyodide nên chờ lâu hơn.
 
 const FIRST_RUN = { timeout: 180_000 }
 const runButton = { name: 'Chạy', exact: true }
 
-/** Chặn CDN: nút Chạy phải nói rõ là không tải được, và mở sẵn kết quả mong đợi. */
-async function runOffline(page, url) {
-  await page.context().route(`https://${PYODIDE_HOST}/**`, (route) => route.abort())
-  await open(page, url, '/lesson/numpy-va-vectorization')
-  const block = page.locator('figure', { has: page.getByRole('button', runButton) }).first()
-  await block.getByRole('button', runButton).click()
-  const figure = page.locator('figure', { has: page.getByText(/Không tải được Python/) }).first()
-  await figure.waitFor()
-  assert(await figure.locator('details').evaluate((details) => details.open), 'không mở kết quả mong đợi')
+/** Khối chạy được đầu tiên trong số các khối đưa vào. Phải đánh dấu lại, vì bấm Chạy xong thì nút đổi tên. */
+async function firstRunnable(page, blocks = page.locator('figure')) {
+  await blocks.filter({ has: page.getByRole('button', runButton) }).first().evaluate((node) => (node.id = 'khoi-dang-thu'))
+  return page.locator('#khoi-dang-thu')
 }
 
-/** Chạy khối code đầu tiên trong số các khối đưa vào rồi so với kết quả ghi trong bài. */
+/** Chặn file cần tải: nút Chạy phải nói rõ là không tải được, và mở sẵn kết quả mong đợi. */
+const runOffline = (address, slug, message) => async (page, url) => {
+  await page.context().route(address, (route) => route.abort())
+  await open(page, url, `/lesson/${slug}`)
+  const block = await firstRunnable(page)
+  await block.getByRole('button', runButton).click()
+  await block.getByText(message).waitFor()
+  assert(await block.locator('details').evaluate((details) => details.open), 'không mở kết quả mong đợi')
+}
+
+/** Chạy khối đầu tiên trong số các khối đưa vào rồi so với kết quả ghi trong bài. */
 async function runBlock(page, url, slug, blocks) {
   await open(page, url, `/lesson/${slug}`)
-  // Đánh dấu khối, vì bấm Chạy xong thì nút đổi tên và locator theo tên nút không còn khớp.
-  await blocks.filter({ has: page.getByRole('button', runButton) }).first().evaluate((node) => (node.id = 'khoi-dang-thu'))
-  const block = page.locator('#khoi-dang-thu')
+  const block = await firstRunnable(page, blocks)
   await block.getByRole('button', runButton).click()
   await block.getByText('Kết quả', { exact: true }).waitFor(FIRST_RUN)
-  // Kết quả mong đợi nằm trong <details> đang đóng nên innerText không đọc được.
-  const [actual, expected] = await Promise.all(['p[aria-live] + div pre', 'details pre'].map((selector) => block.locator(selector).first().textContent()))
-  assert(actual.trim() === expected.trim(), `kết quả khác bản trong bài:\n${actual}\nthay vì\n${expected}`)
+  const { actual, expected } = await readBlock(block)
+  assert(actual !== '' && actual === expected, `kết quả khác bản trong bài:\n${actual}\nthay vì\n${expected}`)
+}
+
+/** Bài tập: khung cho sẵn thì trượt, lời giải thì đạt, code chạy mãi thì bị dừng. */
+async function gradeExercise(page, url, track, endless) {
+  const { id } = index.exercises.find((exercise) => exercise.track === track)
+  await open(page, url, `/practice/${id}`)
+  const editor = page.locator('.cm-content').first()
+  await page.getByRole('button', { name: 'Chấm bài' }).click()
+  await page.getByText(/Đạt \d+\/\d+ test|Chưa chấm được/).waitFor(FIRST_RUN)
+  await setCode(editor, referenceCode(parseExercise(id, contentOf('exercises', id))))
+  await editor.press('Control+Enter')
+  await page.getByText(/Đạt cả \d+ test/).waitFor({ timeout: 30_000 })
+  await setCode(editor, endless)
+  await editor.press('Control+Enter')
+  await page.getByText(/Chạy quá 15 giây/).waitFor({ timeout: 60_000 })
+}
+
+const SQL_FEATURES = {
+  'chạy khối SQL trong bài, ra đúng bảng đã ghi': (page, url) => runBlock(page, url, 'sql-gom-nhom', page.locator('figure')),
+  'chạy khối SQL tiếp nối: các khối phía trên được chạy lại trước': (page, url) =>
+    runBlock(page, url, 'sql-tao-bang-va-chi-muc', page.locator('figure', { hasText: 'chạy tiếp từ khối phía trên', hasNotText: 'cố ý viết sai' })),
+  'gõ sai SQL: chỉ đúng dòng sai và gợi ý tên cột gần giống': async (page, url) => {
+    await open(page, url, '/lesson/co-so-du-lieu-va-select')
+    const block = await firstRunnable(page)
+    await block.getByRole('button', { name: 'Sửa', exact: true }).click()
+    await setCode(block.locator('.cm-content'), 'SELECT ten,\n  gai\nFROM mon')
+    await block.locator('.cm-content').press('Control+Enter')
+    await block.getByText(/ở dòng 2\..*định viết gia\?/).waitFor()
+  },
+  'chấm bài tập SQL: khung cho sẵn thì trượt, lời giải thì đạt, câu chạy mãi thì bị dừng': (page, url) =>
+    gradeExercise(page, url, 'sql', 'WITH RECURSIVE dem(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM dem) SELECT MAX(n) FROM dem'),
+  'chạy câu mẫu SQL ngay trong sổ tay': async (page, url) => {
+    await open(page, url, '/formulas?chuong=sql')
+    const block = await firstRunnable(page)
+    await block.getByRole('button', runButton).click()
+    await block.locator('table tbody tr').first().waitFor()
+  },
 }
 
 const PYTHON_FEATURES = {
@@ -501,18 +540,12 @@ const PYTHON_FEATURES = {
   'chạy khối tiếp nối: các khối phía trên được chạy lại trước, dữ liệu tải từ trang': (page, url) =>
     runBlock(page, url, 'du-an-du-lieu-bang', page.locator('figure', { hasText: 'chạy tiếp từ khối phía trên' })),
   'chạy khối có input(): đọc các dòng gõ sẵn': (page, url) => runBlock(page, url, 'python-bien-va-kieu-du-lieu', page.locator('figure', { hasText: 'input(' })),
-  'chấm bài tập: khung trống thì trượt, lời giải thì đạt, vòng lặp vô tận thì bị dừng': async (page, url) => {
-    const { id } = index.exercises.find(({ track }) => track === 'thuat-toan')
-    await open(page, url, `/practice/${id}`)
-    const editor = page.locator('.cm-content').first()
-    await page.getByRole('button', { name: 'Chấm bài' }).click()
-    await page.getByText(/Đạt \d+\/\d+ test|Chưa chấm được/).waitFor(FIRST_RUN)
-    await setCode(editor, referenceCode(parseExercise(id, contentOf('exercises', id))))
-    await editor.press('Control+Enter')
-    await page.getByText(/Đạt cả \d+ test/).waitFor({ timeout: 30_000 })
-    await setCode(editor, 'while True:\n    pass')
-    await editor.press('Control+Enter')
-    await page.getByText(/Chạy quá 15 giây/).waitFor({ timeout: 60_000 })
+  'chấm bài tập: khung trống thì trượt, lời giải thì đạt, vòng lặp vô tận thì bị dừng': (page, url) => gradeExercise(page, url, 'thuat-toan', 'while True:\n    pass'),
+  'notebook của bài SQL: mở dữ liệu rồi chạy câu lệnh bằng Python': async (page, url) => {
+    await open(page, url, '/notebook?bai=sql-gom-nhom')
+    await page.waitForURL(/id=bai-/)
+    for (const cell of [0, 1]) await page.getByRole('button', { name: /^Chạy ô/ }).nth(cell).click()
+    await page.locator('[data-cell] table tbody tr').first().waitFor(FIRST_RUN)
   },
   'notebook: giữ biến giữa các ô, giải thích lỗi, vẽ hình': async (page, url) => {
     await open(page, url, '/notebook')
@@ -574,12 +607,13 @@ export async function testBuild({ base, outDir, full, only = '' }) {
     }
     const feature = (...task) => attempt('chức năng dùng thử', ...task)
     await Promise.all([
-      ...Object.entries(FEATURES).map(([label, action]) => feature('desktop', label, action)),
+      ...Object.entries({ ...FEATURES, ...SQL_FEATURES }).map(([label, action]) => feature('desktop', label, action)),
       feature('mobile', 'drawer trên mobile', drawerOnMobile),
       feature('mobile', 'phóng to hình trên mobile', enlargeFigure),
       feature('mobile', 'nút Mục lục trên mobile', sectionsButton),
       // Chặn mạng thì trang phải báo lỗi tải file, nên không tính các lỗi đó.
-      feature('desktop', 'nút Chạy khi không có mạng', runOffline, { ignoreErrors: true }),
+      feature('desktop', 'nút Chạy khi không tải được Python', runOffline(`https://${PYODIDE_HOST}/**`, 'numpy-va-vectorization', /Không tải được Python/), { ignoreErrors: true }),
+      feature('desktop', 'nút Chạy khi không tải được dữ liệu của bài SQL', runOffline('**/*.db', 'sql-gom-nhom', /Không tải được SQLite/), { ignoreErrors: true }),
     ])
     if (await hasPyodide()) {
       await Promise.all(Object.entries(PYTHON_FEATURES).map(([label, action]) => attempt('chức năng cần Python thật', 'desktop', label, action)))

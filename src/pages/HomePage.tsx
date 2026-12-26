@@ -15,10 +15,10 @@ const STARTS = [
 ]
 
 const TOOLS: { to: string; icon: LucideIcon; label: string; detail: string }[] = [
-  { to: '/practice', icon: Dumbbell, label: `${counts.exercises} bài tập code`, detail: 'Chấm tự động ngay trong trình duyệt' },
+  { to: '/practice', icon: Dumbbell, label: `${counts.exercises} bài tập code`, detail: 'Python và SQL, chấm ngay trong trình duyệt' },
   { to: '/practice?loai=toan', icon: SquarePen, label: `${counts.problems} bài tập toán`, detail: 'Có đáp án và lời giải từng bước' },
   { to: '/notebook', icon: NotebookPen, label: 'Notebook', detail: 'Viết và chạy Python, không cần cài gì' },
-  { to: '/formulas', icon: Sigma, label: `${counts.formulas} công thức`, detail: 'Tra nhanh, kèm ý nghĩa bằng lời' },
+  { to: '/formulas', icon: Sigma, label: `${counts.formulas} công thức`, detail: 'Tra nhanh, có cả mẫu câu SQL chạy được' },
   { to: '/videos', icon: Play, label: `${counts.videos} video`, detail: 'Chọn sẵn cho từng bài, có tiếng Việt' },
   { to: '/playground', icon: SlidersHorizontal, label: 'Mô phỏng tương tác', detail: 'Kéo, chỉnh và xem thuật toán chạy' },
 ]

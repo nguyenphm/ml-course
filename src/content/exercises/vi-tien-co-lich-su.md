@@ -88,5 +88,5 @@ class ViTien:
         self.lich_su.append(-tien)
 ```
 
-Quy tắc "kiểm tra hết rồi mới sửa" giúp đối tượng không bao giờ rơi vào trạng thái dở dang. Trong cơ sở dữ liệu, ý này gọi là giao dịch: hoặc làm trọn, hoặc như chưa làm gì.
+Quy tắc "kiểm tra hết rồi mới sửa" giúp đối tượng không bao giờ rơi vào trạng thái dở dang. Trong cơ sở dữ liệu, ý này gọi là [transaction](/lesson/sql-tao-bang-va-chi-muc) (giao dịch): hoặc làm trọn, hoặc như chưa làm gì.
 ````

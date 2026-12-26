@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict'
 import { afterEach, mock, test } from 'node:test'
-import { explainError, helpFor } from './errorHelp.ts'
+import { explainError, helpFor } from '../python/errorHelp.ts'
 import type { WorkerRequest, WorkerResponse } from './protocol.ts'
-import { PythonRunner, type RunEvent, type WorkerLike } from './runner.ts'
+import { Runner, type RunEvent, type WorkerLike } from './runner.ts'
 
-class FakeWorker implements WorkerLike {
-  onmessage: WorkerLike['onmessage'] = null
-  onerror: WorkerLike['onerror'] = null
-  received: WorkerRequest[] = []
+type Request = { type: string; code: string }
+
+class FakeWorker implements WorkerLike<Request> {
+  onmessage: WorkerLike<Request>['onmessage'] = null
+  onerror: WorkerLike<Request>['onerror'] = null
+  received: WorkerRequest<Request>[] = []
   terminated = false
-  postMessage(message: WorkerRequest) {
+  postMessage(message: WorkerRequest<Request>) {
     this.received.push(message)
   }
   terminate() {
@@ -21,7 +23,7 @@ class FakeWorker implements WorkerLike {
 }
 
 // Đồng hồ chờ tải Python dài vài phút, phải tắt đi để tiến trình test kết thúc được.
-let opened: PythonRunner[] = []
+let opened: Runner<Request>[] = []
 afterEach(() => {
   opened.forEach((runner) => runner.reset())
   opened = []
@@ -30,7 +32,7 @@ afterEach(() => {
 function setup() {
   const workers: FakeWorker[] = []
   let resets = 0
-  const runner = new PythonRunner(
+  const runner = new Runner<Request>(
     () => {
       workers.push(new FakeWorker())
       return workers.at(-1)!

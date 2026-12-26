@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fromIpynb, toIpynb } from '../ipynb.ts'
-import type { CellOutput } from '../python/output.ts'
+import type { CellOutput } from '../run/output.ts'
 import { createRandom } from '../viz/random.ts'
 import { exampleFrom } from './examples.ts'
 import { parseExercise, referenceCode } from './exercise.ts'
@@ -38,6 +38,36 @@ test('bài tập code', () => {
   assert.deepEqual(exercise.hints, ['Dùng +'])
   assert.equal(referenceCode(exercise), 'def tong(a, b):\n    return a + b')
   assert.throws(() => parseExercise('x', text.replace('level: dễ', 'level: easy')))
+})
+
+test('bài tập SQL', () => {
+  const text = [
+    '---', 'title: Món trà', 'level: dễ', 'track: sql', 'language: sql', 'tables: mon, don_hang', 'lesson: sql-loc-va-null', 'minutes: 5', '---',
+    'Đề bài.', '', '```sql', 'SELECT 1', '```',
+    '```output', 'ten', '---', 'Trà', '(1 hàng)', '```',
+    '```starter', 'SELECT ten FROM mon', '```',
+    '```setup', 'CREATE TABLE phu (a)', '```',
+    '```tests', '-- test: dữ liệu mẫu', '-- test ẩn: hết trà', "DELETE FROM mon WHERE loai = 'trà'", '```',
+    '```check', 'SELECT * FROM mon', '```',
+    '```mistake note="Quên lọc."', 'SELECT ten FROM mon', '```',
+    '```hint', 'Dùng WHERE', '```',
+    '````solution', '```sql', "SELECT ten FROM mon WHERE loai = 'trà'", '```', 'Hay `LIKE`.', '```sql', 'SELECT 2', '```', '````',
+  ].join('\n')
+  const exercise = parseExercise('mon-tra', text)
+  assert.ok(exercise.language === 'sql')
+  assert.deepEqual([exercise.tables, exercise.hints], [['mon', 'don_hang'], ['Dùng WHERE']])
+  assert.match(exercise.statement, /Đề bài\.\n\n```sql\nSELECT 1/)
+  assert.equal(exercise.expected, 'ten\n---\nTrà\n(1 hàng)')
+  assert.deepEqual(exercise.task, {
+    setup: 'CREATE TABLE phu (a)',
+    tests: "-- test: dữ liệu mẫu\n-- test ẩn: hết trà\nDELETE FROM mon WHERE loai = 'trà'",
+    reference: "SELECT ten FROM mon WHERE loai = 'trà'",
+    mistakes: [{ note: 'Quên lọc.', code: 'SELECT ten FROM mon' }],
+    check: 'SELECT * FROM mon',
+  })
+  assert.throws(() => parseExercise('x', text.replace('language: sql', 'language: c')), /language/)
+  assert.throws(() => parseExercise('x', text.replace(' note="Quên lọc."', '')), /note/)
+  assert.throws(() => parseExercise('x', text.replace('-- test: dữ liệu mẫu', 'SELECT 1')), /-- test: mô tả/)
 })
 
 test('dòng đáp án của bộ đề toán', () => {
@@ -121,6 +151,25 @@ test('bài học thành notebook: khối chạy được là ô code, phần ch�
   assert.match(text, /\(https:\/\/[^)]+#\/lesson\/a\?muc=b\).*\(https:\/\/[^)]+images\/h\.png\)/)
   assert.ok(text.includes('```bash\nls\n```') && text.includes('chay()') && text.includes('khong_chay()'))
   assert.ok(text.includes('*Lời giải bài tập: xem trong') && !text.includes('an()\n'))
+})
+
+test('bài SQL thành notebook: câu SQL gọi qua hàm sql(), khối cố ý sai và sơ đồ bảng thì không chạy', () => {
+  const lesson = [
+    '```schema', 'mon', '```',
+    '```sql title="Đếm món"', 'SELECT COUNT(*) FROM mon', '```', '```output', 'COUNT(*)', '```',
+    '```sql tiep', 'DELETE FROM mon', '```',
+    '```sql loi', 'SELECT ten FORM mon', '```', '```output', 'Lỗi', '```',
+    '```sql', "SELECT 'a' LIKE 'a\\%' ESCAPE '\\'", '```',
+  ].join('\n')
+  const cells = lessonToCells('Bài SQL', 'bai-sql', lesson)
+  const [helper, ...code] = cells.flatMap(({ type, source }) => (type === 'code' ? [source] : []))
+  assert.match(helper!, /def sql\(cau_lenh, tiep=False\)/)
+  assert.deepEqual(code, ['# Đếm món\nsql("""\nSELECT COUNT(*) FROM mon\n""")', 'sql("""\nDELETE FROM mon\n""", tiep=True)', `sql(r"""\nSELECT 'a' LIKE 'a\\%' ESCAPE '\\'\n""")`])
+  const text = cells.flatMap(({ type, source }) => (type === 'markdown' ? [source] : [])).join('\n')
+  assert.ok(text.includes('```sql\nSELECT ten FORM mon\n```') && !text.includes('schema'))
+  // Ô đầu tiên của file .ipynb tải sẵn cơ sở dữ liệu về.
+  const [, setup] = fromIpynb(JSON.stringify(toIpynb(cells)))
+  assert.match(setup!.source, /\["data\/quan-ca-phe\.db"\]/)
 })
 
 test('.ipynb: thêm ô tải dữ liệu và thư viện, đọc lại được', () => {

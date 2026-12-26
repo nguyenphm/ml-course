@@ -18,6 +18,7 @@ type Playing = { video: PlayableVideo } | { playlist: Playlist }
 /** Thứ tự và tên các nhóm khóa học, khớp với "topic" trong playlists.json. */
 const TOPICS = [
   { id: 'python', title: 'Python và công cụ' },
+  { id: 'sql', title: 'SQL và cơ sở dữ liệu' },
   { id: 'thuat-toan', title: 'Thuật toán' },
   { id: 'toan', title: 'Toán' },
   { id: 'ml', title: 'Machine learning' },

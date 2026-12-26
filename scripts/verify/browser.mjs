@@ -67,6 +67,18 @@ export async function open(page, url, path) {
   await settle(page)
 }
 
+/** Đọc một khối code: trạng thái, kết quả vừa chạy và kết quả ghi trong bài. Bảng được đọc theo từng hàng. */
+export const readBlock = (block) =>
+  block.evaluate((node) => {
+    const read = (root) =>
+      [...(root?.querySelectorAll('pre, tr, p.text-xs') ?? [])]
+        .map((item) => (item.matches('tr') ? `${[...item.cells].map((cell) => cell.textContent).join(' | ')}\n` : item.textContent))
+        .join('')
+        .trimEnd()
+    const text = (selector) => node.querySelector(selector)?.textContent ?? ''
+    return { title: text('figcaption > span'), status: text('p[aria-live]'), actual: read(node.querySelector('p[aria-live] + div')), expected: read(node.querySelector('details')) }
+  })
+
 /** Thay toàn bộ code trong một khung soạn bằng cách dán, nhanh hơn gõ và không bị tự thụt dòng. */
 export async function setCode(editor, code) {
   await editor.click()

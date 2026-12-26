@@ -19,6 +19,12 @@
       "exercises": ["chuan-hoa-cot", "one-hot", "khoang-cach-tung-cap", "softmax-on-dinh", "top-k-moi-hang", "trung-binh-truot", "chia-lo", "cosine-tung-cap", "cat-gia-tri-la", "anh-thanh-manh", "confusion-matrix", "dien-theo-nhom", "doanh-thu-thang", "ghep-bang", "giu-chan", "chi-nhieu-nhat"]
     },
     {
+      "id": "sql",
+      "title": "SQL",
+      "description": "Viết câu lệnh trên dữ liệu của một chuỗi quán cà phê, máy so từng hàng với kết quả đúng và chỉ ra chỗ lệch. Đi từ một câu SELECT tới lúc dựng được dữ liệu huấn luyện.",
+      "exercises": ["sql-bang-gia", "sql-gia-gio-vang", "sql-kenh-cua-tung-quan", "sql-nam-don-moi-nhat", "sql-do-uong-nhe", "sql-khong-do-nguoi-quen", "sql-ten-khong-vua-nhan", "sql-khach-ten-an", "sql-phi-giao-bang-chu", "sql-don-huy-giang-sinh", "sql-khach-ruot", "sql-ten-trung-nhau", "sql-ai-hay-viet-nhan-xet", "sql-bao-cao-huy-don", "sql-khach-quen-moi-ngay", "sql-cuoi-tuan-co-dong-hon", "sql-don-ngay-giang-sinh", "sql-mon-khong-ai-goi", "sql-lon-tuoi-hon-nguoi-moi", "sql-gia-ban-trung-binh", "sql-cap-mon-hay-di-cung", "sql-tien-ve-tung-quan", "sql-ban-duoc-theo-loai", "sql-gia-cao-thu-hai", "sql-hai-muc-gia-dau", "sql-khach-chi-nhieu-nhat", "sql-khach-mua-du-loai", "sql-hon-hom-truoc", "sql-doanh-thu-7-ngay", "sql-con-banh-cho-ai", "sql-quay-lai-trong-7-ngay", "sql-giu-chan-theo-thang", "sql-trung-vi-gia-tri-don", "sql-ba-ngay-lien-tiep", "sql-dao-hai-kenh", "sql-xoa-phieu-trung", "sql-cong-diem-thuong", "sql-bang-the-qua-tang", "sql-chi-muc-hai-cot", "sql-gia-ngay-hom-do", "sql-ba-dac-trung-kinh-dien", "sql-lich-su-huy-don", "sql-goi-y-mon-moi"]
+    },
+    {
       "id": "toan-ung-dung",
       "title": "Toán viết thành code",
       "description": "Đạo hàm, khử Gauss, trị riêng, Bayes, bootstrap: tự viết một lần để công thức không còn là chữ trên giấy.",
@@ -43,5 +49,5 @@
       "exercises": ["cat-van-ban", "recall-va-mrr", "tron-ket-qua", "gioi-han-toc-do", "gom-lo-dong", "do-lech-psi", "kiem-dinh-hai-ti-le", "so-khach-can-co", "luong-tu-hoa-int8", "vram-cho-llm", "chia-tap-bang-hash", "kiem-tra-schema", "doc-json-tu-llm", "thu-lai-khi-loi", "phan-vi-do-tre"]
     }
   ],
-  "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "transformer-llm", "mle-he-thong"]
+  "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "transformer-llm", "mle-he-thong", "sql"]
 }

@@ -35,7 +35,7 @@ export function FormulasPage() {
     <div className="mx-auto max-w-[68rem] px-4 pt-8 pb-24 sm:px-8 sm:pt-12">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Sổ tay công thức</h1>
       <p className="mt-4 max-w-[43rem] font-serif text-xl leading-relaxed text-muted">
-        {formulaTopics.reduce((sum, { names }) => sum + names.length, 0)} công thức hay gặp nhất trong ML, mỗi công thức kèm ý nghĩa bằng lời và lúc nào dùng tới.
+        {formulaTopics.reduce((sum, { names }) => sum + names.length, 0)} công thức và mẫu câu SQL hay gặp nhất trong ML, mỗi cái kèm ý nghĩa bằng lời và lúc nào dùng tới.
       </p>
       <label className="mt-7 flex max-w-[32rem] items-center gap-2.5 rounded-md border border-control bg-surface px-3.5">
         <Search size={17} className="shrink-0 text-muted" aria-hidden />
@@ -43,7 +43,7 @@ export function FormulasPage() {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Tìm công thức: bayes, chain rule, phương sai…"
+          placeholder="Tìm: bayes, chain rule, phương sai, nối bảng…"
           aria-label="Tìm công thức"
           className="h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
         />

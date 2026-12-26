@@ -67,6 +67,9 @@ export const attribute = (meta: string, name: string): string | undefined =>
 /** Từ đứng riêng trong phần sau tên khối, ví dụ "no-run". */
 export const hasFlag = (meta: string | null | undefined, flag: string): boolean => (meta ?? '').split(/\s+/).includes(flag)
 
+/** Danh sách tên ngăn nhau bằng dấu phẩy. */
+export const namesIn = (text: string): string[] => text.split(',').flatMap((name) => name.trim() || [])
+
 export function required(data: Record<string, string>, key: string): string {
   const value = data[key]
   if (value === undefined || value === '') throw new Error(`Thiếu "${key}" ở phần đầu file.`)

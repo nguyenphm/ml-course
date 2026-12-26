@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { EditorHandle } from './editor'
+import type { EditorHandle, EditorOptions } from './editor'
 
 interface CodeEditorProps {
   value: string
   onChange: (value: string) => void
   label: string
+  language?: EditorOptions['language']
   onRun?: (advance: boolean) => void
   /** Đưa con trỏ vào khung ngay khi mở; kèm tọa độ thì đặt đúng chỗ người học vừa bấm. */
   autoFocus?: boolean | { x: number; y: number }
@@ -15,7 +16,7 @@ interface CodeEditorProps {
  * Khung soạn code. Trong lúc CodeMirror đang tải (hoặc tải không được) thì dùng ô nhập chữ thường,
  * nên người học luôn gõ được ngay.
  */
-export function CodeEditor({ value, onChange, label, onRun, autoFocus = false, className = '' }: CodeEditorProps) {
+export function CodeEditor({ value, onChange, label, language = 'python', onRun, autoFocus = false, className = '' }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null)
   const plain = useRef<HTMLTextAreaElement>(null)
   const editor = useRef<EditorHandle>(undefined)
@@ -36,6 +37,7 @@ export function CodeEditor({ value, onChange, label, onRun, autoFocus = false, c
           parent: host.current,
           text: latest.current.value,
           label,
+          language,
           onChange: (text) => latest.current.onChange(text),
           onRun: (advance) => latest.current.onRun?.(advance),
         })
@@ -49,7 +51,7 @@ export function CodeEditor({ value, onChange, label, onRun, autoFocus = false, c
       editor.current?.destroy()
       editor.current = undefined
     }
-    // Đổi nhãn hay autoFocus không cần dựng lại editor.
+    // Đổi nhãn hay autoFocus không cần dựng lại editor, còn ngôn ngữ thì không bao giờ đổi.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

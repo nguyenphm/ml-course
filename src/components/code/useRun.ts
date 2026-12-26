@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { appendOutput, type CellOutput } from '../../lib/python/output'
-import type { DownloadProgress } from '../../lib/python/protocol'
-import type { RunEvent } from '../../lib/python/runner'
+import { appendOutput, type CellOutput } from '../../lib/run/output'
+import type { DownloadProgress } from '../../lib/run/protocol'
+import type { RunEvent } from '../../lib/run/runner'
 
 export type RunStatus = 'idle' | Exclude<RunEvent['type'], 'progress' | 'output' | 'figure' | 'table' | 'judged'>
 export type Starter = (onEvent: (event: RunEvent) => void) => () => void
 
-const IS_STATUS = new Set<string>(['queued', 'loading', 'running', 'done', 'python-error', 'unavailable', 'stopped', 'timeout'])
+const IS_STATUS = new Set<string>(['queued', 'loading', 'running', 'done', 'error', 'unavailable', 'stopped', 'timeout'])
 const IS_BUSY = new Set<RunStatus>(['queued', 'loading', 'running'])
 
 /** Trạng thái và kết quả của một khung chạy code. */

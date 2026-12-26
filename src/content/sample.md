@@ -92,6 +92,41 @@ python -m venv .venv && source .venv/bin/activate
 pip install numpy
 ```
 
+## SQL và mô tả bảng
+
+Khối `schema` hiện các cột và vài hàng đầu của những bảng nêu tên. Khối `sql` chạy trên một bản sao của cơ sở dữ liệu mẫu:
+
+```schema
+mon
+```
+
+```sql title="Ba món đắt nhất"
+SELECT ten, gia
+FROM mon
+ORDER BY gia DESC, ten
+LIMIT 3;
+```
+
+```output
+ten             |   gia
+----------------+------
+Matcha đá xay   | 59000
+Sô cô la đá xay | 59000
+Cold brew cam   | 49000
+(3 hàng)
+```
+
+Thêm `loi` khi cố ý viết sai để xem thông báo lỗi:
+
+```sql loi title="Gõ nhầm tên cột"
+SELECT ten, gai
+FROM mon;
+```
+
+```output
+Lỗi ở dòng 1: no such column: gai
+```
+
 ## Mô phỏng và video
 
 ```visualizer

@@ -2,8 +2,8 @@
   Ô notebook và định dạng .ipynb (nbformat 4), để mở được bằng Jupyter, VS Code và Google Colab.
   Không dùng gì của trình duyệt, vì scripts/make-notebooks.mjs cũng gọi tới.
 */
-import type { CellOutput } from './python/output.ts'
-import type { TableData } from './python/protocol.ts'
+import type { CellOutput } from './run/output.ts'
+import type { TableData } from './run/protocol.ts'
 import { SITE_URL } from './site.ts'
 
 export interface Cell {
@@ -30,7 +30,7 @@ const PACKAGES: Record<string, string> = { mlflow: 'mlflow', onnxruntime: 'onnx 
 /** Trang web tự nạp file dữ liệu của khóa học. Ở Colab và Jupyter thì cần một ô tải file về trước. */
 function setupCell(code: string): string | undefined {
   if (code.includes(SETUP)) return undefined
-  const files = [...new Set([...code.matchAll(/["'](data\/[\w-]+\.csv)["']/g)].map((match) => match[1]!))]
+  const files = [...new Set([...code.matchAll(/["'](data\/[\w-]+\.(?:csv|db))["']/g)].map((match) => match[1]!))]
   const packages = Object.entries(PACKAGES).flatMap(([name, install]) => (new RegExp(`^\\s*(?:import|from) ${name}\\b`, 'm').test(code) ? [install] : []))
   if (files.length + packages.length === 0) return undefined
   return [
@@ -52,7 +52,8 @@ function setupCell(code: string): string | undefined {
 
 /** Bảng viết bằng chữ, các cột thẳng hàng như khi Python in ra. */
 function tableText({ columns, index, rows, shape }: TableData): string {
-  const lines = [['', ...columns], ...rows.map((row, i) => [index[i]!, ...row])]
+  const body = rows.map((row) => row.map((cell) => cell ?? 'NULL'))
+  const lines = index ? [['', ...columns], ...body.map((row, i) => [index[i]!, ...row])] : [columns, ...body]
   const widths = lines[0]!.map((_, column) => Math.max(...lines.map((line) => line[column]!.length)))
   const text = lines.map((line) => line.map((cell, column) => cell.padStart(widths[column]!)).join('  '))
   return [...text, '', `[${shape[0]} hàng × ${shape[1]} cột]`].join('\n')

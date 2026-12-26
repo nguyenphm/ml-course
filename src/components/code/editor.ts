@@ -2,16 +2,19 @@
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
+import { sql, SQLite } from '@codemirror/lang-sql'
 import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search'
 import { Annotation, EditorState } from '@codemirror/state'
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
+import tables from '../../data/database.json'
 
 export interface EditorOptions {
   parent: HTMLElement
   text: string
   label: string
+  language: 'python' | 'sql'
   onChange: (text: string) => void
   /** Ctrl+Enter và Shift+Enter. `advance`: phím Shift+Enter, notebook dùng để nhảy sang ô kế tiếp. */
   onRun?: (advance: boolean) => void
@@ -55,6 +58,10 @@ const theme = EditorView.theme({
   '.cm-panel input, .cm-panel button': { font: 'inherit' },
 })
 
+/** Gõ vài chữ là có gợi ý tên bảng và tên cột của cơ sở dữ liệu mẫu. */
+const sqlSupport = () =>
+  sql({ dialect: SQLite, upperCaseKeywords: true, schema: Object.fromEntries(tables.map(({ name, columns }) => [name, columns.map((column) => column.name)])) })
+
 const PHRASES = {
   Find: 'Tìm', Replace: 'Thay bằng', next: 'tiếp', previous: 'trước', all: 'tất cả', replace: 'thay', 'replace all': 'thay hết',
   'match case': 'phân biệt hoa thường', 'by word': 'theo từ', regexp: 'regex', close: 'đóng', Completions: 'Gợi ý',
@@ -63,7 +70,7 @@ const PHRASES = {
 /** Đánh dấu thay đổi do trang đưa vào, để không báo ngược lại như thể người học vừa gõ. */
 const external = Annotation.define<boolean>()
 
-export function createEditor({ parent, text, label, onChange, onRun }: EditorOptions): EditorHandle {
+export function createEditor({ parent, text, label, language, onChange, onRun }: EditorOptions): EditorHandle {
   // Các bản đã báo ra ngoài mà trang chưa trả lại. Gõ nhanh thì bản cũ quay về khi khung đã có chữ mới hơn;
   // ghi đè bản cũ đó vào khung sẽ làm mất chữ vừa gõ.
   let sent: string[] = []
@@ -100,7 +107,7 @@ export function createEditor({ parent, text, label, onChange, onRun }: EditorOpt
         highlightActiveLineGutter(),
         highlightSelectionMatches(),
         search({ top: true }),
-        python(),
+        language === 'sql' ? sqlSupport() : python(),
         syntaxHighlighting(colors),
         theme,
         EditorState.phrases.of(PHRASES),

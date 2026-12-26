@@ -3,8 +3,8 @@
   "modules": [
     {
       "id": 0,
-      "title": "Nhập môn: ML, Python và công cụ",
-      "description": "Bắt đầu từ số 0: ML là gì, người làm ML làm gì, máy tính chạy code ra sao, rồi học Python tới khi tự xử lý được dữ liệu.",
+      "title": "Nhập môn: ML, Python, SQL và công cụ",
+      "description": "Bắt đầu từ số 0: ML là gì, người làm ML làm gì, máy tính chạy code ra sao, rồi học Python và SQL tới khi tự lấy và tự xử lý được dữ liệu.",
       "lessons": [
         {
           "id": "0.1",
@@ -145,6 +145,90 @@
           "group": "Python cho dữ liệu",
           "tags": ["git", "mlops", "tooling"],
           "concepts": ["ML lifecycle", "virtual environment", "random seed", "reproducibility", "Git"]
+        },
+        {
+          "id": "0.13",
+          "slug": "co-so-du-lieu-va-select",
+          "title": "Cơ sở dữ liệu và câu SELECT đầu tiên (Databases & SELECT)",
+          "description": "Dữ liệu thật nằm ở đâu, bảng và khóa chính là gì, và cách hỏi cơ sở dữ liệu những câu đầu tiên ngay trong trình duyệt.",
+          "estimatedMinutes": 45,
+          "prerequisites": ["may-tinh-va-ngon-ngu-lap-trinh"],
+          "group": "SQL và cơ sở dữ liệu",
+          "kind": "intro",
+          "tags": ["sql", "nhap-mon"],
+          "concepts": ["database", "SQL", "table", "primary key", "SELECT", "ORDER BY", "DISTINCT"]
+        },
+        {
+          "id": "0.14",
+          "slug": "sql-loc-va-null",
+          "title": "SQL: lọc hàng, NULL và CASE (Filtering Rows)",
+          "description": "Chỉ lấy những hàng mình cần bằng WHERE, xử lý ô trống cho đúng, phân loại bằng CASE, và làm việc với chữ và ngày tháng.",
+          "estimatedMinutes": 55,
+          "prerequisites": ["co-so-du-lieu-va-select"],
+          "group": "SQL và cơ sở dữ liệu",
+          "kind": "intro",
+          "tags": ["sql", "nhap-mon"],
+          "concepts": ["WHERE", "AND", "OR", "IN", "BETWEEN", "LIKE", "NULL", "COALESCE", "CASE"]
+        },
+        {
+          "id": "0.15",
+          "slug": "sql-gom-nhom",
+          "title": "SQL: đếm, cộng và gom nhóm (Aggregation & GROUP BY)",
+          "description": "Biến hàng nghìn đơn hàng thành vài con số: đếm, tính tổng, tính trung bình theo từng nhóm, và lọc các nhóm bằng HAVING.",
+          "estimatedMinutes": 60,
+          "prerequisites": ["sql-loc-va-null"],
+          "group": "SQL và cơ sở dữ liệu",
+          "kind": "intro",
+          "tags": ["sql"],
+          "concepts": ["COUNT", "SUM", "AVG", "GROUP BY", "HAVING", "aggregation", "order of execution"]
+        },
+        {
+          "id": "0.16",
+          "slug": "sql-noi-bang",
+          "title": "SQL: nối nhiều bảng bằng JOIN (Joins)",
+          "description": "Vì sao dữ liệu được tách ra nhiều bảng, nối chúng lại bằng INNER JOIN và LEFT JOIN, và cái bẫy làm doanh thu bị nhân lên.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["sql-gom-nhom"],
+          "group": "SQL và cơ sở dữ liệu",
+          "kind": "intro",
+          "tags": ["sql"],
+          "concepts": ["foreign key", "INNER JOIN", "LEFT JOIN", "anti join", "self join", "fan-out", "UNION"]
+        },
+        {
+          "id": "0.17",
+          "slug": "sql-cte-va-window",
+          "title": "SQL: truy vấn con, CTE và window function (Advanced Queries)",
+          "description": "Chia một câu hỏi khó thành từng bước, rồi xếp hạng, so với hàng trước và tính lũy kế mà vẫn giữ nguyên từng hàng.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["sql-noi-bang"],
+          "group": "SQL và cơ sở dữ liệu",
+          "kind": "intro",
+          "tags": ["sql"],
+          "concepts": ["subquery", "EXISTS", "CTE", "window function", "ROW_NUMBER", "RANK", "LAG", "recursive CTE"]
+        },
+        {
+          "id": "0.18",
+          "slug": "sql-tao-bang-va-chi-muc",
+          "title": "Tạo bảng, sửa dữ liệu và chỉ mục (Schema, Transactions & Indexes)",
+          "description": "Thiết kế bảng cho gọn, đặt luật để dữ liệu sai không lọt vào, sửa xóa an toàn bằng transaction, và làm câu truy vấn chậm chạy nhanh.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["sql-noi-bang"],
+          "group": "SQL và cơ sở dữ liệu",
+          "kind": "intro",
+          "tags": ["sql", "he-thong"],
+          "concepts": ["CREATE TABLE", "constraint", "normalization", "INSERT", "UPDATE", "DELETE", "transaction", "ACID", "index", "query plan"]
+        },
+        {
+          "id": "0.19",
+          "slug": "sql-cho-ml",
+          "title": "SQL trong dự án ML: từ đơn hàng tới dữ liệu huấn luyện (SQL for ML)",
+          "description": "Gọi SQL từ Python, dựng đặc trưng và nhãn tại một ngày chốt mà không nhìn trộm tương lai, rồi huấn luyện mô hình đoán khách sắp bỏ quán.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["sql-cte-va-window", "sql-tao-bang-va-chi-muc", "du-lieu-voi-pandas"],
+          "group": "SQL và cơ sở dữ liệu",
+          "kind": "intro",
+          "tags": ["sql", "python", "du-lieu"],
+          "concepts": ["sqlite3", "read_sql", "parameterized query", "SQL injection", "snapshot date", "point-in-time join", "data leakage", "data warehouse", "OLAP"]
         }
       ]
     },

@@ -51,5 +51,20 @@
       { "type": "code", "source": "from sklearn.metrics import classification_report\n\nprint(classification_report(y_test, model.predict(X_test)))" },
       { "type": "markdown", "source": "Thử thay `LogisticRegression` bằng `RandomForestClassifier` hoặc `KNeighborsClassifier` rồi so điểm." }
     ]
+  },
+  {
+    "id": "sql",
+    "title": "Hỏi dữ liệu bằng SQL",
+    "description": "Mở sẵn dữ liệu quán cà phê, viết SQL và nhận về bảng pandas.",
+    "cells": [
+      { "type": "markdown", "source": "# Hỏi dữ liệu bằng SQL\n\nChạy ô đầu tiên một lần để mở dữ liệu quán cà phê. Từ đó trở đi, viết câu SQL vào trong `hoi(...)`. Kết quả là một DataFrame, nên vẽ hình hay tính tiếp bằng pandas đều được." },
+      { "type": "code", "source": "import sqlite3\nimport pandas as pd\n\nconn = sqlite3.connect(\"data/quan-ca-phe.db\")\n\ndef hoi(cau_lenh, **gia_tri):\n    return pd.read_sql_query(cau_lenh, conn, params=gia_tri)\n\nhoi(\"SELECT name AS ten_bang FROM sqlite_master WHERE type = 'table'\")" },
+      { "type": "code", "source": "hoi(\"SELECT * FROM don_hang LIMIT 5\")" },
+      { "type": "code", "source": "hoi(\"\"\"\nSELECT q.ten, COUNT(*) AS so_don\nFROM don_hang AS d\nJOIN cua_hang AS q ON q.ma_cua_hang = d.ma_cua_hang\nGROUP BY q.ma_cua_hang\nORDER BY so_don DESC\n\"\"\")" },
+      { "type": "markdown", "source": "Giá trị hay thay đổi thì viết thành `:ten` trong câu SQL rồi gửi riêng, như `:tu_ngay` ở dưới. Đừng ghép chữ vào câu lệnh bằng f-string." },
+      { "type": "code", "source": "import matplotlib.pyplot as plt\n\ntheo_ngay = hoi(\"\"\"\nSELECT date(thoi_gian) AS ngay, COUNT(*) AS so_don\nFROM don_hang\nWHERE thoi_gian >= :tu_ngay\nGROUP BY ngay\n\"\"\", tu_ngay=\"2025-12-01\")\n\ntheo_ngay.plot(x=\"ngay\", y=\"so_don\", figsize=(9, 3), rot=30)\nplt.show()" },
+      { "type": "markdown", "source": "Muốn dùng SQL với file CSV của bạn: bấm **Thêm file**, đổi tên file ở dòng `read_csv`, rồi chạy ô này. `to_sql` chép DataFrame thành một bảng tên `bang`." },
+      { "type": "code", "source": "rieng = sqlite3.connect(\":memory:\")\npd.read_csv(\"data/nha-tro.csv\").to_sql(\"bang\", rieng, index=False)\n\npd.read_sql_query(\"SELECT * FROM bang LIMIT 5\", rieng)" }
+    ]
   }
 ]

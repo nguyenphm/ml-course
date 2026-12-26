@@ -409,7 +409,7 @@ Accuracy **giảm** từ 99% xuống 95%, còn thiệt hại giảm gần một 
 
 **1. Biến đổi trước rồi mới chia dữ liệu.** Gọi `StandardScaler().fit(X)` hay tính target encoding trên toàn bộ bảng, rồi mới tách tập test, là đã để tập test góp phần vào huấn luyện. Luôn chia trước, và để mọi phép biến đổi nằm trong `Pipeline`.
 
-**2. Dùng cột chỉ có sau khi mọi chuyện đã xong.** `tien_coc` lộ đáp án trực tiếp. `so_ngay_cho` (bao nhiêu ngày thì có người thuê) kín đáo hơn: nó có tương quan với việc đặt giá quá cao, nhưng lúc đăng tin thì chưa tồn tại. Với mỗi cột, hãy hỏi "giá trị này được ghi vào cơ sở dữ liệu lúc nào?".
+**2. Dùng cột chỉ có sau khi mọi chuyện đã xong.** `tien_coc` lộ đáp án trực tiếp. `so_ngay_cho` (bao nhiêu ngày thì có người thuê) kín đáo hơn: nó có tương quan với việc đặt giá quá cao, nhưng lúc đăng tin thì chưa tồn tại. Với mỗi cột, hãy hỏi "giá trị này được ghi vào cơ sở dữ liệu lúc nào?". Cách viết câu SQL chỉ lấy thứ đã biết ở một ngày cho trước nằm ở [bài 0.19](/lesson/sql-cho-ml).
 
 **3. Nhóm lạ xuất hiện khi chạy thật.** Tháng sau có một khu mới. One-hot không có cột cho nó. Để mặc định thì `OneHotEncoder` báo lỗi và dịch vụ sập, còn `handle_unknown="ignore"` cho ra toàn số 0, tức là dự đoán theo mức chung. Hãy chọn trước, đừng để tới lúc đó mới biết.
 

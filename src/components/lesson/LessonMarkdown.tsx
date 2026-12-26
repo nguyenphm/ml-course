@@ -15,6 +15,7 @@ import { Figure } from './Figure'
 import { InlineMath } from './InlineMath'
 import { InteractiveQuiz } from './InteractiveQuiz'
 import { MathBlock } from './MathBlock'
+import { SchemaPanel } from './SchemaPanel'
 import { VideoEmbed } from './VideoEmbed'
 import { VisualizerSlot } from './VisualizerSlot'
 import { remarkLessonBlocks, type LessonBlock } from './lessonBlocks'
@@ -44,6 +45,8 @@ function Block({ slug, block }: { slug: string; block: LessonBlock }) {
       return <MathBlock expression={block.expression} />
     case 'visualizer':
       return <VisualizerSlot visualizerId={block.id} />
+    case 'schema':
+      return <SchemaPanel names={block.tables} />
     case 'solution':
       return (
         <CollapsibleSolution title={block.title}>

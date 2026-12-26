@@ -112,3 +112,14 @@ Sau Phase 5, hai agent khác xem lại toàn bộ: một agent xem sản phẩm,
 - [x] Bộ chấm chấm đủ mọi test khi bài làm trả về sai kiểu; toán tự chấm phân biệt chưa điền, viết chưa đọc được và sai
 - [x] Bài dài mở nhẹ hơn, menu gọn ở màn hình vừa, phóng to hình, hoàn tác sau khi khôi phục code, bộ lọc nhớ trong địa chỉ, hình trong file `.ipynb` tải về
 - [x] `npm run lint`; đẩy lên `main` phải qua đủ kiểm tra của pull request rồi mới deploy
+
+### Thêm nhóm bài SQL
+
+Chủ dự án hỏi SQL đâu. Trước đó SQL chỉ được nhắc tên ở vài bài, không có chỗ nào dạy.
+
+- [x] 7 bài ở cuối Module 0 (0.13 đến 0.19), từ "cơ sở dữ liệu là gì" tới dựng dữ liệu huấn luyện không nhìn trộm tương lai; 33 video, trong đó 19 video tiếng Việt
+- [x] Chạy SQL ngay trong trang bằng SQLite, lỗi được giải thích bằng tiếng Việt, mỗi lần chạy là một bản sao mới của dữ liệu
+- [x] Cơ sở dữ liệu mẫu: chuỗi quán cà phê, 6 bảng, gần 6.000 đơn hàng mô phỏng, do `scripts/data/make_quan_ca_phe.py` sinh ra
+- [x] 43 bài tập SQL tự chấm (13 dễ, 21 vừa, 9 khó); bộ chấm chỉ ra đúng hàng bị lệch và nhận ra các cách làm sai hay gặp
+- [x] Sổ tay 41 mẫu câu SQL bấm chạy được, 48 thuật ngữ, 8 khóa video trọn bộ, 9 trang luyện thêm, một notebook mẫu
+- [x] Các bài cũ nhắc tới SQL nay có link sang nhóm bài mới

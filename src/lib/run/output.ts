@@ -1,4 +1,4 @@
-import type { TableData } from './protocol'
+import type { CodeError, TableData } from './protocol'
 import type { RunEvent } from './runner'
 
 export type CellOutput =
@@ -6,7 +6,7 @@ export type CellOutput =
   | { type: 'table'; table: TableData }
   /** Notebook mở lại từ bộ nhớ thì hình không còn `png`, vì hình quá nặng để lưu. */
   | { type: 'figure'; png?: string }
-  | { type: 'error'; text: string }
+  | ({ type: 'error' } & Partial<CodeError> & Pick<CodeError, 'text'>)
 
 /** Thêm một sự kiện vào danh sách kết quả; các đoạn chữ liền nhau được nối làm một. */
 export function appendOutput(outputs: CellOutput[], event: RunEvent): CellOutput[] {
@@ -20,8 +20,8 @@ export function appendOutput(outputs: CellOutput[], event: RunEvent): CellOutput
       return [...outputs, { type: 'table', table: event.table }]
     case 'figure':
       return [...outputs, { type: 'figure', png: event.png }]
-    case 'python-error':
-      return [...outputs, { type: 'error', text: event.message }]
+    case 'error':
+      return [...outputs, { type: 'error', ...event.error }]
     default:
       return outputs
   }

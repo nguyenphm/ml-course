@@ -34,13 +34,13 @@
       "id": "deep-learning",
       "title": "Deep learning từ đầu",
       "description": "Backprop, tích chập, attention, KV cache, LoRA. Mỗi bài là một mảnh của PyTorch hoặc của một LLM.",
-      "exercises": ["perceptron", "forward-mlp", "backprop-hai-lop", "autograd-ti-hon", "adam-mot-buoc", "softmax-ce-gradient", "dropout", "batchnorm", "layernorm", "conv2d", "max-pool", "tinh-kich-thuoc-mang", "o-rnn", "attention", "tach-dau", "ma-hoa-vi-tri", "rope", "bpe-gop-cap", "lay-mau-token", "kv-cache", "lora", "iou-nms"]
+      "exercises": ["perceptron", "forward-mlp", "backprop-hai-lop", "autograd-ti-hon", "adam-mot-buoc", "softmax-ce-gradient", "dropout", "batchnorm", "layernorm", "conv2d", "max-pool", "tinh-kich-thuoc-mang", "o-rnn", "attention", "tach-dau", "ma-hoa-vi-tri", "rope", "bpe-gop-cap", "mat-na-mlm", "wordpiece", "tach-tu-dai-nhat", "gom-bio", "lay-mau-token", "duyet-ban-nhap", "loi-the-nhom", "dpo-loss", "viet-co-khuon", "kv-cache", "bo-nho-kv-cache", "lora", "chia-viec-moe", "iou-nms"]
     },
     {
       "id": "mle",
       "title": "Kỹ năng ML engineer",
       "description": "Những đoạn code thật sự nằm trong hệ thống production: chia đoạn văn bản, giới hạn tốc độ, đo drift, A/B test.",
-      "exercises": ["cat-van-ban", "recall-va-mrr", "tron-ket-qua", "gioi-han-toc-do", "gom-lo-dong", "do-lech-psi", "kiem-dinh-hai-ti-le", "so-khach-can-co", "luong-tu-hoa-int8", "vram-cho-llm", "chia-tap-bang-hash", "kiem-tra-schema", "doc-json-tu-llm", "thu-lai-khi-loi", "phan-vi-do-tre"]
+      "exercises": ["cat-van-ban", "recall-va-mrr", "tron-ket-qua", "gioi-han-toc-do", "gom-lo-dong", "do-lech-psi", "kiem-dinh-hai-ti-le", "so-khach-can-co", "luong-tu-hoa-int8", "vram-cho-llm", "chia-tap-bang-hash", "kiem-tra-schema", "doc-json-tu-llm", "cham-dap-so", "cat-lich-su-chat", "chi-phi-hoi-thoai", "bo-phieu-cau-tra-loi", "thu-lai-khi-loi", "phan-vi-do-tre"]
     }
   ],
   "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "transformer-llm", "mle-he-thong"]

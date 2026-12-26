@@ -656,6 +656,39 @@
           "prerequisites": ["llm-va-fine-tuning", "overfitting-va-danh-gia-mo-hinh", "kmeans-va-pca"],
           "tags": ["llm", "rag", "agent"],
           "concepts": ["embedding", "vector database", "chunking", "retrieval-augmented generation", "tool use", "hallucination", "LLM evaluation"]
+        },
+        {
+          "id": "4.5",
+          "slug": "bert-va-hugging-face",
+          "title": "BERT, PhoBERT và Hugging Face",
+          "description": "Mô hình đọc hiểu học bằng cách điền chỗ trống, và cách dùng PhoBERT có sẵn để phân loại bình luận tiếng Việt chỉ với vài trăm ví dụ.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["kien-truc-transformer", "van-ban-va-tf-idf"],
+          "group": "Chuyên đề: dùng mô hình có sẵn",
+          "tags": ["bert", "phobert", "hugging-face", "ner"],
+          "concepts": ["Masked language modeling", "PhoBERT và tách từ", "Đóng băng và tinh chỉnh", "NER và nhãn BIO", "Model card và giấy phép"]
+        },
+        {
+          "id": "4.6",
+          "slug": "prompt-va-llm-api",
+          "title": "Viết prompt và gọi LLM bằng code (Prompting & LLM API)",
+          "description": "Giao việc cho LLM sao cho rõ, gọi nó từ Python, ép trả về đúng khuôn, tính tiền, và đo xem prompt nào tốt hơn thay vì đoán.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["llm-va-fine-tuning"],
+          "group": "Chuyên đề: dùng mô hình có sẵn",
+          "tags": ["llm", "prompt", "api"],
+          "concepts": ["Vai system, user, assistant", "Few-shot và chain-of-thought", "Structured output", "Prompt caching", "Self-consistency"]
+        },
+        {
+          "id": "4.7",
+          "slug": "llm-hien-dai",
+          "title": "Bên trong LLM hiện đại (Modern LLM Architecture)",
+          "description": "Những linh kiện đã thay từ GPT-2 tới Llama, Qwen, DeepSeek: GQA, SwiGLU, FlashAttention, MoE, speculative decoding, và vì sao tất cả đều để đỡ phải đọc bộ nhớ.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["kien-truc-transformer", "llm-va-fine-tuning"],
+          "group": "Chuyên đề: bên trong LLM hiện đại",
+          "tags": ["llm", "transformer", "moe", "inference"],
+          "concepts": ["KV cache", "Grouped-query attention", "RMSNorm và SwiGLU", "FlashAttention", "Mixture of Experts", "Speculative decoding"]
         }
       ]
     },

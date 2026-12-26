@@ -125,11 +125,11 @@ Câu hỏi 4 dễ sập bẫy nhất. Hai mô hình cùng làm 500 câu, nên ph
 Nếu hai mô hình ngang tài thì trong 42 câu khác nhau, mỗi bên thắng một nửa, như tung đồng xu:
 
 $$
-\chi^2 = \frac{(b - c)^2}{b + c}, \qquad \text{1 bậc tự do}
+\chi^2 = \frac{(b - c)^2}{b + c}
 \tag{6}
 $$
 
-- $b, c$: số câu chỉ mô hình cũ đúng và số câu chỉ mô hình mới đúng.
+- $b, c$: số câu chỉ mô hình cũ đúng và số câu chỉ mô hình mới đúng. Con số này có 1 bậc tự do.
 
 Ở đây $(12 - 30)^2 / 42 \approx 7{,}7$, p-value khoảng 0,005. Nếu quên chuyện cùng bộ đề mà so hai tỉ lệ như hai nhóm người lạ, p-value sẽ là 0,15 và bạn kết luận "chưa có gì khác". Cùng một dữ liệu, chọn sai kiểm định là bỏ lỡ một cải tiến thật.
 

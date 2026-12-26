@@ -1,0 +1,121 @@
+quan,ten,loai,muc_gia
+0,Sushi Hẻm 12,món Nhật và Hàn,3
+1,Chay Cô Ba,chay,2
+2,Cơm gà Chú Năm,cơm,2
+3,Tiệm bánh Cây Bàng,trà sữa và bánh,1
+4,Cơm chay Dì Bảy,chay,2
+5,Lẩu nướng Cô Ba,đồ nướng,4
+6,Trà sữa Chợ Cũ,trà sữa và bánh,2
+7,Hải sản Anh Sáu,hải sản,3
+8,Kem Chú Năm,trà sữa và bánh,1
+9,Lẩu cá Chợ Cũ,hải sản,3
+10,Burger Anh Sáu,gà rán và pizza,3
+11,Sườn nướng Anh Sáu,đồ nướng,3
+12,Pizza Ông Tư,gà rán và pizza,2
+13,Bún riêu Cô Ba,phở và bún,2
+14,Tokbokki Chị Hai,món Nhật và Hàn,3
+15,Mì quảng Dì Bảy,phở và bún,1
+16,Hủ tiếu Hẻm 12,phở và bún,1
+17,Bún riêu Góc Phố,phở và bún,2
+18,Chè Bà Tám,trà sữa và bánh,3
+19,Trà sữa Hẻm 12,trà sữa và bánh,2
+20,Tokbokki Cô Ba,món Nhật và Hàn,2
+21,Cơm nhà Chị Hai,cơm,1
+22,Tiệm bánh Nhà Ga,trà sữa và bánh,2
+23,Kem Anh Sáu,trà sữa và bánh,2
+24,Sushi Bà Tám,món Nhật và Hàn,2
+25,Phở O Lan,phở và bún,2
+26,Ốc Bà Tám,hải sản,2
+27,Pizza Dì Bảy,gà rán và pizza,2
+28,Bếp chay Bờ Kè,chay,1
+29,Gà rán Bờ Kè,gà rán và pizza,2
+30,Bò nướng Dì Bảy,đồ nướng,3
+31,Burger Nhà Ga,gà rán và pizza,3
+32,Lẩu nướng Nhà Ga,đồ nướng,3
+33,Lẩu nướng Ông Tư,đồ nướng,3
+34,Bếp chay Cây Bàng,chay,2
+35,Mì quảng Bà Tám,phở và bún,2
+36,Cơm chay Hẻm 12,chay,2
+37,Cua Hẻm 12,hải sản,3
+38,Bún riêu Nhà Ga,phở và bún,1
+39,Bún riêu Bờ Kè,phở và bún,1
+40,Cơm niêu Hẻm 12,cơm,1
+41,Bếp chay Anh Sáu,chay,2
+42,Cơm chay Bà Tám,chay,2
+43,Tokbokki Ông Tư,món Nhật và Hàn,3
+44,Tokbokki Đêm,món Nhật và Hàn,2
+45,Tokbokki Anh Sáu,món Nhật và Hàn,3
+46,Sườn nướng Chị Hai,đồ nướng,4
+47,Bò nướng Cây Bàng,đồ nướng,2
+48,Chay Chị Hai,chay,1
+49,Tiệm bánh Ông Tư,trà sữa và bánh,2
+50,Cơm niêu Cây Bàng,cơm,1
+51,Hủ tiếu Chị Hai,phở và bún,1
+52,Bún riêu Đêm,phở và bún,2
+53,Cua Cây Bàng,hải sản,3
+54,Mì cay O Lan,món Nhật và Hàn,2
+55,Nướng than Bà Tám,đồ nướng,3
+56,Sushi Chợ Cũ,món Nhật và Hàn,4
+57,Ốc O Lan,hải sản,3
+58,Sườn nướng Đêm,đồ nướng,3
+59,Ốc Ông Tư,hải sản,3
+60,Cơm nhà Đêm,cơm,1
+61,Mì quảng Ông Tư,phở và bún,2
+62,Mì quảng Cây Bàng,phở và bún,2
+63,Sushi Góc Phố,món Nhật và Hàn,3
+64,Bếp chay Chú Năm,chay,2
+65,Chè O Lan,trà sữa và bánh,1
+66,Cua Nhà Ga,hải sản,3
+67,Gà rán Bà Tám,gà rán và pizza,3
+68,Cơm tấm Nhà Ga,cơm,2
+69,Nướng than Bờ Kè,đồ nướng,3
+70,Mì cay Dì Bảy,món Nhật và Hàn,2
+71,Lẩu nướng Góc Phố,đồ nướng,2
+72,Nướng than Chú Năm,đồ nướng,3
+73,Pizza Góc Phố,gà rán và pizza,2
+74,Lẩu cá Góc Phố,hải sản,3
+75,Cơm tấm Cô Ba,cơm,2
+76,Bún bò Chợ Cũ,phở và bún,1
+77,Mì cay Cây Bàng,món Nhật và Hàn,2
+78,Mì cay Nhà Ga,món Nhật và Hàn,2
+79,Bún riêu Chú Năm,phở và bún,3
+80,Cơm niêu Bà Tám,cơm,1
+81,Chè Bờ Kè,trà sữa và bánh,1
+82,Cơm gà Ông Tư,cơm,3
+83,Cơm gà O Lan,cơm,2
+84,Pizza Chợ Cũ,gà rán và pizza,1
+85,Cơm chay Đêm,chay,2
+86,Phở Anh Sáu,phở và bún,2
+87,Bò nướng Hẻm 12,đồ nướng,3
+88,Cơm trộn Chú Năm,món Nhật và Hàn,3
+89,Chè Dì Bảy,trà sữa và bánh,2
+90,Lẩu cá Cô Ba,hải sản,3
+91,Ốc Bờ Kè,hải sản,3
+92,Burger Chú Năm,gà rán và pizza,3
+93,Chay Chợ Cũ,chay,2
+94,Pizza Chị Hai,gà rán và pizza,3
+95,Cơm tấm Chợ Cũ,cơm,2
+96,Bếp chay O Lan,chay,1
+97,Kem Góc Phố,trà sữa và bánh,2
+98,Cơm niêu Bờ Kè,cơm,2
+99,Pizza O Lan,gà rán và pizza,3
+100,Kem Chị Hai,trà sữa và bánh,1
+101,Bếp chay Nhà Ga,chay,2
+102,Ốc Chị Hai,hải sản,3
+103,Tiệm bánh Cô Ba,trà sữa và bánh,1
+104,Cơm niêu Anh Sáu,cơm,2
+105,Bò nướng O Lan,đồ nướng,3
+106,Cơm nhà Góc Phố,cơm,1
+107,Lẩu cá Dì Bảy,hải sản,3
+108,Cơm nhà Dì Bảy,cơm,2
+109,Sushi Bờ Kè,món Nhật và Hàn,3
+110,Chay Góc Phố,chay,1
+111,Lẩu nướng Chợ Cũ,đồ nướng,3
+112,Ốc Chú Năm,hải sản,4
+113,Pizza Hẻm 12,gà rán và pizza,2
+114,Trà sữa Đêm,trà sữa và bánh,1
+115,Lẩu cá Đêm,hải sản,3
+116,Gà rán Đêm,gà rán và pizza,2
+117,Cơm chay Ông Tư,chay,2
+118,Burger Cây Bàng,gà rán và pizza,3
+119,Pizza Cô Ba,gà rán và pizza,1

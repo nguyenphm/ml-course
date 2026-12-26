@@ -539,6 +539,17 @@
           "group": "Chuyên đề: bài toán hay gặp ở công ty",
           "tags": ["time-series", "du-bao"],
           "concepts": ["stationarity", "differencing", "autoregression", "ARIMA", "SARIMAX", "lag features", "extrapolation", "ablation"]
+        },
+        {
+          "id": "2.19",
+          "slug": "he-goi-y",
+          "title": "Hệ gợi ý (Recommender Systems)",
+          "description": "Từ 10.383 lượt chấm sao tới danh sách 10 quán cho từng người: thiên vị, item-item, phân rã ma trận bằng ALS tự viết, Recall@K, NDCG và khởi động lạnh.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["vector-va-ma-tran", "ma-tran-doi-xung-va-svd", "overfitting-va-danh-gia-mo-hinh"],
+          "group": "Chuyên đề: bài toán hay gặp ở công ty",
+          "tags": ["recommender", "xep-hang"],
+          "concepts": ["collaborative filtering", "item-item similarity", "matrix factorization", "ALS", "implicit feedback", "NDCG", "cold start", "two-stage recommender"]
         }
       ]
     },

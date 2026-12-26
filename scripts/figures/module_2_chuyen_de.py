@@ -10,6 +10,7 @@
 - van-ban-va-tf-idf.svg (bài van-ban-va-tf-idf): bảng TF-IDF của năm bình luận, và đường học của hai bài toán.
 - chuoi-thoi-gian.svg (bài chuoi-thoi-gian): ba năm bán cà phê, tự tương quan, và sơ đồ backtest.
 - arima-va-du-bao-bang-ml.svg (bài arima-va-du-bao-bang-ml): hai bước ngẫu nhiên, một lần dự báo 28 ngày, và bảng sai số.
+- he-goi-y.svg (bài he-goi-y): bảng khách và quán, bản đồ quán theo vector tự học, đoán sao so với gợi ý.
 
 Chạy từ thư mục gốc: python scripts/figures/module_2_chuyen_de.py
 """
@@ -465,6 +466,52 @@ def forecasting():
     save(fig, "arima-va-du-bao-bang-ml")
 
 
+def recommender():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(9.6, 4.6), width_ratios=(0.8, 1.35, 1))
+    log, shops = pd.read_csv("public/data/danh-gia.csv"), pd.read_csv("public/data/quan-an.csv")
+    stars = np.full((600, 120), np.nan)
+    stars[log["khach"], log["quan"]] = log["sao"]
+    popular = np.argsort(-np.isfinite(stars).sum(axis=0))[:22]
+    shade = LinearSegmentedColormap.from_list("stars", [PINK, ORANGE, "#f0c24b", GREEN])
+    left.imshow(stars[:34, popular], cmap=shade, vmin=1, vmax=5, aspect="auto")
+    left.set_xticks(np.arange(23) - 0.5, minor=True)
+    left.set_yticks(np.arange(35) - 0.5, minor=True)
+    left.grid(which="minor", color=LINE, lw=0.6)
+    left.tick_params(which="both", length=0)
+    left.set(xticks=[], yticks=[], xlabel="quán", ylabel="khách", title="Đa số ô còn trống")
+
+    seen, k = np.isfinite(stars).astype(float), 4
+    rng = np.random.default_rng(0)
+    P, Q = rng.normal(0, 0.1, (600, k)), rng.normal(0, 0.1, (120, k))
+    for _ in range(12):
+        for A, B, x in ((P, Q, seen), (Q, P, seen.T)):
+            for a in range(len(A)):
+                weighted = B * (1 + 5 * x[a])[:, None]
+                A[a] = np.linalg.solve(weighted.T @ B + 5 * np.eye(k), weighted.T @ x[a])
+    # Chỉ nhìn hướng của vector: độ dài chủ yếu nói quán đó nổi tiếng tới đâu
+    Z = PCA(2).fit_transform(Q / np.linalg.norm(Q, axis=1, keepdims=True))
+    looks = {"phở và bún": (BLUE, "o"), "cơm": (BLUE, "s"), "đồ nướng": (ORANGE, "o"), "hải sản": (ORANGE, "s"), "chay": (GREEN, "o"),
+             "trà sữa và bánh": (PINK, "o"), "gà rán và pizza": ("#f0c24b", "o"), "món Nhật và Hàn": (MUTED, "o")}
+    for kind, (color, marker) in looks.items():
+        inside = (shops["loai"] == kind).to_numpy()
+        middle.plot(*Z[inside].T, marker, color=color, ms=6, alpha=0.9, label=kind)
+    middle.set(xticks=[], yticks=[], title="Bản đồ quán tự học")
+    middle.legend(loc="upper center", bbox_to_anchor=(0.5, -0.03), ncols=2, handletextpad=0.2, columnspacing=1, frameon=False, labelcolor=TEXT, fontsize=10.5)
+
+    # Số lấy từ khối "Recall@10 và NDCG@10" của bài
+    bars = [("sao trung bình", 0.140, MUTED), ("ALS đoán sao", 0.253, ORANGE), ("phổ biến", 0.307, MUTED), ("item-item", 0.356, BLUE), ("ALS ngầm", 0.391, GREEN)]
+    for row, (name, value, color) in enumerate(bars):
+        right.barh(-row, value, color=color, height=0.42)
+        right.text(0, -row + 0.27, name, color=TEXT, va="bottom", fontsize=11)
+        right.text(value + 0.01, -row, f"{value:.2f}".replace(".", ","), color=TEXT, va="center", fontsize=11)
+    right.set(yticks=[], xticks=[], xlim=(0, 0.48), ylim=(-4.4, 0.75), xlabel="Recall@10", title="Gợi ý trúng tới đâu?")
+    right.spines["bottom"].set_visible(False)
+    for ax in (left, middle, right):
+        ax.title.set_fontsize(12.5)
+    fig.tight_layout()
+    save(fig, "he-goi-y")
+
+
 if __name__ == "__main__":
     tuning()
     explain()
@@ -476,3 +523,4 @@ if __name__ == "__main__":
     text()
     time_series()
     forecasting()
+    recommender()

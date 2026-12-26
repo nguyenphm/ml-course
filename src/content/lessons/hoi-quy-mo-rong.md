@@ -348,7 +348,7 @@ import numpy as np
 from sklearn.datasets import make_friedman1
 from sklearn.ensemble import RandomForestRegressor
 
-X, y = make_friedman1(n_samples=3000, noise=1.5, random_state=0)
+X, y = make_friedman1(n_samples=3000, noise=1.5, random_state=2)
 hoc, chinh, moi = slice(0, 1000), slice(1000, 1500), slice(1500, 3000)
 rung = RandomForestRegressor(100, random_state=0).fit(X[hoc], y[hoc])
 
@@ -359,15 +359,15 @@ for alpha in (0.2, 0.1, 0.05):
     k = int(np.ceil((len(s) + 1) * (1 - alpha)))
     q = s[k - 1]                                # phần dư nhỏ thứ k
     q_sai = np.quantile(s_hoc, 1 - alpha)       # làm tắt: dùng tập đã học
-    print(f"muốn phủ {1 - alpha:.0%}: conformal ±{q:.2f}, "
-          f"phủ thật {np.mean(sai_moi <= q):.1%} | "
-          f"làm tắt ±{q_sai:.2f}, phủ {np.mean(sai_moi <= q_sai):.1%}")
+    print(f"muốn phủ {1 - alpha:.0%}: conformal ±{q:.1f}, "
+          f"phủ thật {np.mean(sai_moi <= q):.0%} | "
+          f"làm tắt ±{q_sai:.1f}, phủ {np.mean(sai_moi <= q_sai):.0%}")
 ```
 
 ```output
-muốn phủ 80%: conformal ±2.99, phủ thật 79.4% | làm tắt ±1.06, phủ 36.5%
-muốn phủ 90%: conformal ±3.70, phủ thật 90.3% | làm tắt ±1.36, phủ 45.6%
-muốn phủ 95%: conformal ±4.49, phủ thật 94.9% | làm tắt ±1.67, phủ 53.1%
+muốn phủ 80%: conformal ±3.0, phủ thật 82% | làm tắt ±1.1, phủ 38%
+muốn phủ 90%: conformal ±3.9, phủ thật 92% | làm tắt ±1.4, phủ 48%
+muốn phủ 95%: conformal ±4.9, phủ thật 97% | làm tắt ±1.7, phủ 54%
 ```
 
 Cột "làm tắt" là lỗi rất hay gặp: lấy phần dư trên chính tập huấn luyện. Rừng cây gần như thuộc lòng tập đó, nên khoảng quá hẹp và tự tin hão.

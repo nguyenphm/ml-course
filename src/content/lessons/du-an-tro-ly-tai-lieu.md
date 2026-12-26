@@ -280,16 +280,16 @@ import csv
 import json
 
 
-def doc(ten: str):
-    with open(f"data/{ten}", encoding="utf-8") as f:
-        return list(csv.DictReader(f)) if "csv" in ten else json.load(f)
+def doc(tep: str):
+    with open(tep, encoding="utf-8") as f:
+        return list(csv.DictReader(f)) if "csv" in tep else json.load(f)
 
 
-so_tay = {m["ma"]: m["noi_dung"] for m in doc("so-tay-vong-quay.json")}
+so_tay = {m["ma"]: m["noi_dung"] for m in doc("data/so-tay-vong-quay.json")}
 nhan = {(int(d["so"]), d["ban"]): d["dung"] == "1"
-        for d in doc("nhan-vong-quay.csv")}
+        for d in doc("data/nhan-vong-quay.csv")}
 dem = {True: [0, 0], False: [0, 0]}  # đúng hay sai -> [im lặng, báo]
-for i, luot in enumerate(doc("tra-loi-vong-quay.json")):
+for i, luot in enumerate(doc("data/tra-loi-vong-quay.json")):
     can_cu = luot["cau_hoi"] + " ".join(
         so_tay[m] for m in luot["moi"]["muc"])
     la = so(luot["moi"]["tra_loi"]) - so(can_cu)

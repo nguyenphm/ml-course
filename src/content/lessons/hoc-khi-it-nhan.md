@@ -242,7 +242,8 @@ def lan_truyen(X: np.ndarray, nhan: np.ndarray, k: int = 7) -> np.ndarray:
     kc = vuong[:, None] + vuong - 2 * X @ X.T   # (n, n)
     np.fill_diagonal(kc, np.inf)
     W = np.zeros_like(kc)
-    np.put_along_axis(W, np.argsort(kc, axis=1)[:, :k], 1, axis=1)
+    gan = np.argsort(kc, axis=1, kind="stable")[:, :k]
+    np.put_along_axis(W, gan, 1, axis=1)
     W = np.maximum(W, W.T)                      # là hàng xóm thì hai chiều
     P = W / W.sum(axis=1, keepdims=True)
     co = nhan >= 0

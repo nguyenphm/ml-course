@@ -341,7 +341,8 @@ diem = {"sao trung bình": np.tile(bi, (n, 1)),
 giam = 1 / np.log2(np.arange(2, 12))            # trọng số vị trí 1 tới 10
 print("cách              Recall@10  NDCG@10  số quán được hiện")
 for ten, D in diem.items():
-    top = np.argsort(-np.where(C > 0, -np.inf, D), axis=1)[:, :10]
+    con_lai = np.where(C > 0, -np.inf, D)       # bỏ quán đã tới
+    top = np.argsort(-con_lai, axis=1, kind="stable")[:, :10]
     rec, ndcg = [], []
     for khach, that in thich.items():
         g = np.array([q in that for q in top[khach]])
@@ -355,7 +356,7 @@ for ten, D in diem.items():
 cách              Recall@10  NDCG@10  số quán được hiện
 sao trung bình        0.140    0.081      25/120
 ALS đoán sao          0.253    0.152      55/120
-phổ biến              0.307    0.196      32/120
+phổ biến              0.307    0.196      31/120
 item-item             0.356    0.230      43/120
 ALS ngầm, k=4         0.391    0.251      74/120
 ALS ngầm, k=16        0.303    0.192     104/120

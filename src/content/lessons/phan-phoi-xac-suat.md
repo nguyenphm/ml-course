@@ -165,6 +165,57 @@ $$
 
 So với bản một chiều: $\sigma^2$ được thay bằng $\boldsymbol{\Sigma}$, phép chia được thay bằng nghịch đảo. Các đường đồng mức của nó là hình elip, trục của elip là vector riêng của $\boldsymbol{\Sigma}$. Bài về PCA sẽ dùng đúng ý này.
 
+### Kỳ vọng có điều kiện: tính trong từng nhóm rồi gộp lại
+
+Quán cà phê có ngày mưa và ngày nắng. Gọi $X$ là số ly bán được, $Y = 1$ là ngày mưa, $Y = 0$ là ngày nắng. Trung bình của **riêng những ngày mưa** là 40 ly, viết là $\mathbb{E}[X \mid Y = 1] = 40$, đọc là "kỳ vọng của X khi biết Y bằng 1". Đó là **kỳ vọng có điều kiện** (conditional expectation). Ngày nắng thì $\mathbb{E}[X \mid Y = 0] = 90$.
+
+Cứ 10 ngày có 3 ngày mưa. Trung bình chung là bao nhiêu? Không phải $(40 + 90)/2 = 65$, vì ngày nắng nhiều hơn. Phải nhân mỗi trung bình với tỉ lệ của nhóm: $0{,}3 \cdot 40 + 0{,}7 \cdot 90 = 75$ ly. Viết tổng quát thì đó là **công thức kỳ vọng toàn phần** (law of total expectation):
+
+$$
+\mathbb{E}[X] = \sum_y P(Y = y)\,\mathbb{E}[X \mid Y = y] = \mathbb{E}\big[\,\mathbb{E}[X \mid Y]\,\big]
+$$
+
+Vế cuối đọc từ trong ra ngoài: tính trung bình trong từng nhóm, rồi lấy trung bình của các con số đó theo tỉ lệ nhóm.
+
+Phương sai cũng tách được, nhưng phải đếm hai nguồn dao động:
+
+$$
+\operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{(a)} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{(b)}
+$$
+
+- Phần (a) là dao động **bên trong** nhóm: cùng là ngày mưa mà hôm bán 32 ly, hôm bán 47 ly.
+- Phần (b) là dao động **giữa** các nhóm: trung bình nhảy từ 40 lên 90 khi trời nắng.
+
+Giả sử độ lệch chuẩn là 10 ly ở ngày mưa và 15 ly ở ngày nắng. Phần (a) là $0{,}3 \cdot 10^2 + 0{,}7 \cdot 15^2 = 187{,}5$. Phần (b) là $0{,}3 \cdot (40 - 75)^2 + 0{,}7 \cdot (90 - 75)^2 = 525$. Tổng cộng 712,5, tức độ lệch chuẩn chung khoảng 26,7 ly.
+
+Đọc hai con số này thật kỹ: $525 / 712{,}5 \approx 74\%$ dao động là do thời tiết. Biết trước trời mưa hay nắng thì bạn gỡ được 74% phương sai, phần còn lại phải nhờ thông tin khác. Đó cũng chính là ý nghĩa của $R^2$ mà bạn sẽ gặp ở [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
+
+Vì sao ML quan tâm tới kỳ vọng có điều kiện? Vì nếu đã biết $Y$ mà phải đoán $X$ bằng một con số, và bị phạt theo bình phương độ lệch, thì $\mathbb{E}[X \mid Y]$ là câu trả lời tốt nhất, không cách đoán nào khác thắng được. Huấn luyện một mô hình với loss MSE chính là dạy nó bắt chước $\mathbb{E}[y \mid \mathbf{x}]$.
+
+```video
+{
+  "title": "Understanding Conditional Expectation: Iterated Expectation,Adam's Law, and Eve's Law",
+  "source": "Harvard Online",
+  "youtubeId": "_gRQ67i7yL8",
+  "searchQuery": "Harvard Online Understanding Conditional Expectation Iterated Expectation Adam s Law and Eve s Law",
+  "length": "6:15",
+  "lang": "en",
+  "note": "Kỳ vọng và phương sai có điều kiện, kể bằng hai cái tên vui là luật Adam và luật Eve. Xem để nhớ hai công thức trên."
+}
+```
+
+```video
+{
+  "title": "MAI391 | Chương 6 – Bài 05: Kỳ vọng, phương sai và kỳ vọng có điều kiện",
+  "source": "Lớp toán thầy Phương",
+  "youtubeId": "672KrPJnr64",
+  "searchQuery": "Lớp toán thầy Phương MAI391 Chương 6 Bài 05 Kỳ vọng phương sai và kỳ vọng có điều kiện",
+  "length": "29:32",
+  "lang": "vi",
+  "note": "Kỳ vọng, phương sai và kỳ vọng có điều kiện theo kiểu bài giảng, có ví dụ tính tay."
+}
+```
+
 ### Họ hàng của sáu phân phối ấy
 
 Đọc tài liệu ML, bạn sẽ gặp thêm chừng mười cái tên nữa: Gamma, log-chuẩn, khi bình phương, t, đa thức... Không cần học thuộc. Gần như tất cả đều sinh ra từ sáu phân phối ở trên bằng một thao tác đơn giản, nên chỉ cần nhớ **câu chuyện** của từng cái:
@@ -350,6 +401,45 @@ Nhị thức âm        12.03   12.00   48.33   48.00   21.00   21.00
 
 Dòng cuối đáng nhớ nhất. Trung bình vẫn là 12 khách như quán ở đầu bài, nhưng phương sai là 48 chứ không phải 12. Chỉ cần tốc độ đông khách thay đổi từ ngày này sang ngày khác là số khách "vón cục" lên gấp bốn lần Poisson. Khi dữ liệu đếm của bạn có phương sai lớn hơn trung bình nhiều, nhị thức âm thường hợp hơn.
 
+### Tách dao động theo nhóm
+
+```python title="Kỳ vọng và phương sai toàn phần trên 200.000 ngày mô phỏng"
+import numpy as np
+
+rng = np.random.default_rng(0)
+n = 200_000
+mua = rng.random(n) < 0.3                       # 30% là ngày mưa
+ban = np.where(mua, rng.normal(40, 10, n), rng.normal(90, 15, n))
+
+ti_le = np.array([mua.mean(), 1 - mua.mean()])
+tb = np.array([ban[mua].mean(), ban[~mua].mean()])
+ps = np.array([ban[mua].var(), ban[~mua].var()])
+
+chung = ti_le @ tb                              # kỳ vọng toàn phần
+trong = ti_le @ ps                              # dao động trong nhóm
+giua = ti_le @ (tb - chung) ** 2                # dao động giữa hai nhóm
+print(f"trung bình: gộp nhóm {chung:.3f}, tính thẳng {ban.mean():.3f}")
+print(f"phương sai: {trong:.1f} + {giua:.1f} = {trong + giua:.1f}, "
+      f"tính thẳng {ban.var():.1f}")
+print(f"thời tiết giải thích {giua / ban.var():.0%} dao động")
+
+# Đoán số ly của một ngày: biết thời tiết và không biết
+doan = np.where(mua, tb[0], tb[1])
+print(f"MSE khi đoán {chung:.0f} ly mỗi ngày:  "
+      f"{((ban - chung) ** 2).mean():.1f}")
+print(f"MSE khi đoán theo thời tiết: {((ban - doan) ** 2).mean():.1f}")
+```
+
+```output
+trung bình: gộp nhóm 75.044, tính thẳng 75.044
+phương sai: 187.7 + 526.6 = 714.3, tính thẳng 714.3
+thời tiết giải thích 74% dao động
+MSE khi đoán 75 ly mỗi ngày:  714.3
+MSE khi đoán theo thời tiết: 187.7
+```
+
+Hai cách tính trùng nhau tới từng chữ số, vì công thức này đúng cho mọi bảng dữ liệu chứ không chỉ đúng về lâu dài. Hai dòng cuối là lý do người ta đi tìm thêm đặc trưng: mỗi đặc trưng tốt chuyển bớt dao động từ "không biết vì sao" sang "đã giải thích được".
+
 ### Giới hạn trung tâm và mẫu chuẩn nhiều chiều
 
 ```python title="Trung bình của phân phối méo vẫn thành hình chuông"
@@ -467,6 +557,16 @@ Chậm hơn trung bình: 31% số lần gọi
       { "text": "Gần phân phối chuẩn, tập trung quanh trung bình thật", "explanation": "Đúng, theo định lý giới hạn trung tâm, miễn là phương sai hữu hạn.", "correct": true },
       { "text": "Phân phối đều, vì nhóm nào cũng có 500 yêu cầu", "explanation": "Không có cơ chế nào tạo ra phân phối đều ở đây." },
       { "text": "Không biết được, trừ khi biết rõ dạng phân phối gốc", "explanation": "Định lý giới hạn trung tâm áp dụng cho mọi phân phối có phương sai hữu hạn." }
+    ]
+  },
+  {
+    "id": "ky-vong-toan-phan",
+    "prompt": "Lớp A có 40 bạn, điểm trung bình 6. Lớp B có 10 bạn, điểm trung bình 9. Điểm trung bình của cả 50 bạn là bao nhiêu?",
+    "options": [
+      { "text": "7,5 điểm", "explanation": "Đó là trung bình của hai trung bình, chỉ đúng khi hai lớp đông bằng nhau." },
+      { "text": "6,6 điểm", "explanation": "Đúng. Nhân mỗi trung bình với tỉ lệ của lớp: 0,8 × 6 + 0,2 × 9 = 6,6. Lớp đông kéo kết quả về phía mình.", "correct": true },
+      { "text": "8,4 điểm", "explanation": "Bạn đã gán nhầm tỉ lệ: lớp A chiếm 80% chứ không phải lớp B." },
+      { "text": "Chưa đủ dữ liệu để tính", "explanation": "Muốn tính trung bình chung thì chỉ cần trung bình và sĩ số của từng lớp." }
     ]
   }
 ]

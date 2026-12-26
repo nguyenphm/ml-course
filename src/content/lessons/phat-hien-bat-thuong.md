@@ -326,6 +326,7 @@ def cham(X: np.ndarray, y: np.ndarray) -> str:
     pca = PCA(2).fit(X)
     khoi_phuc = pca.inverse_transform(pca.transform(X))
     loi = ((X - khoi_phuc) ** 2).sum(axis=1)    # công thức (6)
+    loi = loi.round(9)                          # bỏ sai số làm tròn
     diem = [average_precision_score(y, s) for s in (rung, lof, loi)]
     return "  ".join(f"{d:10.2f}" for d in diem)
 
@@ -351,7 +352,7 @@ print("cảm biến chậm nhịp ", cham(B, yb))
 
 ```output
 average precision      iso forest         LOF  PCA khôi phục
-khu dày, khu thưa         0.55        1.00        0.02
+khu dày, khu thưa         0.55        1.00        0.01
 cảm biến chậm nhịp        0.02        0.05        0.76
 ```
 

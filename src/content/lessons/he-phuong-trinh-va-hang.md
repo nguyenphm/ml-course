@@ -150,6 +150,28 @@ $$
 
 Đọc là: số hướng thấy được cộng số hướng bị mù bằng tổng số hướng. Nếu $\mathbf{z}$ nằm trong hạt nhân của lớp đầu tiên trong mạng nơ-ron, thì cộng $\mathbf{z}$ vào đầu vào, mô hình không hề nhận ra.
 
+### Không gian con: những vùng khép kín
+
+Đứng ở gốc tọa độ, bạn chỉ được đi dọc theo vài hướng cho trước, tới lui bao xa tùy ý. Những chỗ tới được làm thành một vùng **khép kín**: cộng hai điểm trong vùng, hay nhân một điểm với một số, thì vẫn ở trong vùng. Vùng như vậy gọi là **không gian con** (subspace). Nó luôn chứa gốc tọa độ, vì nhân với 0 là về gốc.
+
+Trong không gian ba chiều chỉ có bốn loại không gian con: riêng điểm gốc, một đường thẳng qua gốc, một mặt phẳng qua gốc, hoặc cả không gian. Mặt phẳng không đi qua gốc thì không tính, vì lấy một điểm của nó nhân đôi là đã văng ra ngoài.
+
+Mỗi ma trận $\mathbf{A}$ $(m \times d)$ hạng $r$ có sẵn ba không gian con đáng nhớ:
+
+| Tên | Gồm những gì | Mỗi vector có | Số chiều |
+|---|---|---|---|
+| **Không gian cột** (column space) | mọi $\mathbf{A}\mathbf{x}$, tức mọi vế phải làm hệ có nghiệm | $m$ số | $r$ |
+| **Không gian hàng** (row space) | mọi tổ hợp tuyến tính của các hàng | $d$ số | $r$ |
+| **Hạt nhân** (null space) | mọi $\mathbf{z}$ thỏa $\mathbf{A}\mathbf{z} = \mathbf{0}$ | $d$ số | $d - r$ |
+
+Thử với hai hóa đơn trùng nhau ở đầu bài, $\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 4 & 2 \end{bmatrix}$:
+
+- **Không gian cột** là đường thẳng theo hướng $(1, 2)$, vì cả hai cột đều nằm trên đó. Hai bàn trả $(70, 140)$ thì nằm trên đường này. Trả $(70, 150)$ thì không, nên hệ vô nghiệm.
+- **Không gian hàng** là đường thẳng theo hướng $(2, 1)$.
+- **Hạt nhân** là đường thẳng theo hướng $(1, -2)$. Trà đắt lên 1 nghìn và bánh rẻ đi 2 nghìn thì cả hai hóa đơn y nguyên, nên nhìn hóa đơn không thể phát hiện.
+
+Để ý $(2, 1)$ và $(1, -2)$ vuông góc với nhau: $2 \cdot 1 + 1 \cdot (-2) = 0$. Lúc nào cũng vậy, vì $\mathbf{A}\mathbf{z} = \mathbf{0}$ có nghĩa là $\mathbf{z}$ có tích vô hướng bằng 0 với từng hàng của $\mathbf{A}$.
+
 ### Ma trận nghịch đảo
 
 Ma trận vuông $\mathbf{A}$ $(d \times d)$ có hạng đầy đủ thì có **nghịch đảo** $\mathbf{A}^{-1}$, cùng shape, thỏa $\mathbf{A}^{-1}\mathbf{A} = \mathbf{I}$, với $\mathbf{I}$ là ma trận đơn vị. Khi đó $\mathbf{x} = \mathbf{A}^{-1}\mathbf{b}$. Với ma trận $2 \times 2$:
@@ -162,6 +184,109 @@ $$
 Con số $ad - bc$ là **định thức** (determinant). Nó bằng 0 đúng khi hai cột cùng phương, và lúc đó công thức chia cho 0, tức không có nghịch đảo. Bài [biến đổi tuyến tính](/lesson/bien-doi-tuyen-tinh-va-eigenvector) sẽ cho thấy định thức có nghĩa hình học rất đẹp.
 
 Hai quy tắc tính: $(\mathbf{A}\mathbf{B})^{-1} = \mathbf{B}^{-1}\mathbf{A}^{-1}$, đảo thứ tự như khi cởi giày trước rồi mới cởi vớ, và $(\mathbf{A}^\top)^{-1} = (\mathbf{A}^{-1})^\top$.
+
+### Phân rã LU: khử một lần, dùng cả nghìn lần
+
+Quán đổi giá mỗi ngày, nhưng ba bàn khách quen thì hôm nào cũng gọi y như cũ. Vế trái $\mathbf{A}$ không đổi, chỉ vế phải $\mathbf{b}$ đổi. Ngày nào cũng khử Gauss lại từ đầu thì phí, vì các bước khử chỉ phụ thuộc vào $\mathbf{A}$. Vậy hãy **ghi lại các bước khử** để dùng lại.
+
+Ở ví dụ ba ẩn phía trên, ta đã lấy hàng 2 trừ 2 lần hàng 1, lấy hàng 3 trừ 1 lần hàng 1, rồi lấy hàng 3 trừ 1 lần hàng 2. Ghi ba con số 2, 1, 1 đó vào đúng những ô vừa bị khử thành 0, thêm số 1 trên đường chéo, ta được ma trận $\mathbf{L}$. Bảng bậc thang còn lại là ma trận $\mathbf{U}$. Nhân hai cái với nhau thì ra đúng $\mathbf{A}$:
+
+$$
+\underbrace{\begin{bmatrix} 1 & 1 & 1 \\ 2 & 3 & 1 \\ 1 & 2 & 3 \end{bmatrix}}_{\mathbf{A}}
+=
+\underbrace{\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 1 & 1 & 1 \end{bmatrix}}_{\mathbf{L}}
+\underbrace{\begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 3 \end{bmatrix}}_{\mathbf{U}}
+$$
+
+- $\mathbf{L}$: $(d \times d)$, chữ L của "lower", vì mọi số khác 0 nằm từ đường chéo trở xuống.
+- $\mathbf{U}$: $(d \times d)$, chữ U của "upper", vì mọi số khác 0 nằm từ đường chéo trở lên.
+
+Có $\mathbf{L}$ và $\mathbf{U}$ rồi thì giải $\mathbf{A}\mathbf{x} = \mathbf{b}$ chỉ còn hai lượt thế số. Lượt đầu tìm $\mathbf{y}$ từ $\mathbf{L}\mathbf{y} = \mathbf{b}$, đi từ trên xuống. Lượt sau tìm $\mathbf{x}$ từ $\mathbf{U}\mathbf{x} = \mathbf{y}$, đi từ dưới lên. Với $\mathbf{b} = (6, 11, 14)$, lượt đầu là:
+
+$$
+\begin{aligned}
+y_1 &= 6 \\
+y_2 &= 11 - 2 \cdot 6 = -1 \\
+y_3 &= 14 - 1 \cdot 6 - 1 \cdot (-1) = 9
+\end{aligned}
+$$
+
+Ba số $6, -1, 9$ chính là cột vế phải của bảng bậc thang lúc nãy. Lượt sau y như phần thế ngược đã làm, ra $\mathbf{x} = (1, 2, 3)$.
+
+Tiết kiệm được bao nhiêu? Khử để có $\mathbf{L}$ và $\mathbf{U}$ tốn khoảng $\frac{2}{3}d^3$ phép tính, còn hai lượt thế số chỉ tốn khoảng $2d^2$. Với $d = 1000$, khử tốn 667 triệu phép, còn thêm một vế phải mới chỉ tốn 2 triệu. Giải cho 1000 vế phải thì khử một lần rẻ hơn khử lại từ đầu khoảng 250 lần.
+
+Có hai điều nên biết thêm:
+
+- **Phải đổi hàng khi trụ bằng 0.** Lúc đó ghi thêm thứ tự hàng vào một **ma trận hoán vị** $\mathbf{P}$ $(d \times d)$, mỗi hàng và mỗi cột có đúng một số 1, và công thức thành $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$. Thư viện luôn đưa trụ lớn nhất lên trên, kể cả khi không bắt buộc, để đỡ sai số.
+- **Có luôn định thức.** Định thức của ma trận tam giác là tích các số trên đường chéo. Vậy $\det(\mathbf{A})$ là tích đường chéo của $\mathbf{U}$, đổi dấu một lần cho mỗi lần đổi chỗ hai hàng. Ở ví dụ là $1 \cdot 1 \cdot 3 = 3$. Máy tính định thức bằng đúng cách này.
+
+```video
+{
+  "title": "PHƯƠNG PHÁP TÍNH - CHƯƠNG 3 - phần 1 - PHÂN TÍCH LU",
+  "source": "Lê Quang Dũng",
+  "youtubeId": "ixeqKtLK1_E",
+  "searchQuery": "Lê Quang Dũng PHƯƠNG PHÁP TÍNH - CHƯƠNG 3 - phần 1 - PHÂN TÍCH LU",
+  "length": "14:00",
+  "lang": "vi",
+  "note": "Phân tích LU theo kiểu môn phương pháp tính của trường kỹ thuật, làm từng số bằng tay."
+}
+```
+
+```video
+{
+  "title": "LU Decomposition | MIT 18.06SC Linear Algebra, Fall 2011",
+  "source": "MIT OpenCourseWare",
+  "youtubeId": "rhNKncraJMk",
+  "searchQuery": "MIT OpenCourseWare LU Decomposition MIT 18 06SC Linear Algebra Fall 2011",
+  "length": "9:35",
+  "lang": "en",
+  "note": "Buổi chữa bài của MIT: tìm L và U cho một ma trận có chứa tham số."
+}
+```
+
+### Quy tắc Cramer: đẹp trên giấy, chậm trên máy
+
+Đề thi đại số tuyến tính hay hỏi quy tắc này. Ẩn thứ $i$ bằng tỉ số của hai định thức:
+
+$$
+x_i = \frac{\det(\mathbf{A}_i)}{\det(\mathbf{A})}
+$$
+
+- $\mathbf{A}_i$: $(d \times d)$, là $\mathbf{A}$ nhưng cột thứ $i$ bị thay bằng $\mathbf{b}$.
+
+Với hai hóa đơn, $\det(\mathbf{A}) = 2 \cdot 3 - 1 \cdot 1 = 5$. Cặp gạch đứng dưới đây là cách viết gọn của định thức:
+
+$$
+x = \frac{1}{5}\begin{vmatrix} 70 & 1 \\ 85 & 3 \end{vmatrix} = \frac{210 - 85}{5} = 25
+\qquad
+y = \frac{1}{5}\begin{vmatrix} 2 & 70 \\ 1 & 85 \end{vmatrix} = \frac{170 - 70}{5} = 20
+$$
+
+Quy tắc này hợp với hệ hai hoặc ba ẩn, và hợp với chứng minh, vì nó cho sẵn công thức của từng ẩn. Hệ lớn thì đừng dùng: mỗi ẩn cần thêm một định thức, tức là thêm một lần khử Gauss, nên hệ 1000 ẩn tốn công gấp khoảng 1000 lần so với LU. Ngoài ra, khi định thức bằng 0 thì công thức bó tay, còn khử Gauss vẫn cho biết hệ vô nghiệm hay vô số nghiệm.
+
+```video
+{
+  "title": "ĐẠI SỐ TUYẾN TÍNH- PHƯƠNG PHÁP GIẢI HỆ CRAMER",
+  "source": "STUDY ZONE",
+  "youtubeId": "SqyETkv0WGo",
+  "searchQuery": "STUDY ZONE ĐẠI SỐ TUYẾN TÍNH- PHƯƠNG PHÁP GIẢI HỆ CRAMER",
+  "length": "11:28",
+  "lang": "vi",
+  "note": "Giải hệ bằng quy tắc Cramer, có ví dụ tính tay đủ các bước."
+}
+```
+
+```video
+{
+  "title": "Cramer's rule, explained geometrically | Chapter 12, Essence of linear algebra",
+  "source": "3Blue1Brown",
+  "youtubeId": "jBsC34PxzoM",
+  "searchQuery": "3Blue1Brown Cramer s rule explained geometrically Chapter 12 Essence of linear algebra",
+  "length": "12:12",
+  "lang": "en",
+  "note": "Vì sao Cramer đúng, nhìn bằng diện tích. Xem sau khi đã học định thức ở bài 1.5."
+}
+```
 
 ## Trực quan hóa và video
 
@@ -304,6 +429,89 @@ Dự đoán giống hệt: True
 
 Cột hằng bằng tổng của ba cột quận, nên 4 cột chỉ có hạng 3. Cộng thêm 100 vào cột hằng rồi trừ 100 ở cả ba quận thì dự đoán không đổi. Vậy bộ trọng số "đúng" không tồn tại, và đọc ý nghĩa từng trọng số là vô nghĩa.
 
+### Phân rã LU, có đổi hàng
+
+```python title="Khử một lần, giải cho nhiều vế phải"
+import numpy as np
+
+
+def lu(A: np.ndarray):
+    """Trả về p, L, U sao cho A[p] = L @ U. A: (d, d), đủ hạng."""
+    U = A.astype(float)
+    d = len(U)
+    L = np.eye(d)
+    p = np.arange(d)                            # thứ tự hàng sau khi đổi
+    for k in range(d - 1):
+        m = k + np.argmax(np.abs(U[k:, k]))     # hàng có trụ lớn nhất
+        U[[k, m]] = U[[m, k]]
+        p[[k, m]] = p[[m, k]]
+        L[[k, m], :k] = L[[m, k], :k]           # đổi cả các hệ số đã ghi
+        L[k + 1:, k] = U[k + 1:, k] / U[k, k]   # ghi lại bước khử
+        U[k + 1:] -= np.outer(L[k + 1:, k], U[k])
+    return p, L, U
+
+
+def giai(p, L, U, b):
+    """Hai lượt thế số. b: (d,)."""
+    d = len(b)
+    y, x = np.zeros(d), np.zeros(d)
+    for i in range(d):                          # từ trên xuống: Ly = b
+        y[i] = b[p[i]] - L[i, :i] @ y[:i]
+    for i in range(d - 1, -1, -1):              # từ dưới lên: Ux = y
+        x[i] = (y[i] - U[i, i + 1:] @ x[i + 1:]) / U[i, i]
+    return x
+
+
+A = np.array([[1, 1, 1], [2, 3, 1], [1, 2, 3]])
+p, L, U = lu(A)
+print("Thứ tự hàng:", p)
+print(L)
+print(U)
+print("Nhân lại đúng A:", np.allclose(L @ U, A[p]))
+for b in ([6, 11, 14], [3, 6, 6]):              # hai ngày, cùng một A
+    print("b =", b, " x =", giai(p, L, U, np.array(b)))
+```
+
+```output
+Thứ tự hàng: [1 0 2]
+[[ 1.   0.   0. ]
+ [ 0.5  1.   0. ]
+ [ 0.5 -1.   1. ]]
+[[ 2.   3.   1. ]
+ [ 0.  -0.5  0.5]
+ [ 0.   0.   3. ]]
+Nhân lại đúng A: True
+b = [6, 11, 14]  x = [1. 2. 3.]
+b = [3, 6, 6]  x = [1. 1. 1.]
+```
+
+Máy đưa hàng 2 lên đầu vì cột đầu của nó có số 2, lớn nhất trong ba hàng. Vì vậy $\mathbf{L}$ và $\mathbf{U}$ khác bản làm tay ở trên. Cả hai bản đều đúng, và nghiệm vẫn là một.
+
+Đi làm thì dùng hàm có sẵn của SciPy. Giữ kết quả của `lu_factor` lại, mỗi khi có vế phải mới thì gọi `lu_solve`:
+
+```python title="Cùng ý đó bằng SciPy, kèm phép đếm công"
+import numpy as np
+from scipy.linalg import lu_factor, lu_solve
+
+rng = np.random.default_rng(0)
+A = rng.normal(size=(200, 200))
+B = rng.normal(size=(200, 1000))                # mỗi cột là một b
+kho = lu_factor(A)                              # khử đúng một lần
+X = lu_solve(kho, B)
+print("Khớp với solve:", np.allclose(X, np.linalg.solve(A, B)))
+
+d, so_b = 1000, 1000
+khu, the_so = 2 / 3 * d**3, 2 * d**2
+print(f"Khử lại từ đầu mỗi lần: {so_b * (khu + the_so) / 1e9:6.1f} tỉ")
+print(f"Khử một lần:            {(khu + so_b * the_so) / 1e9:6.1f} tỉ")
+```
+
+```output
+Khớp với solve: True
+Khử lại từ đầu mỗi lần:  668.7 tỉ
+Khử một lần:               2.7 tỉ
+```
+
 ## Bẫy thường gặp trong production
 
 **1. Tính nghịch đảo chỉ để giải hệ.** Công thức viết $\mathbf{A}^{-1}\mathbf{b}$ nhưng code thì nên gọi `np.linalg.solve(A, b)`. Tính nghịch đảo tốn hơn, và khi ma trận gần suy biến thì sai số lớn hơn:
@@ -382,9 +590,19 @@ Thay nghiệm của `solve` vào thì hệ khớp gần như hoàn hảo, còn c
     "prompt": "Cần giải $\\mathbf{A}\\mathbf{x} = \\mathbf{b}$ cho 1000 vector $\\mathbf{b}$ khác nhau với cùng một $\\mathbf{A}$. Cách nào hợp lý nhất?",
     "options": [
       { "text": "Gọi inv(A) một lần rồi nhân kết quả với từng b", "explanation": "Chạy được nhưng kém chính xác hơn, và không nhanh hơn cách phân tích một lần." },
-      { "text": "Gộp các b thành một ma trận rồi gọi solve(A, B) một lần", "explanation": "Đúng. Phép khử tốn công nhất chỉ làm một lần, phần thế ngược cho mỗi cột thì rẻ.", "correct": true },
+      { "text": "Gộp các b thành một ma trận rồi gọi solve(A, B) một lần", "explanation": "Đúng. Phép khử tốn công nhất chỉ làm một lần, phần thế số cho mỗi cột thì rẻ. Nếu các b tới lần lượt từng ngày thì cất bản LU lại mà dùng.", "correct": true },
       { "text": "Gọi solve(A, b) 1000 lần, mỗi lần một b cho chính xác", "explanation": "Đúng kết quả, nhưng mỗi lần lại khử Gauss từ đầu." },
       { "text": "Dùng gradient descent cho từng b, xuất phát từ 0", "explanation": "Hợp với ma trận khổng lồ và thưa, còn ở đây thừa thãi." }
+    ]
+  },
+  {
+    "id": "khong-gian-con",
+    "prompt": "Tập điểm nào dưới đây là một không gian con của mặt phẳng?",
+    "options": [
+      { "text": "Mọi điểm $(x, y)$ có $x + y = 1$", "explanation": "Đường thẳng này không qua gốc. Nhân đôi điểm $(1, 0)$ được $(2, 0)$, đã ra ngoài." },
+      { "text": "Mọi điểm $(x, y)$ có $x \\ge 0$ và $y \\ge 0$", "explanation": "Nhân $(1, 1)$ với $-1$ là rời khỏi góc phần tư này." },
+      { "text": "Mọi điểm $(x, y)$ có $y = 3x$", "explanation": "Đúng. Đường thẳng qua gốc: cộng hai điểm hay nhân một số thì vẫn ở trên đường.", "correct": true },
+      { "text": "Mọi điểm $(x, y)$ có $xy = 0$", "explanation": "Đó là hai trục tọa độ. Cộng $(1, 0)$ với $(0, 1)$ được $(1, 1)$, không nằm trên trục nào." }
     ]
   }
 ]
@@ -419,4 +637,4 @@ không
 So với số **cột** chứ không phải số hàng, vì số cột là số ẩn cần xác định.
 ````
 
-Làm thêm bài tính tay ở [bộ đề hệ phương trình và hạng](/problems/he-phuong-trinh). Bài sau trả lời câu hỏi còn bỏ ngỏ: khi hệ vô nghiệm thì tìm [nghiệm gần đúng nhất](/lesson/truc-giao-va-hinh-chieu) thế nào?
+Làm thêm bài tính tay ở [bộ đề hệ phương trình, định thức và hạng](/problems/he-phuong-trinh), có cả LU, Cramer và không gian con. Bài sau trả lời câu hỏi còn bỏ ngỏ: khi hệ vô nghiệm thì tìm [nghiệm gần đúng nhất](/lesson/truc-giao-va-hinh-chieu) thế nào?

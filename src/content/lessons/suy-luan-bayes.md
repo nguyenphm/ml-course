@@ -427,7 +427,7 @@ for ten, u in (("tỉ lệ thô", tho), ("đã co lại", co),
     print(f"{ten:12s} sai số {np.sqrt(np.mean((u - that) ** 2)):.3f}")
 
 for ten, u in (("tỉ lệ thô", tho), ("đã co lại", co)):
-    dau = np.argsort(-u)[:5]
+    dau = np.argsort(-u, kind="stable")[:5]  # hòa thì theo thứ tự cũ
     print(f"5 quán đứng đầu theo {ten}: số đánh giá", n[dau],
           "tỉ lệ thật", that[dau].round(2))
 ```

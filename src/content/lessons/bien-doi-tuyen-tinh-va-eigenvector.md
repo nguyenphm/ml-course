@@ -111,6 +111,51 @@ Thử ngay: ma trận kéo giãn ở bảng trên có định thức $2 \cdot 1 
 
 Làm hai phép liên tiếp thì hai hệ số nhân với nhau: $\det(\mathbf{A}\mathbf{B}) = \det(\mathbf{A})\det(\mathbf{B})$. Trong không gian ba chiều, định thức đo thể tích.
 
+### Định thức của ma trận 3 × 3 và lớn hơn
+
+Với ma trận $3 \times 3$, ta **khai triển theo một hàng**. Lấy từng số của hàng đầu, che đi hàng và cột chứa nó, nhân nó với định thức của phần còn lại, rồi cộng với dấu xen kẽ $+, -, +$:
+
+$$
+\begin{vmatrix} a & b & c \\ d & e & f \\ g & h & i \end{vmatrix}
+= a\begin{vmatrix} e & f \\ h & i \end{vmatrix}
+- b\begin{vmatrix} d & f \\ g & i \end{vmatrix}
++ c\begin{vmatrix} d & e \\ g & h \end{vmatrix}
+$$
+
+Thử với ma trận ba ẩn ở bài hệ phương trình:
+
+$$
+\begin{vmatrix} 1 & 1 & 1 \\ 2 & 3 & 1 \\ 1 & 2 & 3 \end{vmatrix}
+= 1\,(9 - 2) - 1\,(6 - 1) + 1\,(4 - 3) = 7 - 5 + 1 = 3
+$$
+
+Kết quả bằng đúng tích đường chéo của $\mathbf{U}$ ở [phân rã LU](/lesson/he-phuong-trinh-va-hang?muc=phan-ra-lu-khu-mot-lan-dung-ca-nghin-lan). Ý nghĩa hình học: cái hộp nghiêng dựng từ ba cột có thể tích gấp 3 lần khối lập phương cạnh 1.
+
+Khai triển theo hàng nào hay cột nào cũng ra cùng một số. Dấu của ô ở hàng $i$, cột $j$ là $(-1)^{i+j}$. Mẹo khi làm bài tập: chọn hàng hoặc cột có nhiều số 0 nhất, vì ô bằng 0 thì khỏi tính.
+
+Bốn tính chất giúp tính nhanh:
+
+- đổi chỗ hai hàng thì định thức **đổi dấu**;
+- nhân một hàng với $k$ thì định thức cũng nhân $k$;
+- cộng vào một hàng bội của hàng khác thì định thức **không đổi**, nên khử Gauss không làm hỏng nó;
+- $\det(\mathbf{A}^\top) = \det(\mathbf{A})$, nên cả ba câu trên cũng đúng với cột.
+
+Từ câu thứ hai suy ra một lỗi hay gặp: $\det(2\mathbf{A})$ không phải $2\det(\mathbf{A})$ mà là $2^d\det(\mathbf{A})$, vì cả $d$ hàng đều bị nhân đôi.
+
+Khai triển thì đẹp khi tính tay, nhưng ma trận $20 \times 20$ cho ra $20! \approx 2{,}4 \cdot 10^{18}$ số hạng. Máy cộng một tỉ số hạng mỗi giây cũng phải chạy hơn 70 năm. Vì vậy máy khử Gauss rồi nhân các số trên đường chéo, với cỡ này chỉ cần vài nghìn phép tính.
+
+```video
+{
+  "title": "Một số ứng dụng của định thức: Ma trận phụ hợp và Hệ phương trình tuyến tính Cramer",
+  "source": "Cuong Nguyen",
+  "youtubeId": "v22jnLmsa8s",
+  "searchQuery": "Cuong Nguyen Một số ứng dụng của định thức Ma trận phụ hợp và Hệ phương trình tuyến tính Cramer",
+  "length": "13:14",
+  "lang": "vi",
+  "note": "Định thức dùng để làm gì trong bài tập: ma trận phụ hợp, nghịch đảo và hệ Cramer."
+}
+```
+
 ### Vector riêng: hướng không bị xoay
 
 Nhân một mũi tên với ma trận thì thường nó vừa đổi độ dài vừa đổi hướng. Nhưng có vài hướng đặc biệt chỉ bị kéo dài hay co ngắn:
@@ -178,6 +223,63 @@ $$
 Đọc từ phải sang trái: đổi sang góc nhìn của các vector riêng ($\mathbf{V}^{-1}$), kéo giãn theo từng trục ($\boldsymbol{\Lambda}$), rồi đổi về ($\mathbf{V}$). Việc này gọi là **chéo hóa** (diagonalization). Muốn nhân ma trận với chính nó 100 lần thì chỉ cần lũy thừa vài con số.
 
 Vì sao nhân dồn $k$ lần thành ra gọn như vậy? Vì $\mathbf{V}^{-1}\mathbf{V}$ ở giữa triệt tiêu: $\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1} \cdot \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1} = \mathbf{V}\boldsymbol{\Lambda}^2\mathbf{V}^{-1}$.
+
+### Đổi cơ sở: cùng một điểm, hai địa chỉ
+
+Cụm "đổi sang góc nhìn khác" ở trên có tên riêng là **đổi cơ sở** (change of basis), và nó đáng có một ví dụ riêng.
+
+Bạn chỉ đường theo bản đồ: đi 3 ô sang đông, 1 ô lên bắc. Người ở khu phố xây chéo thì chỉ theo phố của họ: đi 2 ô dọc phố, 1 ô ngang phố. Hai cách nói, cùng một ngôi nhà. Nếu một ô dọc phố là mũi tên $(1, 1)$ và một ô ngang phố là $(1, -1)$ thì đúng thế thật:
+
+$$
+2 \begin{bmatrix} 1 \\ 1 \end{bmatrix} + 1 \begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}
+$$
+
+Xếp các mũi tên của cơ sở mới thành cột của ma trận $\mathbf{V}$, ta có cách dịch qua lại giữa hai địa chỉ:
+
+$$
+\mathbf{x} = \mathbf{V}\mathbf{c}
+\qquad\Longleftrightarrow\qquad
+\mathbf{c} = \mathbf{V}^{-1}\mathbf{x}
+$$
+
+- $\mathbf{x}$: $(d)$ là địa chỉ cũ, ở đây là $(3, 1)$. $\mathbf{c}$: $(d)$ là địa chỉ mới, ở đây là $(2, 1)$.
+- $\mathbf{V}$: $(d \times d)$, các cột phải độc lập thì mới dịch ngược được.
+
+Một phép di chuyển cũng có hai cách viết. Phép di chuyển viết là $\mathbf{A}$ ở cơ sở cũ thì ở cơ sở mới viết là
+
+$$
+\mathbf{B} = \mathbf{V}^{-1}\mathbf{A}\mathbf{V}
+$$
+
+Đọc từ phải sang trái: dịch địa chỉ mới sang cũ, di chuyển, rồi dịch kết quả về địa chỉ mới. Hai ma trận như vậy gọi là **đồng dạng** (similar). Chúng có cùng định thức, cùng vết và cùng các trị riêng, vì đó là tính chất của phép di chuyển, không phải của cách ghi địa chỉ.
+
+Giờ nhìn lại chéo hóa: nó chính là đổi sang cơ sở gồm toàn vector riêng, và ở đó $\mathbf{B}$ là ma trận chéo $\boldsymbol{\Lambda}$. Với $\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, hai mũi tên $(1, 1)$ và $(1, -1)$ của khu phố chéo lại đúng là hai vector riêng, nên $\mathbf{B} = \begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}$. Dọc phố thì dài gấp 3, ngang phố thì giữ nguyên.
+
+Khi cơ sở mới gồm các vector đơn vị vuông góc nhau thì $\mathbf{V}^{-1} = \mathbf{V}^\top$, nên đổi địa chỉ chỉ là tính vài [tích vô hướng](/lesson/truc-giao-va-hinh-chieu). [PCA](/lesson/kmeans-va-pca) làm đúng việc này: xoay hệ trục cho khớp với hướng mà dữ liệu trải dài nhất.
+
+```video
+{
+  "title": "Chương 3: Bài 4 - Bài toán đổi cơ sở",
+  "source": "Thầy Lê Tùng Ưng",
+  "youtubeId": "-cHUWkRIgzs",
+  "searchQuery": "Thầy Lê Tùng Ưng Chương 3 Bài 4 - Bài toán đổi cơ sở",
+  "length": "16:56",
+  "lang": "vi",
+  "note": "Ma trận chuyển cơ sở và công thức đổi tọa độ, theo đúng dạng bài thi đại học."
+}
+```
+
+```video
+{
+  "title": "Change of basis | Chapter 13, Essence of linear algebra",
+  "source": "3Blue1Brown",
+  "youtubeId": "P2LTAUO1TdA",
+  "searchQuery": "3Blue1Brown Change of basis Chapter 13 Essence of linear algebra",
+  "length": "12:51",
+  "lang": "en",
+  "note": "Hai người dùng hai hệ trục nói chuyện với nhau thế nào. Xem để hiểu vì sao có hai chữ V trong công thức."
+}
+```
 
 ### Lặp lại nhiều lần thì trị riêng lớn nhất thắng
 
@@ -261,6 +363,48 @@ diện tích sau biến đổi: 3.0
 ```
 
 Để ý dòng `square @ A.T`. Công thức viết $\mathbf{A}\mathbf{x}$ với $\mathbf{x}$ là *cột*, còn trong code mỗi điểm thường là một *hàng*. Chuyển vị hai vế ta có $(\mathbf{A}\mathbf{x})^\top = \mathbf{x}^\top\mathbf{A}^\top$, nên phải nhân với `A.T`.
+
+### Định thức lớn: khai triển hay khử Gauss?
+
+```python title="Hai cách tính, đếm số hạng và số phép tính"
+import math
+
+import numpy as np
+
+
+def det_khai_trien(A: np.ndarray) -> int:
+    """Khai triển theo hàng đầu, gọi lại chính mình với cỡ nhỏ hơn."""
+    if len(A) == 1:
+        return int(A[0, 0])
+    tong = 0
+    for j in range(len(A)):
+        con = np.delete(A[1:], j, axis=1)  # che hàng đầu và cột j
+        tong += (-1) ** j * int(A[0, j]) * det_khai_trien(con)
+    return tong
+
+
+rng = np.random.default_rng(1)
+for n in (3, 5, 7):
+    A = rng.integers(-3, 4, size=(n, n))
+    may = np.linalg.det(A)  # NumPy dùng LU
+    print(f"n = {n}: khai triển {det_khai_trien(A)}, NumPy {may:.6f}")
+
+print(" n   số hạng khi khai triển   phép tính khi khử Gauss")
+for n in (3, 10, 20):
+    print(f"{n:2d}   {math.factorial(n):22.1e}   {2 / 3 * n**3:23.0f}")
+```
+
+```output
+n = 3: khai triển 30, NumPy 30.000000
+n = 5: khai triển 318, NumPy 318.000000
+n = 7: khai triển -4104, NumPy -4104.000000
+ n   số hạng khi khai triển   phép tính khi khử Gauss
+ 3                  6.0e+00                        18
+10                  3.6e+06                       667
+20                  2.4e+18                      5333
+```
+
+Khai triển số nguyên thì ra số nguyên chính xác. Khử Gauss phải chia nên có thể lệch vài đơn vị ở chữ số thứ 14 hay 15, đổi lại nó chạy được với ma trận hàng nghìn cột.
 
 ### Trị riêng của ma trận hai nhân hai
 
@@ -391,6 +535,41 @@ từ (0, 1000):  [750. 250.]
 ```
 
 Hai điểm xuất phát khác hẳn nhau, cùng tới một chỗ.
+
+### Cùng một phép di chuyển, hai cách viết
+
+```python title="Đổi cơ sở rồi kiểm tra những thứ không đổi"
+import numpy as np
+
+A = np.array([[2.0, 1.0], [1.0, 2.0]])
+V = np.array([[1.0, 1.0], [1.0, -1.0]])  # cột 0 dọc phố, cột 1 ngang phố
+
+x = np.array([3.0, 1.0])
+c = np.linalg.solve(V, x)  # địa chỉ mới của x
+B = np.linalg.solve(V, A @ V)  # V^-1 A V mà không cần tính nghịch đảo
+print("địa chỉ mới:", c)
+print("B =", (B.round(6) + 0.0).tolist())
+print("đi bằng B rồi dịch về:", V @ (B @ c), "| đi bằng A:", A @ x)
+
+W = np.array([[1.0, 2.0], [0.0, 1.0]])  # một cơ sở bất kỳ khác
+C = np.linalg.solve(W, A @ W)
+print("C =", C.tolist())
+for ten, M in (("A", A), ("B", B), ("C", C)):
+    rieng = np.sort(np.linalg.eigvals(M)).round(6)
+    print(ten, "vết", np.trace(M).round(6), "| trị riêng", rieng)
+```
+
+```output
+địa chỉ mới: [2. 1.]
+B = [[3.0, 0.0], [0.0, 1.0]]
+đi bằng B rồi dịch về: [7. 5.] | đi bằng A: [7. 5.]
+C = [[0.0, -3.0], [1.0, 4.0]]
+A vết 4.0 | trị riêng [1. 3.]
+B vết 4.0 | trị riêng [1. 3.]
+C vết 4.0 | trị riêng [1. 3.]
+```
+
+Ma trận $\mathbf{C}$ nhìn chẳng giống $\mathbf{A}$ chút nào, nhưng vết và trị riêng y hệt. Muốn biết hai ma trận có phải cùng một phép di chuyển hay không, hãy so trị riêng trước: khác là chắc chắn không phải.
 
 ## Bẫy thường gặp trong production
 

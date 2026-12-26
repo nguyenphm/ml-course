@@ -218,7 +218,7 @@ def tsne(X: np.ndarray, perplexity: float = 30, buoc: int = 400,
         F = (phong_dai * P - Q) * W             # lực giữa từng cặp
         g = 4 * (F.sum(axis=1)[:, None] * Y - F @ Y)  # công thức (4)
         v = (0.5 if b < 100 else 0.8) * v - lr * g
-        Y = Y + v
+        Y = (Y + v).round(8)                    # máy nào cũng ra một bản
     KL = np.sum(P * np.log((P + 1e-12) / (Q + 1e-12)))
     print(f"KL cuối cùng: {KL:.2f}")
     return Y
@@ -240,7 +240,7 @@ print(f"t-SNE sklearn: {cung_so(sk):.2f}")
 ```
 
 ```output
-KL cuối cùng: 0.70
+KL cuối cùng: 0.58
 64 chiều gốc:  0.99
 PCA 2 chiều:   0.65
 t-SNE tự viết: 0.98

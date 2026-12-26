@@ -248,6 +248,7 @@ def buoc(s: np.ndarray, a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     gia_goc = (9.8 * si - c * tam) / (0.5 * (4 / 3 - 0.1 * c**2 / 1.1))
     gia_xe = tam - 0.05 * gia_goc * c / 1.1
     s = s + 0.02 * np.stack([v, gia_xe, w, gia_goc], axis=1)
+    s = s.round(6)  # bỏ sai số cuối, để máy nào chạy cũng ra cùng số
     return s, (abs(s[:, 0]) > 2.4) | (abs(s[:, 2]) > 0.2095)  # ra mép, ngã
 
 
@@ -279,23 +280,24 @@ for vong in range(41):
     log_pi = (A - p)[..., None] * S  # đạo hàm của log pi theo theta
     g = ((G - moc) * M)[..., None] * log_pi  # (bước, ván, 4)
     theta += 2.0 * g.sum((0, 1)) / M.sum()
+    theta = theta.round(6)
 print("trọng số (vị trí, vận tốc, góc, tốc độ góc):", theta.round(1))
 ```
 
 ```output
 sau   0 ván: đứng 24 bước
-sau 200 ván: đứng 213 bước
-sau 400 ván: đứng 269 bước
-sau 600 ván: đứng 228 bước
-sau 800 ván: đứng 382 bước
-trọng số (vị trí, vận tốc, góc, tốc độ góc): [-0.1  1.4  3.8  6.6]
+sau 200 ván: đứng 198 bước
+sau 400 ván: đứng 378 bước
+sau 600 ván: đứng 409 bước
+sau 800 ván: đứng 354 bước
+trọng số (vị trí, vận tốc, góc, tốc độ góc): [-0.4  1.   3.7  6.6]
 ```
 
-Từ chỗ đứng được 24 bước (chưa tới nửa giây), sau 800 ván xe giữ được gậy gần 400 bước. Đường lên không thẳng: ở mốc 600 ván nó còn tụt xuống. Đó là tính nết chung của policy gradient, vì mỗi vòng chỉ học từ 20 ván rồi vứt đi.
+Từ chỗ đứng được 24 bước (chưa tới nửa giây), sau 800 ván xe giữ được gậy hơn 350 bước. Đường lên không thẳng: từ mốc 600 tới mốc 800 ván nó còn tụt xuống. Đó là tính nết chung của policy gradient, vì mỗi vòng chỉ học từ 20 ván rồi vứt đi.
 
 Trọng số học được cũng đọc ra nghĩa: hai số lớn nhất là góc và tốc độ góc. Gậy nghiêng phải và đang đổ nhanh sang phải thì đẩy xe sang phải để đỡ. Không ai dạy máy điều đó, nó tự rút ra từ một phần thưởng duy nhất là "chưa ngã".
 
-Mình cũng thử bỏ mốc ở bài này, chạy 8 hạt giống mỗi kiểu. Sau 800 ván, có mốc thì đứng được 386 tới 437 bước, bỏ mốc thì 225 tới 426 bước. Mốc không làm học nhanh hơn hẳn ở đây, vì 20 ván mỗi vòng đã đủ để trung bình bớt nhiễu, nhưng kết quả đều tay hơn.
+Mình cũng thử bỏ mốc ở bài này, chạy 60 hạt giống mỗi kiểu rồi lấy trung bình năm vòng cuối. Có mốc thì xe đứng được 378 bước, bỏ mốc thì 354. Kết quả cũng đều tay hơn: độ lệch chuẩn giữa các lần chạy là 32 bước so với 46 bước. Khác biệt không lớn, vì 20 ván mỗi vòng đã trung bình bớt nhiễu rồi. Nếu chỉ chạy 8 hạt giống thì chưa kết luận được gì: mình thử vài lần, lúc thì mốc thắng, lúc thì mốc thua.
 
 ### PPO, và chuyện gì xảy ra khi bỏ một dòng
 

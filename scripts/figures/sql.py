@@ -2,6 +2,10 @@
 
 - sql-group-by.svg: hóa đơn chia thành từng chồng, mỗi chồng ra một hàng.
 - sql-thu-tu-thuc-hien.svg: thứ tự viết câu lệnh và thứ tự máy làm.
+- sql-so-do-bang.svg: sáu bảng của cơ sở dữ liệu mẫu và các khóa ngoại.
+- sql-cac-kieu-join.svg: INNER JOIN và LEFT JOIN trên cùng dữ liệu.
+- sql-nhan-hang.svg: nối với bên "nhiều" thì hàng bên "một" bị chép ra.
+- sql-window.svg: GROUP BY gộp hàng lại, window function giữ nguyên từng hàng.
 
 Chạy từ thư mục gốc: python scripts/figures/sql.py
 """
@@ -94,6 +98,117 @@ def execution_order():
     save(fig, "sql-thu-tu-thuc-hien")
 
 
+def schema():
+    fig, ax = canvas(12.6, 6.1, (9.6, 4.65))
+    tables = {
+        "khach_hang": (0.1, 5.75, ("ma_khach", "ten", "nam_sinh", "thanh_pho", "ngay_dang_ky", "ma_gioi_thieu")),
+        "don_hang": (4.9, 5.75, ("ma_don", "ma_khach", "ma_cua_hang", "thoi_gian", "kenh", "phi_giao", "trang_thai")),
+        "cua_hang": (9.7, 5.75, ("ma_cua_hang", "ten", "thanh_pho", "so_ghe", "ngay_khai_truong")),
+        "danh_gia": (0.1, 1.75, ("ma_don", "so_sao", "nhan_xet")),
+        "chi_tiet_don": (4.9, 1.75, ("ma_don", "ma_mon", "so_luong", "don_gia")),
+        "mon": (9.7, 2.6, ("ma_mon", "ten", "loai", "gia", "calo")),
+    }
+    keys = {("khach_hang", "ma_khach"), ("don_hang", "ma_don"), ("cua_hang", "ma_cua_hang"), ("mon", "ma_mon"),
+            ("danh_gia", "ma_don"), ("chi_tiet_don", "ma_don"), ("chi_tiet_don", "ma_mon")}
+    width, row = 2.7, 0.4
+    y_of = {}
+    for name, (x, top, columns) in tables.items():
+        ax.add_patch(Rectangle((x, top - 0.02), width, 0.44, facecolor=RAISED, edgecolor=LINE, lw=1.2))
+        ax.text(x + 0.18, top + 0.2, name, fontsize=13, fontweight="bold", va="center")
+        for i, column in enumerate(columns):
+            y = top - (i + 1) * row
+            ax.add_patch(Rectangle((x, y), width, row, facecolor=SURFACE, edgecolor=LINE, lw=1))
+            key = (name, column) in keys
+            ax.text(x + 0.18, y + row / 2, column, fontsize=12, va="center", color=TEXT if key else MUTED, fontweight="bold" if key else "normal")
+            y_of[name, column] = y + row / 2
+    right = lambda name: tables[name][0] + width
+    left = lambda name: tables[name][0]
+    links = (
+        ((left("don_hang"), y_of["don_hang", "ma_khach"]), (right("khach_hang"), y_of["khach_hang", "ma_khach"]), BLUE),
+        ((right("don_hang"), y_of["don_hang", "ma_cua_hang"]), (left("cua_hang"), y_of["cua_hang", "ma_cua_hang"]), ORANGE),
+        ((right("chi_tiet_don"), y_of["chi_tiet_don", "ma_mon"]), (left("mon"), y_of["mon", "ma_mon"]), GREEN),
+    )
+    for start, end, color in links:
+        arrow(ax, start, end, color, 2.2)
+    # Hai bảng dưới cùng trỏ lên khóa chính của don_hang, đi vòng bên trái cho khỏi đè lên các cột.
+    top = y_of["don_hang", "ma_don"]
+    for name, side, lane, color in (("danh_gia", right("danh_gia"), 3.5, MUTED), ("chi_tiet_don", left("chi_tiet_don"), 4.35, PINK)):
+        y = y_of[name, "ma_don"]
+        ax.plot([side, lane, lane], [y, y, top], color=color, lw=2.2, solid_joinstyle="round")
+        arrow(ax, (lane, top), (left("don_hang"), top), color, 2.2)
+    ax.text(12.4, 0.08, "chữ đậm: khóa chính", fontsize=11.5, color=MUTED, ha="right")
+    ax.set_ylim(-0.05, 6.25)
+    fig.tight_layout(pad=0.5)
+    save(fig, "sql-so-do-bang")
+
+
+def joins():
+    fig, ax = canvas(12.4, 6.0, (9.6, 4.65))
+    orders = [("101", "1"), ("102", "2"), ("103", "1"), ("104", "NULL")]
+    people = [("1", "An"), ("2", "Bình"), ("3", "Chi")]
+    colors = {"1": BLUE, "2": ORANGE, "3": PINK, "NULL": MUTED}
+    ax.text(0.6, 5.62, "don_hang", fontsize=13, fontweight="bold")
+    ax.text(6.3, 5.62, "khach_hang", fontsize=13, fontweight="bold")
+    left = table(ax, 0.6, 5.42, (1.2, 1.5), ("ma_don", "ma_khach"), orders, [colors[key] for _, key in orders])
+    right = table(ax, 6.3, 5.42, (1.5, 1.2), ("ma_khach", "ten"), people, [colors[key] for key, _ in people])
+    for (_, key), y in zip(orders, left):
+        if key != "NULL":
+            target = right[[k for k, _ in people].index(key)]
+            arrow(ax, (3.38, y), (6.24, target), colors[key], 1.8)
+    ax.text(3.45, left[3], "không có mã nên không có cặp", fontsize=11.5, color=MUTED, va="center")
+    ax.text(9.15, right[2], "chưa có đơn nào", fontsize=11.5, color=MUTED, va="center")
+    names = dict(people)
+    kept = [(order, key, names[key]) for order, key in orders if key != "NULL"]
+    ax.text(0.6, 2.62, "INNER JOIN: chỉ hàng có cặp", fontsize=13, fontweight="bold")
+    table(ax, 0.6, 2.42, (1.2, 1.5, 1.2), ("ma_don", "ma_khach", "ten"), kept, [colors[key] for _, key, _ in kept])
+    ax.text(6.3, 2.62, "LEFT JOIN: đủ mọi hàng bên trái", fontsize=13, fontweight="bold")
+    table(ax, 6.3, 2.42, (1.2, 1.5, 1.2), ("ma_don", "ma_khach", "ten"), [*kept, ("104", "NULL", "NULL")], [*(colors[key] for _, key, _ in kept), MUTED])
+    fig.tight_layout(pad=0.5)
+    save(fig, "sql-cac-kieu-join")
+
+
+def fan_out():
+    fig, ax = canvas(12.4, 3.5, (9.6, 2.75))
+    ax.text(0.1, 3.18, "don_hang: 1 hàng", fontsize=13, fontweight="bold")
+    ax.text(3.35, 3.18, "chi_tiet_don: 3 hàng", fontsize=13, fontweight="bold")
+    ax.text(7.5, 3.18, "sau khi nối: 3 hàng", fontsize=13, fontweight="bold")
+    start = table(ax, 0.1, 2.5, (1.1, 1.25), ("ma_don", "phi_giao"), [("752", 20000)], [ORANGE])[0]
+    lines = table(ax, 3.35, 2.92, (1.1, 1.75), ("ma_don", "món"), [("752", "Cà phê sữa đá"), ("752", "Trà đào cam sả"), ("752", "Trà vải")], [BLUE] * 3)
+    joined = table(ax, 7.5, 2.92, (1.1, 1.75, 1.35), ("ma_don", "món", "phi_giao"),
+                   [("752", "Cà phê sữa đá", 20000), ("752", "Trà đào cam sả", 20000), ("752", "Trà vải", 20000)], [BLUE] * 3)
+    for line, result in zip(lines, joined):
+        arrow(ax, (2.52, start), (3.29, line), ORANGE, 1.6)
+        arrow(ax, (6.27, line), (7.44, result), MUTED, 1.6)
+    ax.add_patch(Rectangle((10.35, 2.92 - 4 * ROW), 1.35, 3 * ROW, facecolor="none", edgecolor=PINK, lw=2.4))
+    ax.text(11.7, 0.72, "SUM(phi_giao) = 60.000", fontsize=13, fontweight="bold", color=TEXT, ha="right")
+    ax.text(11.7, 0.32, "phí thật chỉ có 20.000", fontsize=12, color=MUTED, ha="right")
+    fig.tight_layout(pad=0.5)
+    save(fig, "sql-nhan-hang")
+
+
+def window():
+    fig, ax = canvas(12.4, 5.0, (9.6, 3.9))
+    rows = [("Croissant bơ", "bánh", 30), ("Tiramisu", "bánh", 42), ("Trà gừng", "trà", 38), ("Trà vải", "trà", 45)]
+    colors = [BLUE, BLUE, GREEN, GREEN]
+    ax.text(0.1, 3.72, "mon", fontsize=13, fontweight="bold")
+    start = table(ax, 0.1, 3.52, (1.75, 0.95, 0.75), ("ten", "loai", "gia"), rows, colors)
+    ax.text(6.4, 4.66, "GROUP BY loai: mỗi nhóm còn một hàng", fontsize=13, fontweight="bold")
+    grouped = table(ax, 6.4, 4.46, (0.95, 1.6), ("loai", "trung_binh"), [("bánh", "36"), ("trà", "41,5")], [BLUE, GREEN])
+    ax.text(6.4, 2.62, "OVER (PARTITION BY loai): đủ bốn hàng", fontsize=13, fontweight="bold")
+    kept = table(ax, 6.4, 2.42, (1.75, 0.95, 0.75, 1.6), ("ten", "loai", "gia", "trung_binh"),
+                 [(*row, "36" if row[1] == "bánh" else "41,5") for row in rows], colors)
+    for y, color, target in zip(start, colors, (0, 0, 1, 1)):
+        arrow(ax, (3.62, y), (6.34, grouped[target]), color, 1.4)
+    for y, color, end in zip(start, colors, kept):
+        arrow(ax, (3.62, y), (6.34, end), color, 1.4)
+    fig.tight_layout(pad=0.5)
+    save(fig, "sql-window")
+
+
 if __name__ == "__main__":
+    window()
     group_by()
     execution_order()
+    schema()
+    joins()
+    fan_out()

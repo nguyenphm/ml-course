@@ -484,6 +484,28 @@
           "group": "Chuyên đề: dữ liệu không nhãn",
           "tags": ["unsupervised", "giam-chieu"],
           "concepts": ["t-SNE", "perplexity", "UMAP", "KL divergence", "crowding problem", "dimensionality reduction"]
+        },
+        {
+          "id": "2.14",
+          "slug": "phat-hien-bat-thuong",
+          "title": "Phát hiện bất thường (Anomaly Detection)",
+          "description": "Tìm gian lận, máy sắp hỏng, số liệu nhập sai khi gần như không có ví dụ: z-score bền, Mahalanobis, isolation forest, LOF, sai số khôi phục.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["kmeans-va-pca", "cay-quyet-dinh-va-ensemble", "knn-naive-bayes-svm"],
+          "group": "Chuyên đề: dữ liệu không nhãn",
+          "tags": ["unsupervised", "bat-thuong"],
+          "concepts": ["anomaly detection", "robust z-score", "MAD", "Mahalanobis distance", "isolation forest", "local outlier factor", "reconstruction error"]
+        },
+        {
+          "id": "2.15",
+          "slug": "hoc-khi-it-nhan",
+          "title": "Học khi ít nhãn (Learning with Few Labels)",
+          "description": "Có 50.000 mẫu mà chỉ xin được 40 nhãn một tuần: active learning, tự học, lan truyền nhãn, weak supervision và tìm nhãn sai.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "knn-naive-bayes-svm"],
+          "group": "Chuyên đề: dữ liệu không nhãn",
+          "tags": ["semi-supervised", "gan-nhan"],
+          "concepts": ["active learning", "semi-supervised learning", "pseudo-label", "label propagation", "weak supervision", "label noise", "Cohen's kappa"]
         }
       ]
     },

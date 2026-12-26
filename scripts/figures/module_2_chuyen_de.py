@@ -5,6 +5,8 @@
 - hoi-quy-mo-rong.svg (bài hoi-quy-mo-rong): Poisson so với tuyến tính, và ba đường phân vị.
 - phan-cum-nang-cao.svg (bài phan-cum-gmm-dbscan): elip của GMM, DBSCAN trên hai vầng trăng, cây phân cấp.
 - tsne-va-umap.svg (bài tsne-va-umap): PCA so với t-SNE trên ảnh chữ số, và cụm giả trên dữ liệu nhiễu.
+- phat-hien-bat-thuong.svg (bài phat-hien-bat-thuong): elip Mahalanobis, và số lần chia để cô lập một điểm.
+- hoc-khi-it-nhan.svg (bài hoc-khi-it-nhan): active learning, lan truyền nhãn trên hai vầng trăng, tự học khi quá ít nhãn.
 
 Chạy từ thư mục gốc: python scripts/figures/module_2_chuyen_de.py
 """
@@ -15,11 +17,14 @@ from matplotlib.ticker import FuncFormatter
 from matplotlib.patches import Ellipse
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
 from scipy.cluster.hierarchy import dendrogram, linkage
+from scipy.stats import chi2
 from sklearn.cluster import DBSCAN
 from sklearn.datasets import load_digits, make_blobs, make_moons
 from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
 from sklearn.manifold import TSNE
 from sklearn.mixture import GaussianMixture
+from sklearn.model_selection import train_test_split
 
 COMMA = FuncFormatter(lambda value, _: f"{value:g}".replace(".", ","))
 PERCENT = FuncFormatter(lambda value, _: f"{value:.0%}")
@@ -185,9 +190,140 @@ def embedding():
     save(fig, "tsne-va-umap")
 
 
+def isolate(X, target, rng):
+    """Chia ngẫu nhiên tới khi chỉ còn một điểm. Trả về các vạch chia, mỗi vạch là hai đầu mút."""
+    low, high, keep, cuts = X.min(axis=0) - 0.4, X.max(axis=0) + 0.4, np.full(len(X), True), []
+    while keep.sum() > 1:
+        axis = rng.integers(2)
+        threshold = rng.uniform(X[keep, axis].min(), X[keep, axis].max())
+        start, end = low.copy(), high.copy()
+        start[axis] = end[axis] = threshold
+        cuts.append((start, end))
+        side = X[:, axis] < threshold
+        if X[target, axis] < threshold:
+            high[axis] = threshold
+            keep &= side
+        else:
+            low[axis] = threshold
+            keep &= ~side
+    return cuts
+
+
+def anomaly():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.8))
+    rng = np.random.default_rng(0)
+    height = rng.normal(162, 8, 1000)
+    P = np.column_stack([height, 56 + 0.9 * (height - 162) + rng.normal(0, 4, 1000)])
+    left.plot(*P[:500].T, "o", color=BLUE, ms=3.2, alpha=0.6)
+    values, vectors = np.linalg.eigh(np.cov(P.T))
+    angle = np.degrees(np.arctan2(*vectors[::-1, 1]))
+    for level in (0.9, 0.999):
+        radius = np.sqrt(chi2.ppf(level, 2) * values[::-1])
+        left.add_patch(Ellipse(P.mean(axis=0), *(2 * radius), angle=angle, fill=False, ec=TEXT, lw=1.5))
+    low = (128, 20)
+    for x, y in ((150, 66), (174, 50)):
+        left.plot([x, x], [low[1], y], color=ORANGE, lw=1.2, ls=(0, (3, 3)))
+        left.plot([low[0], x], [y, y], color=ORANGE, lw=1.2, ls=(0, (3, 3)))
+        left.plot(x, y, "o", color=ORANGE, ms=11)
+    left.plot(178, 70, "o", color=GREEN, ms=11)
+    left.annotate("cao và nặng:\nbình thường", (178, 70), (148, 82), color=TEXT, ha="center", va="center", fontsize=11.5, arrowprops={"arrowstyle": "-", "color": MUTED})
+    left.text(149, 68, "lạ", color=TEXT, ha="right", va="bottom", fontsize=13)
+    left.text(175.5, 48.5, "lạ", color=TEXT, va="top", fontsize=13)
+    left.set(xlim=(low[0], 197), ylim=(low[1], 91), xlabel="chiều cao (cm)", ylabel="cân nặng (kg)", title="Tổ hợp lạ")
+
+    rng = np.random.default_rng(3)
+    X = np.vstack([rng.normal(0, 0.8, (90, 2)), [[3.6, 3.1]]])
+    inside = int(np.argmin(np.linalg.norm(X, axis=1)))
+    right.plot(*X.T, "o", color=MUTED, ms=4.5, alpha=0.8)
+    for target, color in ((inside, BLUE), (90, ORANGE)):
+        cuts = isolate(X, target, np.random.default_rng(1))
+        for start, end in cuts:
+            right.plot(*zip(start, end), color=color, lw=1.7)
+        right.plot(*X[target], "o", color=color, ms=11, label=f"tách riêng sau {len(cuts)} lần chia", zorder=5)
+    right.set(xticks=[], yticks=[], title="Isolation forest: đếm số lần chia")
+    legend_below(right, 2, -0.04)
+    fig.tight_layout()
+    save(fig, "phat-hien-bat-thuong")
+
+
+def spread_labels(X, label, k=7, rounds=50):
+    squares = (X**2).sum(axis=1)
+    distance = squares[:, None] + squares - 2 * X @ X.T
+    np.fill_diagonal(distance, np.inf)
+    W = np.zeros_like(distance)
+    np.put_along_axis(W, np.argsort(distance, axis=1)[:, :k], 1, axis=1)
+    W = np.maximum(W, W.T)
+    known, F = label >= 0, np.zeros((len(X), label.max() + 1))
+    for _ in range(rounds):
+        F[known] = np.eye(F.shape[1])[label[known]]
+        F = W @ F / W.sum(axis=1, keepdims=True)
+    return F.argmax(axis=1)
+
+
+def few_labels():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(9.6, 3.9), width_ratios=(1.1, 1, 1))
+    X, y = load_digits(return_X_y=True)
+    X = X / 16
+    model = LogisticRegression(C=5, max_iter=1000)
+    for method, color, name in (("margin", ORANGE, "hỏi chỗ phân vân"), ("random", BLUE, "hỏi ngẫu nhiên")):
+        scores = np.zeros((5, 9))
+        for seed in range(5):
+            A, T, a, t = train_test_split(X, y, test_size=600, random_state=seed)
+            rng = np.random.default_rng(seed)
+            known = rng.choice(len(A), 20, replace=False)
+            for step in range(9):
+                scores[seed, step] = model.fit(A[known], a[known]).score(T, t)
+                rest = np.setdiff1d(np.arange(len(A)), known)
+                p = np.sort(model.predict_proba(A[rest]), axis=1)
+                ranked = rest[np.argsort(p[:, -1] - p[:, -2])] if method == "margin" else rng.permutation(rest)
+                known = np.append(known, ranked[:20])
+        left.plot(20 * np.arange(1, 10), scores.mean(axis=0), "o-", color=color, lw=2.4, ms=5, label=name)
+    left.set(xlabel="số nhãn đã xin", title="Active learning", xticks=[20, 100, 180])
+    left.yaxis.set_major_formatter(PERCENT)
+    left.legend(loc="lower right", bbox_to_anchor=(1.04, 0), handlelength=1.2, frameon=False, labelcolor=TEXT, fontsize=10.5)
+
+    P, moon = make_moons(300, noise=0.05, random_state=0)
+    label = np.full(300, -1)
+    chosen = [np.flatnonzero(moon == c)[np.argmin(np.abs(P[moon == c, 0] - x))] for c, x in ((0, 0.0), (1, 1.0))]
+    label[chosen] = moon[chosen]
+    spread = spread_labels(P, label, rounds=3000)
+    for c, color in ((0, BLUE), (1, ORANGE)):
+        middle.plot(*P[spread == c].T, "o", color=color, ms=4, alpha=0.75)
+        middle.plot(*P[chosen[c]], "*", color=color, ms=22, mec=TEXT, mew=1.4)
+    middle.set(xticks=[], yticks=[], title="2 nhãn, lan ra 300 điểm")
+
+    sizes, bars = (30, 50, 200), []
+    for n in sizes:
+        rows = []
+        for seed in range(3):
+            chosen = np.random.default_rng(seed).choice(len(X), n, replace=False)
+            label = np.full(len(X), -1)
+            label[chosen] = y[chosen]
+            rest, guess = label < 0, label.copy()
+            only = (model.fit(X[chosen], y[chosen]).predict(X) == y)[rest].mean()
+            for _ in range(5):
+                known = guess >= 0
+                p = model.fit(X[known], guess[known]).predict_proba(X)
+                sure = ~known & (p.max(axis=1) > 0.9)
+                guess[sure] = model.classes_[p[sure].argmax(axis=1)]
+            rows.append([only, (model.predict(X) == y)[rest].mean(), (spread_labels(X, label) == y)[rest].mean()])
+        bars.append(np.mean(rows, axis=0))
+    for k, (name, color) in enumerate((("chỉ dùng nhãn", MUTED), ("tự học", PINK), ("lan truyền", GREEN))):
+        right.bar(np.arange(3) + 0.27 * (k - 1), [b[k] for b in bars], 0.24, color=color, label=name)
+    right.set(xticks=range(3), xticklabels=sizes, ylim=(0.5, 1.0), xlabel="số nhãn", title="Học từ mẫu chưa nhãn")
+    right.yaxis.set_major_formatter(PERCENT)
+    right.legend(loc="upper center", bbox_to_anchor=(0.42, -0.2), ncols=3, handlelength=0.8, handletextpad=0.4, columnspacing=0.9, frameon=False, labelcolor=TEXT, fontsize=10.5)
+    for ax in (left, middle, right):
+        ax.title.set_fontsize(13)
+    fig.tight_layout()
+    save(fig, "hoc-khi-it-nhan")
+
+
 if __name__ == "__main__":
     tuning()
     explain()
     beyond_least_squares()
     clustering()
     embedding()
+    anomaly()
+    few_labels()

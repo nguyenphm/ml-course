@@ -327,6 +327,20 @@ for cau in ("Anh ấy là một ___ giỏi, bệnh nhân nào cũng quý.",
     print(cau, "\n   ", dien(cau))
 ```
 
+```output
+['Tôi', 'là', 'sinh_viên', 'năm', 'nhất']
+Anh ấy là một ___ giỏi, bệnh nhân nào cũng quý. 
+    bác_sĩ 70%, bác_sỹ 10%, thầy_thuốc 3%, y_tá 1%, người 1%
+Anh ấy là một ___ giỏi, học sinh nào cũng quý. 
+    giáo_viên 48%, thầy_giáo 34%, học_sinh 4%, thầy 2%, người 2%
+Trời mưa to nên tôi mang theo ___. 
+    áo_mưa 39%, nước 5%, " 3%, được 3%, đồ_đạc 2%
+Phở ở đây ___ lắm, tôi sẽ quay lại. 
+    ngon 95%, tuyệt 1%, nhiều 1%, thơm 1%, cay 0%
+Phở ở đây ___ lắm, tôi không bao giờ quay lại. 
+    ngon 85%, tuyệt 2%, cay 2%, đặc_biệt 2%, nhiều 2%
+```
+
 Hai câu đầu giống hệt nhau cho tới sau chỗ trống, vậy mà đáp án đổi hẳn. Hai câu cuối cho thấy giới hạn của nó: chữ *không* nằm xa thì bị ngó lơ.
 
 ### Đóng băng: PhoBERT làm máy đổi câu thành vector
@@ -374,6 +388,12 @@ for cot in ("khen", "khia_canh"):
     a = cross_val_score(dem, d.noi_dung, d[cot], cv=cv).mean()
     b = cross_val_score(bert, H, d[cot], cv=cv).mean()
     print(f"{cot:10s} TF-IDF {a:.1%}   PhoBERT đóng băng {b:.1%}")
+```
+
+```output
+H: (360, 768)
+khen       TF-IDF 61.7%   PhoBERT đóng băng 83.9%
+khia_canh  TF-IDF 74.7%   PhoBERT đóng băng 81.9%
 ```
 
 ### Tinh chỉnh cả mô hình
@@ -433,7 +453,35 @@ for vong in range(SO_VONG):
           f"đúng {(doan == y[thi]).float().mean():.1%}")
 ```
 
-@@KETQUA@@
+```output
+134,999,810 tham số được học
+vòng 1: loss 0.677, đúng 69.4%
+vòng 2: loss 0.594, đúng 83.3%
+vòng 3: loss 0.399, đúng 90.3%
+vòng 4: loss 0.241, đúng 88.9%
+vòng 5: loss 0.157, đúng 88.9%
+vòng 6: loss 0.118, đúng 90.3%
+```
+
+Mỗi lần chia chỉ có 72 câu để thi, một câu đã đáng 1,4 điểm phần trăm, nên đừng vội tin con số 90,3%. Mình chạy đủ năm phần, rồi làm y như vậy cho việc thứ hai là đoán bình luận nói về khía cạnh nào trong năm loại:
+
+| Cách làm | Khen hay chê | Khía cạnh nào |
+|---|---|---|
+| Đoán bừa | 50% | 20% |
+| Đếm từ (TF-IDF) rồi logistic | 61,7% | 74,7% |
+| PhoBERT đóng băng rồi logistic | 83,9% | 81,9% |
+| Tinh chỉnh PhoBERT, 6 vòng | 89,7% | 79,7% |
+| Tinh chỉnh PhoBERT, 12 vòng | không đo | 84,7% |
+
+Đọc bảng này kỹ một chút, vì nó không đơn giản là "mô hình to hơn thì thắng":
+
+- **Khía cạnh thì đếm từ đã khá.** Cả 13 câu có chữ *nhân viên* đều nói về phục vụ, cả 8 câu có *shipper* đều nói về giao hàng. Khen chê mới khó: chữ *ngon* có trong 12 câu, đúng 6 câu khen và 6 câu chê, kiểu "Đồ ăn không ngon như quảng cáo, thất vọng". Đây là chỗ hiểu ngữ cảnh đáng tiền.
+- **6 vòng là quá ít cho việc năm loại.** Lớp cuối phải học từ con số 0, mà mỗi loại chỉ có chừng 58 câu. Hết vòng 6, loss trên tập học vẫn còn 0,56 tới 0,87, tức mô hình chưa học xong, và nó thua cả bản đóng băng. Cho học 12 vòng thì vượt lên.
+- **Nhưng đừng tuyên bố thắng lớn.** 84,7% so với 81,9% là hơn 10 câu trên 360. Điểm của năm phần trải từ 77,8% tới 90,3%, dao động còn to hơn khoảng cách đó. Mình lại chọn số 12 *sau khi* đã xem kết quả của 6 vòng trên chính năm phần này, nên con số hơi lạc quan. Muốn chắc thì cần một tập thi để riêng.
+
+Lời khuyên rút ra: bắt đầu bằng **đóng băng**. Nó chỉ cần chạy PhoBERT đúng một lượt, vài giây là xong, và đã lấy được phần lớn lợi ích. Tinh chỉnh khi bạn thật sự cần thêm vài điểm và có tập thi đủ lớn để thấy vài điểm đó.
+
+Còn chuyện tách từ có đáng công không? Mình bỏ bước đó ở cả lúc học lẫn lúc thi: bản đóng băng tụt từ 83,9% xuống 79,2%, bản tinh chỉnh từ 89,7% xuống 86,4%.
 
 ### Trích thực thể từ nhãn BIO
 
@@ -474,7 +522,7 @@ mô hình  đúng 75% số token, F1 thực thể 0.40
 toàn O   đúng 42% số token, F1 thực thể 0.00
 ```
 
-Mô hình chỉ thiếu chữ *Hà* mà cả cái tên bị tính là sai. Nghe khắt khe, nhưng hợp đồng ghi thiếu một chữ trong tên thì đúng là sai thật. Còn kẻ đoán bừa toàn `O` lộ mặt ngay ở cột F1.
+Mô hình thiếu chữ *Hà* trong tên và bỏ sót giờ hẹn, vậy mà vẫn được 75% số token. Chấm theo thực thể thì chỉ còn 0,40, vì một cái tên thiếu chữ bị tính là sai cả cụm. Nghe khắt khe, nhưng hợp đồng ghi thiếu một chữ trong tên thì đúng là sai thật. Còn kẻ đoán bừa toàn `O` vẫn đúng 42% số token, và lộ mặt ngay ở cột F1.
 
 ## Bẫy thường gặp trong production
 
@@ -489,6 +537,11 @@ tok = AutoTokenizer.from_pretrained(
     "nlptown/bert-base-multilingual-uncased-sentiment")
 print(tok.tokenize("bò bơ bố bỏ"))
 print(tok.tokenize("Nhân viên dễ thương"))
+```
+
+```output
+['bo', 'bo', 'bo', 'bo']
+['nhan', 'vien', 'de', 'thuong']
 ```
 
 *Bò*, *bơ*, *bố*, *bỏ* thành một. Mô hình không báo lỗi gì, chỉ đoán kém: trên 360 bình luận của bài này nó chỉ đúng 64%. Việc đầu tiên khi thử một mô hình mới là in kết quả của `tokenize` ra và đọc.
@@ -533,7 +586,7 @@ File trọng số kiểu cũ (`.bin`, `.pt`, `.pkl`) dùng định dạng pickle
     "id": "lr",
     "prompt": "Tinh chỉnh PhoBERT với learning rate `1e-3`. Loss kẹt quanh 0,69 với bài toán hai lớp cân bằng. Hiểu thế nào?",
     "options": [
-      { "text": "Bước cập nhật quá lớn làm hỏng trọng số đã học, mô hình giờ chỉ đoán bừa", "explanation": "Đúng. $\\log 2 \\approx 0{,}69$ là loss của kẻ tung đồng xu. Hạ learning rate xuống khoảng 2e-5 tới 5e-5 và thêm vài bước warmup.", "correct": true },
+      { "text": "Bước quá lớn phá hỏng trọng số đã học, giờ chỉ đoán bừa", "explanation": "Đúng. $\\log 2 \\approx 0{,}69$ là loss của kẻ tung đồng xu. Hạ learning rate xuống khoảng 2e-5 tới 5e-5 và thêm vài bước warmup.", "correct": true },
       { "text": "Dữ liệu quá ít nên phải thu thập thêm nhãn", "explanation": "Cùng lượng dữ liệu đó, learning rate nhỏ học được. Phải loại trừ nguyên nhân rẻ tiền này trước." },
       { "text": "Mô hình đã học xong, 0,69 là loss thấp nhất có thể", "explanation": "Loss thấp nhất là 0. Con số 0,69 trùng với đoán đều hai lớp nên phải nghi ngờ." },
       { "text": "Cần thêm lớp ẩn vào phần đầu ra để mô hình đủ mạnh", "explanation": "135 triệu tham số là quá đủ. Vấn đề nằm ở tối ưu, không phải ở sức chứa." }
@@ -554,7 +607,7 @@ File trọng số kiểu cũ (`.bin`, `.pt`, `.pkl`) dùng định dạng pickle
 
 ### Bài tập
 
-Bạn nhận được `H` là đầu ra của BERT, `mask` là attention mask. Hãy viết `trung_binh(H, mask)` theo công thức (2) mà không dùng vòng lặp, và `gan_nhat(q, D)` trả về chỉ số của câu giống `q` nhất theo cosine.
+Bạn nhận được `H` là đầu ra của BERT, `mask` là attention mask. Hãy viết `trung_binh(H, mask)` theo công thức (2) mà không dùng vòng lặp.
 
 - `H`: $(n \times T \times d)$. `mask`: $(n \times T)$ gồm 0 và 1. Kết quả: $(n \times d)$.
 
@@ -572,11 +625,6 @@ def trung_binh(H: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return (H * m).sum(axis=1) / m.sum(axis=1)
 
 
-def gan_nhat(q: np.ndarray, D: np.ndarray) -> int:
-    cos = D @ q / (np.linalg.norm(D, axis=1) * np.linalg.norm(q))
-    return int(cos.argmax())
-
-
 rng = np.random.default_rng(0)
 H = rng.normal(size=(3, 5, 8))
 mask = np.array([[1, 1, 1, 0, 0], [1, 1, 1, 1, 1], [1, 1, 0, 0, 0]])
@@ -589,13 +637,11 @@ print("có mặt nạ, đệm thêm vẫn y hệt:",
       np.allclose(A, trung_binh(H2, mask2)))
 print("không mặt nạ, đệm thêm vẫn y hệt:",
       np.allclose(H.mean(axis=1), H2.mean(axis=1)))
-print("câu gần câu 2 nhất:", gan_nhat(A[2], A))
 ```
 
 ```output
 có mặt nạ, đệm thêm vẫn y hệt: True
 không mặt nạ, đệm thêm vẫn y hệt: False
-câu gần câu 2 nhất: 2
 ```
 
 Token đệm vẫn có vector đầu ra như ai, và vector đó không bằng 0. Vì vậy "cộng vào cũng chẳng sao" là sai.

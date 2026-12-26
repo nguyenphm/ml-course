@@ -51,7 +51,7 @@ def bert():
     left.set(xlim=(-0.3, 0.85), ylim=(y + 0.9, 0.7), title="“Anh ấy là một ____ giỏi, ...”")
     left.axis("off")
 
-    ways = [("đếm từ (TF-IDF)", MUTED, (0.617, 0.747)), ("PhoBERT đóng băng", BLUE, (0.839, 0.819)), ("PhoBERT tinh chỉnh", GREEN, (0.897, KHIA_CANH))]
+    ways = [("đếm từ (TF-IDF)", MUTED, (0.617, 0.747)), ("PhoBERT đóng băng", BLUE, (0.839, 0.819)), ("PhoBERT tinh chỉnh", GREEN, (0.897, 0.847))]
     for k, (name, color, scores) in enumerate(ways):
         at = np.arange(2) + (k - 1) * 0.27
         right.bar(at, scores, 0.25, color=color, label=name)
@@ -66,9 +66,6 @@ def bert():
     legend_below(right, 2, -0.12)
     fig.tight_layout()
     save(fig, "bert-va-hugging-face")
-
-
-KHIA_CANH = 0.85  # sẽ thay bằng số đo
 
 
 def prompting():

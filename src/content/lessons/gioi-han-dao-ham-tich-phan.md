@@ -169,6 +169,48 @@ $$
 
 Bạn sẽ hiếm khi phải tính tích phân bằng tay trong nghề ML. Nhưng thấy ký hiệu này mà đọc ngay được "cộng dồn", "diện tích", "trung bình có trọng số" thì đọc tài liệu nhẹ đi rất nhiều.
 
+### Hai mẹo khi không nhìn ra nguyên hàm
+
+Đạo hàm có công thức cho mọi trường hợp, còn tích phân thì phải khéo. Hai mẹo dưới đây đủ để bạn đọc hiểu phần lớn chứng minh trong các bài sau.
+
+**Đổi biến** là đọc ngược quy tắc hàm hợp (1). Nếu trong tích phân có một cụm $u = g(x)$ mà đạo hàm $g'(x)$ của nó cũng nằm sẵn ở đó, thì gom cả hai lại:
+
+$$
+\int_a^b f(g(x))\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du \tag{3}
+$$
+
+**Ví dụ.** Tích phân của sigmoid. Nhân cả tử và mẫu với $e^x$ thì $\sigma(x) = \frac{e^x}{1 + e^x}$. Đặt $u = 1 + e^x$, đạo hàm của nó là $e^x$, đúng bằng tử số:
+
+$$
+\int \sigma(x)\,dx = \int \frac{1}{u}\,du = \log u + C = \log(1 + e^x) + C
+$$
+
+Hàm $\log(1 + e^x)$ tên là **softplus**, một bản "bo tròn góc" của ReLU. Đạo hàm của softplus là sigmoid, và bạn vừa thấy vì sao. Chữ $C$ là một hằng số bất kỳ: cộng thêm hằng số thì đạo hàm không đổi.
+
+Đổi biến có một hệ quả hay bị quên. Cho $X$ có mật độ $p_X$ và $Y = 2X$. Trục số bị kéo dài gấp đôi, nên mật độ phải mỏng đi một nửa để tổng diện tích vẫn bằng 1:
+
+$$
+p_Y(y) = p_X\!\left(\frac{y}{2}\right) \cdot \frac{1}{2}
+$$
+
+Tổng quát, với $Y = g(X)$ trong đó $g$ luôn tăng hoặc luôn giảm, ta nhân mật độ cũ với $\left\lvert \frac{dx}{dy} \right\rvert$. Một họ mô hình sinh dữ liệu tên là normalizing flow được xây trên đúng dòng này.
+
+**Từng phần** là đọc ngược quy tắc đạo hàm của tích $(fg)' = f'g + fg'$. Lấy tích phân hai vế rồi chuyển vế:
+
+$$
+\int_a^b f(x)\,g'(x)\,dx = \Big[f(x)\,g(x)\Big]_a^b - \int_a^b f'(x)\,g(x)\,dx \tag{4}
+$$
+
+Dùng khi một trong hai thừa số trở nên đơn giản hơn sau khi lấy đạo hàm.
+
+**Ví dụ.** Thời gian chờ khách kế tiếp có mật độ $\lambda e^{-\lambda x}$. Chờ trung bình bao lâu? Chọn $f = x$ (đạo hàm chỉ còn 1) và $g' = \lambda e^{-\lambda x}$, tức $g = -e^{-\lambda x}$:
+
+$$
+\int_0^\infty x\,\lambda e^{-\lambda x}\,dx = \Big[-x\,e^{-\lambda x}\Big]_0^\infty + \int_0^\infty e^{-\lambda x}\,dx = 0 + \frac{1}{\lambda}
+$$
+
+Trung bình 5 khách mỗi giờ thì chờ trung bình $1/5$ giờ, tức 12 phút, đúng như linh cảm. Phần trong ngoặc vuông bằng 0 ở cả hai đầu: tại 0 thì $x = 0$, còn ra xa thì $e^{-\lambda x}$ teo nhanh hơn $x$ lớn lên.
+
 ## Trực quan hóa và video
 
 ![Ba hình. Trái: các đường nối hai điểm trên đồ thị x bình phương nghiêng dần về tiếp tuyến khi h nhỏ lại. Giữa: hàm sin và ba khai triển Taylor bậc 1, 3, 5 quanh 0, bậc càng cao càng bám xa. Phải: 12 hình chữ nhật xấp xỉ diện tích dưới một đường cong.](/images/dao-ham-taylor-tich-phan.svg)
@@ -283,6 +325,49 @@ Tích phân x^2 từ 0 tới 3: 9.0
 P(-1 <= Z <= 1): 0.6827
 Tổng diện tích: 1.0
 ```
+
+### Kiểm tra hai mẹo tính tích phân
+
+```python title="Đổi biến và từng phần, máy cộng lát để đối chiếu"
+import numpy as np
+
+
+def dien_tich(f, a, b, n=200_001):
+    """Cộng các lát hình thang mỏng."""
+    x = np.linspace(a, b, n)
+    return np.trapezoid(f(x), x)
+
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+
+# Đổi biến: tích phân của sigmoid là softplus
+may = dien_tich(sigmoid, -2, 3)
+tay = np.log(1 + np.exp(3)) - np.log(1 + np.exp(-2))
+print(f"sigmoid từ -2 tới 3: máy {may:.6f}   tay {tay:.6f}")
+
+# Từng phần: chờ trung bình 1 / lam. Cận trên 60 đủ lớn thay cho vô cực
+lam = 0.5
+may = dien_tich(lambda x: x * lam * np.exp(-lam * x), 0, 60)
+print(f"thời gian chờ trung bình: máy {may:.6f}   tay {1 / lam:.6f}")
+
+# Mật độ của Y = 2X không phải p(y / 2), mà là p(y / 2) / 2
+def p(x):
+    return np.exp(-x**2 / 2) / np.sqrt(2 * np.pi)
+
+print("quên chia 2:", round(dien_tich(lambda y: p(y / 2), -30, 30), 4))
+print("có chia 2:  ", round(dien_tich(lambda y: p(y / 2) / 2, -30, 30), 4))
+```
+
+```output
+sigmoid từ -2 tới 3: máy 2.921659   tay 2.921659
+thời gian chờ trung bình: máy 2.000000   tay 2.000000
+quên chia 2: 2.0
+có chia 2:   1.0
+```
+
+Hai dòng cuối là cái bẫy ở trên. Kéo dài trục số mà quên chia 2 thì tổng xác suất thành 200%, một con số không thể có. Khi tự viết mật độ cho một biến mới, cộng thử toàn bộ diện tích là phép kiểm tra rẻ nhất.
 
 ### Taylor tốt tới đâu?
 

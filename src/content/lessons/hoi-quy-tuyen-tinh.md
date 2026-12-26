@@ -217,6 +217,49 @@ $$
 
 Bằng 1 là hoàn hảo. Bằng 0 là ngang với đoán trung bình. Và trên dữ liệu mới, nó **có thể âm**: mô hình tệ hơn cả người đoán lười.
 
+### Hệ số ấy chắc tới đâu?
+
+Mô hình nói "mỗi m² thêm 0,146 triệu". Nếu khảo sát 60 căn khác thì con số có còn vậy không? Cũng như [mọi con số tính từ mẫu](/lesson/thong-ke-suy-luan), hệ số có **sai số chuẩn** của nó. Khi chỉ có một đặc trưng, công thức rất dễ đọc:
+
+$$
+\mathrm{SE}(w) = \frac{\hat{\sigma}}{\sqrt{n}\;\mathrm{std}(x)}
+\tag{9}
+$$
+
+- $\hat{\sigma}$: độ lệch chuẩn của phần dư, tức nhiễu to cỡ nào. $n$: số mẫu. $\mathrm{std}(x)$: đặc trưng trải rộng ra sao.
+
+Vậy có ba cách để hệ số chắc hơn: bớt nhiễu, thêm mẫu, và chọn mẫu **trải rộng**. Khảo sát toàn căn 58 tới 62 m² thì dù đo cả nghìn căn cũng khó biết giá một m².
+
+Với nhiều đặc trưng, công thức gom thành một ma trận:
+
+$$
+\widehat{\operatorname{Var}}(\hat{\boldsymbol{\theta}}) = \hat{\sigma}^2 \left(\tilde{\mathbf{X}}^\top \tilde{\mathbf{X}}\right)^{-1},
+\qquad
+\hat{\sigma}^2 = \frac{\sum_i (y_i - \hat{y}_i)^2}{n - d - 1}
+\tag{10}
+$$
+
+- $\tilde{\mathbf{X}}$: $(n \times (d+1))$, bảng dữ liệu có thêm cột 1. Kết quả là ma trận $((d+1) \times (d+1))$, căn bậc hai của đường chéo là sai số chuẩn của từng hệ số.
+- Chia cho $n - d - 1$ chứ không phải $n$, vì ta đã dùng $d + 1$ con số để ép đường thẳng khớp với dữ liệu, nên phần dư trông nhỏ hơn thật.
+
+Hệ số cộng trừ khoảng 2 lần sai số chuẩn cho **khoảng tin cậy 95%**. Khoảng này chứa số 0 nghĩa là chưa có bằng chứng cột đó liên quan tới giá, khi đã tính tới các cột còn lại.
+
+### Một điểm có thể kéo cả đường thẳng
+
+Mỗi căn hộ "bỏ phiếu" cho đường thẳng, nhưng lá phiếu không nặng bằng nhau. **Đòn bẩy** (leverage) của mẫu thứ $i$ đo xem dự đoán tại đó bị chính nó quyết định bao nhiêu:
+
+$$
+h_i = \tilde{\mathbf{x}}_i^\top \left(\tilde{\mathbf{X}}^\top \tilde{\mathbf{X}}\right)^{-1} \tilde{\mathbf{x}}_i,
+\qquad
+r_i^{\text{(-i)}} = \frac{y_i - \hat{y}_i}{1 - h_i}
+\tag{11}
+$$
+
+- $\tilde{\mathbf{x}}_i$: $(d + 1)$, hàng thứ $i$ viết thành cột. $h_i$ là một số từ 0 tới 1, và tổng mọi $h_i$ đúng bằng số tham số $d + 1$.
+- $r_i^{\text{(-i)}}$: phần dư của mẫu $i$ khi mô hình được huấn luyện mà **không có** mẫu đó.
+
+Vế phải là một món hời: muốn biết mô hình đoán mỗi mẫu ra sao khi chưa từng thấy nó, đáng lẽ phải huấn luyện lại $n$ lần. Với hồi quy tuyến tính thì một lần là đủ.
+
 ### Đường cong cũng làm được
 
 Mô hình $\hat{y} = b + w_1 x + w_2 x^2$ vẽ ra một đường cong, nhưng vẫn gọi là hồi quy *tuyến tính*. Chữ tuyến tính nói về tham số $b, w_1, w_2$, chứ không nói về $x$. Chỉ cần thêm cột $x^2$ vào bảng là mọi công thức ở trên dùng lại y nguyên. Vì vậy nghĩ ra đặc trưng tốt thường đáng giá hơn đổi sang mô hình phức tạp.
@@ -428,6 +471,94 @@ bậc 2: RMSE = 0.145, phần dư lạnh/vừa/nóng = [-0.  0.  0.]
 ```
 
 Cả hai mô hình đều có phần dư trung bình bằng 0. Nhưng khi chia theo nhiệt độ, mô hình bậc 1 đoán thấp ở hai đầu và đoán cao ở giữa. Thêm đúng một cột là quy luật đó biến mất.
+
+### Khoảng tin cậy của từng hệ số
+
+Giá thật dưới đây do mình đặt: 0,14 triệu mỗi m², mỗi năm tuổi trừ 0,03 triệu, và **số nhà** thì chẳng liên quan gì. Để kiểm tra công thức (10), mình làm lại theo cách không cần công thức: bốc lại 60 căn (có hoàn lại) 2.000 lần, mỗi lần huấn luyện một mô hình, rồi xem hệ số dao động bao nhiêu.
+
+```python title="Công thức (10) và 2.000 lần bốc lại"
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(3)
+n = 60
+dien_tich = rng.uniform(20, 90, n)               # m2
+tuoi_nha = rng.uniform(0, 30, n)                 # năm
+so_nha = rng.integers(1, 200, n)                 # chẳng liên quan gì
+gia = 2 + 0.14 * dien_tich - 0.03 * tuoi_nha + rng.normal(0, 1, n)
+
+A = np.column_stack([np.ones(n), dien_tich, tuoi_nha, so_nha])  # (60, 4)
+theta = np.linalg.lstsq(A, gia)[0]
+du = gia - A @ theta
+bac = n - A.shape[1]                             # 60 - 4 = 56
+sigma2 = du @ du / bac                           # phương sai của nhiễu
+sai_so = np.sqrt(sigma2 * np.linalg.inv(A.T @ A).diagonal())
+moc = stats.t(bac).ppf(0.975)                    # khoảng 2,00
+
+# Kiểm tra bằng cách bốc lại căn hộ 2.000 lần rồi huấn luyện lại
+lap = []
+for _ in range(2000):
+    i = rng.integers(0, n, n)
+    lap.append(np.linalg.lstsq(A[i], gia[i])[0])
+boc_lai = np.std(lap, axis=0)
+
+print(f"{'cột':<11}{'hệ số':>8}{'± công thức':>13}{'± bốc lại':>11}"
+      f"{'khoảng 95%':>19}")
+for ten, h, s, b in zip(["hằng số", "diện tích", "tuổi nhà", "số nhà"],
+                        theta, sai_so, boc_lai):
+    khoang = f"[{h - moc * s:.3f}; {h + moc * s:.3f}]"
+    print(f"{ten:<11}{h:8.3f}{s:13.4f}{b:11.4f}{khoang:>19}")
+```
+
+```output
+cột           hệ số  ± công thức  ± bốc lại         khoảng 95%
+hằng số       1.863       0.4975     0.4485     [0.867; 2.860]
+diện tích     0.146       0.0065     0.0062     [0.133; 0.159]
+tuổi nhà     -0.040       0.0149     0.0154   [-0.070; -0.010]
+số nhà        0.001       0.0022     0.0023    [-0.003; 0.006]
+```
+
+Hai cột "±" gần như trùng nhau, dù một cột ra từ một dòng đại số còn cột kia từ 2.000 lần huấn luyện. Khoảng của diện tích và tuổi nhà không chứa 0, và đều ôm lấy giá trị thật. Khoảng của số nhà chứa 0: mô hình thú nhận là nó không thấy gì.
+
+Công thức (10) giả định nhiễu to đều nhau ở mọi căn. Ngoài đời, căn đắt thường dao động nhiều hơn căn rẻ. Khi biểu đồ phần dư xòe ra như cái quạt, hãy tin cột "bốc lại" hơn, hoặc dùng loại sai số chuẩn chịu được chuyện đó (`cov_type="HC3"` trong thư viện statsmodels).
+
+### Căn hộ 200 m² làm gì với đường thẳng?
+
+```python title="Đòn bẩy, và bỏ một mẫu ra mà không phải huấn luyện lại"
+import numpy as np
+
+x = np.array([30.0, 45, 50, 60, 65, 70, 200])    # căn cuối rất rộng
+y = np.array([5.5, 7.5, 8.6, 10.1, 10.8, 12.0, 21.0])
+A = np.column_stack([np.ones(len(x)), x])        # (7, 2)
+
+theta = np.linalg.lstsq(A, y)[0]
+du = y - A @ theta
+# Đường chéo của ma trận chiếu: mỗi căn tự kéo dự đoán của mình bao nhiêu
+h = np.einsum("ij,jk,ik->i", A, np.linalg.inv(A.T @ A), A)
+bo_ra = du / (1 - h)                             # sai số khi bỏ căn đó ra
+
+print("diện tích  đòn bẩy  phần dư  phần dư khi bỏ ra  (huấn luyện lại)")
+for i in range(len(x)):
+    con = np.arange(len(x)) != i                 # mọi căn trừ căn i
+    lai = np.linalg.lstsq(A[con], y[con])[0]
+    print(f"{x[i]:9.0f}{h[i]:9.2f}{du[i]:9.2f}{bo_ra[i]:14.2f}"
+          f"{y[i] - A[i] @ lai:18.2f}")
+print("tổng đòn bẩy:", round(h.sum(), 6), "= số tham số")
+```
+
+```output
+diện tích  đòn bẩy  phần dư  phần dư khi bỏ ra  (huấn luyện lại)
+       30     0.24    -1.49         -1.97             -1.97
+       45     0.19    -0.78         -0.96             -0.96
+       50     0.17    -0.11         -0.13             -0.13
+       60     0.15     0.54          0.64              0.64
+       65     0.15     0.81          0.95              0.95
+       70     0.14     1.58          1.85              1.85
+      200     0.95    -0.55        -11.62            -11.62
+tổng đòn bẩy: 2.0 = số tham số
+```
+
+Hai cột cuối khớp nhau tới từng số, vậy vế phải của (11) đúng. Còn hàng cuối kể một chuyện hay: căn 200 m² có phần dư rất nhỏ, chỉ −0,55, nhìn biểu đồ phần dư thì thấy nó "ngoan". Nó ngoan vì đã **kéo cả đường thẳng về phía mình** (đòn bẩy 0,95 trên tối đa 1). Bỏ nó ra thì mô hình đoán lệch tới 11,6 triệu. Phần dư nhỏ chưa chắc là vô hại, nên hãy xem đòn bẩy cùng với phần dư.
 
 ### Cùng mô hình trong PyTorch
 

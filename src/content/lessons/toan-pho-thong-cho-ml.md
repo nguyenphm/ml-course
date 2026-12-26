@@ -227,6 +227,57 @@ $$
 }
 ```
 
+### Cộng mãi mà không ra vô cực: cấp số nhân
+
+Một quán có 80% khách tháng này quay lại vào tháng sau. Trung bình một khách mới sẽ ghé bao nhiêu tháng? Tháng đầu chắc chắn có mặt: 1. Tháng thứ hai còn 0,8. Tháng thứ ba còn $0{,}8^2 = 0{,}64$. Cứ thế cộng lại:
+
+$$
+S_n = 1 + r + r^2 + \dots + r^{n-1} = \sum_{k=0}^{n-1} r^k
+$$
+
+Dãy số mà số sau bằng số trước nhân với cùng một $r$ gọi là **cấp số nhân**. Có một mẹo để tính tổng mà không phải cộng từng số. Nhân cả tổng với $r$ thì được gần như chính nó, chỉ lệch hai đầu:
+
+$$
+\begin{aligned}
+S_n &= 1 + r + r^2 + \dots + r^{n-1} \\
+r S_n &= \phantom{1 + {}} r + r^2 + \dots + r^{n-1} + r^n
+\end{aligned}
+$$
+
+Lấy dòng trên trừ dòng dưới, mọi thứ ở giữa triệt tiêu: $S_n - rS_n = 1 - r^n$. Vậy khi $r \ne 1$:
+
+$$
+S_n = \frac{1 - r^n}{1 - r}
+\qquad\qquad
+\sum_{k=0}^{\infty} r^k = \frac{1}{1 - r} \quad (-1 < r < 1)
+$$
+
+Vế phải có được vì khi $r$ nằm giữa $-1$ và $1$, $r^n$ teo dần về 0. Với $r = 0{,}8$, tổng là $1 / 0{,}2 = 5$: trung bình mỗi khách gắn bó 5 tháng.
+
+```python title="Cộng tay và công thức"
+r = 0.8                                    # 80% khách tháng này quay lại
+tong, so_hang = 0.0, 1.0
+for thang in range(1, 41):
+    tong += so_hang                        # cộng tỉ lệ khách còn ở lại
+    so_hang *= r                           # tháng sau còn 80% của số đó
+    if thang in (1, 3, 10, 20, 40):
+        cong_thuc = (1 - r**thang) / (1 - r)
+        print(f"{thang:2d} tháng: cộng tay {tong:.4f}"
+              f"   công thức {cong_thuc:.4f}")
+print("cộng mãi mãi:", round(1 / (1 - r), 4))
+```
+
+```output
+ 1 tháng: cộng tay 1.0000   công thức 1.0000
+ 3 tháng: cộng tay 2.4400   công thức 2.4400
+10 tháng: cộng tay 4.4631   công thức 4.4631
+20 tháng: cộng tay 4.9424   công thức 4.9424
+40 tháng: cộng tay 4.9993   công thức 4.9993
+cộng mãi mãi: 5.0
+```
+
+Công thức $\frac{1}{1 - r}$ sẽ theo bạn suốt khóa học. Trung bình trượt với hệ số 0,9 "nhớ" khoảng $1/(1 - 0{,}9) = 10$ bước gần nhất, và [học tăng cường](/lesson/hoc-tang-cuong) với hệ số chiết khấu 0,99 nhìn xa khoảng 100 bước, đều từ đây mà ra.
+
 ## Bất đẳng thức, trị tuyệt đối, max và argmax
 
 - Nhân hai vế của bất đẳng thức với số **âm** thì dấu đổi chiều: $2 < 3$ nhưng $-2 > -3$. Vì vậy "làm cho $f$ lớn nhất" và "làm cho $-f$ nhỏ nhất" là một việc. Thư viện ML chỉ biết tìm nhỏ nhất, nên mới có những loss mang dấu trừ.

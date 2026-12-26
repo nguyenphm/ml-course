@@ -162,13 +162,32 @@ Hai con số này kéo ngược nhau: báo động dễ dãi hơn thì recall t�
 }
 ```
 
+### Khi hai loại sai không đắt như nhau, và khi có nhiều lớp
+
+$F_1$ coi precision và recall quan trọng ngang nhau. Sàng lọc bệnh thì bỏ sót đáng sợ hơn báo nhầm, còn lọc thư rác thì chôn nhầm một lá thư thật mới đáng sợ. **F-beta** cho bạn chỉnh cán cân:
+
+$$
+F_\beta = \frac{(1 + \beta^2)\,P\,R}{\beta^2 P + R}
+\tag{6}
+$$
+
+Cách đọc: recall được coi trọng gấp $\beta$ lần precision. $\beta = 2$ nghiêng về recall, $\beta = 0{,}5$ nghiêng về precision, $\beta = 1$ là $F_1$ quen thuộc.
+
+Bài toán có nhiều lớp thì mỗi lớp có precision, recall và $F_1$ riêng: coi lớp đó là "dương", mọi lớp khác là "âm". Gộp chúng thành một con số thì có ba kiểu:
+
+- **Macro**: lấy trung bình cộng của các lớp, lớp 20 mẫu ngang hàng với lớp 900 mẫu. Dùng khi lớp hiếm cũng quan trọng.
+- **Weighted**: trung bình có trọng số là số mẫu, nên lớp đông quyết định gần hết.
+- **Micro**: gom hết dự đoán của mọi lớp rồi mới tính. Khi mỗi mẫu có đúng một nhãn, nó bằng đúng accuracy.
+
+Báo cáo ghi "$F_1$ = 0,94" mà không nói kiểu nào thì chưa nói gì cả. Khối code [ba loại tin nhắn](/lesson/overfitting-va-danh-gia-mo-hinh?muc=ba-loai-tin-nhan-ba-kieu-trung-binh) ở dưới cho thấy cùng một mô hình có thể là 0,94 hay 0,67.
+
 ### ROC-AUC: chấm khả năng xếp hạng
 
 Mô hình trả về điểm số, còn ngưỡng báo động là do ta chọn. Mỗi ngưỡng cho một bảng bốn ô khác nhau. **Đường ROC** vẽ hết mọi ngưỡng: trục dọc là TPR (chính là recall), trục ngang là $\mathrm{FPR} = \frac{FP}{FP + TN}$, tức tỉ lệ người bình thường bị báo nhầm. Diện tích dưới đường này gọi là **AUC**, và nó có một ý nghĩa rất dễ nhớ:
 
 $$
 \mathrm{AUC} = P(s^{+} > s^{-}) + \tfrac{1}{2} P(s^{+} = s^{-})
-\tag{6}
+\tag{7}
 $$
 
 - $s^{+}$: điểm của một mẫu gian lận bất kỳ. $s^{-}$: điểm của một mẫu bình thường bất kỳ. Mỗi cái là một con số.
@@ -179,7 +198,7 @@ Nhưng khi lớp cần tìm rất hiếm, AUC dễ làm ta tưởng bở. Gọi 
 
 $$
 \text{precision} = \frac{\mathrm{TPR}\cdot\pi}{\mathrm{TPR}\cdot\pi + \mathrm{FPR}\cdot(1 - \pi)}
-\tag{7}
+\tag{8}
 $$
 
 Cùng một mô hình có TPR 0,8 và FPR 0,05: khi gian lận chiếm 50%, precision là 94%. Khi gian lận chiếm 1%, precision chỉ còn 14%. Đây chính là câu chuyện xét nghiệm bệnh hiếm ở [bài Bayes](/lesson/xac-suat-va-bayes). Vì vậy, với lớp hiếm hãy nhìn thêm **đường precision-recall** và diện tích của nó, gọi là **average precision** (AP).
@@ -408,7 +427,7 @@ sklearn, C = 1: 0.972 ± 0.019
 
 ### Precision, recall và ROC-AUC từ đầu
 
-```python title="Công thức (5), (6), đối chiếu với scikit-learn"
+```python title="Công thức (5), (7), đối chiếu với scikit-learn"
 import numpy as np
 from scipy.stats import rankdata
 from sklearn.metrics import (average_precision_score, precision_score,
@@ -425,7 +444,7 @@ def confusion(y: np.ndarray, flagged: np.ndarray) -> tuple[int, ...]:
 
 
 def roc_auc(y: np.ndarray, scores: np.ndarray) -> float:
-    """Tính (6) qua thứ hạng, O(n log n) thay vì so mọi cặp."""
+    """Tính (7) qua thứ hạng, O(n log n) thay vì so mọi cặp."""
     ranks = rankdata(scores)  # hạng từ 1, điểm bằng nhau lấy trung bình
     n_pos = int(np.sum(y == 1))
     n_neg = len(y) - n_pos
@@ -464,6 +483,58 @@ average precision = 0.220
 ```
 
 ROC-AUC trên 0,9 trông rất đẹp. Nhưng ở ngưỡng bắt được phần lớn gian lận thì chỉ vài phần trăm báo động là thật, và average precision nói ra điều đó. Mốc "đoán bừa" của AP không phải 0,5 mà là tỉ lệ mẫu dương, ở đây là 0,01.
+
+### Ba loại tin nhắn, ba kiểu trung bình
+
+Một cửa hàng phân loại 1.000 tin nhắn: 900 tin hỏi hàng, 80 tin khiếu nại, 20 tin lừa đảo. Hàng là nhãn thật, cột là mô hình đoán:
+
+```python title="Công thức (6), macro, weighted và micro"
+import numpy as np
+from sklearn.metrics import f1_score, fbeta_score
+
+# Ba loại tin nhắn gửi tới cửa hàng: hỏi hàng, khiếu nại, lừa đảo
+bang = np.array([[880, 15, 5],                   # thật là hỏi hàng
+                 [20, 60, 0],                    # thật là khiếu nại
+                 [14, 2, 4]])                    # thật là lừa đảo
+dung = bang.diagonal()                           # shape: (3,)
+P = dung / bang.sum(axis=0)                      # chia cho cột: đã đoán
+R = dung / bang.sum(axis=1)                      # chia cho hàng: có thật
+
+
+def f_beta(P, R, beta):
+    return (1 + beta**2) * P * R / (beta**2 * P + R)
+
+
+F1 = f_beta(P, R, 1)
+so_mau = bang.sum(axis=1)
+for ten, *so in zip(["hỏi hàng", "khiếu nại", "lừa đảo"], P, R, F1):
+    print(f"{ten:<10} precision {so[0]:.2f}  recall {so[1]:.2f}"
+          f"  F1 {so[2]:.2f}")
+print(f"macro    {F1.mean():.3f}   (ba lớp ngang hàng nhau)")
+print(f"weighted {np.average(F1, weights=so_mau):.3f}   (theo số mẫu)")
+print(f"micro    {dung.sum() / bang.sum():.3f}   (chính là accuracy)")
+
+# Trải bảng thành từng mẫu để đối chiếu với scikit-learn
+that, doan = np.divmod(np.repeat(np.arange(9), bang.ravel()), 3)
+print("khớp:", [bool(np.isclose(f1_score(that, doan, average=kieu), so))
+                for kieu, so in (("macro", F1.mean()),
+                                 ("micro", dung.sum() / bang.sum()))])
+print("F2 của khiếu nại:", round(f_beta(P, R, 2)[1], 3),
+      round(float(fbeta_score(that == 1, doan == 1, beta=2)), 3))
+```
+
+```output
+hỏi hàng   precision 0.96  recall 0.98  F1 0.97
+khiếu nại  precision 0.78  recall 0.75  F1 0.76
+lừa đảo    precision 0.44  recall 0.20  F1 0.28
+macro    0.670   (ba lớp ngang hàng nhau)
+weighted 0.940   (theo số mẫu)
+micro    0.944   (chính là accuracy)
+khớp: [True, True]
+F2 của khiếu nại: 0.756 0.756
+```
+
+Weighted và micro đều khoảng 0,94, nghe rất ổn. Nhưng nhìn từng lớp thì mô hình bỏ lọt 16 trên 20 tin lừa đảo. Chỉ có macro tụt xuống 0,67 để báo cho bạn biết. Khi dữ liệu lệch, hãy luôn in bảng từng lớp trước, con số gộp sau.
 
 ## Bẫy thường gặp trong production
 
@@ -510,7 +581,7 @@ Thử 200 thiết lập rồi lấy điểm test cao nhất thì con số đó �
 
 ### Chấm trên dữ liệu đã cân bằng lại
 
-Để dễ huấn luyện, người ta hay bớt mẫu bình thường cho tỉ lệ thành 50/50. Nếu tập test cũng bị bớt theo, thì precision 94% trên giấy có thể là 14% ngoài đời, đúng như phép tính ở (7). Chỉ cân bằng lại **tập train**.
+Để dễ huấn luyện, người ta hay bớt mẫu bình thường cho tỉ lệ thành 50/50. Nếu tập test cũng bị bớt theo, thì precision 94% trên giấy có thể là 14% ngoài đời, đúng như phép tính ở (8). Chỉ cân bằng lại **tập train**.
 
 ### Đáp án nằm sẵn trong một cột
 
@@ -536,7 +607,7 @@ Mô hình đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_huy`, 
     "options": [
       { "text": "Kẻ gian đã đổi chiêu, nên những mẫu gian lận đã học không còn đúng nữa", "explanation": "Khi đó recall sẽ tụt trước tiên, vì mô hình bỏ sót kiểu gian lận mới. Ở đây recall giữ nguyên." },
       { "text": "Ngưỡng trên server bị đặt thấp hơn lúc thử, nên báo động tràn lan", "explanation": "Ngưỡng khác đi thì recall cũng đổi theo. Recall không đổi cho thấy ngưỡng vẫn như cũ." },
-      { "text": "Gian lận ngoài đời hiếm hơn hẳn, nên báo nhầm đông hơn báo trúng", "explanation": "Đúng. Từ (7), precision 92% và recall 80% trên dữ liệu 50/50 ứng với FPR khoảng 7%. Với tỉ lệ gian lận 1%, precision chỉ còn khoảng 10%.", "correct": true }
+      { "text": "Gian lận ngoài đời hiếm hơn hẳn, nên báo nhầm đông hơn báo trúng", "explanation": "Đúng. Từ (8), precision 92% và recall 80% trên dữ liệu 50/50 ứng với FPR khoảng 7%. Với tỉ lệ gian lận 1%, precision chỉ còn khoảng 10%.", "correct": true }
     ]
   },
   {

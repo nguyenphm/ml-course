@@ -165,6 +165,41 @@ $$
 
 So với bản một chiều: $\sigma^2$ được thay bằng $\boldsymbol{\Sigma}$, phép chia được thay bằng nghịch đảo. Các đường đồng mức của nó là hình elip, trục của elip là vector riêng của $\boldsymbol{\Sigma}$. Bài về PCA sẽ dùng đúng ý này.
 
+### Họ hàng của sáu phân phối ấy
+
+Đọc tài liệu ML, bạn sẽ gặp thêm chừng mười cái tên nữa: Gamma, log-chuẩn, khi bình phương, t, đa thức... Không cần học thuộc. Gần như tất cả đều sinh ra từ sáu phân phối ở trên bằng một thao tác đơn giản, nên chỉ cần nhớ **câu chuyện** của từng cái:
+
+![Sơ đồ họ hàng các phân phối. Hàng trên là nhóm đếm: Bernoulli đếm qua n lần thử thành nhị thức; n rất lớn và p rất nhỏ thì thành Poisson; tốc độ mỗi ngày mỗi khác thì thành nhị thức âm. Bernoulli thử tới khi có thì ra hình học, nhị thức có hơn hai kết quả thì ra đa thức. Poisson chờ lần kế tiếp thì ra phân phối mũ, chờ đủ a lần thì ra Gamma. Cộng rất nhiều thứ nhỏ lại thì ra chuẩn; lấy e mũ thì ra log-chuẩn, cộng bình phương k số thì ra khi bình phương, từ đó ra F và t.](/images/ho-hang-phan-phoi.svg)
+
+| Phân phối | Câu chuyện | Trung bình | Phương sai |
+|---|---|---|---|
+| **Hình học** $(p)$ | Thử mấy lần mới có lần đầu | $\frac{1}{p}$ | $\frac{1-p}{p^2}$ |
+| **Nhị thức âm** $(\mu, r)$ | Đếm, nhưng tốc độ mỗi ngày mỗi khác | $\mu$ | $\mu + \frac{\mu^2}{r}$ |
+| **Đa thức** $(n, \mathbf{p})$ | $n$ lượt chọn trong $K$ món, món $k$ được mấy lượt | $n p_k$ | $n p_k (1 - p_k)$ |
+| **Gamma** $(a, b)$ | Chờ đủ $a$ khách, mỗi giờ trung bình $b$ khách | $\frac{a}{b}$ | $\frac{a}{b^2}$ |
+| **Log-chuẩn** $(\mu, \sigma^2)$ | Nhân rất nhiều thay đổi nhỏ với nhau | $e^{\mu + \sigma^2/2}$ | $(e^{\sigma^2} - 1)\,e^{2\mu + \sigma^2}$ |
+| **Khi bình phương** $(k)$ | Cộng bình phương của $k$ số chuẩn $\mathcal{N}(0, 1)$ | $k$ | $2k$ |
+| **t** $(\nu)$ | Như chuẩn, nhưng độ lệch chuẩn chỉ là ước lượng từ ít mẫu | $0$ | $\frac{\nu}{\nu - 2}$ |
+| **Beta** $(a, b)$ | Một tỉ lệ chưa biết, nằm giữa 0 và 1 | $\frac{a}{a+b}$ | $\frac{ab}{(a+b)^2(a+b+1)}$ |
+
+Ba cái đáng dừng lại một chút.
+
+**Log-chuẩn** giải thích vì sao thu nhập, giá nhà, độ trễ của máy chủ đều có đuôi dài. Lương không *cộng thêm* 500 nghìn mỗi năm mà *nhân* với 1,05 hay 1,1. Lấy log thì phép nhân thành phép cộng, cộng nhiều thứ nhỏ lại thì ra hình chuông. Vì vậy với loại dữ liệu này, lấy log trước là bước rất tự nhiên. Trung vị của nó là $e^\mu$, còn trung bình $e^{\mu + \sigma^2/2}$ luôn lớn hơn, do vài giá trị khổng lồ kéo lên.
+
+**Đa thức** là nhị thức khi có nhiều hơn hai kết quả:
+
+$$
+P(N_1 = n_1, \dots, N_K = n_K) = \frac{n!}{n_1!\, n_2! \cdots n_K!}\; p_1^{n_1}\, p_2^{n_2} \cdots p_K^{n_K} \tag{3}
+$$
+
+- $\mathbf{p}$: $(K)$, xác suất của từng món, cộng lại bằng 1. $n_1 + \dots + n_K = n$.
+
+Khi $n = 1$, nó có tên riêng là phân phối **nhiều lớp** (categorical). Đó chính là thứ mà softmax tạo ra ở cuối mọi mô hình phân loại, và mỗi lần ChatGPT hay Claude viết thêm một từ là một lần bốc thăm từ phân phối này.
+
+**t** trông y hệt hình chuông nhưng đuôi dày hơn nhiều. Xác suất rơi xa quá 4 đơn vị là 0,006% với phân phối chuẩn, còn với t có 5 bậc tự do là 1%, gấp khoảng 160 lần. Mô hình giả định sai số theo phân phối chuẩn coi một điểm lệch 4 đơn vị là chuyện gần như không thể, nên nó sẽ bẻ cong mọi thứ để chiều điểm đó. Đổi sang t là một cách làm mô hình bớt hoảng trước dữ liệu lạ.
+
+Phân phối **F** là tỉ số của hai phương sai, bạn sẽ gặp khi [so sánh nhiều nhóm cùng lúc](/lesson/chon-kiem-dinh-thong-ke). **Beta** và **Gamma** là hai nhân vật chính của [suy luận Bayes](/lesson/suy-luan-bayes).
+
 ## Trực quan hóa và video
 
 ![Sáu ô, mỗi ô một phân phối: nhị thức, Poisson, đều, mũ, chuẩn, và ô cuối là định lý giới hạn trung tâm: trung bình của 1, 5 và 30 giá trị lấy từ phân phối mũ, càng nhiều giá trị càng giống hình chuông.](/images/cac-phan-phoi.svg)
@@ -261,6 +296,59 @@ P(hơn 20 khách): công thức 0.0116, mô phỏng 0.0116
 ```
 
 Trung bình 12 khách mà có giờ lên tới hơn 20 khách thì có cần thuê thêm người không? Giờ bạn có con số để quyết định: chuyện đó xảy ra khoảng 1% số giờ.
+
+### Kiểm tra sơ đồ họ hàng bằng mô phỏng
+
+Mỗi mũi tên trong sơ đồ là một câu chuyện, và câu chuyện nào cũng diễn lại được bằng số ngẫu nhiên. Trong mỗi cặp số dưới đây, số bên trái là kết quả diễn lại 200.000 lần, số bên phải là công thức:
+
+```python title="Diễn lại câu chuyện, rồi so với công thức"
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(0)
+n = 200_000
+
+
+def so_sanh(ten, mau, ly_thuyet):
+    """So mô phỏng với công thức: trung bình, phương sai, mốc 90%."""
+    mo_phong = (mau.mean(), mau.var(), np.quantile(mau, 0.9))
+    cong_thuc = (*ly_thuyet.stats("mv"), ly_thuyet.ppf(0.9))
+    print(f"{ten:<16}" + "".join(f"{a:8.2f} {b:7.2f}"
+                                 for a, b in zip(mo_phong, cong_thuc)))
+
+
+print(f"{'':<16}{'trung bình':>16}{'phương sai':>16}{'mốc 90%':>16}")
+# Chờ đủ 3 khách, trung bình 2 khách mỗi giờ: cộng ba lần chờ
+cho = rng.exponential(1 / 2, size=(n, 3)).sum(axis=1)
+so_sanh("Gamma(3, 2)", cho, stats.gamma(3, scale=1 / 2))
+# Tung tới khi ra "có" lần đầu, xác suất có là 0,2
+tung = (rng.random((n, 100)) < 0.2).argmax(axis=1) + 1
+so_sanh("Hình học", tung, stats.geom(0.2))
+# Mỗi ngày tăng giảm vài phần trăm, sau 50 ngày
+gia = np.exp(rng.normal(0, 0.1, size=(n, 50)).sum(axis=1))
+so_sanh("Log-chuẩn", gia, stats.lognorm(s=0.1 * np.sqrt(50)))
+# Cộng bình phương của 4 số chuẩn
+binh = (rng.normal(size=(n, 4)) ** 2).sum(axis=1)
+so_sanh("Khi bình phương", binh, stats.chi2(4))
+# Chia một số chuẩn cho độ lệch chuẩn ước lượng từ 5 bậc tự do
+t = rng.normal(size=n) / np.sqrt(rng.chisquare(5, n) / 5)
+so_sanh("t(5)", t, stats.t(5))
+# Tốc độ đông khách mỗi ngày mỗi khác, rồi mới đếm khách
+dem = rng.poisson(rng.gamma(4, 12 / 4, size=n))
+so_sanh("Nhị thức âm", dem, stats.nbinom(4, 4 / (4 + 12)))
+```
+
+```output
+                      trung bình      phương sai         mốc 90%
+Gamma(3, 2)         1.50    1.50    0.75    0.75    2.66    2.66
+Hình học            5.01    5.00   20.09   20.00   11.00   11.00
+Log-chuẩn           1.29    1.28    1.09    1.07    2.48    2.47
+Khi bình phương     4.01    4.00    8.08    8.00    7.79    7.78
+t(5)               -0.00    0.00    1.67    1.67    1.47    1.48
+Nhị thức âm        12.03   12.00   48.33   48.00   21.00   21.00
+```
+
+Dòng cuối đáng nhớ nhất. Trung bình vẫn là 12 khách như quán ở đầu bài, nhưng phương sai là 48 chứ không phải 12. Chỉ cần tốc độ đông khách thay đổi từ ngày này sang ngày khác là số khách "vón cục" lên gấp bốn lần Poisson. Khi dữ liệu đếm của bạn có phương sai lớn hơn trung bình nhiều, nhị thức âm thường hợp hơn.
 
 ### Giới hạn trung tâm và mẫu chuẩn nhiều chiều
 

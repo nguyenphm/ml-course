@@ -4,6 +4,7 @@
 - suy-luan-bayes.svg (bài suy-luan-bayes): posterior nhọn dần theo số đánh giá, dự báo ngày mai khi tin một con số và khi giữ cả phân phối.
 - monte-carlo-va-chuoi-markov.svg (bài monte-carlo-va-chuoi-markov): sai số của chia lưới và Monte Carlo ở 1 và 8 chiều, đường đi của Metropolis với ba cỡ bước.
 - chon-kiem-dinh-thong-ke.svg (bài chon-kiem-dinh-thong-ke): cùng ba trung bình nhưng độ ồn khác nhau, và phân phối của F khi xáo nhãn.
+- ho-hang-phan-phoi.svg (bài phan-phoi-xac-suat): phân phối nào sinh ra phân phối nào.
 
 Chạy từ thư mục gốc: python scripts/figures/module_1_chuyen_de.py
 """
@@ -11,6 +12,7 @@ Chạy từ thư mục gốc: python scripts/figures/module_1_chuyen_de.py
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import FuncFormatter
+from module_0_cong_cu import box
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
 from scipy import integrate, stats
 
@@ -177,8 +179,52 @@ def choose_test():
     save(fig, "chon-kiem-dinh-thong-ke")
 
 
+def family():
+    """Sơ đồ họ hàng: mũi tên đi từ phân phối gốc tới phân phối nó sinh ra."""
+    fig, ax = plt.subplots(figsize=(12.6, 6.4))
+    width, height, columns, rows = 2.2, 0.8, (0, 3.9, 7.8, 11.7), (5.4, 3.6, 1.8, 0)
+    places = {
+        "Bernoulli": (0, 0, BLUE), "Nhị thức": (1, 0, BLUE), "Poisson": (2, 0, BLUE), "Nhị thức âm": (3, 0, BLUE),
+        "Hình học": (0, 1, BLUE), "Đa thức": (1, 1, BLUE), "Mũ": (2, 1, GREEN), "Gamma": (3, 1, GREEN),
+        "Chuẩn": (1, 2, ORANGE), "Khi bình phương": (2, 2, ORANGE), "F": (3, 2, ORANGE),
+        "Log-chuẩn": (1, 3, ORANGE), "t": (2, 3, ORANGE),
+    }
+    for name, (column, row, color) in places.items():
+        box(ax, columns[column], rows[row], width, height, name, color=color, fontweight="bold")
+    across = [
+        ("Bernoulli", "Nhị thức", "đếm qua\nn lần thử"), ("Nhị thức", "Poisson", "n rất lớn,\np rất nhỏ"),
+        ("Poisson", "Nhị thức âm", "tốc độ mỗi\nngày mỗi khác"), ("Mũ", "Gamma", "chờ đủ\na lần"),
+        ("Chuẩn", "Khi bình phương", "cộng bình\nphương k số"), ("Khi bình phương", "F", "tỉ số của\nhai cái"),
+    ]
+    down = [
+        ("Bernoulli", "Hình học", "thử tới khi có"), ("Nhị thức", "Đa thức", "hơn hai kết quả"),
+        ("Poisson", "Mũ", "chờ lần kế tiếp"), ("Chuẩn", "Log-chuẩn", "lấy e mũ"),
+        ("Khi bình phương", "t", "số chuẩn chia cho căn của nó"),
+    ]
+    for start, end, note in across:
+        (a, r, _), (b, _, _) = places[start], places[end]
+        y = rows[r] + height / 2
+        arrow(ax, (columns[a] + width + 0.08, y), (columns[b] - 0.08, y), MUTED, width=1.8)
+        ax.text((columns[a] + width + columns[b]) / 2, y + 0.12, note, color=TEXT, ha="center", va="bottom", fontsize=11.5)
+    for start, end, note in down:
+        (a, r, _), (_, q, _) = places[start], places[end]
+        x = columns[a] + width / 2
+        arrow(ax, (x, rows[r] - 0.08), (x, rows[q] + height + 0.08), MUTED, width=1.8)
+        ax.text(x + 0.16, (rows[r] + rows[q] + height) / 2, note, color=TEXT, ha="left", va="center", fontsize=11.5)
+    arrow(ax, (columns[1] - 1.6, rows[2] + height / 2), (columns[1] - 0.08, rows[2] + height / 2), MUTED, width=1.8)
+    ax.text(columns[1] - 1.7, rows[2] + height / 2, "cộng rất nhiều\nthứ nhỏ lại", color=TEXT, ha="right", va="center", fontsize=11.5)
+    for y, name, color in ((1.05, "đếm", BLUE), (0.55, "chờ", GREEN), (0.05, "đo", ORANGE)):
+        ax.plot(0.1, y, "s", color=color, ms=13)
+        ax.text(0.35, y, name, color=TEXT, va="center", fontsize=12.5)
+    ax.set(xlim=(-0.1, 14), ylim=(-0.3, 6.6))
+    ax.axis("off")
+    fig.tight_layout()
+    save(fig, "ho-hang-phan-phoi")
+
+
 if __name__ == "__main__":
     floating()
     bayes()
     random_sampling()
     choose_test()
+    family()

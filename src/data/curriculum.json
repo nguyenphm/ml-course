@@ -289,6 +289,18 @@
           "tags": ["cấu trúc dữ liệu", "thuật toán", "phỏng vấn"],
           "concepts": ["bảng băm", "LRU", "ngăn xếp đơn điệu", "cây tìm kiếm", "heap", "trie", "BFS", "DFS", "Dijkstra", "union-find"],
           "kind": "intro"
+        },
+        {
+          "id": "0.25",
+          "slug": "python-nang-cao",
+          "title": "Python nâng cao: decorator, with, và làm nhiều việc cùng lúc",
+          "description": "Tự làm bản nhỏ của decorator, context manager, đường ống generator và vòng lặp sự kiện, rồi dùng bản thật. Hiểu khi nào chọn asyncio, luồng hay tiến trình, GIL là gì, và đo xem code chậm ở đâu trước khi sửa.",
+          "estimatedMinutes": 110,
+          "prerequisites": ["python-cho-ml"],
+          "group": "Công cụ của người làm dữ liệu",
+          "tags": ["python", "decorator", "asyncio", "song song"],
+          "concepts": ["closure", "decorator", "context manager", "lazy evaluation", "event loop", "GIL", "race condition", "cProfile"],
+          "kind": "intro"
         }
       ]
     },

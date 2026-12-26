@@ -247,12 +247,12 @@
           "slug": "go-loi-va-kiem-thu",
           "title": "Gỡ lỗi và kiểm thử: khoanh vùng thay vì đoán mò (Debugging & Testing)",
           "description": "Đọc traceback, thu nhỏ dữ liệu gây lỗi, đi từng bước với pdb, bắt những lỗi không kêu, và viết test cho cả code lẫn mô hình.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 80,
           "prerequisites": ["python-cho-ml", "dong-lenh-va-git"],
           "group": "Công cụ của người làm dữ liệu",
           "kind": "intro",
           "tags": ["cong-cu", "debugging", "testing"],
-          "concepts": ["đọc traceback", "ví dụ tối thiểu", "git bisect", "pdb", "logging", "pytest", "kiểm tra tính chất", "kiểm thử mô hình"]
+          "concepts": ["đọc traceback", "ví dụ tối thiểu", "git bisect", "pdb", "logging", "pytest", "kiểm tra tính chất", "kiểm thử mô hình", "linter", "pre-commit"]
         },
         {
           "id": "0.22",
@@ -271,11 +271,11 @@
           "slug": "truc-quan-hoa-du-lieu",
           "title": "Trực quan hóa dữ liệu: chọn hình, vẽ hình, đọc hình",
           "description": "Bảng số giấu nhiều thứ mà một cái hình cho thấy trong ba giây. Bài này dạy cách chọn hình theo câu hỏi, vẽ bằng matplotlib và seaborn, nhận ra hình đang nói dối, dùng màu cho đúng, rồi biến một file Python thành trang web bấm được.",
-          "estimatedMinutes": 85,
+          "estimatedMinutes": 90,
           "prerequisites": ["du-lieu-voi-pandas"],
           "group": "Công cụ của người làm dữ liệu",
           "tags": ["matplotlib", "seaborn", "streamlit", "trực quan hóa"],
-          "concepts": ["histogram", "box plot", "ECDF", "overplotting", "small multiples", "thang log", "colormap", "Streamlit"],
+          "concepts": ["histogram", "box plot", "ECDF", "overplotting", "small multiples", "thang log", "colormap", "Streamlit", "KDE"],
           "kind": "intro"
         },
         {
@@ -386,7 +386,7 @@
           "prerequisites": ["toan-pho-thong-cho-ml"],
           "group": "Giải tích và tối ưu",
           "tags": ["giai-tich", "toan"],
-          "concepts": ["limit", "derivative", "continuity", "extremum", "integral", "fundamental theorem of calculus", "Taylor"]
+          "concepts": ["limit", "derivative", "continuity", "extremum", "integral", "fundamental theorem of calculus", "Taylor", "implicit differentiation"]
         },
         {
           "id": "1.8",
@@ -449,11 +449,11 @@
           "slug": "phan-phoi-xac-suat",
           "title": "Các phân phối xác suất hay gặp (Common Distributions)",
           "description": "Bernoulli, nhị thức, Poisson, đều, mũ, chuẩn: mỗi phân phối sinh ra từ tình huống nào, và vì sao phân phối chuẩn có mặt khắp nơi.",
-          "estimatedMinutes": 95,
+          "estimatedMinutes": 100,
           "prerequisites": ["xac-suat-va-bayes", "gioi-han-dao-ham-tich-phan"],
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "toan"],
-          "concepts": ["Bernoulli", "binomial", "Poisson", "exponential", "Gaussian", "central limit theorem", "multivariate Gaussian", "covariance", "conditional expectation", "law of total variance"]
+          "concepts": ["Bernoulli", "binomial", "Poisson", "exponential", "Gaussian", "central limit theorem", "multivariate Gaussian", "covariance", "conditional expectation", "law of total variance", "Poisson process", "hypergeometric"]
         },
         {
           "id": "1.14",
@@ -465,7 +465,7 @@
           "visualizerId": "probability-mle-map",
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "thong-ke", "toan"],
-          "concepts": ["likelihood", "log-likelihood", "maximum likelihood", "prior", "posterior", "maximum a posteriori"]
+          "concepts": ["likelihood", "log-likelihood", "maximum likelihood", "prior", "posterior", "maximum a posteriori", "sufficient statistic"]
         },
         {
           "id": "1.15",
@@ -505,33 +505,33 @@
           "slug": "suy-luan-bayes",
           "title": "Suy luận Bayes: giữ cả phân phối (Bayesian Inference)",
           "description": "Đặt lò bao nhiêu ổ bánh sau ba ngày bán hàng: giữ lại mọi khả năng, dự báo ngày mai, rồi chọn việc ít tiếc nhất.",
-          "estimatedMinutes": 85,
+          "estimatedMinutes": 90,
           "prerequisites": ["uoc-luong-mle-va-map", "thong-ke-suy-luan"],
           "group": "Chuyên đề: xác suất và thống kê nâng cao",
           "tags": ["xac-suat", "thong-ke", "toan"],
-          "concepts": ["posterior", "conjugate prior", "credible interval", "posterior predictive", "Bayesian decision", "empirical Bayes", "shrinkage"]
+          "concepts": ["posterior", "conjugate prior", "credible interval", "posterior predictive", "Bayesian decision", "empirical Bayes", "shrinkage", "variational inference", "Laplace approximation"]
         },
         {
           "id": "1.19",
           "slug": "monte-carlo-va-chuoi-markov",
           "title": "Monte Carlo và chuỗi Markov (Monte Carlo & MCMC)",
           "description": "Không tính được thì mô phỏng rồi đếm: sai số, chuyện hiếm, khách hàng trôi về đâu, và rút mẫu từ posterior không có công thức.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["suy-luan-bayes", "bien-doi-tuyen-tinh-va-eigenvector"],
           "group": "Chuyên đề: xác suất và thống kê nâng cao",
           "tags": ["xac-suat", "thong-ke", "toan"],
-          "concepts": ["Monte Carlo", "importance sampling", "Markov chain", "stationary distribution", "Metropolis", "effective sample size", "R-hat"]
+          "concepts": ["Monte Carlo", "importance sampling", "Markov chain", "stationary distribution", "Metropolis", "effective sample size", "R-hat", "simulated annealing"]
         },
         {
           "id": "1.20",
           "slug": "chon-kiem-dinh-thong-ke",
           "title": "Chọn đúng kiểm định: khi bình phương, ANOVA, Mann–Whitney (Choosing a Test)",
           "description": "Bốn câu hỏi thật của một cửa hàng, một bảng để chọn kiểm định, và một hàm xáo nhãn dùng được khi quên hết công thức.",
-          "estimatedMinutes": 80,
+          "estimatedMinutes": 85,
           "prerequisites": ["thong-ke-suy-luan"],
           "group": "Chuyên đề: xác suất và thống kê nâng cao",
           "tags": ["thong-ke", "toan"],
-          "concepts": ["chi-square test", "ANOVA", "Mann–Whitney", "Kruskal–Wallis", "McNemar", "permutation test", "effect size"]
+          "concepts": ["chi-square test", "ANOVA", "Mann–Whitney", "Kruskal–Wallis", "McNemar", "permutation test", "effect size", "Spearman correlation", "Q–Q plot"]
         },
         {
           "id": "1.21",
@@ -589,23 +589,23 @@
           "slug": "overfitting-va-danh-gia-mo-hinh",
           "title": "Overfitting, regularization và đánh giá mô hình (Model Evaluation)",
           "description": "Chia dữ liệu, cross-validation, L1/L2 và các chỉ số precision, recall, ROC-AUC khi dữ liệu mất cân bằng.",
-          "estimatedMinutes": 85,
+          "estimatedMinutes": 95,
           "prerequisites": ["hoi-quy-logistic-va-cross-entropy"],
           "visualizerId": "decision-boundary",
           "group": "Dữ liệu và cách đánh giá",
           "tags": ["danh-gia", "regularization"],
-          "concepts": ["bias-variance tradeoff", "regularization", "cross-validation", "data leakage", "precision", "recall", "ROC-AUC"]
+          "concepts": ["bias-variance tradeoff", "regularization", "cross-validation", "data leakage", "precision", "recall", "ROC-AUC", "double descent", "VC dimension"]
         },
         {
           "id": "2.4",
           "slug": "dac-trung-va-du-lieu-bang",
           "title": "Đặc trưng và dữ liệu bảng (Feature Engineering)",
           "description": "Biến ngày tháng, địa chỉ, nhóm hàng và ô trống thành những con số mô hình học được, mà không để lộ đáp án vào dữ liệu huấn luyện.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 80,
           "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "du-lieu-voi-pandas"],
           "group": "Dữ liệu và cách đánh giá",
           "tags": ["du-lieu", "feature-engineering"],
-          "concepts": ["feature engineering", "one-hot encoding", "target encoding", "scaling", "missing values", "data leakage", "ColumnTransformer", "imbalanced data"]
+          "concepts": ["feature engineering", "one-hot encoding", "target encoding", "scaling", "missing values", "data leakage", "ColumnTransformer", "imbalanced data", "Box–Cox"]
         },
         {
           "id": "2.5",
@@ -668,11 +668,11 @@
           "slug": "giai-thich-mo-hinh",
           "title": "Giải thích mô hình: SHAP, LIME, PDP (Model Interpretability)",
           "description": "Trả lời câu hỏi vì sao mô hình đoán như vậy: permutation importance, partial dependence, LIME, Shapley và cách tìm thay đổi nhỏ nhất để kết quả khác đi.",
-          "estimatedMinutes": 80,
+          "estimatedMinutes": 85,
           "prerequisites": ["cay-quyet-dinh-va-ensemble", "dac-trung-va-du-lieu-bang"],
           "group": "Chuyên đề: chọn và giải thích mô hình",
           "tags": ["giai-thich", "danh-gia"],
-          "concepts": ["permutation importance", "partial dependence", "ICE", "Shapley value", "SHAP", "LIME", "counterfactual"]
+          "concepts": ["permutation importance", "partial dependence", "ICE", "Shapley value", "SHAP", "LIME", "counterfactual", "integrated gradients"]
         },
         {
           "id": "2.11",
@@ -690,11 +690,11 @@
           "slug": "phan-cum-gmm-dbscan",
           "title": "Phân cụm nâng cao: GMM, DBSCAN, phân cấp (Beyond K-Means)",
           "description": "Nhóm hình bầu dục, nhóm ngoằn ngoèo, nhóm lồng trong nhóm: tự viết EM và DBSCAN, đọc dendrogram, và biết khi nào dùng cái nào.",
-          "estimatedMinutes": 85,
+          "estimatedMinutes": 90,
           "prerequisites": ["kmeans-va-pca", "phan-phoi-xac-suat"],
           "group": "Chuyên đề: dữ liệu không nhãn",
           "tags": ["unsupervised", "code-from-scratch"],
-          "concepts": ["Gaussian mixture model", "EM algorithm", "BIC", "DBSCAN", "HDBSCAN", "hierarchical clustering", "dendrogram"]
+          "concepts": ["Gaussian mixture model", "EM algorithm", "BIC", "DBSCAN", "HDBSCAN", "hierarchical clustering", "dendrogram", "spectral clustering", "mean shift"]
         },
         {
           "id": "2.13",
@@ -712,11 +712,11 @@
           "slug": "phat-hien-bat-thuong",
           "title": "Phát hiện bất thường (Anomaly Detection)",
           "description": "Tìm gian lận, máy sắp hỏng, số liệu nhập sai khi gần như không có ví dụ: z-score bền, Mahalanobis, isolation forest, LOF, sai số khôi phục.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 80,
           "prerequisites": ["kmeans-va-pca", "cay-quyet-dinh-va-ensemble", "knn-naive-bayes-svm"],
           "group": "Chuyên đề: dữ liệu không nhãn",
           "tags": ["unsupervised", "bat-thuong"],
-          "concepts": ["anomaly detection", "robust z-score", "MAD", "Mahalanobis distance", "isolation forest", "local outlier factor", "reconstruction error"]
+          "concepts": ["anomaly detection", "robust z-score", "MAD", "Mahalanobis distance", "isolation forest", "local outlier factor", "reconstruction error", "one-class SVM"]
         },
         {
           "id": "2.15",
@@ -727,7 +727,7 @@
           "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "knn-naive-bayes-svm"],
           "group": "Chuyên đề: dữ liệu không nhãn",
           "tags": ["semi-supervised", "gan-nhan"],
-          "concepts": ["active learning", "semi-supervised learning", "pseudo-label", "label propagation", "weak supervision", "label noise", "Cohen's kappa"]
+          "concepts": ["active learning", "semi-supervised learning", "pseudo-label", "label propagation", "weak supervision", "label noise", "Cohen's kappa", "multi-task learning", "catastrophic forgetting"]
         },
         {
           "id": "2.16",
@@ -767,11 +767,11 @@
           "slug": "he-goi-y",
           "title": "Hệ gợi ý (Recommender Systems)",
           "description": "Từ 10.383 lượt chấm sao tới danh sách 10 quán cho từng người: thiên vị, item-item, phân rã ma trận bằng ALS tự viết, Recall@K, NDCG và khởi động lạnh.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["vector-va-ma-tran", "ma-tran-doi-xung-va-svd", "overfitting-va-danh-gia-mo-hinh"],
           "group": "Chuyên đề: bài toán hay gặp ở công ty",
           "tags": ["recommender", "xep-hang"],
-          "concepts": ["collaborative filtering", "item-item similarity", "matrix factorization", "ALS", "implicit feedback", "NDCG", "cold start", "two-stage recommender"]
+          "concepts": ["collaborative filtering", "item-item similarity", "matrix factorization", "ALS", "implicit feedback", "NDCG", "cold start", "two-stage recommender", "learning to rank"]
         }
       ]
     },
@@ -836,11 +836,11 @@
           "slug": "phat-hien-vat-the-va-phan-vung",
           "title": "Phát hiện vật thể và phân vùng ảnh: YOLO, U-Net (Detection & Segmentation)",
           "description": "Mỗi ô lưới dự đoán gì, vì sao phải dọn khung trùng, mAP tính ra sao, và cách tô từng điểm ảnh. Tự huấn luyện một YOLO và một U-Net tí hon.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["mang-tich-chap-cnn"],
           "group": "Chuyên đề: mô hình cho ảnh",
           "tags": ["computer-vision", "deep-learning"],
-          "concepts": ["object detection", "YOLO", "mAP", "focal loss", "U-Net", "Dice"]
+          "concepts": ["object detection", "YOLO", "mAP", "focal loss", "U-Net", "Dice", "Mask R-CNN", "FPN"]
         },
         {
           "id": "3.7",
@@ -880,22 +880,22 @@
           "slug": "hoc-tang-cuong",
           "title": "Học tăng cường: bandit, Bellman và Q-learning (Reinforcement Learning)",
           "description": "Không có đáp án, chỉ có điểm thưởng: từ chọn quán ăn tới tìm đường và DQN, kèm những cái bẫy làm máy học sai điều bạn muốn.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["suy-luan-bayes", "monte-carlo-va-chuoi-markov", "pytorch-va-training-loop"],
           "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
           "tags": ["reinforcement learning", "bandit", "Q-learning", "SARSA", "DQN"],
-          "concepts": ["thăm dò và khai thác", "độ tiếc", "UCB và Thompson sampling", "MDP", "phương trình Bellman", "Q-learning và SARSA", "DQN"]
+          "concepts": ["thăm dò và khai thác", "độ tiếc", "UCB và Thompson sampling", "MDP", "phương trình Bellman", "Q-learning và SARSA", "DQN", "bandit có ngữ cảnh"]
         },
         {
           "id": "3.11",
           "slug": "policy-gradient",
           "title": "Policy gradient và PPO: dạy thẳng cách hành động",
           "description": "Từ mẹo đạo hàm của log tới REINFORCE, actor-critic, GAE và PPO, thuật toán đứng sau cách dạy trợ lý AI bằng phản hồi.",
-          "estimatedMinutes": 85,
+          "estimatedMinutes": 90,
           "prerequisites": ["hoc-tang-cuong", "huan-luyen-mang-sau"],
           "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
           "tags": ["reinforcement learning", "policy gradient", "REINFORCE", "actor-critic", "PPO"],
-          "concepts": ["mẹo đạo hàm của log", "mốc và lợi thế", "actor-critic", "GAE", "PPO và clip"]
+          "concepts": ["mẹo đạo hàm của log", "mốc và lợi thế", "actor-critic", "GAE", "PPO và clip", "MCTS"]
         },
         {
           "id": "3.12",
@@ -956,7 +956,7 @@
           "estimatedMinutes": 90,
           "prerequisites": ["kien-truc-transformer"],
           "tags": ["llm", "fine-tuning"],
-          "concepts": ["tokenization", "BPE", "pre-training", "LoRA", "RLHF", "DPO", "sampling", "perplexity"]
+          "concepts": ["tokenization", "BPE", "pre-training", "LoRA", "RLHF", "DPO", "sampling", "perplexity", "PEFT"]
         },
         {
           "id": "4.4",
@@ -977,7 +977,7 @@
           "prerequisites": ["kien-truc-transformer", "van-ban-va-tf-idf"],
           "group": "Chuyên đề: dùng mô hình có sẵn",
           "tags": ["bert", "phobert", "hugging-face", "ner"],
-          "concepts": ["Masked language modeling", "PhoBERT và tách từ", "Đóng băng và tinh chỉnh", "NER và nhãn BIO", "Model card và giấy phép"]
+          "concepts": ["Masked language modeling", "PhoBERT và tách từ", "Đóng băng và tinh chỉnh", "NER và nhãn BIO", "Model card và giấy phép", "T5 và BART"]
         },
         {
           "id": "4.6",
@@ -1061,11 +1061,11 @@
           "slug": "am-thanh-va-giong-noi",
           "title": "Âm thanh và giọng nói: Fourier, phổ và CTC (Speech Recognition)",
           "description": "Đổi sóng âm thành một bức ảnh bằng Fourier và thang mel, dạy máy nghe bốn lệnh từ giọng của hàng trăm người thật, rồi hiểu vì sao máy chép được cả câu mà không ai phải chỉ chữ nào nằm ở đâu.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["mang-tich-chap-cnn", "kien-truc-transformer", "tu-duy-thuat-toan"],
           "group": "Chuyên đề: không chỉ có chữ",
           "tags": ["speech", "Fourier", "spectrogram", "CTC"],
-          "concepts": ["tốc độ lấy mẫu và aliasing", "biến đổi Fourier", "phổ log-mel", "CTC", "chuyển chữ thành tiếng"]
+          "concepts": ["tốc độ lấy mẫu và aliasing", "biến đổi Fourier", "phổ log-mel", "CTC", "chuyển chữ thành tiếng", "MFCC"]
         },
         {
           "id": "4.14",
@@ -1101,21 +1101,21 @@
           "slug": "pipeline-va-experiment-tracking",
           "title": "Pipeline dữ liệu và theo dõi thí nghiệm (ML Pipelines)",
           "description": "Phiên bản hóa dữ liệu, ghi lại thí nghiệm, quản lý model registry và tự động hóa huấn luyện.",
-          "estimatedMinutes": 80,
+          "estimatedMinutes": 85,
           "prerequisites": ["thiet-ke-he-thong-ml"],
           "tags": ["mlops", "pipeline"],
-          "concepts": ["experiment tracking", "data versioning", "model registry", "MLflow", "DVC", "orchestration", "CI/CD"]
+          "concepts": ["experiment tracking", "data versioning", "model registry", "MLflow", "DVC", "orchestration", "CI/CD", "cron"]
         },
         {
           "id": "5.3",
           "slug": "serving-va-toi-uu-inference",
           "title": "Serving mô hình và tối ưu inference (Model Serving)",
           "description": "Đóng gói API, ước lượng VRAM và KV-cache, dùng batching và quantization để giảm độ trễ và chi phí.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["pipeline-va-experiment-tracking", "kien-truc-transformer", "pytorch-va-training-loop"],
           "visualizerId": "serving-memory",
           "tags": ["serving", "mlops", "llm"],
-          "concepts": ["latency", "throughput", "KV-cache", "quantization", "dynamic batching", "ONNX", "Docker"]
+          "concepts": ["latency", "throughput", "KV-cache", "quantization", "dynamic batching", "ONNX", "Docker", "API key"]
         },
         {
           "id": "5.4",
@@ -1125,7 +1125,7 @@
           "estimatedMinutes": 75,
           "prerequisites": ["serving-va-toi-uu-inference"],
           "tags": ["mlops", "monitoring"],
-          "concepts": ["data drift", "concept drift", "canary release", "shadow deployment", "SLO", "retraining", "rollback"]
+          "concepts": ["data drift", "concept drift", "canary release", "shadow deployment", "SLO", "retraining", "rollback", "blue/green", "feature flag"]
         },
         {
           "id": "5.5",
@@ -1143,22 +1143,22 @@
           "slug": "thiet-ke-he-thong-tinh-huong",
           "title": "Thiết kế hệ thống theo tình huống (ML System Design Cases)",
           "description": "Khung 45 phút cho một đề mơ hồ, phép tính nhẩm số máy, phễu ứng viên, đuôi chậm và chống gian lận khi nhãn về trễ.",
-          "estimatedMinutes": 110,
+          "estimatedMinutes": 115,
           "prerequisites": ["thiet-ke-he-thong-ml", "he-goi-y"],
           "group": "Chuyên đề: ra quyết định và thiết kế",
           "tags": ["system design", "phỏng vấn", "gian lận"],
-          "concepts": ["QPS", "candidate generation", "ranking", "tail latency", "hedged request", "delayed labels", "fallback"]
+          "concepts": ["QPS", "candidate generation", "ranking", "tail latency", "hedged request", "delayed labels", "fallback", "retry storm", "circuit breaker"]
         },
         {
           "id": "5.7",
           "slug": "ab-test-va-nhan-qua",
           "title": "Thí nghiệm nâng cao và suy luận nhân quả (Causal Inference)",
           "description": "Xem kết quả giữa chừng mà không gian lận, thí nghiệm khi ít khách, và tìm tác dụng thật khi không tung được đồng xu.",
-          "estimatedMinutes": 95,
+          "estimatedMinutes": 100,
           "prerequisites": ["thiet-ke-he-thong-ml", "hoi-quy-logistic-va-cross-entropy", "monte-carlo-va-chuoi-markov"],
           "group": "Chuyên đề: ra quyết định và thiết kế",
           "tags": ["system-design", "thong-ke", "ab-test"],
-          "concepts": ["potential outcomes", "selection bias", "sequential testing", "CUPED", "difference in differences", "propensity score", "doubly robust", "off-policy evaluation"]
+          "concepts": ["potential outcomes", "selection bias", "sequential testing", "CUPED", "difference in differences", "propensity score", "doubly robust", "off-policy evaluation", "collider"]
         },
         {
           "id": "5.8",
@@ -1209,11 +1209,11 @@
           "slug": "ai-co-trach-nhiem",
           "title": "AI có trách nhiệm: công bằng, riêng tư, an toàn (Responsible AI)",
           "description": "Đo xem phần sai của mô hình đang dồn vào ai, công bố con số mà không lộ người, và xem một chút nhiễu cố ý đánh lừa mô hình thế nào.",
-          "estimatedMinutes": 90,
+          "estimatedMinutes": 95,
           "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "giai-thich-mo-hinh"],
           "group": "Chuyên đề: trách nhiệm và nghề nghiệp",
           "tags": ["đánh giá", "đạo đức", "bảo mật"],
-          "concepts": ["demographic parity", "equal opportunity", "predictive parity", "label bias", "differential privacy", "k-anonymity", "FGSM", "adversarial training", "model card"]
+          "concepts": ["demographic parity", "equal opportunity", "predictive parity", "label bias", "differential privacy", "k-anonymity", "FGSM", "adversarial training", "model card", "data poisoning", "backdoor"]
         },
         {
           "id": "5.13",

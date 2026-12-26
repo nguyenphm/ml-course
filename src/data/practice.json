@@ -4,7 +4,7 @@
       "id": "python-co-ban",
       "title": "Python cơ bản",
       "description": "Tập viết hàm nhỏ với biến, điều kiện, vòng lặp, list, dict và class. Làm hết phần này trước khi sang các phần sau.",
-      "exercises": ["tien-xang", "doi-giay-ra-gio", "tinh-tien-ca-phe", "doi-nhiet-do", "nam-nhuan", "tong-chu-so", "so-nguyen-to", "fizz-buzz", "tien-dien-bac-thang", "dao-tu-trong-cau", "chuoi-doi-xung", "bo-dau-tieng-viet", "tan-suat-tu", "so-lon-nhi", "gop-kho-hang", "chuyen-vi-bang", "trung-binh-theo-nhom", "nen-chuoi", "vi-tien-co-lich-su", "doc-csv-bang-tay", "dem-loi-nhat-ky", "gop-ba-ban", "sua-trung-binh-truot", "phan-vi-du", "doc-gia-tien", "lay-het-trang"]
+      "exercises": ["tien-xang", "doi-giay-ra-gio", "tinh-tien-ca-phe", "doi-nhiet-do", "nam-nhuan", "tong-chu-so", "so-nguyen-to", "fizz-buzz", "tien-dien-bac-thang", "dao-tu-trong-cau", "chuoi-doi-xung", "bo-dau-tieng-viet", "tan-suat-tu", "so-lon-nhi", "gop-kho-hang", "chuyen-vi-bang", "trung-binh-theo-nhom", "nen-chuoi", "vi-tien-co-lich-su", "doc-csv-bang-tay", "dem-loi-nhat-ky", "gop-ba-ban", "sua-trung-binh-truot", "phan-vi-du", "doc-gia-tien", "lay-het-trang", "he-so-noi-doi", "vach-chia-dep"]
     },
     {
       "id": "thuat-toan",
@@ -16,7 +16,7 @@
       "id": "numpy",
       "title": "NumPy và pandas",
       "description": "Bỏ vòng lặp, nghĩ bằng mảng và bảng. Đây là phần tay chân của mọi dự án ML.",
-      "exercises": ["chuan-hoa-cot", "one-hot", "khoang-cach-tung-cap", "softmax-on-dinh", "top-k-moi-hang", "trung-binh-truot", "chia-lo", "cosine-tung-cap", "ma-hoa-pq", "cat-gia-tri-la", "anh-thanh-manh", "confusion-matrix", "dien-theo-nhom", "doanh-thu-thang", "ghep-bang", "giu-chan", "chi-nhieu-nhat"]
+      "exercises": ["chuan-hoa-cot", "one-hot", "khoang-cach-tung-cap", "softmax-on-dinh", "top-k-moi-hang", "trung-binh-truot", "thu-gon-de-ve", "chia-lo", "cosine-tung-cap", "ma-hoa-pq", "cat-gia-tri-la", "anh-thanh-manh", "confusion-matrix", "dien-theo-nhom", "doanh-thu-thang", "ghep-bang", "giu-chan", "chi-nhieu-nhat"]
     },
     {
       "id": "sql",

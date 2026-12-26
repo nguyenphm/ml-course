@@ -265,6 +265,18 @@
           "kind": "intro",
           "tags": ["cong-cu", "du-lieu", "API"],
           "concepts": ["HTTP", "mã trạng thái", "thử lại có xê dịch", "con trỏ", "bóc HTML", "robots.txt", "cất bản thô"]
+        },
+        {
+          "id": "0.23",
+          "slug": "truc-quan-hoa-du-lieu",
+          "title": "Trực quan hóa dữ liệu: chọn hình, vẽ hình, đọc hình",
+          "description": "Bảng số giấu nhiều thứ mà một cái hình cho thấy trong ba giây. Bài này dạy cách chọn hình theo câu hỏi, vẽ bằng matplotlib và seaborn, nhận ra hình đang nói dối, dùng màu cho đúng, rồi biến một file Python thành trang web bấm được.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["du-lieu-voi-pandas"],
+          "group": "Công cụ của người làm dữ liệu",
+          "tags": ["matplotlib", "seaborn", "streamlit", "trực quan hóa"],
+          "concepts": ["histogram", "box plot", "ECDF", "overplotting", "small multiples", "thang log", "colormap", "Streamlit"],
+          "kind": "intro"
         }
       ]
     },
@@ -997,6 +1009,18 @@
           "group": "Chuyên đề: không chỉ có chữ",
           "tags": ["llm", "multimodal", "computer-vision", "clip"],
           "concepts": ["Vision Transformer", "CLIP", "Zero-shot classification", "Vision-language model", "Whisper và WER"]
+        },
+        {
+          "id": "4.13",
+          "slug": "du-an-tro-ly-tai-lieu",
+          "title": "Dự án: trợ lý trả lời theo tài liệu",
+          "description": "Bảy ngày làm một trợ lý đọc sổ tay cửa hàng và trả lời khách, có trích nguồn, biết nói không biết. Tự viết phần tìm kiếm, phần kiểm tra câu trả lời, bộ chấm 60 câu, API và test. Chạy trên máy cá nhân, không cần khóa API.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["prompt-va-llm-api", "rag-nang-cao", "danh-gia-llm"],
+          "group": "Dự án",
+          "tags": ["RAG", "dự án", "FastAPI", "đánh giá"],
+          "concepts": ["tiêu chí xong", "chốt kiểm tra câu trả lời", "phân loại lỗi", "so hai phiên bản", "người duyệt trong vòng"],
+          "kind": "project"
         }
       ]
     },

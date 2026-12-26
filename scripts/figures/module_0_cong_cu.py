@@ -3,8 +3,9 @@
 - dong-lenh-va-git.svg (bài dong-lenh-va-git): dây chuyền năm lệnh đếm lỗi, và lịch sử git với hai nhánh.
 - go-loi-va-kiem-thu.svg (bài go-loi-va-kiem-thu): máy tự thu nhỏ dữ liệu gây lỗi, và chỗ hổng trong luật giảm giá.
 - lay-du-lieu-tu-web-va-api.svg (bài lay-du-lieu-tu-web-va-api): khách dồn cục và khách tới rải rác, tin mới đẩy tin cũ sang trang sau.
+- truc-quan-hoa-du-lieu.svg (bài truc-quan-hoa-du-lieu): tám loại hình, mỗi loại trả lời một câu hỏi.
 
-Các con số trong hình là output của những lệnh và khối code trong bài.
+Các con số trong hình là output của những lệnh và khối code trong bài, hoặc tính thẳng từ public/data/.
 Chạy từ thư mục gốc: python scripts/figures/module_0_cong_cu.py
 """
 
@@ -13,6 +14,7 @@ from collections import defaultdict
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from matplotlib.patches import Circle, FancyBboxPatch
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
 
@@ -155,7 +157,60 @@ def web():
     save(fig, "lay-du-lieu-tu-web-va-api")
 
 
+def charts():
+    rent = pd.read_csv("public/data/nha-tro-sach.csv")
+    cups = pd.read_csv("public/data/ca-phe-theo-ngay.csv", parse_dates=["ngay"])
+    cups["so_ly"] = cups["so_ly"].where(cups["so_ly"].between(1, 1000))
+    kinds = dict(zip(("phòng trọ", "căn hộ mini", "nhà nguyên căn"), (BLUE, ORANGE, GREEN)))
+    prices = [rent.loc[rent["loai"] == kind, "gia"].to_numpy() for kind in kinds]
+    fig, axes = plt.subplots(2, 4, figsize=(13.2, 7.2))
+    (hist, boxes, line, dots), (bars, stacked, heat, ecdf) = axes
+
+    hist.hist(rent["gia"], bins=40, color=BLUE)
+    hist.set(title="Phân bố ra sao?", xlabel="giá thuê (triệu)", ylabel="số tin")
+
+    lines = {"color": TEXT, "lw": 1.4}
+    drawn = boxes.boxplot(prices, widths=0.55, patch_artist=True, medianprops=lines, whiskerprops=lines, capprops=lines, flierprops={"marker": "o", "ms": 3, "mec": MUTED})
+    for patch, color in zip(drawn["boxes"], kinds.values()):
+        patch.set(facecolor=color, edgecolor=TEXT)
+    boxes.set_xticks([1, 2, 3], ["trọ", "mini", "nhà"])
+    boxes.set(title="Nhóm nào cao hơn?", ylabel="giá thuê (triệu)", ylim=(0, None))
+
+    line.plot(cups["ngay"], cups["so_ly"], color=LINE, lw=0.8)
+    line.plot(cups["ngay"], cups["so_ly"].rolling(30, min_periods=10, center=True).mean(), color=GREEN, lw=2.6)
+    line.set(title="Đổi thế nào theo thời gian?", ylabel="ly mỗi ngày", ylim=(0, None), xticks=pd.to_datetime(["2023-01-01", "2024-01-01", "2025-01-01"]), xticklabels=["2023", "2024", "2025"])
+
+    dots.scatter(rent["dien_tich"], rent["gia"], s=7, color=PINK, alpha=0.45, lw=0)
+    dots.set(title="Hai thứ có đi cùng nhau?", xlabel="diện tích (m²)", ylabel="giá thuê (triệu)")
+
+    areas = rent["khu"].value_counts().head(6)[::-1]
+    bars.barh(areas.index, areas, color=[LINE] * 5 + [ORANGE])
+    bars.set(title="Ai nhiều, ai ít?", xlabel="số tin")
+
+    share = pd.crosstab(rent["loai"], rent["noi_that"], normalize="index").loc[list(kinds), ["trống", "cơ bản", "đầy đủ"]]
+    bottom = np.zeros(3)
+    for (name, column), color in zip(share.items(), (LINE, BLUE, GREEN)):
+        stacked.bar(range(3), column, 0.62, bottom=bottom, color=color)
+        stacked.text(2.42, bottom[2] + column.iloc[2] / 2, name, color=TEXT, va="center", fontsize=11.5)
+        bottom += column.to_numpy()
+    stacked.set(title="Thành phần khác nhau ra sao?", ylabel="phần có nội thất", xlim=(-0.5, 3.5), yticks=[0, 0.5, 1], yticklabels=["0%", "50%", "100%"])
+    stacked.set_xticks(range(3), ["trọ", "mini", "nhà"])
+
+    table = cups.pivot_table(index=cups["ngay"].dt.dayofweek, columns=cups["ngay"].dt.month, values="so_ly")
+    heat.imshow(table, cmap="viridis", aspect="auto")
+    heat.set(title="Hai chiều cùng lúc?", xlabel="tháng", xticks=range(0, 12, 2), xticklabels=range(1, 13, 2), yticks=range(7), yticklabels=["T2", "T3", "T4", "T5", "T6", "T7", "CN"])
+
+    for price, color in zip(prices, kinds.values()):
+        ecdf.step(np.sort(price), np.arange(1, len(price) + 1) / len(price), color=color, lw=2.4)
+    ecdf.axvline(4, color=MUTED, lw=1.4, ls=":")
+    ecdf.set(title="Mấy % dưới một mốc?", xlabel="giá thuê (triệu)", yticks=[0, 0.5, 1], yticklabels=["0%", "50%", "100%"])
+
+    fig.tight_layout(h_pad=2.2, w_pad=1.4)
+    save(fig, "truc-quan-hoa-du-lieu")
+
+
 if __name__ == "__main__":
     shell_and_git()
     debugging()
     web()
+    charts()

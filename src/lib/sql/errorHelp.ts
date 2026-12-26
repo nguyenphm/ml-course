@@ -70,6 +70,9 @@ function syntaxHelp(tokens: Token[], at: number, names: ReadonlySet<string>): st
     const keyword = KEYWORDS.find((name) => name.length > 3 && distance(suspect.text.toUpperCase(), name) === 1)
     if (keyword) return `Có phải bạn định viết ${keyword} thay vì ${suspect.text}?`
   }
+  if (word === 'DO' && tokens.slice(0, index).some((other) => isWord(other, 'SELECT')) && tokens.slice(0, index).some((other) => isWord(other, 'CONFLICT'))) {
+    return 'SQLite đang hiểu ON CONFLICT là điều kiện nối bảng của câu SELECT phía trên. Thêm WHERE true vào cuối câu SELECT, ngay trước ON CONFLICT.'
+  }
   if (before?.text === ',' && (KEYWORDS.includes(word) || token.text === ')' || token.text === ';')) return `Thừa dấu phẩy ngay trước ${token.text}.`
   if (isWord(before, 'GROUP', 'ORDER', 'PARTITION') && word !== 'BY') return `Thiếu BY sau ${before!.text.toUpperCase()}.`
   const depths = tokens.slice(0, index).filter((other) => other.depth === token.depth)

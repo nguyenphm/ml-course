@@ -109,6 +109,7 @@ test('lỗi có số dòng và lời giải thích', () => {
     ['SELECT ten FROM mon JOIN khach_hang ON 1 = 1', 1, /không biết lấy ở đâu/],
     ["INSERT INTO chi_tiet_don VALUES (1, 999, 1, 1000)", 1, /không tồn tại/],
     ["SELECT DATE_TRUNC('month', thoi_gian) FROM don_hang", 1, /start of month/],
+    ['CREATE TABLE t (a INTEGER PRIMARY KEY, b);\nINSERT INTO t SELECT ma_mon, gia FROM mon\nON CONFLICT (a) DO UPDATE SET b = excluded.b', 3, /WHERE true/],
   ]
   for (const [code, line, help] of cases) {
     const error = errorOf(code)

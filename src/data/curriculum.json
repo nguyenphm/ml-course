@@ -451,6 +451,39 @@
           "group": "Chuyên đề: chọn và giải thích mô hình",
           "tags": ["giai-thich", "danh-gia"],
           "concepts": ["permutation importance", "partial dependence", "ICE", "Shapley value", "SHAP", "LIME", "counterfactual"]
+        },
+        {
+          "id": "2.11",
+          "slug": "hoi-quy-mo-rong",
+          "title": "Hồi quy mở rộng: Poisson, phân vị, elastic net (Beyond Least Squares)",
+          "description": "Khi nhãn là số đếm, khi cần khoảng dự đoán, khi có dòng dữ liệu lạ hay hàng trăm cột na ná: đổi hàm mất mát mà vẫn giữ mô hình tuyến tính.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["hoi-quy-logistic-va-cross-entropy", "overfitting-va-danh-gia-mo-hinh", "cay-quyet-dinh-va-ensemble"],
+          "group": "Chuyên đề: chọn và giải thích mô hình",
+          "tags": ["hoi-quy", "code-from-scratch"],
+          "concepts": ["generalized linear model", "Poisson regression", "quantile regression", "pinball loss", "Huber loss", "elastic net", "conformal prediction", "spline"]
+        },
+        {
+          "id": "2.12",
+          "slug": "phan-cum-gmm-dbscan",
+          "title": "Phân cụm nâng cao: GMM, DBSCAN, phân cấp (Beyond K-Means)",
+          "description": "Nhóm hình bầu dục, nhóm ngoằn ngoèo, nhóm lồng trong nhóm: tự viết EM và DBSCAN, đọc dendrogram, và biết khi nào dùng cái nào.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["kmeans-va-pca", "phan-phoi-xac-suat"],
+          "group": "Chuyên đề: dữ liệu không nhãn",
+          "tags": ["unsupervised", "code-from-scratch"],
+          "concepts": ["Gaussian mixture model", "EM algorithm", "BIC", "DBSCAN", "HDBSCAN", "hierarchical clustering", "dendrogram"]
+        },
+        {
+          "id": "2.13",
+          "slug": "tsne-va-umap",
+          "title": "Nhìn dữ liệu nhiều chiều: t-SNE và UMAP (Embedding Maps)",
+          "description": "Vẽ hàng trăm chiều lên mặt phẳng bằng cách giữ hàng xóm: tự viết t-SNE, dùng UMAP, và những điều tuyệt đối không được đọc từ bản đồ.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["kmeans-va-pca", "ly-thuyet-thong-tin"],
+          "group": "Chuyên đề: dữ liệu không nhãn",
+          "tags": ["unsupervised", "giam-chieu"],
+          "concepts": ["t-SNE", "perplexity", "UMAP", "KL divergence", "crowding problem", "dimensionality reduction"]
         }
       ]
     },

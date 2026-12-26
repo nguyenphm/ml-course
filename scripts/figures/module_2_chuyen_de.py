@@ -2,6 +2,9 @@
 
 - do-sieu-tham-so.svg (bài chon-mo-hinh-va-do-sieu-tham-so): lưới so với ngẫu nhiên, và điểm của người thắng cuộc.
 - giai-thich-mo-hinh.svg (bài giai-thich-mo-hinh): PDP nằm ngang trong khi ICE tách đôi, và thác nước Shapley của một tin đăng.
+- hoi-quy-mo-rong.svg (bài hoi-quy-mo-rong): Poisson so với tuyến tính, và ba đường phân vị.
+- phan-cum-nang-cao.svg (bài phan-cum-gmm-dbscan): elip của GMM, DBSCAN trên hai vầng trăng, cây phân cấp.
+- tsne-va-umap.svg (bài tsne-va-umap): PCA so với t-SNE trên ảnh chữ số, và cụm giả trên dữ liệu nhiễu.
 
 Chạy từ thư mục gốc: python scripts/figures/module_2_chuyen_de.py
 """
@@ -9,7 +12,14 @@ Chạy từ thư mục gốc: python scripts/figures/module_2_chuyen_de.py
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import FuncFormatter
+from matplotlib.patches import Ellipse
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
+from scipy.cluster.hierarchy import dendrogram, linkage
+from sklearn.cluster import DBSCAN
+from sklearn.datasets import load_digits, make_blobs, make_moons
+from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE
+from sklearn.mixture import GaussianMixture
 
 COMMA = FuncFormatter(lambda value, _: f"{value:g}".replace(".", ","))
 PERCENT = FuncFormatter(lambda value, _: f"{value:.0%}")
@@ -89,6 +99,95 @@ def explain():
     save(fig, "giai-thich-mo-hinh")
 
 
+def beyond_least_squares():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.8))
+    rng = np.random.default_rng(3)
+    t = rng.uniform(16, 38, 130)
+    cups = rng.poisson(np.exp(0.9 + 0.09 * (t - 28)))
+    left.plot(t, cups + rng.uniform(-0.12, 0.12, t.size), "o", color=MUTED, ms=4, alpha=0.6)
+    grid = np.linspace(14, 38, 100)
+    slope, intercept = np.polyfit(t, cups, 1)
+    left.axhline(0, color=LINE, lw=1.4)
+    left.plot(grid, slope * grid + intercept, color=ORANGE, lw=2.8, ls=(0, (6, 3)), label="tuyến tính: có lúc âm")
+    left.plot(grid, np.exp(0.9 + 0.09 * (grid - 28)), color=BLUE, lw=2.8, label="Poisson: luôn dương")
+    left.set(xlabel="nhiệt độ (°C)", ylabel="số ly mỗi giờ", title="Nhãn là số đếm")
+    legend_below(left)
+
+    km = rng.uniform(0.5, 10, 260)
+    minutes = 8 + 3 * km + rng.gamma(2, 0.6 * km)
+    right.plot(km, minutes, "o", color=MUTED, ms=4, alpha=0.55)
+    x = np.linspace(0.3, 10, 50)
+    # Phân vị của Gamma(2) có thang 1: 0,532; 1,678; 3,890
+    for q, color, style, label in ((3.89, ORANGE, "-", "90%"), (1.678, TEXT, "-", "50%"), (0.532, BLUE, "-", "10%")):
+        line = 8 + 3 * x + 0.6 * q * x
+        right.plot(x, line, color=color, lw=2.6, ls=style)
+        right.text(10.15, line[-1], label, color=color, va="center", fontsize=13)
+    right.set(xlim=(0, 11.4), xlabel="quãng đường (km)", ylabel="phút giao hàng", title="Ba đường phân vị xòe ra")
+    fig.tight_layout()
+    save(fig, "hoi-quy-mo-rong")
+
+
+def clustering():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(9.6, 3.9))
+    X, _ = make_blobs(330, centers=3, random_state=170)
+    X = X @ np.array([[0.6, -0.63], [-0.4, 0.85]])
+    gmm = GaussianMixture(3, random_state=0).fit(X)
+    group = gmm.predict(X)
+    for k, color in enumerate((BLUE, ORANGE, GREEN)):
+        left.plot(*X[group == k].T, "o", color=color, ms=3.5, alpha=0.75)
+        values, vectors = np.linalg.eigh(gmm.covariances_[k])
+        angle = np.degrees(np.arctan2(*vectors[::-1, 1]))
+        for scale in (1.6, 2.6):
+            left.add_patch(Ellipse(gmm.means_[k], *(2 * scale * np.sqrt(values[::-1])), angle=angle, fill=False, ec=TEXT, lw=1.4))
+    left.set_title("GMM: nhóm bầu dục")
+
+    rng = np.random.default_rng(0)
+    moons, _ = make_moons(300, noise=0.06, random_state=0)
+    P = np.vstack([moons, rng.uniform([-1.5, -1], [2.5, 1.5], (20, 2))])
+    label = DBSCAN(eps=0.15, min_samples=5).fit_predict(P)
+    for k, color, marker in ((0, BLUE, "o"), (1, ORANGE, "o"), (-1, MUTED, "x")):
+        middle.plot(*P[label == k].T, marker, color=color, ms=4 if k >= 0 else 6)
+    middle.set_title("DBSCAN: hình gì cũng được")
+
+    Q = np.array([[0, 0], [0.5, 0.3], [0.3, 0.9], [4, 0], [4.6, 0.4], [4.1, 1], [3.4, 0.5], [2, 5], [2.6, 5.3], [2.2, 5.9]])
+    dendrogram(linkage(Q, "average"), ax=right, link_color_func=lambda _: BLUE, labels=list("abcdefghij"))
+    right.axhline(2.6, color=ORANGE, lw=2, ls=(0, (5, 3)))
+    right.text(0.98, 2.75, "cắt ở đây: 3 nhóm", color=ORANGE, transform=right.get_yaxis_transform(), ha="right", va="bottom", fontsize=11.5)
+    right.set_title("Cây phân cấp")
+    right.set_yticks([0, 2, 4])
+    right.set_ylabel("khoảng cách lúc gộp")
+    for ax in (left, middle):
+        ax.set(xticks=[], yticks=[])
+    for ax in (left, middle, right):
+        ax.title.set_fontsize(13)
+    fig.tight_layout()
+    save(fig, "phan-cum-nang-cao")
+
+
+def embedding():
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.9))
+    X, digit = load_digits(return_X_y=True)
+    X, digit = X[:900], digit[:900]
+    colors = plt.get_cmap("tab10")(np.arange(10))
+    for ax, Z, title in ((axes[0], PCA(2).fit_transform(X), "PCA: 10 chữ số chồng nhau"), (axes[1], TSNE(random_state=0).fit_transform(X), "t-SNE: tách thành đảo")):
+        ax.scatter(*Z.T, c=colors[digit], s=7, lw=0)
+        for k in range(10):
+            middle = np.median(Z[digit == k], axis=0)
+            ax.text(*middle, str(k), color=TEXT, fontsize=13, fontweight="bold", ha="center", va="center")
+        ax.set_title(title)
+    noise = np.random.default_rng(0).normal(size=(500, 20))
+    axes[2].scatter(*TSNE(perplexity=2, random_state=0).fit_transform(noise).T, color=ORANGE, s=8, lw=0)
+    axes[2].set_title("Nhiễu cũng ra cụm")
+    for ax in axes:
+        ax.set(xticks=[], yticks=[])
+        ax.title.set_fontsize(13)
+    fig.tight_layout()
+    save(fig, "tsne-va-umap")
+
+
 if __name__ == "__main__":
     tuning()
     explain()
+    beyond_least_squares()
+    clustering()
+    embedding()

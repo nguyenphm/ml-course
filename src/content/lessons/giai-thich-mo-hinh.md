@@ -374,7 +374,7 @@ Trên máy bạn, cài bằng `pip install shap`. `TreeExplainer` tính đúng c
 ```python no-run title="Đối chiếu với thư viện shap"
 import shap
 
-f32 = np.float32                                # sklearn so ngưỡng ở float32
+f32 = np.float32                 # sklearn so ngưỡng ở độ chính xác này
 giai_thich = shap.TreeExplainer(model, data=nen.astype(f32))
 cua_shap = giai_thich.shap_values(x[None].astype(f32))[0]
 print("tự viết:", phi.round(3))

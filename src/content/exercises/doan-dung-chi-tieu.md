@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 25
+source: Subarray Sum Equals K <https://leetcode.com/problems/subarray-sum-equals-k/>
 ---
 
 `lai` là tiền lãi từng ngày của quán, có ngày lỗ nên có số âm. Chủ quán hỏi: có bao nhiêu **đoạn ngày liên tiếp** (ít nhất một ngày) mà tổng lãi đúng bằng `k`?

@@ -4,6 +4,7 @@ level: khó
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 40
+source: Find Median from Data Stream <https://leetcode.com/problems/find-median-from-data-stream/>
 ---
 
 Thời gian phản hồi của máy chủ đổ về liên tục. Sau **mỗi** số mới, bảng theo dõi phải hiện trung vị của mọi số từ đầu tới giờ. Số lượng lẻ thì trung vị là số đứng giữa, chẵn thì là trung bình hai số giữa.

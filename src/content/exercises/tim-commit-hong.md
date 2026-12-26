@@ -4,6 +4,7 @@ level: dễ
 track: thuat-toan
 lesson: go-loi-va-kiem-thu
 minutes: 20
+source: First Bad Version <https://leetcode.com/problems/first-bad-version/>
 ---
 
 Dự án có `n` commit, đánh số từ 0 tới `n - 1`. Từ một commit nào đó trở đi, chương trình bị hỏng và hỏng mãi. Chạy thử một commit mất mười phút, nên bạn muốn thử **càng ít càng tốt**.

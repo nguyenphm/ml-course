@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: tu-duy-thuat-toan
 minutes: 25
+source: 3Sum <https://leetcode.com/problems/3sum/>
 ---
 
 Kế toán có một danh sách các khoản thu (số dương) và chi (số âm). Hãy tìm mọi bộ **ba khoản** cộng lại bằng 0.

@@ -4,6 +4,7 @@ level: dễ
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 20
+source: Reverse Linked List <https://leetcode.com/problems/reverse-linked-list/>
 ---
 
 Danh sách liên kết giống một đoàn tàu: mỗi toa chở một giá trị và chỉ biết **toa ngay sau** nó. Toa cuối có `sau = None`.

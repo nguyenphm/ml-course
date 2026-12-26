@@ -4,6 +4,7 @@ level: dễ
 track: thuat-toan
 lesson: rag-nang-cao
 minutes: 10
+source: Hamming Distance <https://leetcode.com/problems/hamming-distance/>
 ---
 
 Để tìm kiếm thật nhanh, người ta có khi nén mỗi embedding thành một dãy bit, viết gọn thành một số nguyên. Độ khác nhau của hai mã là số vị trí bit khác nhau, gọi là **khoảng cách Hamming**.

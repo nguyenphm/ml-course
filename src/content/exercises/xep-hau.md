@@ -4,6 +4,7 @@ level: khó
 track: thuat-toan
 lesson: tu-duy-thuat-toan
 minutes: 35
+source: N-Queens II <https://leetcode.com/problems/n-queens-ii/>
 ---
 
 Đặt `n` quân hậu lên bàn cờ `n × n` sao cho không quân nào ăn được quân nào: không cùng hàng, không cùng cột, không cùng đường chéo.

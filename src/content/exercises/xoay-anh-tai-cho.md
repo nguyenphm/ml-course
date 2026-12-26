@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: numpy-va-vectorization
 minutes: 15
+source: Rotate Image <https://leetcode.com/problems/rotate-image/>
 ---
 
 Ảnh vuông `n × n` lưu dưới dạng danh sách các hàng. Hãy xoay ảnh 90 độ theo chiều kim đồng hồ **ngay trên chính danh sách đó**, không tạo ảnh thứ hai.

@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 25
+source: Validate Binary Search Tree <https://leetcode.com/problems/validate-binary-search-tree/>
 ---
 
 Một nút của cây là bộ ba `(khoa, trai, phai)`, nhánh trống là `None`. Cây tìm kiếm phải theo luật: với mỗi nút, **mọi** khóa bên trái nhỏ hơn nó, **mọi** khóa bên phải lớn hơn nó. Không có khóa trùng.

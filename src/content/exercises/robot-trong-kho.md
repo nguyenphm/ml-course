@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 30
+source: Nearest Exit from Entrance in Maze <https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/>
 ---
 
 Nhà kho là một lưới ô vuông, mỗi hàng là một chuỗi: `.` là lối đi, `#` là kệ hàng, `R` là robot, `H` là món hàng. Mỗi bước robot đi một ô lên, xuống, trái hoặc phải.

@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: phong-van-va-xin-viec
 minutes: 30
+source: Ones and Zeroes <https://leetcode.com/problems/ones-and-zeroes/>
 ---
 
 Nhóm của bạn có `ngay` ngày công trong tháng này và một danh sách việc. Mỗi việc cần một số ngày và mang lại một giá trị. Việc nào làm thì phải làm trọn, và mỗi việc chỉ làm một lần. Chọn những việc nào để tổng giá trị lớn nhất?

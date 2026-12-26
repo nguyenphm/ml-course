@@ -4,6 +4,7 @@ level: khó
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 35
+source: Minimum Window Substring <https://leetcode.com/problems/minimum-window-substring/>
 ---
 
 Dưới mỗi kết quả, máy tìm kiếm hay hiện một đoạn trích ngắn có đủ các từ bạn gõ. Hãy tìm đoạn đó.

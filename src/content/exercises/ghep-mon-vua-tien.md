@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: phong-van-va-xin-viec
 minutes: 30
+source: Combination Sum <https://leetcode.com/problems/combination-sum/>
 ---
 
 Bạn cầm một phiếu quà `tien` nghìn đồng, quán bắt tiêu **vừa đúng**, không thối lại. Mỗi món gọi bao nhiêu phần cũng được. Có những cách ghép nào?

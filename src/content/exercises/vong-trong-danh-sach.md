@@ -4,6 +4,7 @@ level: dễ
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 15
+source: Linked List Cycle <https://leetcode.com/problems/linked-list-cycle/>
 ---
 
 Danh sách liên kết được cho dưới dạng mảng `sau`: đứng ở toa `i` thì toa kế tiếp là `sau[i]`, hoặc `-1` nếu đã hết. Do lỗi nối toa, đoàn tàu có thể quay vòng lại một toa cũ, và ai đi theo nó sẽ đi mãi không dừng.

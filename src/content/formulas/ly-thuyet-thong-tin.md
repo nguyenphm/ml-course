@@ -37,6 +37,14 @@ $$
 
 Còn phân vân bao nhiêu về $Y$ sau khi biết $X$. Biết thêm không bao giờ làm phân vân hơn, tính trung bình.
 
+### Quy tắc chuỗi của entropy
+
+$$
+H(X, Y) = H(X) + H(Y \mid X) \le H(X) + H(Y)
+$$
+
+Bất ngờ của cả cặp bằng bất ngờ của $X$ cộng phần còn lại của $Y$ khi đã biết $X$. Dấu bằng xảy ra khi hai biến độc lập.
+
 ## So hai phân phối
 
 ### Cross-entropy
@@ -70,6 +78,14 @@ $$
 $$
 
 Bản đối xứng của KL, luôn hữu hạn và không quá $\log 2$. Dùng để theo dõi dữ liệu bị lệch.
+
+### Hai chiều của KL
+
+$$
+D_{\mathrm{KL}}(p \parallel q) = \mathbb{E}_{p}\!\left[\log \frac{p}{q}\right] \ne D_{\mathrm{KL}}(q \parallel p)
+$$
+
+Làm nhỏ chiều thứ nhất theo $q$ thì $q$ cố phủ hết mọi chỗ $p$ có. Làm nhỏ chiều thứ hai thì $q$ co về một đỉnh của $p$. Hợp lý cực đại dùng chiều thứ nhất, suy luận biến phân dùng chiều thứ hai.
 
 ## Thông tin chung
 

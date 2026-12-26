@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 30
+source: Search Suggestions System <https://leetcode.com/problems/search-suggestions-system/>
 ---
 
 Ô tìm kiếm của một trang bán hàng có sẵn bảng `luot`: mỗi cụm từ đã được tìm bao nhiêu lần. Khách gõ từng chữ, và sau **mỗi chữ** trang phải gợi ý ngay.

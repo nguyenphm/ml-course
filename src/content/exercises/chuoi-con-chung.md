@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: danh-gia-llm
 minutes: 30
+source: Longest Common Subsequence <https://leetcode.com/problems/longest-common-subsequence/>
 ---
 
 Cho hai dãy `a` và `b` (chuỗi hoặc list). Tìm độ dài **dãy con chung dài nhất**: các phần tử xuất hiện trong cả hai dãy, đúng thứ tự, nhưng không cần liền nhau.

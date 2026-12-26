@@ -37,6 +37,14 @@ $$
 
 Khai triển lũy thừa của một tổng. Cho $a = p$, $b = 1 - p$ thì ra phân phối nhị thức.
 
+### Nghịch lý sinh nhật
+
+$$
+P = 1 - \prod_{i=0}^{k-1}\left(1 - \frac{i}{n}\right) \approx 1 - e^{-k(k-1)/(2n)}
+$$
+
+Bốc $k$ phần tử vào $n$ ô, xác suất có ít nhất hai phần tử chung ô. Va chạm bắt đầu đáng lo khi $k \approx \sqrt{n}$. Dùng để ước lượng va chạm mã băm. [Luyện tập](/practice/trung-sinh-nhat).
+
 ## Quy tắc xác suất
 
 ### Phần bù
@@ -227,6 +235,22 @@ $$
 
 Một lần chọn trong $K$ khả năng. Mỗi token mô hình ngôn ngữ sinh ra là một lần lấy mẫu như vậy.
 
+### Đa thức
+
+$$
+P(x_1, \dots, x_K) = \frac{n!}{x_1! \cdots x_K!}\, p_1^{x_1} \cdots p_K^{x_K}
+$$
+
+Tung $n$ lần một con xúc xắc $K$ mặt, đếm số lần ra từng mặt. Với $K = 2$ thì là phân phối nhị thức.
+
+### Nhị thức âm
+
+$$
+P(X = k) = \binom{k + r - 1}{k} (1 - p)^k p^r, \qquad \mathbb{E}[X] = \frac{r(1-p)}{p}, \qquad \operatorname{Var}(X) = \frac{r(1-p)}{p^2}
+$$
+
+Số lần trượt trước khi trúng lần thứ $r$. Hay dùng thay Poisson khi số đếm có phương sai lớn hơn trung bình.
+
 ## Phân phối liên tục
 
 ### Phân phối đều
@@ -295,6 +319,98 @@ f(p) \propto p^{a-1}(1-p)^{b-1}, \qquad \mathbb{E}[p] = \frac{a}{a+b}
 $$
 
 Phân phối của một xác suất chưa biết. Thấy thêm $s$ thành công, $f$ thất bại thì thành $\text{Beta}(a + s, b + f)$.
+
+### Gamma
+
+$$
+f(x) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha - 1} e^{-\beta x}, \qquad \mathbb{E}[X] = \frac{\alpha}{\beta}, \qquad \operatorname{Var}(X) = \frac{\alpha}{\beta^2}
+$$
+
+Thời gian chờ tới sự kiện thứ $\alpha$ khi mỗi đơn vị thời gian có trung bình $\beta$ sự kiện. Với $\alpha = 1$ là phân phối mũ.
+
+### Log-chuẩn
+
+$$
+\log X \sim \mathcal{N}(\mu, \sigma^2) \;\Rightarrow\; \operatorname{med}(X) = e^{\mu}, \qquad \mathbb{E}[X] = e^{\mu + \sigma^2/2}
+$$
+
+Tích của nhiều yếu tố nhỏ độc lập, như thu nhập, giá nhà, độ trễ. Trung bình luôn lớn hơn trung vị.
+
+### Khi bình phương, t và F
+
+$$
+\sum_{i=1}^{k} Z_i^2 \sim \chi^2_k, \qquad \frac{Z}{\sqrt{\chi^2_k / k}} \sim t_k, \qquad \frac{\chi^2_a / a}{\chi^2_b / b} \sim F_{a, b}
+$$
+
+$Z$ là biến chuẩn tắc, các biến ở tử và mẫu độc lập nhau. Ba phân phối này đứng sau hầu hết các kiểm định trong [chương thống kê](/formulas?chuong=thong-ke).
+
+### Sinh mẫu bằng hàm ngược
+
+$$
+U \sim \mathcal{U}(0, 1) \;\Rightarrow\; F^{-1}(U) \sim F, \qquad X = -\frac{\log(1 - U)}{\lambda} \sim \operatorname{Exp}(\lambda)
+$$
+
+$F$ là hàm phân phối tích lũy. Với phân phối rời rạc thì cộng dồn xác suất rồi xem $U$ rơi vào ô nào. [Luyện tập](/practice/lay-mau-nghich-dao).
+
+## Cập nhật Bayes
+
+### Beta gặp số lần trúng trượt
+
+$$
+p \sim \operatorname{Beta}(a, b), \quad k \text{ in } n \;\Rightarrow\; p \mid k \sim \operatorname{Beta}(a + k,\ b + n - k), \qquad \mathbb{E}[p \mid k] = \frac{a + k}{a + b + n}
+$$
+
+$a$ và $b$ như số lần trúng và trượt đã thấy từ trước. $k$ là số lần trúng trong $n$ lần thử mới. [Bài học](/lesson/suy-luan-bayes).
+
+### Gamma gặp số đếm
+
+$$
+\lambda \sim \operatorname{Gamma}(\alpha, \beta), \quad x_1, \dots, x_n \sim \operatorname{Poisson}(\lambda) \;\Rightarrow\; \lambda \mid \mathbf{x} \sim \operatorname{Gamma}\Bigl(\alpha + \sum_i x_i,\ \beta + n\Bigr)
+$$
+
+Như thể trước đó đã theo dõi $\beta$ ngày và đếm được $\alpha$ sự kiện.
+
+### Chuẩn gặp chuẩn
+
+$$
+\mu_n = \frac{\mu_0 / \tau^2 + n\bar{x} / \sigma^2}{1 / \tau^2 + n / \sigma^2}, \qquad \frac{1}{\tau_n^2} = \frac{1}{\tau^2} + \frac{n}{\sigma^2}
+$$
+
+Niềm tin ban đầu $\mathcal{N}(\mu_0, \tau^2)$, dữ liệu có phương sai $\sigma^2$. Kết quả là trung bình có trọng số, bên nào chắc hơn thì nặng hơn.
+
+## Mô phỏng và chuỗi Markov
+
+### Ước lượng Monte Carlo
+
+$$
+\mathbb{E}[g(X)] \approx \frac{1}{n}\sum_{i=1}^{n} g(x_i), \qquad \text{se} = \frac{\operatorname{sd}(g(X))}{\sqrt{n}}
+$$
+
+Muốn chính xác thêm một chữ số thì cần gấp 100 lần số mẫu. [Bài học](/lesson/monte-carlo-va-chuoi-markov).
+
+### Lấy mẫu quan trọng
+
+$$
+\mathbb{E}_{p}[g(X)] = \mathbb{E}_{q}\!\left[g(X)\, \frac{p(X)}{q(X)}\right], \qquad n_{\text{eff}} = \frac{\bigl(\sum_i w_i\bigr)^2}{\sum_i w_i^2}
+$$
+
+Lấy mẫu từ $q$ cho dễ rồi nhân trọng số $w = p/q$. $n_{\text{eff}}$ là cỡ mẫu hiệu dụng, quá nhỏ thì đừng tin kết quả.
+
+### Phân phối dừng
+
+$$
+\boldsymbol{\pi}^\top \mathbf{P} = \boldsymbol{\pi}^\top, \qquad \sum_i \pi_i = 1
+$$
+
+$P_{ij}$ là xác suất đi từ $i$ sang $j$. Đi đủ lâu thì tỉ lệ thời gian ở từng trạng thái không đổi nữa. PageRank là một ví dụ. [Luyện tập](/practice/phan-phoi-dung).
+
+### Metropolis–Hastings
+
+$$
+A = \min\!\left(1,\ \frac{\tilde{p}(x')\, q(x \mid x')}{\tilde{p}(x)\, q(x' \mid x)}\right)
+$$
+
+Đề nghị nhảy từ $x$ sang $x'$, chấp nhận với xác suất $A$, không thì đứng yên thêm một lượt. Chỉ cần biết $\tilde{p}$, tức là mật độ chưa chuẩn hóa.
 
 ## Bất đẳng thức và giới hạn
 

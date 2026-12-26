@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: tu-duy-thuat-toan
 minutes: 20
+source: Gas Station <https://leetcode.com/problems/gas-station/>
 ---
 
 Có `n` trạm xăng trên một con đường vòng tròn. Trạm `i` cho bạn `xang[i]` lít, và đi từ trạm `i` sang trạm kế tiếp tốn `ton[i]` lít. Xe xuất phát với bình rỗng, tại một trạm do bạn chọn.

@@ -4,6 +4,7 @@ level: khó
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 40
+source: Largest Rectangle in Histogram <https://leetcode.com/problems/largest-rectangle-in-histogram/>
 ---
 
 Một dãy nhà liền vách, nhà nào cũng rộng 1 mét, `cao[i]` là chiều cao nhà thứ `i`. Bạn muốn treo một tấm quảng cáo **hình chữ nhật** lên mặt tiền: chân chạm đất, phủ qua một số nhà liên tiếp, và không được nhô cao hơn bất kỳ nhà nào nó phủ qua.

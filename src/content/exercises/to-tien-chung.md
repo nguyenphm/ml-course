@@ -4,6 +4,7 @@ level: khó
 track: thuat-toan
 lesson: dong-lenh-va-git
 minutes: 30
+source: Lowest Common Ancestor of a Binary Tree <https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/>
 ---
 
 Trước khi gộp hai nhánh, git phải tìm **bản chung gần nhất**: commit mà từ đó hai nhánh tách ra. Lịch sử là một đồ thị, mỗi commit ghi tên các commit đứng ngay trước nó. Commit gộp thì có hai cha.

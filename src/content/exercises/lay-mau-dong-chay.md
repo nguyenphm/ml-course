@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: du-lieu-lon
 minutes: 15
+source: Linked List Random Node <https://leetcode.com/problems/linked-list-random-node/>
 ---
 
 Dữ liệu chảy tới từng dòng, không biết khi nào dừng, và bạn chỉ được giữ `k` dòng trong bộ nhớ. Viết `lay_mau(dong, k, boc)` theo cách hồ chứa (reservoir sampling):

@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: tu-duy-thuat-toan
 minutes: 20
+source: Minimum Path Sum <https://leetcode.com/problems/minimum-path-sum/>
 ---
 
 Bản đồ là một bảng số, mỗi ô ghi phí đi qua ô đó. Bạn đứng ở góc trên bên trái, muốn tới góc dưới bên phải, mỗi bước chỉ đi **sang phải** hoặc **xuống dưới**.

@@ -125,6 +125,14 @@ $$
 
 Kinh nghiệm cho SGD: batch gấp $k$ thì learning rate gấp $k$, kèm warmup. Với Adam người ta hay dùng $\sqrt{k}$.
 
+### Dồn gradient
+
+$$
+B_{\text{eff}} = B \cdot K \cdot N, \qquad \mathbf{g} = \frac{1}{KN}\sum_{k=1}^{K} \sum_{r=1}^{N} \mathbf{g}_{k, r}
+$$
+
+$B$ mẫu mỗi lượt, dồn $K$ lượt trên $N$ GPU rồi mới cập nhật một lần. Nhớ chia cho $K$, nếu không learning rate thực tế tăng $K$ lần. [Bài học](/lesson/huan-luyen-phan-tan).
+
 ## Hàm lồi và ràng buộc
 
 ### Hàm lồi
@@ -158,3 +166,27 @@ $$
 $$
 
 Cho ràng buộc bất đẳng thức. Ràng buộc nào không chạm tới thì nhân tử của nó bằng 0, nhờ đó SVM chỉ giữ support vector.
+
+### Phép ngưỡng mềm
+
+$$
+\operatorname*{arg\,min}_{x}\ \tfrac{1}{2}(x - v)^2 + \alpha \lvert x \rvert = \operatorname{sign}(v)\, \max(\lvert v \rvert - \alpha,\ 0)
+$$
+
+Kéo $v$ về phía 0 một đoạn $\alpha$, chạm 0 thì dừng. Đây là lý do L1 cho ra hệ số đúng bằng 0. [Luyện tập](/practice/lasso).
+
+### Chiếu lên tập xác suất
+
+$$
+x_i = \max(v_i - \lambda,\ 0), \qquad \lambda \text{ s.t. } \sum_i x_i = 1
+$$
+
+Phân phối xác suất gần $\mathbf{v}$ nhất theo khoảng cách Euclid. Khác softmax ở chỗ cho ra số 0 thật sự. [Luyện tập](/practice/chieu-len-don-hinh).
+
+### Mực nước chung khi chia ngân sách
+
+$$
+\max_{\mathbf{x} \ge 0} \sum_i a_i \log(1 + x_i) \ \text{ s.t. } \sum_i x_i = B \;\Rightarrow\; x_i = \max\!\left(\frac{a_i}{\lambda} - 1,\ 0\right)
+$$
+
+$\lambda$ là lợi ích của đồng cuối cùng, bằng nhau ở mọi nơi được chia tiền. [Luyện tập](/practice/chia-ngan-sach).

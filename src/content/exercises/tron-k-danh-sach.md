@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: thiet-ke-he-thong-tinh-huong
 minutes: 30
+source: Merge k Sorted Lists <https://leetcode.com/problems/merge-k-sorted-lists/>
 ---
 
 Kho hàng chia ra nhiều máy cùng tìm. Mỗi máy gửi về một danh sách đã xếp từ điểm cao tới điểm thấp. Bạn chỉ cần `n` món cao điểm nhất của tất cả.

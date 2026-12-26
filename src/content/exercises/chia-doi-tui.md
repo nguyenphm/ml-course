@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: tu-duy-thuat-toan
 minutes: 25
+source: Last Stone Weight II <https://leetcode.com/problems/last-stone-weight-ii/>
 ---
 
 Bạn có một đống đồ, món thứ `i` nặng `nang[i]` lạng, muốn chia hết vào hai túi sao cho hai bên chênh nhau ít nhất.

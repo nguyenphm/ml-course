@@ -4,6 +4,7 @@ level: dễ
 track: thuat-toan
 lesson: tu-duy-thuat-toan
 minutes: 10
+source: Single Number <https://leetcode.com/problems/single-number/>
 ---
 
 Trong một dãy mã giao dịch, mã nào cũng xuất hiện đúng hai lần (một lần gửi, một lần xác nhận), trừ một mã chỉ có một lần. Tìm mã đó.

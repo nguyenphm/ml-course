@@ -9,7 +9,7 @@
     {
       "id": "thuat-toan",
       "title": "Thuật toán kiểu LeetCode",
-      "description": "Các dạng bài hay gặp nhất khi phỏng vấn, mỗi bài có link tới bài gần giống trên LeetCode để nộp thử.",
+      "description": "Các dạng bài hay gặp nhất khi phỏng vấn, phần lớn có link tới bài gần giống trên LeetCode để nộp thử.",
       "exercises": ["hai-so-co-tong-cho-truoc", "co-phan-tu-trung", "so-le-loi", "khoang-cach-hamming", "dao-chu", "ngoac-hop-le", "tim-nhi-phan", "xe-nho-nhat", "tron-hai-list", "tron-k-danh-sach", "tong-doan-con-lon-nhat", "doan-dung-chi-tieu", "mua-ban-co-phieu", "chuoi-con-khong-lap", "doan-ngan-nhat-du-chu", "gom-tu-dao-chu", "top-k-phan-tu", "goi-y-khi-go", "tich-tru-chinh-no", "binh-chua-nuoc", "ba-so-tong-khong", "gop-khoang-thoi-gian", "vong-deo-tram-xang", "xoay-anh-tai-cho", "leo-cau-thang", "doi-tien-it-to-nhat", "duong-re-nhat", "chon-viec-mot-thang", "chia-doi-tui", "day-con-tang-dai-nhat", "khoang-cach-soan-thao", "chuoi-con-chung", "ti-le-loi-tu", "dem-hon-dao", "gop-khach", "robot-trong-kho", "chieu-sau-cay", "duyet-cay-theo-tang", "cay-dung-luat", "moi-tap-con", "ghep-mon-vua-tien", "xep-hau", "lon-thu-k", "trung-vi-chay", "lon-nhat-trong-cua-so", "bang-quang-cao", "bo-nho-dem-lru", "dao-doan-tau", "vong-trong-danh-sach", "thu-tu-mon-hoc", "duong-di-ngan-nhat", "to-mau-do-thi", "tim-theo-do-thi", "to-tien-chung", "tim-commit-hong", "lay-mau-dong-chay", "xep-pod", "nen-ma-tran-thua", "k-an-danh", "lich-day-chuyen"]
     },
     {
@@ -49,5 +49,5 @@
       "exercises": ["cat-van-ban", "cat-theo-muc", "recall-va-mrr", "sua-recall-ai-viet", "chu-ky-minhash", "tron-ket-qua", "gioi-han-toc-do", "gom-lo-dong", "do-lech-psi", "kiem-dinh-hai-ti-le", "so-khach-can-co", "luong-tu-hoa-int8", "vram-cho-llm", "chia-tap-bang-hash", "kiem-tra-schema", "doc-json-tu-llm", "so-do-ham", "chan-vong-lap", "jsonrpc-mcp", "cham-dap-so", "cat-lich-su-chat", "chi-phi-hoi-thoai", "bo-phieu-cau-tra-loi", "thu-lai-khi-loi", "phan-vi-do-tre", "may-cham-nhat", "cuped", "hieu-cua-hai-hieu", "trong-so-nghich-dao", "cham-chinh-sach-tu-nhat-ky", "ghep-phuong-sai", "dem-khach-khac-nhau", "o-thoi-gian", "dem-trong-cua-so", "xo-the", "toi-da-k-viec", "lop-image", "so-ban-sao-hpa", "chia-chi-so-rank", "bo-nho-huan-luyen", "tia-theo-do-lon"]
     }
   ],
-  "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "transformer-llm", "mle-he-thong", "sql"]
+  "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "hoc-tang-cuong", "transformer-llm", "mle-he-thong", "thuat-toan", "sql"]
 }

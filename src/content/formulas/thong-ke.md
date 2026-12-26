@@ -45,6 +45,24 @@ $$
 
 $\mathbf{X}_c$: $(n \times d)$ đã trừ trung bình từng cột, $\mathbf{S}$: $(d \times d)$. Đầu vào của PCA.
 
+## Vẽ dữ liệu
+
+### Độ rộng ô của histogram
+
+$$
+h = 2\, \frac{\text{IQR}}{\sqrt[3]{n}}
+$$
+
+Quy tắc Freedman–Diaconis. IQR là khoảng từ phân vị 25% tới 75%. `bins="auto"` của NumPy lấy ô hẹp hơn giữa quy tắc này và quy tắc Sturges.
+
+### Hệ số nói dối
+
+$$
+L = \frac{(h_2 - h_1) / h_1}{(x_2 - x_1) / x_1}
+$$
+
+Mức thay đổi nhìn thấy trên hình ($h$ là chiều cao cột) chia cho mức thay đổi thật trong số liệu $x$. Bằng 1 là trung thực. Cột không bắt đầu từ 0 thì hệ số này vọt lên. [Luyện tập](/practice/he-so-noi-doi).
+
 ## Ước lượng
 
 ### Sai số chuẩn của trung bình
@@ -110,6 +128,38 @@ $$
 $$
 
 MLE cộng thêm niềm tin ban đầu. Prior chuẩn cho ra ridge, prior Laplace cho ra lasso.
+
+### Quy tắc số ba
+
+$$
+\text{0 in } n \;\Rightarrow\; p \lesssim \frac{3}{n} \quad (95\%)
+$$
+
+Thử $n$ lần mà chưa hỏng lần nào thì tỉ lệ hỏng thật vẫn có thể tới $3/n$. Thử 60 câu không sai câu nào chưa chứng minh được tỉ lệ sai dưới 5%.
+
+### Sai số chuẩn của một tỉ số
+
+$$
+\operatorname{Var}\!\left(\frac{\bar{Y}}{\bar{X}}\right) \approx \frac{1}{n \bar{X}^2}\left(s_Y^2 - 2R\, s_{XY} + R^2 s_X^2\right), \qquad R = \frac{\bar{Y}}{\bar{X}}
+$$
+
+Phương pháp delta, dùng cho tỉ lệ bấm, doanh thu trên mỗi lượt xem. Đơn vị $n$ là số **người**, không phải số lượt.
+
+### Khi dữ liệu bị cắt
+
+$$
+\hat{m} = \frac{\sum_{i=1}^{n} t_i}{k}
+$$
+
+Tuổi thọ trung bình theo phân phối mũ: tổng thời gian theo dõi của **mọi** đơn vị, chia cho số đơn vị $k$ đã hỏng. Bỏ những đơn vị chưa hỏng ra là ước lượng thấp. [Luyện tập](/practice/bong-den-chua-chay).
+
+### Khoảng dự đoán conformal
+
+$$
+\hat{y} \pm q, \qquad q = r_{(k)}, \quad k = \lceil (n + 1)(1 - \alpha) \rceil, \quad r_i = \lvert y_i - \hat{y}_i \rvert
+$$
+
+$r_{(k)}$ là phần dư lớn thứ $k$ tính từ nhỏ lên, trên $n$ mẫu mà mô hình chưa học. Bảo đảm chứa giá trị thật với tỉ lệ ít nhất $1 - \alpha$, không cần giả định về mô hình. [Luyện tập](/practice/khoang-conformal).
 
 ## Kiểm định
 
@@ -192,3 +242,51 @@ d = \frac{\bar{x}_1 - \bar{x}_2}{s_{\text{pooled}}}
 $$
 
 Chênh lệch tính theo độ lệch chuẩn. Quy ước: 0,2 là nhỏ, 0,5 là vừa, 0,8 là lớn.
+
+### ANOVA một yếu tố
+
+$$
+F = \frac{\sum_j n_j (\bar{x}_j - \bar{x})^2 / (k - 1)}{\sum_j \sum_i (x_{ij} - \bar{x}_j)^2 / (n - k)}
+$$
+
+So trung bình của $k$ nhóm cùng lúc: dao động giữa các nhóm so với dao động bên trong nhóm. $F$ lớn thì có ít nhất một nhóm khác. [Luyện tập](/practice/f-anova).
+
+### Mann–Whitney U
+
+$$
+U = \sum_{i, j} \left([a_i > b_j] + \tfrac{1}{2}[a_i = b_j]\right), \qquad \frac{U}{n_a n_b} = P(A > B) + \tfrac{1}{2} P(A = B)
+$$
+
+Chỉ dùng thứ hạng nên không ngại giá trị cực lớn. $U / (n_a n_b)$ chính là ROC-AUC. $[\cdot]$ bằng 1 khi điều bên trong đúng.
+
+### Cramér's V
+
+$$
+V = \sqrt{\frac{\chi^2}{n\, (\min(r, c) - 1)}}
+$$
+
+Hai cột phân loại liên quan mạnh tới đâu, từ 0 tới 1. $r$ và $c$ là số hàng và số cột của bảng đếm. Dùng kèm kiểm định khi bình phương, vì với $n$ lớn thì liên quan bé xíu cũng có p nhỏ.
+
+### McNemar
+
+$$
+\chi^2 = \frac{(b - c)^2}{b + c}
+$$
+
+So hai mô hình trên **cùng** các mẫu. $b$ là số mẫu chỉ mô hình A đúng, $c$ là số mẫu chỉ mô hình B đúng. Mẫu cả hai cùng đúng hoặc cùng sai không nói lên điều gì. Khi $b + c$ nhỏ thì dùng phân phối nhị thức chính xác.
+
+### Kiểm định hoán vị
+
+$$
+p = \frac{1 + \sum_{r=1}^{R} [\, \lvert T_r \rvert \ge \lvert T \rvert \,]}{R + 1}
+$$
+
+Xáo nhãn nhóm $R$ lần, mỗi lần tính lại chênh lệch $T_r$. $p$ là tỉ lệ lần xáo ra chênh lệch lớn bằng hoặc hơn thực tế. [Luyện tập](/practice/kiem-dinh-hoan-vi).
+
+### Kappa của Cohen
+
+$$
+\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = \sum_c p_{1c}\, p_{2c}
+$$
+
+Hai người gán nhãn đồng ý bao nhiêu, sau khi trừ phần trùng do may. $p_o$ là tỉ lệ đồng ý thật, $p_{1c}$ là tỉ lệ người thứ nhất chọn nhãn $c$. [Luyện tập](/practice/kappa-cohen).

@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: cau-truc-du-lieu
 minutes: 30
+source: Accounts Merge <https://leetcode.com/problems/accounts-merge/>
 ---
 
 Cửa hàng có nhiều hồ sơ khách, mỗi hồ sơ là một list các mã liên lạc: số điện thoại, email, tài khoản Zalo. Hai hồ sơ có **chung ít nhất một mã** là của cùng một người. Tính chất này bắc cầu: hồ sơ A chung số với B, B chung email với C, thì cả ba là một người.

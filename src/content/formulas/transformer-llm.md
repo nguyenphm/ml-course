@@ -145,6 +145,38 @@ $$
 
 $A$ là advantage: hành động tốt hơn trung bình bao nhiêu. Việc chặn $\rho$ giữ cho chính sách không đổi quá nhanh.
 
+### Điểm gộp của WordPiece
+
+$$
+\text{score}(a, b) = \frac{\text{count}(ab)}{\text{count}(a)\, \text{count}(b)}
+$$
+
+BPE gộp cặp gặp nhiều nhất, WordPiece gộp cặp *gắn bó* nhất so với số lần từng mảnh xuất hiện riêng. [Luyện tập](/practice/wordpiece).
+
+### Jaccard và MinHash
+
+$$
+J(A, B) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert} = P\bigl(\min h(A) = \min h(B)\bigr), \qquad P_b = 1 - (1 - J^r)^b
+$$
+
+Tìm bài chép lại trong kho dữ liệu huấn luyện. Chữ ký chia thành $b$ nhóm, mỗi nhóm $r$ số, trùng trọn một nhóm thì bị nghi. $P_b$ là xác suất một cặp bị nghi. [Luyện tập](/practice/chu-ky-minhash).
+
+### Hỗn hợp chuyên gia
+
+$$
+\mathbf{y} = \sum_{i \in S} \frac{e^{g_i}}{\sum_{j \in S} e^{g_j}}\, E_i(\mathbf{x}), \qquad \mathbf{g} = \mathbf{W}_g \mathbf{x}, \quad S = \text{top-}k(\mathbf{g})
+$$
+
+Mỗi token chỉ đi qua $k$ trong số nhiều chuyên gia $E_i$, nên tổng tham số rất lớn mà mỗi lượt tính chỉ dùng một phần. [Luyện tập](/practice/chia-viec-moe).
+
+### Lợi thế trong nhóm của GRPO
+
+$$
+A_i = \frac{r_i - \bar{r}}{s_r + \epsilon}
+$$
+
+Cho mô hình trả lời một câu hỏi nhiều lần, câu nào được điểm cao hơn trung bình của nhóm thì được khuyến khích. $\bar{r}$ và $s_r$ là trung bình và độ lệch chuẩn của điểm trong nhóm. [Luyện tập](/practice/loi-the-nhom).
+
 ## Sinh văn bản
 
 ### Temperature
@@ -178,6 +210,14 @@ t = \text{TTFT} + (N_{\text{out}} - 1)\cdot\text{TPOT}
 $$
 
 Thời gian chờ token đầu cộng thời gian mỗi token sau. Prompt dài làm TTFT tăng, câu trả lời dài làm phần sau tăng.
+
+### Duyệt bản nháp
+
+$$
+a(x) = \min\!\left(1,\ \frac{p(x)}{q(x)}\right), \qquad p'(x) = \frac{\max(p(x) - q(x),\ 0)}{\sum_z \max(p(z) - q(z),\ 0)}
+$$
+
+Mô hình nhỏ $q$ viết nháp, mô hình lớn $p$ duyệt cả đoạn trong một lượt. Token $x$ được nhận với xác suất $a(x)$, không được nhận thì rút lại từ $p'$. Kết quả có phân phối đúng bằng $p$. [Luyện tập](/practice/duyet-ban-nhap).
 
 ## Tìm kiếm và RAG
 
@@ -220,3 +260,47 @@ $$
 $$
 
 Dùng khi mức liên quan có nhiều bậc. Kết quả tốt nằm càng thấp càng bị trừ điểm.
+
+## Đánh giá LLM
+
+### BLEU
+
+$$
+\text{BLEU} = \min\!\left(1,\ e^{1 - r/c}\right) \cdot \exp\!\left(\tfrac{1}{4} \sum_{n=1}^{4} \log p_n\right)
+$$
+
+$p_n$ là tỉ lệ cụm $n$ từ của bản dịch có trong bản mẫu, đếm có chặn. $c$ và $r$ là độ dài bản dịch và bản mẫu, dịch quá ngắn thì bị phạt.
+
+### Elo và Bradley–Terry
+
+$$
+P(A > B) = \frac{1}{1 + 10^{(R_B - R_A)/400}}, \qquad R_A \leftarrow R_A + K\, (s - P(A > B))
+$$
+
+Xếp hạng mô hình từ các lượt so từng cặp. $s$ là 1 nếu A thắng, 0 nếu thua, 0,5 nếu hòa. Hơn 200 điểm thì thắng khoảng 76% số lượt. [Luyện tập](/practice/elo-cap-nhat).
+
+### Sửa con số của giám khảo tự động
+
+$$
+\hat{\theta} = \frac{q + sp - 1}{se + sp - 1}
+$$
+
+$q$ là tỉ lệ giám khảo chấm đạt, $se$ là tỉ lệ nó nhận ra câu đúng, $sp$ là tỉ lệ nó nhận ra câu sai, đo trên một mẫu người chấm. [Luyện tập](/practice/sua-ti-le-cham).
+
+## Ảnh và chữ
+
+### Số mảnh ảnh của ViT
+
+$$
+N = \frac{H}{P} \cdot \frac{W}{P} + 1
+$$
+
+Ảnh $H \times W$ cắt thành các mảnh vuông cạnh $P$, cộng một token phân loại. Ảnh 224 với mảnh 16 cho 197 token. [Luyện tập](/practice/anh-thanh-manh).
+
+### Loss của CLIP
+
+$$
+\mathcal{L} = \tfrac{1}{2}\left(\operatorname{CE}(\mathbf{S}, \mathbf{i}) + \operatorname{CE}(\mathbf{S}^\top, \mathbf{i})\right), \qquad S_{ij} = \frac{\mathbf{u}_i^\top \mathbf{v}_j}{\tau}
+$$
+
+$\mathbf{u}_i$ là vector ảnh, $\mathbf{v}_j$ là vector chữ, đều dài 1. Ảnh thứ $i$ phải chọn đúng câu thứ $i$ trong lô, và ngược lại. [Luyện tập](/practice/clip-loss).

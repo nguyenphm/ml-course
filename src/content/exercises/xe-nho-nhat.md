@@ -4,6 +4,7 @@ level: vừa
 track: thuat-toan
 lesson: tu-duy-thuat-toan
 minutes: 25
+source: Capacity To Ship Packages Within D Days <https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/>
 ---
 
 Kho có một dãy kiện hàng, kiện thứ `i` nặng `kien[i]` cân. Mỗi ngày một chuyến xe, bốc hàng **theo đúng thứ tự trong dãy** cho tới khi kiện tiếp theo làm quá tải thì để sang hôm sau. Bạn muốn chở hết trong nhiều nhất `ngay` ngày.

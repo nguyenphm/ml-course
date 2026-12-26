@@ -627,7 +627,7 @@ Vậy giờ mua cục pin mới giá sao?
 
 Mình cũng thử để chính mô hình này tách mười câu "nhiều mục" thành hai, ba câu nhỏ rồi tìm riêng từng câu. Lấy ba mục đầu của BM25 thì câu gốc đủ mục đúng 6 trên 10 lần, còn tách ra chỉ được 4 trên 10. Đọc các câu nó tách ra thì hiểu ngay: nó hay chép lại gần nguyên câu cũ, hoặc thêm câu "Tổng cộng phải trả là bao nhiêu?" mà không mục nào trả lời được.
 
-Mẹo nào cũng có lúc không giúp gì, và chỉ có bộ đề mới cho bạn biết. [Bài về agent](/lesson/agent-va-cong-cu) thử một hướng khác: để mô hình tự tìm, đọc kết quả, rồi tìm tiếp nếu còn thiếu.
+Mẹo nào cũng có lúc không giúp gì, và chỉ có bộ đề mới cho bạn biết. Còn một hướng nữa là để mô hình tự tìm, đọc kết quả, rồi tìm tiếp nếu còn thiếu. [Bài về agent](/lesson/agent-va-cong-cu) thử hướng đó, và kết quả cũng không như mình mong.
 
 ## Bẫy thường gặp trong production
 

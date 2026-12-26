@@ -5,6 +5,7 @@
 - llm-hien-dai.svg (bài llm-hien-dai): KV cache theo số đầu key và value, bộ chia việc của MoE, số token mỗi lượt khi viết nháp.
 - can-chinh-va-suy-luan.svg (bài can-chinh-va-suy-luan): GRPO từ hai điểm xuất phát, điểm máy chấm và chất lượng thật khi chọn trong nhiều câu, trả lời ngay so với viết ra các bước.
 - rag-nang-cao.svg (bài rag-nang-cao): số lần so sánh và độ đầy đủ của HNSW, tỉ lệ tìm đủ mục theo loại câu hỏi.
+- agent-va-cong-cu.svg (bài agent-va-cong-cu): xác suất xong việc theo số bước khi có và không được làm lại, số token gửi đi sau mỗi vòng.
 - vit-va-clip.svg (bài vit-clip-da-phuong-thuc): ảnh cắt thành token, và bảng điểm của CLIP khi câu viết bằng tiếng Anh rồi tiếng Việt. Ảnh mẫu lấy từ scikit-image, đều thuộc phạm vi công cộng hoặc CC0.
 
 Các con số đo từ mô hình thật được chép từ output của chính bài học, vì chạy lại cần tải mô hình hàng trăm MB.
@@ -268,10 +269,30 @@ def patches_and_clip():
     save(fig, "vit-va-clip")
 
 
+def agent():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(12.6, 5.0))
+    steps = np.arange(1, 21)
+    for retries, color, label in ((1, GREEN, "được làm lại một lần"), (0, ORANGE, "không được làm lại")):
+        left.plot(steps, (1 - 0.05 ** (retries + 1)) ** steps, color=color, lw=2.8, marker="o", ms=5, label=label)
+    left.set(title="Xác suất xong việc, mỗi bước đúng 95%", xlabel="số bước", xlim=(0.5, 20.5), ylim=(0, 1.04), xticks=[1, 5, 10, 15, 20])
+    left.yaxis.set_major_formatter(PERCENT)
+    legend_below(left)
+
+    prompt, result = 1.5, 0.8
+    repeated = steps * prompt
+    right.fill_between(steps, 0, repeated, color=BLUE, alpha=0.85, lw=0, label="lời dặn và danh sách công cụ")
+    right.fill_between(steps, repeated, repeated + result * steps * (steps - 1) / 2, color=ORANGE, alpha=0.85, lw=0, label="kết quả công cụ của các vòng trước")
+    right.set(title="Tổng số nghìn token đã gửi", xlabel="số vòng", xlim=(1, 20), ylim=(0, 200), xticks=[1, 5, 10, 15, 20], yticks=[0, 50, 100, 150])
+    legend_below(right)
+    fig.tight_layout(w_pad=3)
+    save(fig, "agent-va-cong-cu")
+
+
 if __name__ == "__main__":
     bert()
     prompting()
     modern_llm()
     alignment()
     retrieval()
+    agent()
     patches_and_clip()

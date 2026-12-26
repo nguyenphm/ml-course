@@ -919,6 +919,17 @@
         },
         {
           "id": "4.10",
+          "slug": "agent-va-cong-cu",
+          "title": "Agent và công cụ (Agents & Tool Use)",
+          "description": "Cho LLM tay chân: gọi hàm thật, lặp tới khi xong việc, kiểm tra bằng sổ sách và chặn kẻ xấu cài lệnh vào thư.",
+          "estimatedMinutes": 100,
+          "prerequisites": ["rag-nang-cao", "prompt-va-llm-api"],
+          "group": "Chuyên đề: ứng dụng với LLM",
+          "tags": ["llm", "agent"],
+          "concepts": ["tool calling", "ReAct", "workflow và agent", "MCP", "indirect prompt injection", "tool runner"]
+        },
+        {
+          "id": "4.11",
           "slug": "vit-clip-da-phuong-thuc",
           "title": "Mô hình nhìn, đọc và nghe: ViT, CLIP, VLM (Multimodal Models)",
           "description": "Cắt ảnh thành token, dạy ảnh và chữ nói chung một thứ tiếng, rồi cho LLM đọc hóa đơn và kiểm tra bằng phép cộng.",

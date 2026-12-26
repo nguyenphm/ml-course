@@ -402,6 +402,8 @@ thời gian: một nửa số câu dưới 9.9 giây, 95% dưới 29.3 giây
 
 Bốn dòng đều đạt. Giờ đặt hai file `cau-hong.json` cạnh nhau: 5 câu cũ đã đúng, nhưng 4 câu đang đúng lại hỏng, còn 8 câu vẫn hỏng như trước. Năm tiến bốn lùi thì [kiểm định](/practice/so-hai-phien-ban) cho p-value bằng 1: với bộ đề này, chưa thể nói bản hai hơn bản một. Điều chắc chắn được sửa là hai lỗi mình *hiểu rõ nguyên nhân*, tức mã ví dụ và cách đọc số tiền.
 
+![Hai hình. Bên trái là đường đi của một câu hỏi: khách hỏi, tìm 4 mục trong 61 mục, mô hình viết kèm mã mục, code soi mã và soi số, rồi tách làm hai ngả, không có gì lạ thì gửi cho khách, có mã lạ hoặc số lạ thì nhân viên xem lại. Bên phải là bốn thước đo của hai phiên bản kèm khoảng tin cậy 95%. Khoảng của hai bản đè lên nhau gần hết ở cả bốn hàng, và ngưỡng phải đạt đều nằm bên trong các khoảng đó.](/images/du-an-tro-ly-tai-lieu.svg)
+
 Còn ba điều nữa phải nói thẳng khi báo cáo:
 
 - **Bộ đề nhỏ.** 87% của 52 câu là 45 câu đúng. Khoảng tin cậy 95% của nó chạy từ 75% tới 93%, nên ngưỡng 85% đang nằm lọt bên trong. "100% biết nói không biết" chỉ dựa trên 8 câu, và tỉ lệ thật có thể thấp tới 68%.

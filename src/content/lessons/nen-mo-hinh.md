@@ -143,7 +143,7 @@ Thứ tự nên thử: làm tròn trước vì rẻ nhất. Chưa đủ thì ch�
 
 ## Trực quan hóa và video
 
-![Ba biểu đồ đo trên mạng đọc chữ số trong bài. Trái: độ chính xác theo phần trọng số bị xóa, dùng ngay thì rơi mạnh từ mức 80%, học tiếp thì giữ trên 95% tới tận mức xóa 95%. Giữa: độ chính xác theo số bit, làm tròn bừa và làm tròn có bù bằng nhau từ 3 bit trở lên, tới 2 bit thì làm tròn bừa rơi xuống 75% còn có bù vẫn 96%. Phải: học trò chưa từng thấy số 3 nhận ra được bao nhiêu số 3, bằng 0 khi học nhãn cứng hoặc nhiệt độ 1, khoảng 80% khi nhiệt độ từ 4 trở lên.](/images/nen-mo-hinh.svg)
+![Ba biểu đồ đo trên mạng đọc chữ số trong bài. Trái: độ chính xác theo phần trọng số bị xóa, dùng ngay thì rơi mạnh từ mức 80%, học tiếp thì giữ trên 95% tới tận mức xóa 95%. Giữa: độ chính xác theo số bit, làm tròn bừa và làm tròn có bù bằng nhau từ 3 bit trở lên, tới 2 bit thì làm tròn bừa rơi xuống 76% còn có bù vẫn 96%. Phải: học trò chưa từng thấy số 3 nhận ra được bao nhiêu số 3, bằng 0 khi học nhãn cứng hoặc nhiệt độ 1, khoảng 80% khi nhiệt độ từ 4 trở lên.](/images/nen-mo-hinh.svg)
 
 **Tự thử:**
 
@@ -424,9 +424,15 @@ def boi_roi() -> float:
 
 # H = X^T X của đầu vào mỗi lớp, gom khi đọc nửa đầu sổ tay
 H = {t: torch.zeros(m.in_features, m.in_features) for t, m in lop.items()}
-gan = [m.register_forward_hook(
-    lambda _, vao, ra, t=t: H[t].addmm_(vao[0][0].T, vao[0][0]))
-    for t, m in lop.items()]
+
+
+def nghe_len(t: str):
+    def gom(_, vao, ra) -> None:  # trả về gì là PyTorch thay luôn ra
+        H[t].addmm_(vao[0][0].T, vao[0][0])
+    return gom
+
+
+gan = [m.register_forward_hook(nghe_len(t)) for t, m in lop.items()]
 with torch.inference_mode():
     for x in mau:
         mang(x)
@@ -440,8 +446,8 @@ def ep(W: torch.Tensor, bit: int, H: torch.Tensor | None) -> torch.Tensor:
     buoc = W.abs().amax(1, keepdim=True) / tran
     if H is None:
         return (W / buoc).round().clamp(-tran, tran) * buoc
-    H = H + 0.01 * H.diagonal().mean() * torch.eye(len(H))
-    U = torch.linalg.cholesky(torch.linalg.inv(H), upper=True)
+    H = (H + 0.01 * H.diagonal().mean() * torch.eye(len(H))).double()
+    U = torch.linalg.cholesky(torch.linalg.inv(H), upper=True).float()
     for i in range(W.shape[1]):
         cu = W[:, i:i + 1].clone()
         W[:, i:i + 1] = (cu / buoc).round().clamp(-tran, tran) * buoc
@@ -471,7 +477,23 @@ for ten, lam in {
           f"nén mất {time.perf_counter() - t0:.0f} giây")
 ```
 
-@@KQLLM@@
+```output
+2,468 token để đo, 2,455 token để chấm
+nguyên bản:          perplexity   37.6
+bỏ 30% số nhỏ nhất   perplexity   65.4, nén mất 24 giây
+bỏ 50% số nhỏ nhất   perplexity 1085.4, nén mất 18 giây
+6 bit, làm tròn bừa  perplexity   39.4, nén mất 10 giây
+4 bit, làm tròn bừa  perplexity   87.5, nén mất 10 giây
+4 bit, có bù         perplexity   48.5, nén mất 122 giây
+```
+
+Đọc theo từng cặp:
+
+- **Tỉa.** Mạng đọc chữ số mất 95% trọng số vẫn chạy tốt, vì nó thừa chỗ rất nhiều so với việc được giao. LLM này thì không. Mới mất 30%, nó đã phân vân gần gấp đôi. Mất một nửa thì coi như nói nhảm.
+- **Làm tròn 6 bit** gần như miễn phí: 37,6 lên 39,4.
+- **Làm tròn 4 bit** mới là chỗ thấy giá trị của việc bù. Làm tròn bừa thì lên 87,5. Cùng ngần ấy bit, thêm bước bù thì chỉ 48,5, tức gỡ lại được gần tám phần mười những gì đã mất. Cái giá là hai phút thay cho mười giây, và chỉ phải trả một lần.
+
+Bộ chấm ở đây chỉ có 2.455 token của một loại văn bản. Ngần ấy đủ để xếp hạng các cách nén với nhau, chưa đủ để hứa với ai điều gì. Trước khi đưa bản nén ra dùng, hãy chấm lại bằng chính công việc của bạn, như bài [đánh giá LLM](/lesson/danh-gia-llm) đã làm.
 
 Khi làm thật, bạn dùng công cụ có sẵn chứ không tự viết: [llama.cpp](https://github.com/ggml-org/llama.cpp) để chạy trên máy cá nhân, [LLM Compressor](https://github.com/vllm-project/llm-compressor) để chạy trên GPU với vLLM. Chúng làm tròn theo nhóm nhỏ, giữ riêng vài lớp nhạy cảm, và có code nhân ma trận viết riêng cho số 4 bit.
 

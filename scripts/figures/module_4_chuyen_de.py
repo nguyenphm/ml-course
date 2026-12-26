@@ -7,6 +7,7 @@
 - rag-nang-cao.svg (bài rag-nang-cao): số lần so sánh và độ đầy đủ của HNSW, tỉ lệ tìm đủ mục theo loại câu hỏi.
 - agent-va-cong-cu.svg (bài agent-va-cong-cu): xác suất xong việc theo số bước khi có và không được làm lại, số token gửi đi sau mỗi vòng.
 - danh-gia-llm.svg (bài danh-gia-llm): sai vì đâu ở hai phiên bản, ba bên chấm cùng 120 câu, và cận trên của tỉ lệ lỗi. Hai hình đầu đọc từ public/data/.
+- du-an-tro-ly-tai-lieu.svg (bài du-an-tro-ly-tai-lieu): đường đi của một câu hỏi, và bốn thước đo của hai phiên bản kèm khoảng tin cậy 95%.
 - vit-va-clip.svg (bài vit-clip-da-phuong-thuc): ảnh cắt thành token, và bảng điểm của CLIP khi câu viết bằng tiếng Anh rồi tiếng Việt. Ảnh mẫu lấy từ scikit-image, đều thuộc phạm vi công cộng hoặc CC0.
 
 Các con số đo từ mô hình thật được chép từ output của chính bài học, vì chạy lại cần tải mô hình hàng trăm MB.
@@ -20,6 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.ticker import FuncFormatter
+from module_0_cong_cu import box
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
 
 HERE = Path(__file__).parent
@@ -339,6 +341,50 @@ def evaluation():
     save(fig, "danh-gia-llm")
 
 
+def wilson(k, n, z=1.96):
+    """Khoảng tin cậy 95% của một tỉ lệ, không bao giờ vượt khỏi [0, 1]."""
+    share, denominator = k / n, 1 + z * z / n
+    middle = (share + z * z / 2 / n) / denominator
+    half = z * np.sqrt(share * (1 - share) / n + z * z / 4 / n / n) / denominator
+    return middle - half, middle + half
+
+
+def assistant_project():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(13, 5.3), width_ratios=[1.12, 1])
+
+    # Đường đi của một câu hỏi
+    steps = (("khách hỏi", LINE), ("tìm 4 mục trong 61 mục", BLUE), ("mô hình viết, kèm mã mục", BLUE), ("code soi mã và soi số", ORANGE))
+    for i, (name, color) in enumerate(steps):
+        y = 4.6 - i * 1.15
+        box(left, 1.1, y, 3.6, 0.72, name, color, fontsize=13.5)
+        if i:
+            arrow(left, (2.9, y + 1.12), (2.9, y + 0.76), MUTED, 2)
+    arrow(left, (2.0, 1.12), (1.2, 0.52), MUTED, 2)
+    arrow(left, (3.8, 1.12), (4.6, 0.52), MUTED, 2)
+    box(left, 0, -0.26, 2.4, 0.72, "gửi cho khách", GREEN, fontsize=13.5)
+    box(left, 3.4, -0.26, 2.9, 0.72, "nhân viên xem lại", PINK, fontsize=13.5)
+    left.text(1.25, 0.86, "không có gì lạ", color=MUTED, fontsize=12.5, ha="right")
+    left.text(4.75, 0.86, "mã lạ hoặc số lạ", color=MUTED, fontsize=12.5)
+    left.set(xlim=(-0.6, 6.7), ylim=(-0.45, 5.45), title="Một câu hỏi đi qua đâu")
+    left.axis("off")
+
+    # Bốn thước đo, hai phiên bản
+    metrics = (("tìm đủ mục", 48, 48, 52, 0.85), ("trích đúng mục", 42, 45, 52, 0.85), ("có đủ con số", 40, 42, 52, 0.75), ("biết nói\nkhông biết", 8, 8, 8, 0.85))
+    for row, (name, first, second, n, floor) in enumerate(metrics):
+        for k, color, dy, label in ((first, ORANGE, -0.16, "bản đầu"), (second, GREEN, 0.16, "bản hai")):
+            low, high = wilson(k, n)
+            right.plot([low, high], [row + dy] * 2, color=color, lw=3, alpha=0.75, solid_capstyle="round")
+            right.plot(k / n, row + dy, "o", color=color, ms=9, label=label if row == 0 else None)
+        right.plot([floor] * 2, [row - 0.38, row + 0.38], color=TEXT, lw=1.8, ls=(0, (2, 1.6)), label="ngưỡng phải đạt" if row == 0 else None)
+    right.set(title="Điểm số và khoảng tin cậy 95%", xlim=(0.55, 1.02), ylim=(3.55, -0.55))
+    right.set_yticks(range(4), [m[0] for m in metrics], fontsize=13)
+    right.xaxis.set_major_formatter(PERCENT)
+    legend_below(right, 3, -0.12)
+
+    fig.tight_layout(w_pad=1.5)
+    save(fig, "du-an-tro-ly-tai-lieu")
+
+
 if __name__ == "__main__":
     bert()
     prompting()
@@ -347,4 +393,5 @@ if __name__ == "__main__":
     retrieval()
     agent()
     evaluation()
+    assistant_project()
     patches_and_clip()

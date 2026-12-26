@@ -1,3 +1,4 @@
+import { exact } from '../../lib/number'
 import type { TableData } from '../../lib/run/protocol'
 import { ScrollArea } from '../ScrollArea'
 
@@ -38,7 +39,7 @@ export function DataTable({ table: { columns, index, rows, shape, numeric, marke
         </table>
       </ScrollArea>
       <p className="mt-1.5 text-xs text-muted">
-        {shape[0]} hàng × {shape[1]} cột{hidden > 0 && `, đang hiện ${rows.length} hàng`}
+        {exact(shape[0])} hàng × {exact(shape[1])} cột{hidden > 0 && `, đang hiện ${exact(rows.length)} hàng`}
       </p>
     </div>
   )

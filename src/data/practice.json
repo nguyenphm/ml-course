@@ -19,6 +19,12 @@
       "exercises": ["chuan-hoa-cot", "one-hot", "khoang-cach-tung-cap", "softmax-on-dinh", "top-k-moi-hang", "trung-binh-truot", "chia-lo", "cosine-tung-cap", "cat-gia-tri-la", "anh-thanh-manh", "confusion-matrix", "dien-theo-nhom", "doanh-thu-thang", "ghep-bang", "giu-chan", "chi-nhieu-nhat"]
     },
     {
+      "id": "sql",
+      "title": "SQL",
+      "description": "Viết câu lệnh trên dữ liệu của một chuỗi quán cà phê, máy so từng hàng với kết quả đúng và chỉ ra chỗ lệch. Đi từ một câu SELECT tới lúc dựng được dữ liệu huấn luyện.",
+      "exercises": ["sql-bang-gia", "sql-gia-gio-vang", "sql-kenh-cua-tung-quan", "sql-nam-don-moi-nhat", "sql-do-uong-nhe", "sql-khong-do-nguoi-quen", "sql-ten-khong-vua-nhan", "sql-khach-ten-an", "sql-phi-giao-bang-chu", "sql-don-huy-giang-sinh", "sql-khach-ruot", "sql-ten-trung-nhau", "sql-ai-hay-viet-nhan-xet", "sql-bao-cao-huy-don", "sql-khach-quen-moi-ngay", "sql-cuoi-tuan-co-dong-hon"]
+    },
+    {
       "id": "toan-ung-dung",
       "title": "Toán viết thành code",
       "description": "Đạo hàm, khử Gauss, trị riêng, Bayes, bootstrap: tự viết một lần để công thức không còn là chữ trên giấy.",

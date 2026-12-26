@@ -3,6 +3,7 @@
   nên viết cứng đáp án vào câu lệnh thì không qua được.
 */
 import type { Database, SqlJs, SqlValue } from 'sql.js'
+import { exact } from '../number.ts'
 import type { CaseResult, JudgeResult, TableData } from '../run/protocol.ts'
 import { open, run, show, SqlError, toTable, type ResultSet } from './engine.ts'
 import { isOrdered } from './tokens.ts'
@@ -115,8 +116,8 @@ export function compare(expected: ResultSet, actual: ResultSet, ordered: boolean
   const missing = missingFrom(expected.rows, rows)
   const extra = missingFrom(rows, expected.rows)
   if (missing.length + extra.length > 0) {
-    if (actual.count !== expected.count) return fail(`Kết quả đúng có ${expected.count} hàng, bài làm ra ${actual.count} hàng.`, missing, extra)
-    return fail(`Đủ ${expected.count} hàng nhưng ${missing.length === expected.count ? 'chưa hàng nào đúng' : `có ${missing.length} hàng sai`}.`, missing, extra)
+    if (actual.count !== expected.count) return fail(`Kết quả đúng có ${exact(expected.count)} hàng, bài làm ra ${exact(actual.count)} hàng.`, missing, extra)
+    return fail(`Đủ ${exact(expected.count)} hàng nhưng ${missing.length === expected.count ? 'chưa hàng nào đúng' : `có ${exact(missing.length)} hàng sai`}.`, missing, extra)
   }
   if (!named) {
     const wrong = expected.columns.flatMap((name, i) => (given[i] === wanted[i] ? [] : [`${name} (đang là ${actual.columns[i]})`]))

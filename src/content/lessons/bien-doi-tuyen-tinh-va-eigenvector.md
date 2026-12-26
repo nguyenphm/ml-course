@@ -63,6 +63,8 @@ Nhờ vậy bạn tự viết được ma trận cho từng thao tác, khỏi ph
 | Xoay ngược chiều kim đồng hồ góc $\theta$ | $(\cos\theta, \sin\theta)$ | $(-\sin\theta, \cos\theta)$ | $\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$ |
 | Trượt | $(1, 0)$ | $(1, 1)$ | $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ |
 
+Dòng xoay lấy thẳng từ [cây kim trên vòng tròn](/lesson/toan-pho-thong-cho-ml?muc=sin-va-cos-toa-do-tren-mot-vong-tron): quay góc $\theta$ thì mũi tên chỉ sang phải tới $(\cos\theta, \sin\theta)$. Mũi tên thứ hai đi trước nó đúng một góc vuông nên tới $(-\sin\theta, \cos\theta)$. Trong code, góc tính bằng [radian](/lesson/toan-pho-thong-cho-ml?muc=radian-do-goc-bang-quang-duong).
+
 ```video
 {
   "title": "Linear transformations and matrices | Chapter 3, Essence of linear algebra",
@@ -140,7 +142,7 @@ Ma trận hai gói dịch vụ có $(3, 1)$ là vector riêng, vì $0{,}9 \cdot 
 
 ### Tìm trị riêng bằng tay
 
-Chuyển vế (4): $(\mathbf{A} - \lambda\mathbf{I})\mathbf{v} = \mathbf{0}$, với $\mathbf{I}$: $(d \times d)$ là ma trận đơn vị. Đọc thành lời: ma trận $\mathbf{A} - \lambda\mathbf{I}$ đưa một vector khác 0 về gốc tọa độ. Chỉ ma trận "ép bẹp" mới làm được vậy, tức là định thức của nó bằng 0. Với ma trận $(2 \times 2)$, viết ra thì thành một phương trình bậc hai:
+Chuyển vế (4): $(\mathbf{A} - \lambda\mathbf{I})\mathbf{v} = \mathbf{0}$, với $\mathbf{I}$: $(d \times d)$ là ma trận đơn vị. Đọc thành lời: ma trận $\mathbf{A} - \lambda\mathbf{I}$ đưa một vector khác 0 về gốc tọa độ. Chỉ ma trận "ép bẹp" mới làm được vậy, tức là định thức của nó bằng 0. Trừ $\lambda$ trên đường chéo rồi áp dụng (3): với ma trận $(2 \times 2)$, định thức đó là $(a - \lambda)(d - \lambda) - bc$. Nhân ra thì thành một phương trình bậc hai:
 
 $$
 \lambda^2 - (a + d)\lambda + (ad - bc) = 0
@@ -156,7 +158,7 @@ Ví dụ $\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$:
 
 Có hai phép thử nhanh. Tổng các trị riêng bằng tổng đường chéo, gọi là **vết** (trace): $3 + 1 = 2 + 2$. Tích các trị riêng bằng định thức: $3 \cdot 1 = 4 - 1$.
 
-Phương trình bậc hai có khi vô nghiệm thực. Phép xoay $60°$ là một ví dụ: mọi mũi tên đều đổi hướng nên chẳng có hướng nào đứng yên, và trị riêng là số phức.
+Phương trình bậc hai có khi vô nghiệm thực. Phép xoay $60°$ là một ví dụ: mọi mũi tên đều đổi hướng nên chẳng có hướng nào đứng yên. Khi đó hai nghiệm là **số phức**, tức số có dạng $p + qi$ với $i^2 = -1$. Khóa này không bắt bạn tính toán với số phức. Chỉ cần nhớ: thấy trị riêng phức thì hiểu là ma trận có phần xoay.
 
 ### Chéo hóa: chọn góc nhìn dễ tính
 
@@ -276,7 +278,7 @@ def eigenvalues2(A: np.ndarray) -> tuple[complex, complex]:
     return (trace + root) / 2, (trace - root) / 2
 
 
-angle = np.pi / 3  # 60 độ
+angle = np.pi / 3  # 60 độ, tính bằng radian
 cases = {
     "đối xứng": np.array([[2.0, 1.0], [1.0, 2.0]]),
     "suy biến": np.array([[1.0, 2.0], [0.5, 1.0]]),

@@ -19,7 +19,7 @@ const absolute = (markdown: string): string =>
 export function lessonToCells(title: string, slug: string, markdown: string): NotebookPart[] {
   const cells = [
     markdownPart(
-      `# ${title}\n\nNotebook này lấy từ bài học [${title}](${SITE_URL}#/lesson/${slug}). Bấm vào một ô code rồi nhấn Shift + Enter để chạy. Cứ sửa thoải mái, bài gốc không bị ảnh hưởng.`,
+      `# ${title}\n\nNotebook này lấy từ bài học [${title}](${SITE_URL}#/lesson/${slug}) trên web. Chỗ nào trong bài bảo bấm **Chạy** thì ở đây bạn bấm vào ô code rồi nhấn Shift + Enter, chỗ nào bảo bấm **Sửa** thì sửa thẳng trong ô. Cứ sửa thoải mái, bài gốc không bị ảnh hưởng.`,
     ),
   ]
   const segments = splitBlocks(markdown)

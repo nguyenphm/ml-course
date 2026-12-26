@@ -20,7 +20,7 @@ export function ExercisePage() {
 
 function ExerciseView({ meta }: { meta: ExerciseMeta }) {
   useDocumentTitle(meta.title)
-  const solved = useProgress().solved[meta.id] !== undefined
+  const solved = useProgress(({ solved }) => solved[meta.id]) !== undefined
   const lesson = findLesson(meta.lesson)
   const track = tracks.find(({ id }) => id === meta.track)
 

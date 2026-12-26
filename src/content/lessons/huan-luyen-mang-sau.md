@@ -154,6 +154,7 @@ $$
 - $\eta_t$ (đọc "ê-ta"): learning rate ở bước $t$, đếm từ 0. $\eta_{\mathrm{max}}$: mức cao nhất.
 - $T_w$: số bước warmup. $T$: tổng số bước. Mỗi cái là một con số.
 - Cộng 1 ở tử số để bước đầu tiên không bị learning rate bằng 0, tức là đi một bước vô ích.
+- Bài tập ở [bài gradient descent](/lesson/toi-uu-voi-gradient-descent) chia cho $W + 1$ thay vì $T_w$, nên chạm đỉnh muộn hơn một bước. Cả hai kiểu đều gặp ngoài đời, và một bước lệch không ảnh hưởng gì tới kết quả.
 
 ### Gradient clipping: dây an toàn
 
@@ -191,6 +192,14 @@ Trục dọc bên trái là thang log, nên đường thẳng dốc nghĩa là t
 1. Lớp ReLU có 1.024 đầu vào. Theo (2), độ lệch chuẩn của trọng số nên là bao nhiêu? Lấy nhầm $1/d$ thay cho $2/d$ thì sau 20 lớp, tín hiệu còn lại bao nhiêu phần?
 2. Mở [mô phỏng Backpropagation từng bước](/playground?id=backprop-stepper), chọn **Tanh bão hòa**. Đặt batch norm trước tanh thì $z_1$ thay đổi thế nào, và vì sao gradient quay trở lại?
 3. Mở [mô phỏng đường đi của các optimizer](/playground?id=optimizer-arena), chọn **Learning rate quá lớn**. Clipping có ngăn được chuyện bay đi không? Nó có đưa bạn tới đáy không?
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** $\sqrt{2 / 1024} \approx 0{,}044$. Lấy nhầm $1/d$ thì mỗi lớp làm $\mathbb{E}[h^2]$ còn một nửa. Sau 20 lớp, $\mathbb{E}[h^2]$ còn $2^{-20}$, tức là khoảng một phần triệu. Độ lớn của tín hiệu là căn bậc hai của số đó, còn khoảng một phần nghìn.
+
+**Câu 2.** $z_1$ không còn là 4,3 nữa, mà là "lệch bao nhiêu độ lệch chuẩn so với cả mẻ", thường nằm giữa $-2$ và 2. Đạo hàm của tanh ở $z = 1$ là 0,42 và ở $z = 2$ là 0,07, trong khi ở $z = 4{,}3$ chỉ có 0,0007. Mô phỏng chỉ có một mẫu, nên bạn phải tưởng tượng thêm các mẫu khác trong mẻ.
+
+**Câu 3.** Ngăn được: mỗi bước dài nhất chỉ bằng learning rate nhân $c$, nên không thể bay đi theo cấp số nhân. Nhưng không tới đáy: tới gần đáy thì gradient đã ngắn hơn $c$, clipping không còn tác dụng, và bước đi lại quá dài như cũ. Điểm cứ nhảy qua nhảy lại quanh đáy. Thử với bề mặt của mô phỏng, $\eta = 0{,}21$ và $c = 1$: sau 200 bước, $y$ vẫn nhảy giữa hai bên với độ lớn khoảng 0,1. Muốn tới đáy thì phải giảm learning rate.
+````
 
 ```video
 {
@@ -576,10 +585,10 @@ Lịch có 10.000 bước nhưng `scheduler.step()` lại được gọi mỗi e
     "id": "train-tot-eval-te",
     "prompt": "Mô hình có batch norm, batch size 4. Loss lúc huấn luyện là 0,1. Chạy `model.eval()` trên **chính tập train** thì loss là 1,9. Nguyên nhân khả dĩ nhất?",
     "options": [
-      { "text": "Học vẹt", "explanation": "Học vẹt chỉ lộ ra ở dữ liệu mới. Ở đây là chính tập train, nên phải tìm khác biệt giữa hai chế độ của mô hình." },
+      { "text": "Mô hình học vẹt: thuộc lòng tập train nên đổi chế độ là sai ngay", "explanation": "Học vẹt chỉ lộ ra ở dữ liệu mới. Ở đây là chính tập train, nên phải tìm khác biệt giữa hai chế độ của mô hình." },
       { "text": "Con số trong sổ của batch norm không khớp với con số mạng thấy lúc huấn luyện", "explanation": "Đúng. Lúc học, mỗi lớp chuẩn hóa bằng thống kê rất nhiễu của 4 mẫu. Lúc đánh giá, nó dùng trung bình trượt. Hãy tăng batch size hoặc đổi sang group norm, layer norm.", "correct": true },
-      { "text": "Quên `torch.no_grad()`", "explanation": "`no_grad()` chỉ ảnh hưởng tới bộ nhớ và tốc độ, không đổi kết quả." },
-      { "text": "Learning rate quá nhỏ", "explanation": "Learning rate không tham gia vào lúc đánh giá, và loss huấn luyện đã thấp." }
+      { "text": "Quên `torch.no_grad()`, nên lúc đánh giá trọng số vẫn tiếp tục bị cập nhật", "explanation": "Trọng số chỉ đổi khi gọi `optimizer.step()`. `no_grad()` chỉ ảnh hưởng tới bộ nhớ và tốc độ, không đổi kết quả." },
+      { "text": "Learning rate quá nhỏ nên mô hình chưa học xong khi đem đi đánh giá", "explanation": "Learning rate không tham gia vào lúc đánh giá, và loss huấn luyện đã thấp." }
     ]
   },
   {
@@ -596,17 +605,17 @@ Lịch có 10.000 bước nhưng `scheduler.step()` lại được gọi mỗi e
     "prompt": "Bạn cắt gradient ở ngưỡng 1. Log cho thấy độ dài trước khi cắt là khoảng 40 ở **mọi** bước, từ đầu tới cuối. Nhận xét nào đúng?",
     "options": [
       { "text": "Bước nào cũng bị cắt, nên ngưỡng đang quyết định độ dài bước thay cho gradient", "explanation": "Đúng. Clipping nên là dây an toàn cho vài mẻ hiếm hoi. Bị cắt liên tục nghĩa là ngưỡng quá thấp, hoặc bạn đang cắt trước khi `unscale_`.", "correct": true },
-      { "text": "Tốt, clipping đang bảo vệ mô hình", "explanation": "Nếu bước nào cũng cần bảo vệ thì đó không còn là ngoại lệ nữa." },
-      { "text": "Gradient tiêu biến ở lớp đầu", "explanation": "Độ dài 40 là lớn. Hơn nữa con số tổng không cho biết gì về từng lớp." }
+      { "text": "Tốt, clipping đang làm đúng việc của nó là bảo vệ mô hình ở mọi bước", "explanation": "Nếu bước nào cũng cần bảo vệ thì đó không còn là ngoại lệ nữa." },
+      { "text": "Gradient đang tiêu biến ở các lớp đầu, nên phải cắt thì mới học được", "explanation": "Độ dài 40 là lớn. Hơn nữa con số tổng không cho biết gì về từng lớp." }
     ]
   },
   {
     "id": "dropout-underfit",
     "prompt": "Mô hình đúng 71% trên train, 70% trên validation, mục tiêu là 90%. Đồng nghiệp đề nghị tăng dropout từ 0,1 lên 0,5. Bạn trả lời sao?",
     "options": [
-      { "text": "Đồng ý, vì dropout luôn cải thiện validation", "explanation": "Dropout chỉ giúp khi train và validation cách xa nhau. Ở đây chỉ cách 1 điểm." },
-      { "text": "Không, mô hình đang học chưa tới. Hãy giảm dropout, tăng kích thước mạng hoặc huấn luyện lâu hơn", "explanation": "Đúng. Trước hết phải học được tập train, rồi mới lo chuyện học vẹt.", "correct": true },
-      { "text": "Đồng ý, nhưng phải tắt batch norm trước", "explanation": "Vấn đề không nằm ở chỗ hai lớp này ở cạnh nhau. Thêm dropout vẫn làm điểm train giảm." }
+      { "text": "Đồng ý, vì dropout luôn kéo điểm validation lên, dù điểm train có giảm", "explanation": "Dropout chỉ giúp khi train và validation cách xa nhau. Ở đây chỉ cách 1 điểm." },
+      { "text": "Không, mô hình đang học chưa tới, nên phải giảm dropout chứ không tăng", "explanation": "Đúng. Trước hết phải học được tập train, rồi mới lo chuyện học vẹt. Ngoài giảm dropout, hãy thử tăng kích thước mạng hoặc huấn luyện lâu hơn.", "correct": true },
+      { "text": "Đồng ý, nhưng phải tắt batch norm trước vì hai lớp này kỵ nhau", "explanation": "Vấn đề không nằm ở chỗ hai lớp này ở cạnh nhau. Thêm dropout vẫn làm điểm train giảm." }
     ]
   }
 ]

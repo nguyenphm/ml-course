@@ -2,7 +2,7 @@
 title: Tiền điện bậc thang
 level: vừa
 track: python-co-ban
-lesson: python-dieu-kien-va-vong-lap
+lesson: python-list-dict-chuoi
 minutes: 20
 ---
 

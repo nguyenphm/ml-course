@@ -172,7 +172,7 @@ LSTM = 365568
 ```
 
 ````solution
-$256 \cdot (100 + 256) + 256 = 91.392$. LSTM có ba cổng và một ứng viên cho bộ nhớ, tổng cộng gấp 4: $365.568$. PyTorch dùng hai vector bias cho mỗi khối nên báo $367.616$.
+$256 \cdot (100 + 256) + 256 = 91.392$. LSTM có ba cổng và một ứng viên cho bộ nhớ, tổng cộng gấp 4: $365.568$. PyTorch dùng hai vector bias cho mỗi khối nên báo $366.592$.
 ````
 
 ## Một đường thẳng không giải được XOR {#xor nang-cao}

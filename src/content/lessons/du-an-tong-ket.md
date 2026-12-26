@@ -27,6 +27,8 @@ Phần lớn những thứ này đã có trong Module 5. Bài này nối chúng 
 
 ## Chạy thử khung code
 
+Khung code chạy được với Python từ 3.11 đến 3.14. Gõ `python --version` xem máy bạn đang có bản nào; nếu là 3.15 thì cài thêm bản 3.14 theo [hướng dẫn ở bài 0.3](/lesson/may-tinh-va-ngon-ngu-lap-trinh?muc=can-cai-gi-de-hoc-khoa-nay), vì NumPy, pandas và scikit-learn ở đúng phiên bản của bài chưa có bản cài sẵn cho 3.15.
+
 Mở terminal và gõ lần lượt. Dòng nào chỉ dành cho Windows thì có ghi chú bên cạnh.
 
 ```bash title="Lấy khung code về và chạy"
@@ -92,6 +94,8 @@ Lỗi hay gặp nhất khi đưa mô hình ra chạy thật là **training-servi
 
 `KIEU` là bảng ghi kiểu dữ liệu của từng cột. Ô để trống trong yêu cầu gửi lên sẽ thành `None`, và cả cột biến thành kiểu lạ. Dòng `astype(KIEU)` kéo mọi thứ về đúng kiểu mà mô hình đã thấy khi học.
 
+Nếu vừa làm [bài 2.8](/lesson/du-an-du-lieu-bang), bạn sẽ thấy ở đây thiếu cột `so_ngay`, và đó là cố ý. Ở bài 2.8, mô hình chỉ đoán cho ba tháng kế tiếp. Còn dịch vụ này có thể được bật vào năm sau hoặc năm sau nữa, trong khi dữ liệu dừng ở cuối năm 2025. Kéo một đường thẳng đi xa như vậy là đoán mò. Khung code chọn giữ mức giá của lúc học, chịu 89% thay vì 91%, và trông vào việc huấn luyện lại đều đặn.
+
 ### Huấn luyện có cổng chặn
 
 ```python no-run title="gia_thue/train.py" file="capstone/gia_thue/train.py"
@@ -131,6 +135,13 @@ Ba điều nên chép sang dự án của bạn:
 - **Thi trên tương lai.** Tin từ ngày 1/10 trở đi không được đụng tới khi học.
 - **Có cổng.** Dưới 80% thì chương trình thoát với mã lỗi và không lưu gì. Nhờ vậy không ai lỡ tay đưa một mô hình kém ra ngoài.
 - **Có mã phiên bản.** Mã được tính từ dữ liệu và code huấn luyện, nên đổi một trong hai là mã đổi theo. Mỗi dự đoán trả về đều kèm mã này. Ba tháng sau có người hỏi "sao hôm đó hệ thống báo 3,3 triệu", bạn biết chính xác mô hình nào đã trả lời.
+
+Còn một lựa chọn bạn phải tự cân nhắc. Mô hình được lưu chỉ học tin trước 1/10, nên vừa đưa lên đã cũ ba tháng. Có hai cách làm, cách nào cũng có lý:
+
+- **Lưu đúng mô hình vừa thi**, như khung code. 89% là điểm của chính nó.
+- **Thi đạt rồi thì học lại trên toàn bộ 1.200 tin, xong mới lưu.** Mô hình biết cả quý cuối năm, nhưng không còn tin nào để chấm nó. 89% lúc này là điểm của cách làm, không phải của mô hình đang chạy.
+
+Nơi nào dữ liệu đổi nhanh thì hay chọn cách thứ hai. Nếu bạn cũng vậy, hãy giữ nguyên mọi thiết lập đã thi đạt, và theo dõi sát mấy tuần đầu.
 
 ### API từ chối dữ liệu sai ngay từ cửa
 
@@ -360,7 +371,7 @@ Mỗi tuần dành khoảng 8 tới 10 giờ. Nguyên tắc quan trọng nhất:
 | 3. Dịch vụ | Kiểm tra đầu vào, test, Docker, CI | Máy khác chạy được bằng một lệnh `docker run`, CI xanh |
 | 4. Vận hành và kể lại | Đo tải, giám sát, đưa lên mạng, viết README, quay video ba phút | Một người bạn gọi được API từ máy của họ |
 
-Bị trễ thì cắt độ phức tạp của mô hình trước, đừng cắt test hay README. Một mô hình tuyến tính có đủ các phần còn lại vẫn là sản phẩm. Một mạng neural nằm trong notebook thì chưa.
+Bị trễ thì cắt độ phức tạp của mô hình trước, đừng cắt test hay README. Một mô hình tuyến tính có đủ các phần còn lại vẫn là sản phẩm. Một mạng nơ-ron nằm trong notebook thì chưa.
 
 ### Đưa lên mạng
 
@@ -455,19 +466,19 @@ Phân vân thì mở mười tin tuyển dụng mà bạn thích, gạch chân n
     "id": "cung-mot-ham",
     "prompt": "Đồng nghiệp viết lại phần tạo đặc trưng bằng JavaScript ngay trên form cho nhanh, còn huấn luyện vẫn dùng `du_lieu.py`. Rủi ro lớn nhất là gì?",
     "options": [
-      { "text": "JavaScript tính chậm hơn Python nên người dùng phải chờ", "explanation": "Vài phép tính trên một dòng dữ liệu thì ngôn ngữ nào cũng xong tức thì." },
+      { "text": "JavaScript tính chậm hơn Python nên người dùng phải chờ lâu hơn ở mỗi lần bấm", "explanation": "Vài phép tính trên một dòng dữ liệu thì ngôn ngữ nào cũng xong tức thì." },
       { "text": "Hai bản tính lệch nhau ở một chi tiết nhỏ, dự đoán sai mà không có lỗi nào hiện ra", "explanation": "Đúng. Ví dụ một bên dùng log tự nhiên, một bên dùng log cơ số 10. Không có gì sập, chỉ có con số sai.", "correct": true },
-      { "text": "Mô hình không đọc được dữ liệu tạo bằng ngôn ngữ khác", "explanation": "Mô hình chỉ nhận các con số. Nó không biết và không quan tâm số đó đến từ đâu." },
-      { "text": "Không có rủi ro nào nếu cả hai bản đều có test riêng", "explanation": "Test riêng chỉ kiểm tra từng bản có chạy đúng ý người viết không. Phải có test so hai bản trên cùng đầu vào thì mới thấy chỗ lệch." }
+      { "text": "Mô hình học bằng Python nên không đọc được dữ liệu tạo bằng ngôn ngữ khác", "explanation": "Mô hình chỉ nhận các con số. Nó không biết và không quan tâm số đó đến từ đâu." },
+      { "text": "Không có rủi ro nào, miễn là mỗi bản đều có bộ test riêng và test nào cũng xanh", "explanation": "Test riêng chỉ kiểm tra từng bản có chạy đúng ý người viết không. Phải có test so hai bản trên cùng đầu vào thì mới thấy chỗ lệch." }
     ]
   },
   {
     "id": "cong-chan",
     "prompt": "`train.py` thoát với mã lỗi khi tỉ lệ đạt dưới 80%. Trong CI, điều đó dẫn tới chuyện gì?",
     "options": [
-      { "text": "CI tự huấn luyện lại tới khi đạt", "explanation": "CI chỉ chạy đúng những bước bạn ghi. Dữ liệu và code như cũ thì chạy lại vẫn ra kết quả như cũ." },
-      { "text": "CI bỏ qua bước test rồi đóng gói tiếp", "explanation": "Ngược lại. Một bước lỗi thì mọi bước sau đều dừng." },
-      { "text": "Mô hình cũ trong image bị xóa", "explanation": "Image đã đóng gói trước đó vẫn còn nguyên và vẫn phục vụ người dùng." },
+      { "text": "CI tự huấn luyện lại cho tới khi mô hình đạt 80%, rồi mới đi tiếp", "explanation": "CI chỉ chạy đúng những bước bạn ghi. Dữ liệu và code như cũ thì chạy lại vẫn ra kết quả như cũ." },
+      { "text": "CI ghi một cảnh báo, bỏ qua bước này rồi đóng gói mô hình như thường", "explanation": "Ngược lại. Một bước lỗi thì mọi bước sau đều dừng." },
+      { "text": "Mô hình cũ trong image đang chạy bị gỡ xuống cho tới khi có bản đạt", "explanation": "Image đã đóng gói trước đó vẫn còn nguyên và vẫn phục vụ người dùng." },
       { "text": "Các bước sau dừng lại, nên không có image nào chứa mô hình kém được tạo ra", "explanation": "Đúng. Bản đang chạy giữ nguyên, và bạn nhận thông báo để vào xem.", "correct": true }
     ]
   },
@@ -475,18 +486,18 @@ Phân vân thì mở mười tin tuyển dụng mà bạn thích, gạch chân n
     "id": "bao-dong",
     "prompt": "Giám sát báo cột `tang` có PSI bằng 0,31. Việc đầu tiên nên làm là gì?",
     "options": [
-      { "text": "Huấn luyện lại ngay với dữ liệu tuần này", "explanation": "Nếu nguyên nhân là lỗi ở form thì bạn vừa dạy mô hình học theo lỗi đó." },
+      { "text": "Huấn luyện lại ngay với dữ liệu tuần này để mô hình kịp thích nghi", "explanation": "Nếu nguyên nhân là lỗi ở form thì bạn vừa dạy mô hình học theo lỗi đó." },
       { "text": "Nâng ngưỡng lên 0,35 cho chuông khỏi kêu", "explanation": "Chuông im không làm dữ liệu trở lại bình thường. Chỉ đổi ngưỡng khi đã biết chắc cảnh báo này vô hại." },
-      { "text": "Xem phân phối của cột đó đổi ra sao, và hôm đó có thay đổi gì ở form hay ở nguồn dữ liệu không", "explanation": "Đúng. Phải biết người dùng thay đổi hay hệ thống bị lỗi, vì hai trường hợp cần hai cách xử lý khác hẳn nhau.", "correct": true },
-      { "text": "Bỏ cột `tang` khỏi mô hình", "explanation": "Bỏ một đặc trưng có ích vì nó thay đổi là vội. Số tầng vẫn ảnh hưởng tới giá thuê." }
+      { "text": "Xem cột đó đổi ra sao, và form hay nguồn dữ liệu có gì vừa thay đổi", "explanation": "Đúng. Phải biết người dùng thay đổi hay hệ thống bị lỗi, vì hai trường hợp cần hai cách xử lý khác hẳn nhau.", "correct": true },
+      { "text": "Bỏ cột `tang` khỏi mô hình, vì một cột hay đổi thì không còn đáng tin", "explanation": "Bỏ một đặc trưng có ích vì nó thay đổi là vội. Số tầng vẫn ảnh hưởng tới giá thuê." }
     ]
   },
   {
     "id": "het-gio",
     "prompt": "Còn một tuần. API chạy với hồi quy tuyến tính đạt 81%. Bạn nên dùng tuần cuối vào việc gì?",
     "options": [
-      { "text": "Thử thêm năm mô hình để lên 85%", "explanation": "Bốn điểm phần trăm khó thấy được trong README, còn thiếu test và hướng dẫn chạy thì ai mở ra cũng thấy." },
-      { "text": "Viết lại toàn bộ cho code đẹp hơn", "explanation": "Code đang chạy được. Viết lại vào tuần cuối là cách chắc chắn nhất để không còn gì chạy." },
+      { "text": "Thử thêm năm mô hình nữa, vì 85% sẽ gây ấn tượng mạnh hơn trong README", "explanation": "Bốn điểm phần trăm khó thấy được trong README, còn thiếu test và hướng dẫn chạy thì ai mở ra cũng thấy." },
+      { "text": "Viết lại toàn bộ cho code gọn và đẹp hơn, vì người xem sẽ đọc code trước", "explanation": "Code đang chạy được. Viết lại vào tuần cuối là cách chắc chắn nhất để không còn gì chạy." },
       { "text": "Hoàn thiện test, CI, README, và nhờ một người lạ chạy thử theo hướng dẫn", "explanation": "Đúng. Mô hình đã vượt tiêu chí. Thứ người khác nhìn thấy đầu tiên là chạy được hay không.", "correct": true },
       { "text": "Thu thập thêm dữ liệu cho tới khi đủ lớn", "explanation": "Không bao giờ có lúc \"đủ lớn\", và thêm dữ liệu vào tuần cuối là phải kiểm tra lại từ đầu." }
     ]

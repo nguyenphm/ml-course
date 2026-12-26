@@ -2,7 +2,7 @@
 title: FizzBuzz
 level: dễ
 track: python-co-ban
-lesson: python-dieu-kien-va-vong-lap
+lesson: python-list-dict-chuoi
 minutes: 10
 source: Fizz Buzz <https://leetcode.com/problems/fizz-buzz/>
 ---

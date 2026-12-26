@@ -42,7 +42,7 @@ def rental():
         return float((np.abs(np.asarray(guess) / y_val - 1) <= 0.15).mean())
 
     first = v["mo_hinh"](v["SO"], v["Ridge"](1.0)).fit(v["X_train"], v["y_train"])
-    better = v["mo_hinh"](v["SO"] + ["tang_tro", "tang_mini", "xa_nha"], v["Ridge"](1.0)).fit(v["X_train"], v["y_train"])
+    better = v["mo_hinh"](v["SO"] + ["tang_tro", "tang_mini", "xa_nha", "so_ngay"], v["Ridge"](1.0)).fit(v["X_train"], v["y_train"])
     ways = [
         ("luôn đoán trung vị", within(np.full(len(val), train["gia"].median())), MUTED),
         ("giá mỗi m² × diện tích", within(v["nhan_tay"](train, val)), MUTED),

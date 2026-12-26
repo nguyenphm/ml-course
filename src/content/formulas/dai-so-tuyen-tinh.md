@@ -11,7 +11,7 @@ $$
 \mathbf{a}^\top\mathbf{b} = \sum_{i=1}^{d} a_i b_i = \lVert \mathbf{a} \rVert\,\lVert \mathbf{b} \rVert\cos\theta
 $$
 
-$\mathbf{a}, \mathbf{b}$: $(d)$, kết quả là một số. Dương khi hai vector cùng hướng, bằng 0 khi vuông góc.
+$\mathbf{a}, \mathbf{b}$: $(d)$, kết quả là một số. Dương khi góc giữa hai vector nhỏ hơn 90 độ, bằng 0 khi vuông góc, âm khi góc lớn hơn 90 độ.
 
 ### Các loại chuẩn
 
@@ -201,7 +201,7 @@ $$
 \mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1} \;\Rightarrow\; \mathbf{A}^k = \mathbf{V}\boldsymbol{\Lambda}^k\mathbf{V}^{-1}
 $$
 
-Áp dụng một phép biến đổi $k$ lần chỉ là mũ hóa các trị riêng. Trị riêng lớn hơn 1 thì nổ, nhỏ hơn 1 thì tắt.
+Áp dụng một phép biến đổi $k$ lần chỉ là mũ hóa các trị riêng. Trị riêng có trị tuyệt đối lớn hơn 1 thì nổ, nhỏ hơn 1 thì tắt.
 
 ### Định lý phổ
 

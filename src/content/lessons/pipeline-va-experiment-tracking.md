@@ -107,6 +107,14 @@ Có lúc bạn chỉ cần bản mới **không tệ hơn bao nhiêu**, ví dụ
 2. Ở hình phải, quay về bản cũ (rollback) thay đổi điều gì? Có file mô hình nào bị chép hay xóa không?
 3. Vẽ dây chuyền của dự án gần nhất bạn làm. Bước nào đang được làm bằng tay?
 
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Thêm một dòng dữ liệu thô thì `load` đổi kết quả, và cả năm bước chạy lại. Có một ngoại lệ hay: nếu `clean` vứt đúng dòng đó đi, chẳng hạn vì nó trùng, thì kết quả của `clean` vẫn như cũ và ba bước sau lấy từ kho. Chỉ đổi cách trình bày báo cáo thì chỉ `evaluate` chạy lại.
+
+**Câu 2.** Chỉ đổi chỗ mà cái tên `champion` trỏ tới, từ phiên bản 2 về phiên bản 1. Không file nào bị chép hay xóa, nên quay về chỉ mất một giây, và quay lại phiên bản 2 cũng vậy.
+
+**Câu 3.** Câu này không có đáp án chung. Thường gặp nhất là hai đầu dây chuyền: tải file dữ liệu bằng tay, và chép file mô hình lên máy chủ bằng tay. Hãy tự động hóa hai chỗ đó trước.
+````
+
 ```video
 {
   "title": "Introduction To MLflow - Giới Thiệu về MLflow #python #mlops #llm #chatgpt #machinelearning #nlp",
@@ -527,14 +535,16 @@ train:
   max_depth: 12
 ```
 
-`deps`, `params` và `outs` chính là $h_u$, $\theta_v$ và $o_v$ trong (2). Một buổi làm việc với DVC 3.67 trông như sau (đã lược các dòng gợi ý):
+`deps`, `params` và `outs` chính là $h_u$, $\theta_v$ và $o_v$ trong (2). Một buổi làm việc với DVC 3.67 trông như sau (đã lược các dòng gợi ý). Đoạn này để đọc cho biết trình tự, vì khóa học không kèm `src/prepare.py`, `src/train.py` và `data/orders.csv`:
 
 ```bash
 $ pip install dvc
-$ git init && dvc init         # chỉ làm một lần cho mỗi dự án
+$ git init                     # chỉ làm một lần cho mỗi dự án
+$ dvc init
 $ dvc add data/orders.csv      # tạo data/orders.csv.dvc chứa mã băm
 $ dvc repro                    # lần đầu: chạy prepare rồi train
-$ git add -A && git commit -m "Baseline, max_depth 12"
+$ git add -A
+$ git commit -m "Baseline, max_depth 12"
 
 # Mở params.yaml, sửa max_depth từ 12 thành 4, rồi:
 $ dvc repro
@@ -550,6 +560,22 @@ metrics.json  log_loss  3.719   0.3397       -3.3793
 ```
 
 Muốn về đúng trạng thái của ba tháng trước: `git checkout <commit>` rồi `dvc checkout`. Code, tham số, dữ liệu và mô hình cùng lùi về một lúc.
+
+Muốn tự tay thử thì lấy khung code của [dự án tổng kết](/lesson/du-an-tong-ket), nơi có sẵn dữ liệu và code huấn luyện. Chạy `git init` và `dvc init` trong thư mục đó, rồi tạo file `dvc.yaml` chỉ có một bước:
+
+```yaml title="dvc.yaml"
+stages:
+  train:
+    cmd: python -m gia_thue.train
+    deps:
+      - data/nha-tro.csv
+      - gia_thue/du_lieu.py
+      - gia_thue/train.py
+    outs:
+      - models/gia-thue.joblib
+```
+
+Gõ `dvc repro` hai lần: lần đầu nó huấn luyện, lần sau nó báo "didn't change, skipping". Đổi `Ridge(1.0)` thành `Ridge(10.0)` trong `train.py` rồi chạy lại: nó học lại. Trả về `Ridge(1.0)` thì mô hình cũ được lấy ra từ kho ngay lập tức, không học nữa.
 
 ### CI/CD: máy kiểm tra thay bạn
 
@@ -636,7 +662,7 @@ Champion có log loss 0,31, ghi từ tháng trước. Challenger đạt 0,29 tr�
     "id": "cache-cu",
     "prompt": "Bạn sửa một hằng số trong `utils.py`, file mà `train.py` có import. `dvc repro` báo \"Stage 'train' didn't change, skipping\". Vì sao?",
     "options": [
-      { "text": "DVC chỉ theo dõi file dữ liệu, không theo dõi code", "explanation": "DVC theo dõi mọi thứ nằm trong `deps`, kể cả file code." },
+      { "text": "DVC chỉ theo dõi file dữ liệu, còn code thì phải dùng git để theo dõi", "explanation": "DVC theo dõi mọi thứ nằm trong `deps`, kể cả file code." },
       { "text": "`utils.py` không có trong `deps`, nên dấu vân tay của bước không đổi", "explanation": "Đúng. Công cụ chỉ biết những gì bạn khai báo, nó không tự đọc lệnh import. Thêm `utils.py` hoặc cả thư mục `src/` vào `deps`.", "correct": true },
       { "text": "Hai dấu vân tay của `utils.py` tình cờ trùng nhau", "explanation": "Theo (3), khả năng này nhỏ tới mức không cần nghĩ tới." }
     ]
@@ -655,16 +681,16 @@ Champion có log loss 0,31, ghi từ tháng trước. Challenger đạt 0,29 tr�
     "prompt": "2 giờ sáng, phiên bản 7 vừa lên thay phiên bản 6 thì tỉ lệ lỗi tăng gấp ba. Việc đầu tiên nên làm?",
     "options": [
       { "text": "Trỏ alias `champion` về phiên bản 6, rồi mới tìm nguyên nhân", "explanation": "Đúng. Chỉ đổi một con trỏ nên mất vài giây. Khách hết bị ảnh hưởng, còn bạn có thời gian điều tra phiên bản 7 vẫn nằm nguyên trong sổ.", "correct": true },
-      { "text": "Huấn luyện lại phiên bản 8 trên dữ liệu mới nhất", "explanation": "Mất nhiều giờ, trong khi chưa biết nguyên nhân. Phiên bản 8 có thể mắc đúng lỗi đó." },
-      { "text": "Xóa phiên bản 7 khỏi sổ đăng ký", "explanation": "Xóa là mất bằng chứng để điều tra, và chưa chắc đã đưa phiên bản 6 trở lại." }
+      { "text": "Huấn luyện ngay phiên bản 8 trên dữ liệu mới nhất để thay thế", "explanation": "Mất nhiều giờ, trong khi chưa biết nguyên nhân. Phiên bản 8 có thể mắc đúng lỗi đó." },
+      { "text": "Xóa phiên bản 7 khỏi sổ đăng ký để không ai dùng nhầm nữa", "explanation": "Xóa là mất bằng chứng để điều tra, và chưa chắc đã đưa phiên bản 6 trở lại." }
     ]
   },
   {
     "id": "khoang-tin-cay",
     "prompt": "Challenger có log loss thấp hơn champion 0,004 trên cùng tập test. Khoảng tin cậy 95% của mức chênh là $[-0{,}011;\\ +0{,}003]$. Hai mô hình tốn tài nguyên như nhau. Quyết định nào hợp lý?",
     "options": [
-      { "text": "Đưa lên, vì trung bình tốt hơn", "explanation": "Khoảng tin cậy chứa cả giá trị dương, tức là bản mới có thể tệ hơn. Mỗi lần thay mô hình cũng có rủi ro vận hành." },
-      { "text": "Kết luận hai mô hình tốt bằng nhau", "explanation": "Chưa đủ bằng chứng để nói khác nhau, không có nghĩa là đã chứng minh chúng bằng nhau." },
+      { "text": "Đưa challenger lên, vì tính trung bình thì nó vẫn tốt hơn", "explanation": "Khoảng tin cậy chứa cả giá trị dương, tức là bản mới có thể tệ hơn. Mỗi lần thay mô hình cũng có rủi ro vận hành." },
+      { "text": "Kết luận hai mô hình tốt bằng nhau, rồi chọn cái nào cũng được", "explanation": "Chưa đủ bằng chứng để nói khác nhau, không có nghĩa là đã chứng minh chúng bằng nhau." },
       { "text": "Giữ champion, gom thêm dữ liệu test nếu mức 0,004 đáng giá", "explanation": "Đúng. Khoảng hẹp dần theo $1/\\sqrt{n}$, nên thêm dữ liệu test sẽ trả lời được. Nếu 0,004 không đáng giá thì dừng ở đây.", "correct": true }
     ]
   }

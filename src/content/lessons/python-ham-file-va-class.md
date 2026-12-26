@@ -350,7 +350,7 @@ Dòng đầu in ra hai danh sách giống hệt nhau, vì thật ra chỉ có m�
       { "text": "In ra xong rồi trả về x", "explanation": "Thứ tự là từ trên xuống, return chạy trước." },
       { "text": "Trả về x rồi in ra xong", "explanation": "Sau khi return, hàm đã kết thúc." },
       { "text": "Dòng print không bao giờ chạy", "explanation": "Đúng. return kết thúc hàm ngay lập tức.", "correct": true },
-      { "text": "SyntaxError", "explanation": "Code sau return vẫn đúng ngữ pháp, chỉ là không chạy tới." }
+      { "text": "Python báo SyntaxError khi đọc file", "explanation": "Code sau return vẫn đúng ngữ pháp, chỉ là không chạy tới." }
     ]
   },
   {
@@ -367,10 +367,10 @@ Dòng đầu in ra hai danh sách giống hệt nhau, vì thật ra chỉ có m�
     "id": "fit-predict",
     "prompt": "Trong class mô hình, vì sao `don_gia_` được cất vào `self` thay vì một biến thường trong hàm `fit`?",
     "options": [
-      { "text": "Để chạy nhanh hơn", "explanation": "Tốc độ gần như không đổi." },
+      { "text": "Để chạy nhanh hơn, vì biến trong self nằm sẵn trên RAM", "explanation": "Tốc độ gần như không đổi. Biến thường cũng nằm trên RAM." },
       { "text": "Vì biến thường biến mất khi fit kết thúc, còn predict cần dùng lại nó", "explanation": "Đúng. self giữ dữ liệu của đối tượng giữa các lần gọi.", "correct": true },
-      { "text": "Vì Python bắt mọi biến trong class phải có self", "explanation": "Biến tạm trong một phương thức không cần self." },
-      { "text": "Để người khác không sửa được", "explanation": "Thuộc tính trong self vẫn sửa được từ bên ngoài." }
+      { "text": "Vì Python bắt mọi biến dùng bên trong một class đều phải có self", "explanation": "Biến tạm trong một phương thức không cần self." },
+      { "text": "Để code bên ngoài class chỉ đọc được chứ không sửa được con số đó", "explanation": "Thuộc tính trong self vẫn sửa được từ bên ngoài." }
     ]
   }
 ]

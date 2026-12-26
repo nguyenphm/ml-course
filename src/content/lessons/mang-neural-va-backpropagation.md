@@ -135,6 +135,38 @@ $$
 
 Kiểm tra shape: $\mathbf{H}^\top \boldsymbol{\Delta}_2$ là $(m \times n)(n \times K) = (m \times K)$, khớp $\mathbf{W}_2$. Và $\boldsymbol{\Delta}_2 \mathbf{W}_2^\top$ là $(n \times K)(K \times m) = (n \times m)$, khớp $\mathbf{Z}_1$. Mạng sâu hơn chỉ lặp lại dòng 3 và 4 cho từng lớp.
 
+````solution title="Vì sao công thức (3) đúng? Nhìn từng ô một"
+Shape khớp chưa phải là bằng chứng. Hãy xét từng con số: nó đi tới loss theo những đường nào, rồi cộng các đường đó lại.
+
+**Dòng 2.** Gọi $w_{jk}$ là ô ở hàng $j$, cột $k$ của $\mathbf{W}_2$, tức là trọng số nối neuron $j$ với lớp $k$. Ở mẫu thứ $i$, nó chỉ góp vào đúng một con số:
+
+$$
+z_{ik} = \sum_{j=1}^{m} h_{ij} w_{jk} + b_k,
+\qquad
+\frac{\partial z_{ik}}{\partial w_{jk}} = h_{ij}
+$$
+
+- $h_{ij}$: ô $(i, j)$ của $\mathbf{H}$. $z_{ik}$ và $\delta_{ik}$: ô $(i, k)$ của $\mathbf{Z}_2$ và $\boldsymbol{\Delta}_2$. $b_k$: phần tử thứ $k$ của $\mathbf{b}_2$. Tất cả đều là vô hướng.
+
+Cả $n$ mẫu dùng chung một $w_{jk}$, nên phải cộng theo mẫu:
+
+$$
+\frac{\partial \mathcal{L}}{\partial w_{jk}} = \sum_{i=1}^{n} h_{ij}\,\delta_{ik}
+$$
+
+Vế phải là cột $j$ của $\mathbf{H}$ nhân vô hướng với cột $k$ của $\boldsymbol{\Delta}_2$, đúng bằng ô $(j, k)$ của $\mathbf{H}^\top\boldsymbol{\Delta}_2$. Với $b_k$ thì đạo hàm là 1 thay cho $h_{ij}$, nên chỉ còn tổng cột $k$ của $\boldsymbol{\Delta}_2$.
+
+**Dòng 3.** Con số $h_{ij}$ đi tới cả $K$ lớp của cùng mẫu $i$, nên phải cộng theo lớp:
+
+$$
+\frac{\partial \mathcal{L}}{\partial h_{ij}} = \sum_{k=1}^{K} \delta_{ik}\,w_{jk}
+$$
+
+Đó là ô $(i, j)$ của $\boldsymbol{\Delta}_2\mathbf{W}_2^\top$. Còn bản thân $h_{ij}$ chỉ phụ thuộc vào một con số duy nhất, là ô $(i, j)$ của $\mathbf{Z}_1$. Muốn lùi thêm một bước thì nhân với $\phi'$ tại đúng ô đó, vì vậy mới có phép nhân từng ô $\odot$.
+
+**Dòng 4** là dòng 2 lặp lại, với $\mathbf{X}$ đứng vào chỗ $\mathbf{H}$ và $\boldsymbol{\Delta}_1$ đứng vào chỗ $\boldsymbol{\Delta}_2$.
+````
+
 ### Tốn bao nhiêu?
 
 Lượt ngược tốn khoảng gấp đôi lượt xuôi, nên một bước huấn luyện tốn cỡ ba lần dự đoán. Nó còn cần lại $\mathbf{X}$, $\mathbf{H}$ và $\mathbf{Z}_1$, nên phải **giữ trong bộ nhớ** mọi giá trị trung gian. Đây là lý do huấn luyện hay báo hết bộ nhớ GPU trong khi dự đoán thì chạy ngon.
@@ -468,36 +500,36 @@ ReLU ở lớp cuối làm mọi điểm số không âm. Với câu hỏi có/k
     "prompt": "Bạn tăng mạng từ 2 lên 6 lớp `nn.Linear`, mỗi lớp rộng 512. Độ chính xác trên train và validation không đổi chút nào, và đúng bằng softmax bình thường. Kiểm tra gì đầu tiên?",
     "options": [
       { "text": "Giữa các lớp `nn.Linear` có hàm kích hoạt hay không", "explanation": "Đúng. Không có hàm cong thì tích của 6 ma trận vẫn là một ma trận. Kết quả trùng khít với mô hình tuyến tính là dấu hiệu rất đặc trưng.", "correct": true },
-      { "text": "Dữ liệu có đủ nhiều cho 6 lớp hay không", "explanation": "Thiếu dữ liệu thì điểm train cao còn validation thấp. Ở đây chính điểm train cũng không tăng." },
-      { "text": "Learning rate có quá lớn hay không", "explanation": "Learning rate quá lớn làm loss nhảy lung tung hoặc thành `nan`, khó mà trùng khít với mô hình tuyến tính." }
+      { "text": "Dữ liệu có đủ nhiều cho một mạng 6 lớp rộng 512 hay không", "explanation": "Thiếu dữ liệu thì điểm train cao còn validation thấp. Ở đây chính điểm train cũng không tăng." },
+      { "text": "Learning rate có quá lớn so với một mạng sâu hay không", "explanation": "Learning rate quá lớn làm loss nhảy lung tung hoặc thành `nan`, khó mà trùng khít với mô hình tuyến tính." }
     ]
   },
   {
     "id": "gradient-lop-an-bang-0",
     "prompt": "Trong mạng (1) dùng ReLU, cột thứ 7 của gradient $\\partial\\mathcal{L}/\\partial\\mathbf{W}_1$ bằng 0 với batch này nhưng khác 0 với batch sau. Chuyện gì đang xảy ra?",
     "options": [
-      { "text": "Neuron 7 đã chết và cần khởi tạo lại", "explanation": "Neuron chết có gradient bằng 0 với **mọi** batch. Batch sau có gradient nghĩa là nó vẫn sống." },
+      { "text": "Neuron 7 đã chết và cần khởi tạo lại, vì gradient bằng 0 thì hết học được", "explanation": "Neuron chết có gradient bằng 0 với **mọi** batch. Batch sau có gradient nghĩa là nó vẫn sống." },
       { "text": "Không mẫu nào trong batch này làm neuron 7 bật lên, chuyện này bình thường", "explanation": "Đúng. Lỗi bị nhân với $\\phi'(\\mathbf{Z}_1)$, nên cột của neuron đang tắt bằng 0. Nó vẫn học được từ batch khác.", "correct": true },
-      { "text": "Đầu vào thứ 7 bằng 0 trong cả batch", "explanation": "Đầu vào bằng 0 làm một **hàng** của gradient bằng 0. Hàng ứng với đầu vào, cột ứng với neuron." },
-      { "text": "Loss đã nhỏ nhất theo neuron 7", "explanation": "Khi đó gradient ở batch sau cũng phải gần 0." }
+      { "text": "Đầu vào thứ 7 bằng 0 ở mọi mẫu trong batch này, sang batch sau thì khác 0", "explanation": "Đầu vào bằng 0 làm một **hàng** của gradient bằng 0. Hàng ứng với đầu vào, cột ứng với neuron." },
+      { "text": "Loss đã nhỏ nhất theo các trọng số của neuron 7, nên nó không cần học nữa", "explanation": "Khi đó gradient ở batch sau cũng phải gần 0." }
     ]
   },
   {
     "id": "het-bo-nho",
     "prompt": "Mô hình 50 triệu tham số `float32` chiếm khoảng 200 MB. Dự đoán với batch 256 chạy tốt trên GPU 8 GB, nhưng huấn luyện với cùng batch thì hết bộ nhớ. Giải thích nào đúng nhất?",
     "options": [
-      { "text": "Lượt ngược cần nạp thêm một bản dữ liệu vào GPU", "explanation": "Lượt ngược dùng lại đúng batch đã có, và một batch đầu vào thường rất nhỏ so với phần còn lại." },
-      { "text": "Gradient của 50 triệu tham số chiếm hết 8 GB", "explanation": "Gradient to bằng tham số, tức là chỉ thêm 200 MB. Kể cả hai trạng thái của Adam thì tổng mới khoảng 800 MB." },
-      { "text": "Huấn luyện phải giữ giá trị trung gian của mọi lớp cho lượt ngược, và phần này tăng theo batch size", "explanation": "Đúng. Công thức (3) cần $\\mathbf{X}$, $\\mathbf{H}$ và $\\mathbf{Z}_1$. Khi dự đoán, chúng được bỏ ngay sau khi dùng. Giảm batch size là cách chữa đơn giản nhất.", "correct": true }
+      { "text": "Lượt ngược phải nạp lên GPU thêm một bản của cả batch đầu vào", "explanation": "Lượt ngược dùng lại đúng batch đã có, và một batch đầu vào thường rất nhỏ so với phần còn lại." },
+      { "text": "Gradient của 50 triệu tham số, cộng với Adam, đã chiếm hết 8 GB", "explanation": "Gradient to bằng tham số, tức là chỉ thêm 200 MB. Kể cả hai trạng thái của Adam thì tổng mới khoảng 800 MB." },
+      { "text": "Phải giữ giá trị trung gian của mọi lớp cho lượt ngược", "explanation": "Đúng, và phần này tăng theo batch size. Công thức (3) cần $\\mathbf{X}$, $\\mathbf{H}$ và $\\mathbf{Z}_1$. Khi dự đoán, chúng được bỏ ngay sau khi dùng. Giảm batch size là cách chữa đơn giản nhất.", "correct": true }
     ]
   },
   {
     "id": "gradient-check-lech",
     "prompt": "Gradient check khớp ở $\\mathbf{W}_2$ và $\\mathbf{b}_2$, nhưng lệch hẳn ở $\\mathbf{W}_1$ và $\\mathbf{b}_1$. Lỗi có khả năng nằm ở đâu nhất?",
     "options": [
-      { "text": "Ở công thức $\\boldsymbol{\\Delta}_2$", "explanation": "$\\boldsymbol{\\Delta}_2$ dùng để tính cả $\\mathbf{W}_2$ và $\\mathbf{b}_2$. Nếu nó sai thì hai gradient này cũng phải sai." },
+      { "text": "Ở bước tính $\\boldsymbol{\\Delta}_2$, ví dụ viết ngược thành nhãn trừ xác suất", "explanation": "$\\boldsymbol{\\Delta}_2$ dùng để tính cả $\\mathbf{W}_2$ và $\\mathbf{b}_2$. Nếu nó sai thì hai gradient này cũng phải sai." },
       { "text": "Ở bước tính $\\boldsymbol{\\Delta}_1$, ví dụ quên nhân $\\phi'(\\mathbf{Z}_1)$", "explanation": "Đúng. Đi ngược từ cuối, mọi thứ tới lớp 2 đều đúng, còn hai gradient sai cùng dùng chung $\\boldsymbol{\\Delta}_1$.", "correct": true },
-      { "text": "Ở lượt xuôi", "explanation": "Gradient check dùng chính lượt xuôi đó làm chuẩn, nên lượt xuôi có sai thì hai cách tính vẫn khớp nhau." }
+      { "text": "Ở lượt xuôi, ví dụ quên hàm ReLU ở lớp ẩn", "explanation": "Cũng có thể, nếu lượt xuôi và lượt ngược không khớp nhau, ví dụ quên ReLU ở lượt xuôi. Nhưng $\\mathbf{W}_2$ và $\\mathbf{b}_2$ đúng còn $\\mathbf{W}_1$ và $\\mathbf{b}_1$ sai thì chỗ nên soát đầu tiên vẫn là $\\boldsymbol{\\Delta}_1$." }
     ]
   }
 ]

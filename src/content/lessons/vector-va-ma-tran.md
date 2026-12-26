@@ -91,7 +91,7 @@ $$
 
 - $\mathbf{a}, \mathbf{b}$: $(d)$, phải cùng số chiều. Kết quả là **một con số**, không phải vector.
 - $\mathbf{a}^\top$ đọc là "a chuyển vị": viết cột $\mathbf{a}$ nằm ngang thành hàng, shape $(1 \times d)$.
-- $\theta$ (đọc "tê-ta"): góc giữa hai mũi tên.
+- $\theta$ (đọc "tê-ta"): góc giữa hai mũi tên. Quên $\cos$ là gì thì xem lại [mục sin và cos](/lesson/toan-pho-thong-cho-ml?muc=sin-va-cos-toa-do-tren-mot-vong-tron).
 
 Vế giữa là **cách tính**: nhân từng cặp rồi cộng. Vế phải là **ý nghĩa**: độ dài nhân độ dài nhân cosine của góc. Nhìn vế phải là thấy ngay lỗ hổng của phim C. Con số to lên khi hai mũi tên cùng hướng, *hoặc* khi chúng dài ra.
 
@@ -235,6 +235,12 @@ Hình trái là cái bóng trong công thức (4): mũi tên $\mathbf{a}$ tách 
 2. Ở hình phải, nhân $\mathbf{q}$ với 3. Tích vô hướng nào đổi, cosine nào đổi?
 3. Mở [trang Mô phỏng](/playground?id=linear-transform) và chọn "Xoay 60°". Góc giữa hai mũi tên màu trước và sau khi xoay có bằng nhau không? [Bài về biến đổi tuyến tính](/lesson/bien-doi-tuyen-tinh-va-eigenvector) giải thích phép này.
 
+````solution title="Đáp án phần Tự thử"
+1. Không đổi. Thay $\mathbf{b}$ bằng $2\mathbf{b}$ trong (4) thì tử gấp đôi, mẫu gấp bốn, rồi nhân với một vector dài gấp đôi. Ba thứ triệt tiêu hết. Cái bóng chỉ phụ thuộc vào *phương* của $\mathbf{b}$.
+2. Tích dương và tích âm đều gấp 3, tích bằng 0 thì vẫn bằng 0. Cosine không đổi cái nào, vì phép chia cho độ dài đã khử mất số 3.
+3. Bằng nhau. Phép xoay giữ nguyên độ dài mọi mũi tên và góc giữa chúng, nên tích vô hướng cũng giữ nguyên.
+````
+
 ```video
 {
   "title": "Dot products and duality | Chapter 9, Essence of linear algebra",
@@ -243,7 +249,7 @@ Hình trái là cái bóng trong công thức (4): mũi tên $\mathbf{a}$ tách 
   "searchQuery": "3Blue1Brown Dot products and duality Chapter 9, Essence of linear algebra",
   "length": "14:12",
   "lang": "en",
-  "note": "Bản tiếng Anh của video đầu bài, có thêm phần vì sao phép chiếu và tích vô hướng là một."
+  "note": "Vì sao phép chiếu và tích vô hướng lại là một, giải thích bằng hình động."
 }
 ```
 
@@ -483,7 +489,7 @@ Mỗi khách hàng có tuổi và thu nhập tính bằng đồng: $(25;\ 20\,00
 
 ### Tràn số khi nén embedding
 
-Để tiết kiệm bộ nhớ, người ta nén mỗi số từ 4 byte xuống 1 byte (kiểu `int8`), chỉ chứa được từ $-128$ tới $127$. Tích của hai số như vậy có thể lên tới 16.129, vượt xa sức chứa.
+Để tiết kiệm bộ nhớ, người ta nén mỗi số từ 4 byte xuống 1 byte (kiểu `int8`), chỉ chứa được từ $-128$ tới $127$. Tích của hai số như vậy có thể lên tới $(-128) \times (-128) = 16\,384$, vượt xa sức chứa.
 
 ```python title="Tích vô hướng trên int8"
 import numpy as np
@@ -528,10 +534,10 @@ Kết quả sai mà không có cảnh báo nào. Nhớ đổi sang kiểu rộng
     "id": "thu-tu-lora",
     "prompt": "LoRA là cách tinh chỉnh mô hình ngôn ngữ lớn cho rẻ: thay vì sửa một ma trận khổng lồ, người ta cộng thêm phần `B @ A @ x` với hai ma trận mỏng, `B`: `(4096, 8)` và `A`: `(8, 4096)`, còn `x`: `(4096,)`. Đồng nghiệp viết `(B @ A) @ x` và thấy chậm hơn hẳn. Vì sao?",
     "options": [
-      { "text": "Vì hai cách cho kết quả khác nhau nên phải tính lại", "explanation": "Đặt ngoặc chỗ nào cũng ra cùng kết quả, theo (6), chỉ lệch ở mức sai số làm tròn." },
-      { "text": "Vì `@` trong Python tính từ phải sang trái", "explanation": "Ngược lại, `@` tính từ trái sang phải. Chính vì thế viết `B @ A @ x` không ngoặc cũng rơi vào cách chậm." },
-      { "text": "Vì `B @ A` tạo ma trận `(4096, 4096)`, tốn khoảng 134 triệu phép nhân thay vì 65 nghìn", "explanation": "Đúng. `B @ A` tốn 4096·8·4096 phép nhân. Viết `B @ (A @ x)` chỉ tốn 8·4096 + 4096·8 = 65.536 phép và không tạo ma trận lớn nào.", "correct": true },
-      { "text": "Vì `A` và `B` không vuông nên không chạy song song được", "explanation": "Thư viện tính toán chạy song song với ma trận chữ nhật bình thường. Vấn đề là số phép tính." }
+      { "text": "Vì hai cách cho kết quả khác nhau, nên cách này phải tính thêm một lượt để sửa", "explanation": "Đặt ngoặc chỗ nào cũng ra cùng kết quả, theo (6), chỉ lệch ở mức sai số làm tròn." },
+      { "text": "Vì `@` trong Python tính từ phải sang trái, dấu ngoặc bắt nó làm ngược lại", "explanation": "Ngược lại, `@` tính từ trái sang phải. Chính vì thế viết `B @ A @ x` không ngoặc cũng rơi vào cách chậm." },
+      { "text": "Vì `B @ A` tạo ma trận `(4096, 4096)`, tốn thêm hơn 130 triệu phép nhân", "explanation": "Đúng. `B @ A` tốn 4096·8·4096 phép nhân. Viết `B @ (A @ x)` chỉ tốn 8·4096 + 4096·8 = 65.536 phép và không tạo ma trận lớn nào.", "correct": true },
+      { "text": "Vì `A` và `B` không vuông nên thư viện không chạy song song được", "explanation": "Thư viện tính toán chạy song song với ma trận chữ nhật bình thường. Vấn đề là số phép tính." }
     ]
   },
   {

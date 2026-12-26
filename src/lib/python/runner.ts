@@ -1,9 +1,10 @@
-import type { JobRequest, JudgeResult, TableData, WorkerRequest, WorkerResponse } from './protocol'
+import type { DownloadProgress, JobRequest, JudgeResult, TableData, WorkerRequest, WorkerResponse } from './protocol'
 
 export type RunEvent =
   /** Đang chờ khối khác chạy xong. */
   | { type: 'queued' }
   | { type: 'loading' }
+  | ({ type: 'progress' } & DownloadProgress)
   | { type: 'running' }
   | { type: 'output'; text: string }
   | { type: 'figure'; png: string }
@@ -35,6 +36,7 @@ export interface WorkerLike {
   terminate(): void
 }
 
+/** Tính từ lần cuối nhận được dữ liệu: mạng chậm mà vẫn đang tải thì cứ chờ. */
 const LOAD_TIMEOUT_MS = 180_000
 
 /**
@@ -64,7 +66,8 @@ export class PythonRunner {
   submit(request: JobRequest, onEvent: (event: RunEvent) => void, timeout?: number): () => void {
     const job: Job = { id: this.nextId++, request, onEvent, timeout }
     this.queue.push(job)
-    if (this.active) onEvent({ type: 'queued' })
+    // Python đang được tải sẵn thì thứ người học phải chờ là việc tải, không phải một khối khác.
+    if (this.active) onEvent({ type: this.active.request.type === 'warm-up' ? 'loading' : 'queued' })
     this.advance()
     return () => this.stop(job)
   }
@@ -110,6 +113,10 @@ export class PythonRunner {
       console.warn('Pyodide:', message.message)
       // Bỏ worker này: trình duyệt có thể nhớ lần import thất bại, nên lần chạy sau cần một worker mới.
       return this.abort({ type: 'unavailable' })
+    }
+    if (message.type === 'progress') {
+      this.setTimer(LOAD_TIMEOUT_MS, { type: 'unavailable' })
+      if (job.request.type === 'warm-up') this.queue.forEach((waiting) => waiting.onEvent(message))
     }
     if (message.type === 'running') this.setTimer(job.timeout, { type: 'timeout' })
     if (FINAL.has(message.type)) this.finish(message as RunEvent)

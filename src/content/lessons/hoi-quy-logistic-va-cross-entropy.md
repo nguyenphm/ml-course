@@ -195,6 +195,12 @@ Biểu đồ bên phải trả lời câu hỏi "sao không dùng bình phương
 2. Tính softmax của $(3, 1)$ và $(103, 101)$. So sánh hai kết quả.
 3. Mở [trang Mô phỏng](/playground?id=decision-boundary), chọn bộ dữ liệu **Linear** và đặt **Bậc đa thức d** bằng 1. Đó chính là mô hình của bài này. Rồi chuyển sang **XOR** với cùng bậc 1: vì sao độ chính xác tụt về gần mức đoán bừa?
 
+````solution title="Đáp án phần Tự thử"
+1. $\log\frac{0{,}9}{0{,}1} = \log 9 \approx 2{,}2$ và $\log\frac{0{,}99}{0{,}01} = \log 99 \approx 4{,}6$. Đi từ 90% lên 99% tốn nhiều điểm hơn cả đi từ 50% lên 90%.
+2. Cả hai đều ra khoảng $(0{,}88;\ 0{,}12)$. Hai điểm số cùng chênh nhau 2, mà softmax chỉ nhìn khoảng chênh. Con số 0,88 cũng chính là $\sigma(2)$.
+3. Ở XOR, hai góc chéo nhau thuộc cùng một lớp. Bậc 1 chỉ kẻ được một đường thẳng, mà kẻ kiểu gì thì mỗi bên cũng lẫn cả hai lớp. Hướng nào cũng được chỗ này mất chỗ kia, nên trọng số về gần 0 và mô hình trả lời quanh 50% cho mọi điểm.
+````
+
 ```video
 {
   "title": "StatQuest: Logistic Regression",
@@ -544,9 +550,9 @@ Mô hình cho ra xác suất, còn quyết định thì tùy cái giá phải tr
     "id": "he-so-odds",
     "prompt": "Mô hình đoán khách rời bỏ dịch vụ có hệ số $w = 1{,}1$ cho đặc trưng `so_lan_khieu_nai`. Khách A đang có $p = 0{,}02$, khách B có $p = 0{,}5$. Cả hai thêm một lần khiếu nại. Điều gì đúng?",
     "options": [
-      { "text": "Xác suất của cả hai tăng thêm 1,1", "explanation": "Xác suất không thể vượt 1. Hệ số cộng vào logit, không cộng vào xác suất." },
-      { "text": "Xác suất của cả hai nhân 3", "explanation": "Khách B sẽ thành 1,5, không thể nào. Chính *odds* mới được nhân với $e^{1{,}1} \\approx 3$." },
-      { "text": "Odds của cả hai nhân khoảng 3, nên A lên khoảng 0,06 còn B lên khoảng 0,75", "explanation": "Đúng. Odds của A từ 0,0204 lên 0,0613, tức $p \\approx 0{,}058$. Odds của B từ 1 lên 3, tức $p = 0{,}75$.", "correct": true }
+      { "text": "Xác suất của cả hai tăng thêm 1,1, vì hai khách dùng chung một hệ số $w$", "explanation": "Xác suất không thể vượt 1. Hệ số cộng vào logit, không cộng vào xác suất." },
+      { "text": "Xác suất của cả hai nhân khoảng 3, vì $e^{1{,}1} \\approx 3$", "explanation": "Khách B sẽ thành 1,5, không thể nào. Chính *odds* mới được nhân với $e^{1{,}1} \\approx 3$." },
+      { "text": "Odds của cả hai nhân khoảng 3, nên A lên gần 0,06 còn B lên 0,75", "explanation": "Đúng. Odds của A từ 0,0204 lên 0,0613, tức $p \\approx 0{,}058$. Odds của B từ 1 lên 3, tức $p = 0{,}75$.", "correct": true }
     ]
   }
 ]

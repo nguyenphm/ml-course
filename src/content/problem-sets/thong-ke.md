@@ -60,6 +60,28 @@ $\text{SE} = \sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$.
 $\hat{p} = 0{,}12$, $\text{SE} = \sqrt{\frac{0{,}12 \cdot 0{,}88}{1000}} \approx 0{,}01028$. Khoảng: $0{,}12 \pm 1{,}96 \cdot 0{,}01028 = 0{,}12 \pm 0{,}0201$.
 ````
 
+## Chỉ có 5 lần huấn luyện {#mau-nho-phan-phoi-t van-dung}
+
+Huấn luyện cùng một mô hình 5 lần, độ chính xác (%) lần lượt là $81, 84, 79, 83, 83$. Tính trung bình, độ lệch chuẩn mẫu (chia cho $n - 1$), rồi khoảng tin cậy 95% dùng phân phối t. Với 4 bậc tự do, con số thay cho 1,96 là $2{,}776$.
+
+```answer
+Trung bình = 82
+Độ lệch chuẩn mẫu = 2
+Khoảng tin cậy = (79.52; 84.48)
+```
+
+```hint
+$\bar{x} \pm 2{,}776 \cdot \dfrac{s}{\sqrt{n}}$.
+```
+
+````solution
+Độ lệch: $-1, 2, -3, 1, 1$. Tổng bình phương $1 + 4 + 9 + 1 + 1 = 16$, chia 4 được 4, nên $s = 2$.
+
+$\text{SE} = \frac{2}{\sqrt{5}} \approx 0{,}894$. Khoảng: $82 \pm 2{,}776 \cdot 0{,}894 = 82 \pm 2{,}48$.
+
+Dùng nhầm $1{,}96$ thì ra $82 \pm 1{,}75$, hẹp hơn gần một phần ba và chỉ trúng khoảng 88% số lần.
+````
+
 ## Nút xanh hay nút đỏ? {#kiem-dinh-ab van-dung}
 
 Nút cũ: 200 lượt bấm trên 4.000 người. Nút mới: 250 trên 4.000. Tính thống kê $z$ với tỉ lệ gộp. Ở mức 5%, kết luận gì?

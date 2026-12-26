@@ -48,3 +48,14 @@ export function neighbour(series: readonly ChartPoints[], x: number, direction: 
   }
   return best
 }
+
+/** Các mốc tròn (1, 2, 5 × 10^k) trong khoảng [low, high]. */
+export function ticks(low: number, high: number, count: number): number[] {
+  const rough = (high - low) / count
+  if (!(rough > 0)) return [low]
+  const power = 10 ** Math.floor(Math.log10(rough))
+  const step = power * ([1, 2, 5, 10].find((multiple) => multiple * power >= rough) ?? 10)
+  const result: number[] = []
+  for (let i = Math.ceil(low / step - 1e-9); i * step <= high + step * 1e-9; i++) result.push(Number((i * step).toPrecision(12)))
+  return result
+}

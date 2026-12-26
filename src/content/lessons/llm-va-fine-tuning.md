@@ -162,6 +162,35 @@ $$
 
 - Mọi thứ trong (5) tới (8) là một con số cho mỗi cặp. $\log \pi(y \mid x)$ là tổng log xác suất của mọi token trong $y$.
 
+````solution title="Vì sao đáp án là (7), và từ (7) tới (8) đi thế nào?"
+Cố định một câu hỏi $x$ và viết gọn $\pi(y)$ thay cho $\pi(y \mid x)$. Dấu $\propto$ trong (7) nghĩa là còn phải chia cho một số $Z$ để tổng xác suất bằng 1:
+
+$$
+\pi^*(y) = \frac{1}{Z}\, \pi_{\mathrm{ref}}(y)\, e^{r(y)/\beta},
+\qquad
+Z = \sum_{y} \pi_{\mathrm{ref}}(y)\, e^{r(y)/\beta}
+$$
+
+- $Z$: một con số, chỉ phụ thuộc vào $x$.
+
+Lấy log hai vế rồi chuyển vế để tìm điểm $r$:
+
+$$
+r(y) = \beta \log \frac{\pi^*(y)}{\pi_{\mathrm{ref}}(y)} + \beta \log Z
+$$
+
+Thế vào (6). Hai chỗ có $\pi_{\mathrm{ref}}$ triệt tiêu nhau, còn lại:
+
+$$
+\mathbb{E}_{y \sim \pi}\left[r(y)\right] - \beta \operatorname{KL}\left(\pi \,\|\, \pi_{\mathrm{ref}}\right)
+= \beta \log Z - \beta \operatorname{KL}\left(\pi \,\|\, \pi^*\right)
+$$
+
+Số hạng đầu không phụ thuộc $\pi$. KL không bao giờ âm và chỉ bằng 0 khi hai phân phối trùng nhau. Vậy vế phải lớn nhất đúng khi $\pi = \pi^*$, và đó là (7).
+
+**Từ (7) tới (8).** Loss (5) chỉ dùng *hiệu* của hai điểm. Thế $r$ ở trên vào thì $\beta \log Z$ có mặt ở cả hai điểm nên bị trừ hết. Đây là chỗ khéo nhất của DPO: $Z$ là tổng trên mọi câu trả lời có thể có, không ai tính nổi, và ta không cần tính nó nữa. Thay $\pi^*$ bằng mô hình $\pi$ đang học, ta được (8).
+````
+
 Đọc: "hãy tăng xác suất câu thắng, giảm xác suất câu thua, so với bản gốc". DPO đơn giản nên thường là lựa chọn đầu tiên. Học tăng cường (reinforcement learning) vẫn mạnh ở những việc máy tự chấm được, như toán có đáp số hoặc code có bộ test. Các mô hình "biết suy nghĩ từng bước rồi mới trả lời" được luyện kiểu đó.
 
 ### Chọn token để viết ra
@@ -186,6 +215,14 @@ $\tau$ nhỏ thì luôn chọn từ chắc ăn nhất. $\tau$ lớn thì chịu 
 1. Ở hình phải, với mỗi temperature hãy ước lượng cần bao nhiêu token để tổng xác suất đạt 0,9. Đó là số token mà top-p = 0,9 giữ lại.
 2. Mở [mô phỏng Self-attention](/playground?id=self-attention) và kéo **Temperature**. Phép toán giống hệt (9), chỉ khác là ở đó nó chia điểm attention.
 3. Đọc số hóa đơn từ email thì nên để temperature bao nhiêu? Đặt tên cho quán cà phê thì sao?
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Cộng dồn chiều cao các cột từ trái sang. Với $\tau = 0{,}5$: $0{,}77 + 0{,}16$ đã quá 0,9, nên giữ 2 token. Với $\tau = 1$ phải giữ 4 token, với $\tau = 2$ phải giữ 6 token. Cùng một ngưỡng 0,9 mà số token tự co giãn.
+
+**Câu 2.** Kéo temperature xuống thì mỗi từ chỉ còn nhìn vào một hai từ khác. Kéo lên thì nó nhìn đều mọi từ, và cũng chẳng chú ý riêng tới từ nào.
+
+**Câu 3.** Số hóa đơn chỉ có một đáp án đúng, nên để 0 hoặc gần 0: ta muốn chạy lại vẫn ra kết quả như cũ. Đặt tên quán thì cần bất ngờ, hãy thử quanh 1, xin hai mươi cái tên một lúc rồi tự chọn.
+````
 
 ```video
 {
@@ -485,7 +522,7 @@ Các con số trên chưa tính các kết quả trung gian lúc huấn luyện.
 
 ### LoRA bằng PyTorch
 
-Ta mô phỏng việc tinh chỉnh trên một bài toán nhỏ. Mô hình gốc học đọc chữ số viết tay. Sau đó nó phải quen với ảnh bị **đổi hàng thành cột**, mà chỉ có 300 mẫu:
+Ta mô phỏng việc tinh chỉnh trên một bài toán nhỏ. Mô hình gốc học đọc chữ số viết tay. Sau đó nó phải quen với ảnh bị **đổi hàng thành cột**, mà chỉ có 300 mẫu. Trong code, `nn.Parameter` là một tensor được ghi danh là "cái này cần học", nên `model.parameters()` tự tìm thấy nó:
 
 ```python no-run title="So sánh ba cách fine-tune"
 import copy
@@ -651,9 +688,9 @@ Các bộ đề công khai nằm đầy trên mạng, nên có thể mô hình �
     "id": "so-perplexity",
     "prompt": "Mô hình A có perplexity 12 với từ điển 32.000 token. Mô hình B có perplexity 20 với từ điển 200.000 token. Cả hai đo trên cùng một văn bản. Kết luận nào đúng?",
     "options": [
-      { "text": "A tốt hơn vì perplexity thấp hơn", "explanation": "Perplexity tính trên mỗi token. Token của B dài hơn, nên mỗi lần đoán khó hơn, nhưng B phải đoán ít lần hơn." },
+      { "text": "A tốt hơn, vì đo trên cùng văn bản thì perplexity thấp hơn là tốt hơn", "explanation": "Perplexity tính trên mỗi token. Token của B dài hơn, nên mỗi lần đoán khó hơn, nhưng B phải đoán ít lần hơn." },
       { "text": "Chưa so được, phải quy về cùng đơn vị, ví dụ loss trên mỗi byte", "explanation": "Đúng. Lấy tổng âm log xác suất của cả văn bản rồi chia cho số byte thì hai mô hình có chung mẫu số.", "correct": true },
-      { "text": "B tốt hơn vì 20 nhỏ hơn nhiều so với 200.000", "explanation": "Khoảng cách tới mức đoán đều cũng phụ thuộc cách tách token, nên không phải thước đo chung." }
+      { "text": "B tốt hơn, vì 20 trên 200.000 là tỉ lệ nhỏ hơn nhiều so với 12 trên 32.000", "explanation": "Khoảng cách tới mức đoán đều cũng phụ thuộc cách tách token, nên không phải thước đo chung." }
     ]
   },
   {
@@ -670,19 +707,19 @@ Các bộ đề công khai nằm đầy trên mạng, nên có thể mô hình �
     "prompt": "Một đồng nghiệp tự viết LoRA và cho cả $\\mathbf{A}$ lẫn $\\mathbf{B}$ bắt đầu bằng 0 \"cho an toàn\". Điều gì xảy ra?",
     "options": [
       { "text": "Học bình thường, vì mô hình gốc không bị đổi lúc đầu", "explanation": "Đúng là lúc đầu không đổi, nhưng về sau cũng không bao giờ đổi." },
-      { "text": "Loss bùng nổ ngay bước đầu", "explanation": "Phần thêm bằng 0 nên đầu ra y hệt mô hình gốc, không có gì để bùng nổ." },
+      { "text": "Loss bùng nổ ngay bước đầu, vì tích của hai ma trận không ổn định", "explanation": "Phần thêm bằng 0 nên đầu ra y hệt mô hình gốc, không có gì để bùng nổ." },
       { "text": "Không học được gì, vì gradient của ma trận này tỉ lệ với ma trận kia", "explanation": "Đúng. Cả hai bằng 0 thì cả hai gradient bằng 0 mãi mãi. Chỉ cần một trong hai bằng 0 là đủ để bắt đầu từ mô hình gốc.", "correct": true },
-      { "text": "Học chậm hơn hai lần", "explanation": "Gradient bằng đúng 0 chứ không phải nhỏ đi, nên chạy bao lâu cũng vậy." }
+      { "text": "Học chậm khoảng gấp đôi, vì cả hai ma trận cùng phải rời khỏi số 0", "explanation": "Gradient bằng đúng 0 chứ không phải nhỏ đi, nên chạy bao lâu cũng vậy." }
     ]
   },
   {
     "id": "chon-cach",
     "prompt": "Cửa hàng muốn chatbot trả lời giá và tồn kho, thay đổi mỗi giờ, bằng giọng thân thiện của thương hiệu. Cách nào hợp lý nhất?",
     "options": [
-      { "text": "Tinh chỉnh lại mỗi ngày với bảng giá mới nhất", "explanation": "Giá đổi mỗi giờ nên mô hình luôn lỗi thời, và tinh chỉnh không đảm bảo nhớ đúng từng con số." },
-      { "text": "Huấn luyện một mô hình riêng từ đầu cho cửa hàng", "explanation": "Đắt hơn gấp nhiều nghìn lần, và kiến thức vẫn đóng băng ở thời điểm huấn luyện." },
+      { "text": "Tinh chỉnh lại mô hình mỗi đêm với bảng giá và tồn kho mới nhất", "explanation": "Giá đổi mỗi giờ nên mô hình luôn lỗi thời, và tinh chỉnh không đảm bảo nhớ đúng từng con số." },
+      { "text": "Huấn luyện từ đầu một mô hình riêng, chỉ dùng dữ liệu của cửa hàng", "explanation": "Đắt hơn gấp nhiều nghìn lần, và kiến thức vẫn đóng băng ở thời điểm huấn luyện." },
       { "text": "Tăng temperature để câu trả lời linh hoạt hơn", "explanation": "Temperature chỉ đổi độ ngẫu nhiên. Nó không thêm thông tin nào về giá." },
-      { "text": "Đưa giá và tồn kho vào câu lệnh lúc trả lời, giọng văn cũng chỉnh bằng câu lệnh, chỉ tinh chỉnh nếu vẫn chưa đủ", "explanation": "Đúng. Dữ liệu hay đổi thì tra lúc trả lời. Giọng văn là cách cư xử, thường viết câu lệnh tốt đã đủ.", "correct": true }
+      { "text": "Đưa giá, tồn kho và yêu cầu về giọng văn vào câu lệnh lúc trả lời", "explanation": "Đúng. Dữ liệu hay đổi thì tra lúc trả lời. Giọng văn là cách cư xử, thường viết câu lệnh tốt đã đủ, chưa đủ thì mới tinh chỉnh.", "correct": true }
     ]
   }
 ]

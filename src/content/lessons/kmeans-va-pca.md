@@ -144,7 +144,7 @@ $$
 - $\bar{\mathbf{x}}$: $(d)$, trung bình các cột, cộng trở lại vào mọi hàng.
 - $\mathrm{EVR}_j$ (**explained variance ratio**): thành phần $j$ giữ được bao nhiêu phần của tổng phương sai.
 
-Phần bị mất khi khôi phục đúng bằng tổng các trị riêng bị bỏ. Nói cách khác, giữ được nhiều phương sai nhất và khôi phục giống nhất là cùng một bài toán.
+Bình phương sai số khôi phục, tính trung bình trên mỗi mẫu (chia cho $n - 1$), đúng bằng tổng các trị riêng bị bỏ. Nói cách khác, giữ được nhiều phương sai nhất và khôi phục giống nhất là cùng một bài toán.
 
 ### Máy tính bằng SVD
 
@@ -174,6 +174,12 @@ Dấu cộng là tâm nhóm, đường mảnh là quãng đường tâm đã đi
 1. Mở [mô phỏng biến đổi tuyến tính](/playground?id=linear-transform) và chọn **Đối xứng**. Ma trận hiệp phương sai luôn đối xứng. Hai vector riêng tạo với nhau góc bao nhiêu? Nếu ma trận đó là $\mathbf{C}$ thì thành phần chính thứ nhất là hướng nào?
 2. Dữ liệu có hai cột giống hệt nhau, đã chuẩn hóa. Không cần tính, hãy đoán trị riêng thứ hai và hướng của thành phần thứ nhất.
 3. Vẽ hai vòng tròn lồng nhau. K-Means với $K = 2$ sẽ cắt chúng thế nào? Vì sao?
+
+````solution title="Đáp án phần Tự thử"
+1. Góc vuông, như mọi ma trận đối xứng. Hai trị riêng là 3 và 1, nên thành phần chính thứ nhất là hướng ứng với số 3, tức là phương $(1, 1)$.
+2. Trị riêng thứ hai bằng 0, vì theo hướng "cột này trừ cột kia" thì mọi điểm trùng nhau. Thành phần thứ nhất là phương $(1, 1)$, chia đều cho hai cột.
+3. Nó cắt đôi cả hai vòng bằng một đường thẳng. Mỗi điểm về với tâm gần hơn, nên ranh giới giữa hai nhóm luôn là đường trung trực của hai tâm. K-Means không có cách nào khoanh vòng trong ra riêng, vì hai vòng tròn có chung một tâm.
+````
 
 ```video
 {
@@ -499,7 +505,7 @@ Cả hai thuật toán đều dựa vào khoảng cách bình phương, nên c�
 
 ### Coi nhóm là sự thật
 
-K-Means ngầm giả định các nhóm tròn và to như nhau. Nó cắt đôi một nhóm dài, và nhập một nhóm nhỏ vào nhóm lớn bên cạnh. Kết quả là một **cách chia tiện dụng hoặc không**, chứ không phải phát hiện khoa học về "bốn loại khách hàng". Hãy tự hỏi ba câu: chạy lại trên một nửa dữ liệu có ra nhóm tương tự không? Người làm nghiệp vụ có đặt được tên cho từng nhóm không? Gửi ưu đãi theo nhóm có thật sự hiệu quả hơn không? Nếu nhóm có hình dạng ngoằn ngoèo, hãy thử DBSCAN.
+K-Means ngầm giả định các nhóm tròn và to như nhau. Nó cắt đôi một nhóm dài, và nhập một nhóm nhỏ vào nhóm lớn bên cạnh. Kết quả là một **cách chia tiện dụng hoặc không**, chứ không phải phát hiện khoa học về "bốn loại khách hàng". Hãy tự hỏi ba câu: chạy lại trên một nửa dữ liệu có ra nhóm tương tự không? Người làm nghiệp vụ có đặt được tên cho từng nhóm không? Gửi ưu đãi theo nhóm có thật sự hiệu quả hơn không? Nếu nhóm có hình dạng ngoằn ngoèo, hãy thử **DBSCAN** (có sẵn trong scikit-learn): nó nối những điểm nằm sát nhau thành nhóm, nhóm hình gì cũng được, và để riêng các điểm lẻ loi.
 
 ### Trải rộng không có nghĩa là có ích
 
@@ -517,10 +523,10 @@ Trung bình và $\mathbf{V}_k$ là thứ **đã học**, phải lấy từ tập
     "id": "elbow-khong-co",
     "prompt": "Bạn vẽ inertia theo $K$ từ 2 tới 15: đường giảm đều, không có khuỷu. Silhouette nằm từ 0,36 tới 0,41 với mọi $K$, và dữ liệu rải đều cùng kích thước cũng cho khoảng 0,4. Kết luận nào hợp lý nhất?",
     "options": [
-      { "text": "Chọn $K$ có silhouette cao nhất là 0,41", "explanation": "Dữ liệu không có nhóm nào cũng đạt mức đó, nên chênh lệch này không có ý nghĩa." },
-      { "text": "Có lẽ không có nhóm tách biệt trên các cột này. Nếu vẫn cần chia thì chọn $K$ theo nhu cầu sử dụng", "explanation": "Đúng. Chia khách thành nhóm vẫn có thể tiện cho công việc, miễn là đừng trình bày như những nhóm có thật.", "correct": true },
-      { "text": "Tăng $K$ tới khi inertia bằng 0", "explanation": "Inertia bằng 0 khi mỗi điểm là một nhóm, tức là chẳng tóm tắt được gì." },
-      { "text": "K-Means bị lỗi vì inertia phải có khuỷu", "explanation": "Khuỷu chỉ xuất hiện khi các nhóm tách rõ. Không có khuỷu là thông tin về dữ liệu, không phải lỗi." }
+      { "text": "Chọn $K$ có silhouette cao nhất, vì 0,41 vẫn hơn hẳn 0,36 của các $K$ khác", "explanation": "Dữ liệu không có nhóm nào cũng đạt mức đó, nên chênh lệch này không có ý nghĩa." },
+      { "text": "Có lẽ dữ liệu không có nhóm tách biệt, cần chia thì chọn $K$ theo nhu cầu", "explanation": "Đúng. Chia khách thành nhóm vẫn có thể tiện cho công việc, miễn là đừng trình bày như những nhóm có thật.", "correct": true },
+      { "text": "Tăng $K$ tiếp cho tới khi inertia bằng 0, vì càng thấp thì càng sát dữ liệu", "explanation": "Inertia bằng 0 khi mỗi điểm là một nhóm, tức là chẳng tóm tắt được gì." },
+      { "text": "K-Means chạy lỗi, vì đường inertia của dữ liệu nào cũng phải có khuỷu", "explanation": "Khuỷu chỉ xuất hiện khi các nhóm tách rõ. Không có khuỷu là thông tin về dữ liệu, không phải lỗi." }
     ]
   },
   {
@@ -528,17 +534,17 @@ Trung bình và $\mathbf{V}_k$ là thứ **đã học**, phải lấy từ tập
     "prompt": "PCA trên 30 cột khách hàng báo thành phần đầu giữ 99,8% phương sai. Đồng nghiệp đề nghị thay cả 30 cột bằng một cột. Kiểm tra gì trước?",
     "options": [
       { "text": "Đã chuẩn hóa chưa, có cột nào mang đơn vị lớn như đồng hay mili giây không", "explanation": "Đúng. Một cột cỡ hàng triệu có phương sai lớn gấp nhiều tỉ lần cột khác, nên thành phần đầu chỉ là chính cột đó.", "correct": true },
-      { "text": "Không cần, 99,8% là quá tốt", "explanation": "Phương sai phụ thuộc đơn vị đo. Tốt bất thường là lý do để nghi ngờ." },
-      { "text": "Số mẫu có là bội số của 30 không", "explanation": "PCA không có yêu cầu nào như vậy." }
+      { "text": "Không cần kiểm tra gì, giữ được 99,8% phương sai nghĩa là gần như không mất gì", "explanation": "Phương sai phụ thuộc đơn vị đo. Tốt bất thường là lý do để nghi ngờ." },
+      { "text": "Số mẫu có đủ lớn và là bội số của 30 không, vì PCA chia dữ liệu theo cột", "explanation": "PCA không có yêu cầu nào như vậy." }
     ]
   },
   {
     "id": "kmeans-hai-lan-khac",
     "prompt": "Chạy `KMeans(8, n_init=1)` hai lần với seed khác nhau: inertia lần đầu là 5.210, lần hai là 7.940, các nhóm khác hẳn. Giải thích và cách xử lý nào đúng?",
     "options": [
-      { "text": "Dữ liệu đã thay đổi giữa hai lần chạy", "explanation": "Chỉ riêng việc đổi seed đã đủ cho kết quả khác, chưa có lý do nghi ngờ dữ liệu." },
-      { "text": "Thuật toán chưa chạy xong, cần tăng `max_iter`", "explanation": "Lloyd thường dừng sau vài chục vòng. Lần hai rất có thể đã dừng, nhưng ở một chỗ kém." },
-      { "text": "Lần hai mắc kẹt ở cực tiểu địa phương kém hơn. Tăng `n_init` và giữ lần có inertia nhỏ nhất", "explanation": "Đúng. Cùng $K$ và cùng dữ liệu thì so inertia trực tiếp được.", "correct": true }
+      { "text": "Dữ liệu đã thay đổi giữa hai lần chạy, phải đọc lại file rồi chạy từ đầu", "explanation": "Chỉ riêng việc đổi seed đã đủ cho kết quả khác, chưa có lý do nghi ngờ dữ liệu." },
+      { "text": "Lần hai chưa chạy xong, phải tăng `max_iter` tới khi hai lần bằng nhau", "explanation": "Lloyd thường dừng sau vài chục vòng. Lần hai rất có thể đã dừng, nhưng ở một chỗ kém." },
+      { "text": "Lần hai kẹt ở cực tiểu địa phương kém hơn, tăng `n_init` để chọn lần tốt", "explanation": "Đúng. Cùng $K$ và cùng dữ liệu thì so inertia trực tiếp được.", "correct": true }
     ]
   },
   {

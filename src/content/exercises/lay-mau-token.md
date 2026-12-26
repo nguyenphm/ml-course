@@ -59,4 +59,8 @@ def phan_phoi(z: np.ndarray, T: float = 1.0,
         p /= p.sum()
     return p
 ```
+
+Không đổi chỗ các bước được: top-p cộng dồn trên những xác suất **đã** chia temperature và đã qua top-k.
+
+Lỗi hay gặp là giữ các token có `np.cumsum(xep) <= top_p`. Cách đó vứt mất token làm tổng vượt ngưỡng, và khi token đầu tiên đã lớn hơn `top_p` thì vứt sạch, không còn gì để chọn. So tổng của những token đứng **trước** thì token đầu luôn được giữ, vì trước nó là 0. Con số `1e-12` để sai số làm tròn không giữ thừa một token.
 ````

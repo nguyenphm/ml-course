@@ -38,4 +38,8 @@ def cat(tu: list[str], co: int, chong: int) -> list[list[str]]:
         dau += co - chong
     return doan
 ```
+
+Điều kiện dừng là chỗ dễ sai nhất. Chỉ viết `while dau < len(tu)` mà không có `break` thì `abcdefg` sinh thêm đoạn thừa `["g"]`, trong khi chữ `g` đã nằm ở đoạn trước. Vì vậy phải dừng ngay khi đoạn vừa cắt chạm từ cuối cùng.
+
+Nếu `chong >= co` thì vị trí bắt đầu không tiến lên và vòng lặp chạy mãi. Báo lỗi ngay từ đầu tốt hơn là để chương trình treo.
 ````

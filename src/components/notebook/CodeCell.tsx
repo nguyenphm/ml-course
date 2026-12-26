@@ -24,7 +24,7 @@ interface CodeCellProps {
 }
 
 export function CodeCell({ kernel, cell, number, autoFocus, onSource, onOutputs, onAdvance, register }: CodeCellProps) {
-  const { status, busy, start, stop } = useRun(onOutputs)
+  const { status, progress, busy, start, stop } = useRun(onOutputs)
   const [stdin, setStdin] = useState('')
   const { id, source } = cell
 
@@ -38,7 +38,7 @@ export function CodeCell({ kernel, cell, number, autoFocus, onSource, onOutputs,
   }, [register, id, run])
 
   return (
-    <div className="overflow-hidden rounded-md border border-line bg-surface focus-within:border-control">
+    <div className="overflow-hidden rounded-md border border-line bg-surface">
       <div className="flex">
         <div className="shrink-0 border-r border-line p-1">
           <button
@@ -64,7 +64,7 @@ export function CodeCell({ kernel, cell, number, autoFocus, onSource, onOutputs,
         />
       </div>
       {needsStdin(source) && <StdinField value={stdin} onChange={setStdin} />}
-      <OutputPanel status={status} outputs={cell.outputs} />
+      <OutputPanel status={status} progress={progress} outputs={cell.outputs} />
     </div>
   )
 }

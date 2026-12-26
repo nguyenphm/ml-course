@@ -1,10 +1,11 @@
 import { Check, ExternalLink, Play, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Dialog } from '../components/Dialog'
 import { VideoPlayer, VideoThumbnail, WatchedButton, videoFacts, youtubeUrl } from '../components/lesson/VideoEmbed'
 import { Choices } from '../components/visualizers/kit/controls'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useFilter } from '../hooks/useFilter'
 import { lessonVideos, playlists, videoCount, type Playlist } from '../lib/catalog'
 import { minutesOf, type VideoData } from '../lib/content/video'
 import { modules, moduleColor, splitTitle } from '../lib/curriculum'
@@ -33,9 +34,8 @@ const playlistUrl = ({ id }: Playlist) => `https://www.youtube.com/playlist?list
 
 export function VideosPage() {
   useDocumentTitle('Thư viện video')
-  const [params, setParams] = useSearchParams()
-  const view = params.get('loai') === 'khoa-hoc' ? 'khoa-hoc' : 'bai-hoc'
-  const [language, setLanguage] = useState<Language>('all')
+  const [view, setView] = useFilter('loai', ['bai-hoc', 'khoa-hoc'])
+  const [language, setLanguage] = useFilter<Language>('ngon-ngu', ['all', 'vi', 'en'])
   const [playing, setPlaying] = useState<Playing>()
 
   return (
@@ -54,7 +54,7 @@ export function VideosPage() {
             { id: 'khoa-hoc', label: `Khóa học trọn bộ (${playlists.length})` },
           ]}
           value={view}
-          onChange={(id) => setParams(id === 'khoa-hoc' ? { loai: id } : {}, { replace: true })}
+          onChange={setView}
         />
       </div>
       <div className="mt-5">
@@ -116,10 +116,11 @@ interface ViewProps {
   onPlay: (playing: Playing) => void
 }
 
-const MODULE_CHOICES = [{ id: 'all', label: 'Tất cả' }, ...modules.map(({ id }) => ({ id: String(id), label: String(id) }))]
+const MODULES: readonly [string, ...string[]] = ['all', ...modules.map(({ id }) => String(id))]
+const MODULE_CHOICES = MODULES.map((id) => ({ id, label: id === 'all' ? 'Tất cả' : id }))
 
 function LessonVideos({ language, onPlay }: ViewProps) {
-  const [chosen, setChosen] = useState('all')
+  const [chosen, setChosen] = useFilter('module', MODULES)
   const watched = useProgress().watched
   return (
     <>

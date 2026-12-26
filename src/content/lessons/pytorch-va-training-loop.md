@@ -109,6 +109,14 @@ Nhánh bên phải chạy một lần sau mỗi epoch và **không bao giờ** g
 2. Trong hình, chuyển `zero_grad()` vào **giữa** `backward()` và `step()`. Tham số thay đổi thế nào?
 3. Mở [mô phỏng Backpropagation từng bước](/playground?id=backprop-stepper). Ba nút **Forward step**, **Backward step** và **Cập nhật trọng số** ứng với dòng nào của vòng lặp?
 
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** $1347 / 64 \approx 21{,}05$ nên mỗi epoch có 22 mẻ, 20 epoch là 440 lần cập nhật. Bỏ mẻ lẻ thì mỗi epoch còn 21 mẻ, tổng cộng 420 lần.
+
+**Câu 2.** Tham số không đổi chút nào, và cũng không có lỗi nào hiện ra. Gradient vừa tính xong đã bị xóa, nên tới `step()` thì optimizer không có gì để dùng. Bạn chỉ thấy loss đứng yên.
+
+**Câu 3.** Forward step là `loss = loss_fn(model(x), y)`, Backward step là `loss.backward()`, Cập nhật trọng số là `optimizer.step()`. Mô phỏng không có nút nào cho `zero_grad()`, vì nó tính lại gradient từ đầu ở mỗi vòng. PyTorch thì cộng dồn, nên bạn phải tự xóa.
+````
+
 ```video
 {
   "title": "Phần 1 - Giới thiệu thư viện Pytorch và các cú pháp cơ bản",
@@ -299,7 +307,9 @@ Loss là $\frac{1}{2}\lVert\mathbf{X}\mathbf{w}\rVert^2$ vì có hai mẫu, nên
 
 ### Vòng lặp huấn luyện hoàn chỉnh
 
-Đây là khung bạn sẽ dùng lại trong mọi dự án. Đọc `train_epoch` và `evaluate` thật kỹ, phần còn lại chỉ là chuẩn bị dữ liệu:
+Đây là khung bạn sẽ dùng lại trong mọi dự án. Đọc `train_epoch` và `evaluate` thật kỹ, phần còn lại chỉ là chuẩn bị dữ liệu.
+
+Hai class ở đầu ghi thêm một tên trong ngoặc: `class Digits(Dataset)` và `class MLP(nn.Module)`. Đó là [kế thừa](/lesson/python-cho-ml?muc=ke-thua-viet-them-len-mot-class-co-san): `MLP` nhận sẵn mọi thứ mà `nn.Module` làm được, ví dụ `.parameters()` và `.to(device)`, còn bạn chỉ viết phần riêng của mình. Dòng `super().__init__()` gọi phần chuẩn bị của `nn.Module` trước, thiếu nó là báo lỗi ngay:
 
 ```python no-run title="Dataset, nn.Module và vòng lặp có validation"
 import copy
@@ -600,28 +610,28 @@ Optimizer nhận danh sách tham số lúc được tạo, và không biết b�
     "id": "zero-grad-sai-cho",
     "prompt": "Đồng nghiệp viết theo thứ tự: `loss.backward()`, `optimizer.zero_grad()`, `optimizer.step()`. Optimizer là SGD thường. Điều gì xảy ra?",
     "options": [
-      { "text": "Mô hình học bình thường, vì ba dòng đều có mặt", "explanation": "Thứ tự quyết định `step()` nhìn thấy gradient nào. Ở đây gradient đã bị xóa trước khi dùng." },
+      { "text": "Mô hình học bình thường, vì đủ cả ba dòng thì thứ tự không quan trọng", "explanation": "Thứ tự quyết định `step()` nhìn thấy gradient nào. Ở đây gradient đã bị xóa trước khi dùng." },
       { "text": "Loss đứng yên quanh giá trị ban đầu, vì `step()` không còn gradient để dùng", "explanation": "Đúng. `zero_grad()` đặt `.grad` về `None`, nên `step()` bỏ qua mọi tham số. Loss chỉ dao động vì các mẻ khác nhau.", "correct": true },
-      { "text": "Gradient cộng dồn qua các bước rồi loss bay đi", "explanation": "Đó là khi **quên** `zero_grad()`. Ở đây nó vẫn được gọi, chỉ sai chỗ." },
-      { "text": "PyTorch báo lỗi vì gradient là `None`", "explanation": "Optimizer lặng lẽ bỏ qua tham số không có gradient. Đó là lý do lỗi này khó thấy." }
+      { "text": "Gradient cộng dồn qua các bước, nên loss tăng dần rồi thành `nan`", "explanation": "Đó là khi **quên** `zero_grad()`. Ở đây nó vẫn được gọi, chỉ sai chỗ." },
+      { "text": "PyTorch báo lỗi ngay ở `step()`, vì gradient của mọi tham số là `None`", "explanation": "Optimizer lặng lẽ bỏ qua tham số không có gradient. Đó là lý do lỗi này khó thấy." }
     ]
   },
   {
     "id": "val-tot-hon-train",
     "prompt": "Mạng có dropout 0,5. Suốt 20 epoch đầu, validation loss **thấp hơn** train loss. Hai tập được chia ngẫu nhiên. Giải thích nào hợp lý nhất?",
     "options": [
-      { "text": "Chắc chắn validation bị lộ sang train", "explanation": "Lộ đề làm validation tốt bất ngờ, nhưng không làm nó tốt hơn chính tập train." },
-      { "text": "Mô hình đang học vẹt", "explanation": "Học vẹt cho hình ảnh ngược lại: train loss thấp hơn validation loss và khoảng cách rộng dần." },
-      { "text": "Train loss được đo khi dropout đang tắt bớt neuron và trọng số còn đang thay đổi, còn validation thì không", "explanation": "Đúng. Muốn so công bằng, chạy `evaluate` trên cả tập train.", "correct": true }
+      { "text": "Tập validation bị lộ sang train, nên mô hình đã biết trước đáp án", "explanation": "Lộ đề làm validation tốt bất ngờ, nhưng không làm nó tốt hơn chính tập train." },
+      { "text": "Mô hình đang học vẹt, vì hai loss đáng lẽ phải gần bằng nhau", "explanation": "Học vẹt cho hình ảnh ngược lại: train loss thấp hơn validation loss và khoảng cách rộng dần." },
+      { "text": "Train loss được đo lúc dropout đang bật, còn validation thì không", "explanation": "Đúng. Train loss còn là trung bình của cả epoch, tính cả những bước mà trọng số chưa tốt bằng lúc cuối. Muốn so công bằng, chạy `evaluate` trên cả tập train.", "correct": true }
     ]
   },
   {
     "id": "resume-loss-nhay",
     "prompt": "Bạn nạp checkpoint để chạy tiếp. Loss đang ở 0,21 nhảy lên 0,38 trong vài chục bước rồi mới giảm lại. Checkpoint chỉ có `model.state_dict()`, optimizer là Adam. Nguyên nhân khả dĩ nhất?",
     "options": [
-      { "text": "File checkpoint bị hỏng", "explanation": "File hỏng thường gây lỗi khi nạp, hoặc cho loss gần mức của mô hình chưa học." },
+      { "text": "File checkpoint bị hỏng một phần nên vài lớp phải học lại", "explanation": "File hỏng thường gây lỗi khi nạp, hoặc cho loss gần mức của mô hình chưa học." },
       { "text": "Trạng thái của Adam và lịch learning rate bắt đầu lại từ đầu", "explanation": "Đúng. Adam mất trí nhớ nên các bước đầu dài gần bằng learning rate ở mọi tham số. Hãy lưu cả hai.", "correct": true },
-      { "text": "Quên gọi `model.eval()` sau khi nạp", "explanation": "Đang huấn luyện thì mô hình phải ở chế độ `train()`. Nó cũng không giải thích vì sao loss giảm lại sau vài chục bước." }
+      { "text": "Quên gọi `model.eval()` sau khi nạp nên dropout vẫn còn bật", "explanation": "Đang huấn luyện thì mô hình phải ở chế độ `train()`. Nó cũng không giải thích vì sao loss giảm lại sau vài chục bước." }
     ]
   },
   {

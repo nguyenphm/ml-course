@@ -319,6 +319,50 @@ Dòng làm tròn dùng một mẹo: `//` luôn làm tròn xuống, nên đổi d
 
 Thử thêm: nhà hàng giảm 10% trên tiền món trước khi tính phí phục vụ. Bạn sửa ở dòng nào?
 
+## Đọc đề bài tập code
+
+Cuối mỗi bài học có mục **Luyện tập cho bài này**. Mở bài tập code nào bạn cũng thấy một khung viết sẵn như thế này:
+
+```python title="Khung có sẵn của một bài tập" no-run
+def doi_ra_phut(gio: float) -> float:
+    # Viết code của bạn ở đây
+    ...
+```
+
+Trông lạ, nhưng bạn đã biết đủ để điền vào nó. Đây là một **hàm**: một đoạn code có tên, giống cái máy ép nước. Cho cam vào đầu này, lấy nước cam ở đầu kia. [Bài 0.7](/lesson/python-ham-file-va-class) nói kỹ về hàm, còn giờ chỉ cần đọc được từng mảnh:
+
+| Mảnh | Nghĩa là |
+|---|---|
+| `def doi_ra_phut` | Định nghĩa một hàm tên `doi_ra_phut`. Giữ nguyên tên này, vì lúc chấm, máy tìm hàm theo tên. |
+| `(gio: float)` | Thứ được đưa vào, gọi là **tham số**. Bên trong hàm, `gio` đã có sẵn giá trị. Bạn dùng nó như một biến, không cần gán, cũng không cần hỏi bằng `input`. |
+| `: float` và `-> float` | Ghi chú cho người đọc: `gio` là số thực, kết quả trả về cũng là số thực. Xóa đi thì code vẫn chạy như cũ. |
+| `...` | Chỗ trống chờ bạn. Xóa dòng này rồi viết code vào. |
+
+Điền xong thì trông như sau:
+
+```python title="Khung đã điền xong"
+def doi_ra_phut(gio: float) -> float:
+    phut = gio * 60
+    return phut               # đưa kết quả ra ngoài
+
+
+print(doi_ra_phut(2))         # tự gọi thử với vài số
+print(doi_ra_phut(1.5))
+```
+
+```output
+120
+90.0
+```
+
+Ba điều người mới hay vướng:
+
+1. **Code trong hàm phải thụt vào 4 dấu cách**, thẳng hàng với dòng `...` lúc trước. Nhờ khoảng thụt mà Python biết dòng nào thuộc về hàm.
+2. **Kết thúc bằng `return`, đừng dùng `print`.** `return` đưa kết quả ra ngoài để máy chấm lấy được. `print` chỉ hiện chữ lên màn hình, nên máy chấm coi như hàm chưa trả về gì.
+3. **Viết hàm xong thì chưa có gì chạy.** Phải gọi tên nó kèm một giá trị cụ thể, như hai dòng cuối ở trên. Nút **Chạy thử** chỉ chạy đúng những gì bạn viết. Nút **Chấm bài** thì tự gọi hàm với nhiều giá trị khác nhau rồi so với đáp án.
+
+Trước khi gõ code, hãy lấy một ví dụ trong đề và tính tay cho ra đúng kết quả. Tính tay chưa được nghĩa là chưa hiểu đề. Sẵn sàng rồi thì mở bài [Tính tiền xăng](/practice/tien-xang), bài dễ nhất, chỉ có nhân và chia.
+
 ## Xem thêm bằng video
 
 ```video

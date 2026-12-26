@@ -128,7 +128,7 @@ $$
 
 Thay số. Cho $x = 2$, $y = 1$, $w = -0{,}5$, $b = 0{,}3$:
 
-1. **Tính xuôi:** $z = -0{,}7$, rồi $\hat{y} = \sigma(-0{,}7) \approx 0{,}332$, rồi $\mathcal{L} \approx 0{,}447$.
+1. **Tính xuôi:** $z = -0{,}7$, rồi $\hat{y} = \sigma(-0{,}7) \approx 0{,}332$, rồi $\mathcal{L} \approx 0{,}446$.
 2. **Tính ngược:** ba chặng lần lượt là $2(0{,}332 - 1) \approx -1{,}336$, rồi $0{,}332 \cdot 0{,}668 \approx 0{,}222$, rồi $2$.
 3. **Nhân lại:** $-1{,}336 \cdot 0{,}222 \cdot 2 \approx -0{,}593$. Số âm, nghĩa là tăng $w$ thì loss giảm. Hợp lý, vì dự đoán đang thấp hơn đáp án.
 
@@ -225,6 +225,12 @@ Nhìn kỹ các mũi tên xanh lá, tức hướng ngược gradient. Chúng **k
 1. Ở hình trái, tại $x = 0$ tiếp tuyến nằm ngang. Đạo hàm bằng bao nhiêu, và điều đó nói gì về điểm này?
 2. Ở hình phải, có những điểm nào mà mũi tên xanh lá chỉ đúng vào đáy? Gợi ý: khi nào $(x_1, 3x_2)$ cùng phương với $(x_1, x_2)$?
 3. Mở [mô phỏng đường đi của các optimizer](/playground?id=optimizer-arena), chọn "Convex bowl", và xem SGD đi lòng vòng vì lý do vừa nêu.
+
+````solution title="Đáp án phần Tự thử"
+1. Đạo hàm bằng 0: nhích sang bên nào một chút thì hàm cũng gần như không đổi. Ở đây đó là đáy. Nhưng đạo hàm bằng 0 chưa chắc là đáy, vì đỉnh cũng có tiếp tuyến nằm ngang.
+2. Những điểm nằm trên hai trục. Trên trục ngang, $(x_1, 0)$ cho gradient $(x_1, 0)$. Trên trục đứng, $(0, x_2)$ cho gradient $(0, 3x_2)$. Ở mọi chỗ khác, thành phần thứ hai bị nhân 3 nên mũi tên lệch về phía trục đứng.
+3. Mặt cong đó dốc theo trục đứng gấp 10 lần trục ngang. SGD lao xuống theo trục đứng trước, rồi mới bò ngang về đáy. Tăng learning rate lên quá 0,1 thì nó còn nhảy qua nhảy lại giữa hai sườn.
+````
 
 ```video
 {

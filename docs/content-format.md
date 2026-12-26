@@ -24,7 +24,7 @@ Xem mọi khối hoạt động thế nào: chạy `npm run dev` rồi mở `htt
 
 **Link nội bộ.** `[tên](/lesson/<slug>)`, `[tên](/practice/<id>)`, `[tên](/problems/<id>)`, `[tên](/playground?id=<id>)`, `[tên](/formulas?chuong=<id>)`. Link tới một mục trong cùng bài là `[tên](#id-muc)`, sang mục của bài khác là `/lesson/<slug>?muc=<id-muc>`. Id là tiêu đề bỏ dấu, viết thường, nối bằng gạch ngang: `## Câu hỏi kiểm tra` có id `cau-hoi-kiem-tra`.
 
-**Ảnh.** Đặt trong `public/images/`, viết `![mô tả](/images/ten-anh.svg)`. Base path của GitHub Pages được thêm tự động. Hình minh họa vẽ bằng `scripts/figures/*.py`, muốn sửa thì sửa script rồi chạy lại, đừng sửa thẳng file ảnh.
+**Ảnh.** Đặt trong `public/images/`, viết `![mô tả](/images/ten-anh.svg)`. Base path của GitHub Pages được thêm tự động. Hình minh họa vẽ bằng `scripts/figures/*.py`, muốn sửa thì sửa script rồi chạy lại, đừng sửa thẳng file ảnh. Bấm vào hình thì hình mở toàn màn hình ở cỡ thật, nên chữ trong hình không cần phóng to cho điện thoại.
 
 **Công thức.** Quy chuẩn đầy đủ nằm trong `CLAUDE.md`.
 
@@ -41,6 +41,8 @@ Mỗi bài có một mục trong `src/data/curriculum.json`. Trường `kind` qu
 Loại nào cũng phải có ít nhất 1.000 từ, một khối `video`, một `quiz` từ 3 câu trở lên và một khối `python`. Bài lý thuyết cần thêm một khối `solution`. Bài có `visualizerId` thì phải có khối `visualizer`, và ngược lại.
 
 ## Các khối trong bài
+
+Mọi khối đứng sát lề trái, không thụt vào trong danh sách hay trích dẫn. Link viết ngay tại chỗ, không dùng link tham chiếu (`[chữ][ten]`) hay chú thích cuối trang (`[^1]`): trang đọc bài theo từng mục một, nên định nghĩa đặt ở mục khác sẽ không được thấy.
 
 ### Công thức riêng dòng
 
@@ -137,7 +139,9 @@ Id nằm trong `src/components/visualizers/registry.ts`. Khi viết mục "Thử
 
 - Nội dung là JSON nên backslash trong LaTeX phải viết đôi.
 - Mỗi câu có đúng một lựa chọn `"correct": true`, và mọi lựa chọn đều có `explanation`.
-- Điểm, câu đã trả lời và câu cần ôn lại lưu theo slug của bài, id của quiz và id của câu hỏi. Đổi các id này là mất dữ liệu cũ của người học.
+- Trang xáo thứ tự các lựa chọn mỗi lần hiện, nên đừng viết "đáp án A", "các ý trên" hay "cả hai câu trên".
+- Đáp án nhiễu phải dài và cụ thể gần bằng đáp án đúng, kèm lý do nghe hợp lý. Đáp án đúng dài hơn 1,3 lần đáp án nhiễu dài nhất thì `npm run check` báo lỗi; ý phụ hãy chuyển sang `explanation`.
+- Điểm, câu đã trả lời và câu cần ôn lại lưu theo slug của bài, id của quiz, id của câu hỏi và vị trí của lựa chọn trong file. Đổi id hay đổi thứ tự trong file là sai lệch dữ liệu cũ của người học.
 
 ### Lời giải (`CollapsibleSolution`)
 
@@ -219,7 +223,7 @@ Giải thích cách làm.
 | `inplace=True` | So tham số đầu tiên sau khi gọi, cho bài sửa thẳng vào list |
 | `kwargs={…}` | Tham số gọi theo tên |
 | `label="…"` | Tên của test, thay cho dòng gọi hàm |
-| `hidden=True` | Chỉ báo đạt hay chưa, không cho xem dữ liệu |
+| `hidden=True` | Khi đạt, danh sách test chỉ ghi “test ẩn”. Khi trượt thì vẫn hiện đủ dữ liệu, để người học biết mình sai ở đâu |
 
 ## Bộ đề toán
 
@@ -257,7 +261,7 @@ Mức độ là `co-ban`, `van-dung` hoặc `nang-cao`. Mỗi dòng của khối
 | `Eigenvalue = {1; 3}` | tập giá trị, không xét thứ tự |
 | `Kết luận = chọn: Đúng \| *Sai` | trắc nghiệm, dấu `*` trước đáp án đúng |
 
-Người học gõ được cả `0,5`, `3/4`, `2√3`, `2pi`, `e^(-x)`, `25%`. Đáp án nguyên phải đúng hẳn, đáp án lẻ được lệch 1%; muốn đổi thì thêm ` ~ 0.01` ở cuối dòng. Bài chứng minh không có khối `answer`: người học tự so với lời giải rồi tự đánh dấu.
+Lựa chọn trắc nghiệm phải có chữ, không chỉ có công thức, để trình đọc màn hình đọc được. Người học gõ được cả `0,5`, `3/4`, `2√3`, `2pi`, `e^(-x)`, `25%`; đáp án từ 1.000 trở lên thì nhận cả `109386` lẫn `109.386`. Đáp án nguyên phải đúng hẳn, đáp án lẻ được lệch 1%; muốn đổi thì thêm ` ~ 0.01` ở cuối dòng. Bài chứng minh không có khối `answer`: người học tự so với lời giải rồi tự đánh dấu.
 
 ## Sổ tay công thức
 

@@ -60,4 +60,8 @@ def boosting(x: np.ndarray, y: np.ndarray,
         p = p + lr * goc_cay(x, y - p)
     return p
 ```
+
+Ý chính: mỗi cây không học `y`, mà học **phần dư** `y - p`, tức là những gì các cây trước còn đoán thiếu. Cộng dần các phần đó lại thì `p` tiến tới `y`. Trong mỗi nửa, cây đoán bằng trung bình, vì đó là con số làm tổng bình phương sai số nhỏ nhất.
+
+Lỗi hay gặp: tính phần dư một lần ở ngoài vòng lặp. Khi đó cây nào cũng học cùng một thứ, và 200 cây cộng lại thì dự đoán vọt đi rất xa.
 ````

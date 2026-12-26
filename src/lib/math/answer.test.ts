@@ -43,6 +43,27 @@ test('chấm số: nguyên phải đúng hẳn, số lẻ cho phép làm tròn',
   assert.ok(!matches('0.001', '0'))
 })
 
+test('số lớn: nhận mọi cách ngăn hàng nghìn', () => {
+  for (const typed of ['109386', '109.386', '109,386', '109 386', '109\u00a0386', '109\u202f386', '109.000 + 386']) assert.ok(matches(typed, '109386'), typed)
+  for (const typed of ['1.572.864', '1,572,864', '1 572 864', '4 · 393.216']) assert.ok(matches(typed, '1572864'), typed)
+  assert.ok(matches('-1.500', '-1500'))
+  assert.ok(matches('10.000', '10^4'))
+  assert.ok(matches('1.234,5', '1234.5'))
+  assert.ok(matches('1,234.5', '1234.5'))
+  // Sai số thì vẫn là sai, và dấu ngăn đặt lệch thì không đoán giùm.
+  for (const typed of ['109.387', '109.38', '1093.86', '0.109.386', '109.386 2']) assert.ok(!matches(typed, '109386'), typed)
+})
+
+test('đáp án nhỏ: dấu chấm và dấu phẩy vẫn là dấu thập phân', () => {
+  assert.ok(matches('1.234', '1.234'))
+  assert.ok(matches('0,125', '1/8'))
+  assert.ok(matches('2.718', 'e'))
+  assert.ok(!matches('1.234', '123'))
+  assert.ok(!matches('2 500', '2.5'))
+  near(value('3.142'), 3.142)
+  near(value('1.234.567'), 1234567)
+})
+
 test('chấm biểu thức chứa biến theo giá trị, không theo cách viết', () => {
   assert.ok(matches('2x cos(x^2)', '2*x*cos(x^2)'))
   assert.ok(matches('(x-1)(x+1)', 'x^2 - 1'))

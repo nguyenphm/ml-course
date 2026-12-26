@@ -39,4 +39,8 @@ def vi_tri(T: int, d: int) -> np.ndarray:
     P[:, 0::2], P[:, 1::2] = np.sin(goc), np.cos(goc)
     return P
 ```
+
+Mỗi cặp cột là sin và cos của cùng một góc, nên bình phương rồi cộng lại luôn được 1. Mỗi hàng có $d/2$ cặp, vì vậy vị trí nào cũng có độ dài $\sqrt{d/2}$, và không vị trí nào lấn át vị trí nào.
+
+Lỗi hay gặp là dùng `np.arange(d)` trong số mũ. Số mũ phải chạy 0, 2, 4, … và dùng chung cho cả cặp, nếu không sin và cos của một cặp quay với hai tốc độ khác nhau.
 ````

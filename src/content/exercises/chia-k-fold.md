@@ -36,4 +36,8 @@ def k_fold(n: int, k: int) -> list[tuple[list[int], list[int]]]:
         dau = cuoi
     return ket_qua
 ```
+
+Mỗi mẫu nằm trong tập kiểm định đúng một lần, nên cả `k` lần chấm cộng lại dùng hết dữ liệu. Phần dư `n % k` được chia cho các đoạn đầu, mỗi đoạn một mẫu, vì vậy cỡ chỉ chênh nhau 1.
+
+Hàm này cắt theo thứ tự có sẵn. Nếu bảng đang xếp theo nhãn, ví dụ mọi ca bệnh nằm ở cuối, thì phải xáo trước khi chia. Dữ liệu theo thời gian thì ngược lại, đừng xáo và cũng đừng dùng k-fold, vì như vậy là lấy tương lai để đoán quá khứ.
 ````

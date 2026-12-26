@@ -134,6 +134,12 @@ Có hai quy tắc ẩn trong đó:
 2. Ở khối "Tự làm bộ sinh số ngẫu nhiên" bên dưới, thêm một dòng `next(gen)` trước khi lấy dãy số. Dãy dịch đi ra sao?
 3. Ở khối "Một mô hình, mười seed", đổi `N_TEST` từ 200 thành 2000. Theo (4), dao động phải nhỏ đi khoảng mấy lần? Chạy lại xem có đúng không.
 
+````solution title="Đáp án phần Tự thử"
+1. Mỗi dự án mỗi khác, nhưng câu hỏi thường rơi vào đúng năm nhóm: "chạy file nào trước?" (code), "tải dữ liệu ở đâu, bản nào?" (dữ liệu), "Python mấy, thư viện phiên bản mấy?" (môi trường), "learning rate bao nhiêu?" (siêu tham số), "sao tôi ra số khác?" (seed).
+2. Cả dãy dịch đi một vị trí: số đầu tiên giờ là 282475249, tức số thứ hai của dãy cũ. Chỉ một lần lấy số thừa ra ở đầu chương trình là mọi con số ngẫu nhiên phía sau đều khác.
+3. Đề thi dài gấp 10 thì dao động nhỏ đi $\sqrt{10} \approx 3{,}2$ lần, từ 0,026 còn khoảng 0,008. Chạy lại đo được độ lệch chuẩn 0,006, và seed hên nhất chỉ còn hơn seed xui nhất 2 điểm phần trăm thay vì 9,5.
+````
+
 ```video
 {
   "title": "Hướng Dẫn Sử Dụng Virtual Environment Trong Lập Trình Python",
@@ -183,8 +189,11 @@ uv init rent-price --python 3.13   # tạo thư mục, pyproject.toml, kho Git
 cd rent-price
 uv add numpy scikit-learn          # cài gói và ghi vào uv.lock
 uv add --dev pytest                # gói chỉ cần khi phát triển
+```
 
-printf 'data/\nruns/\n.env\n' >> .gitignore   # chặn trước khi commit
+Trước khi lưu mốc đầu tiên, mở file `.gitignore` mà `uv` vừa tạo và thêm ba dòng `data/`, `runs/`, `.env`. Đó là những thứ không bao giờ được đưa lên Git. Xong rồi mới gõ tiếp:
+
+```bash title="Lưu mốc đầu tiên"
 git add .                          # chọn thay đổi cho commit tới
 git commit -m "Khởi tạo dự án"     # lưu một mốc có thể quay lại
 ```
@@ -208,7 +217,8 @@ uv run python main.py              # chạy bằng môi trường của dự án
 git switch -c exp/log-target       # nhánh mới cho một ý tưởng
 # ... sửa code ...
 git diff                           # xem lại mình đã đổi gì
-git add src/ && git commit -m "Dự đoán log của giá thuê"
+git add src/                       # chọn phần vừa sửa
+git commit -m "Dự đoán log của giá thuê"
 git rev-parse HEAD                 # mã commit, ghi vào log thí nghiệm
 git switch -                       # quay lại nhánh trước đó
 ```
@@ -406,10 +416,10 @@ GPU cộng các số theo thứ tự không cố định, mà trên máy tính t
     "id": "tang-nua-phan-tram",
     "prompt": "Mô hình A đạt 90,0%, mô hình B đạt 90,5%. Mỗi cái chạy một seed, và thi trên hai tập khác nhau, mỗi tập 500 mẫu. Kết luận nào hợp lý?",
     "options": [
-      { "text": "B tốt hơn, nên dùng B", "explanation": "Theo (4), mỗi con số dao động cỡ 1,3 điểm phần trăm. Chênh 0,5 điểm nhỏ hơn nhiều so với mức đó." },
-      { "text": "Chưa đủ bằng chứng. Cần cho cả hai thi cùng một tập lớn hơn, và chạy nhiều seed", "explanation": "Đúng. Thi cùng đề thì bỏ được phần may rủi do đề khác nhau. Nhiều câu và nhiều seed làm nhỏ phần còn lại.", "correct": true },
-      { "text": "Hai mô hình tốt ngang nhau", "explanation": "Chưa thấy khác biệt không có nghĩa là không có khác biệt. Cái thước đang dùng chỉ là quá thô để đo." },
-      { "text": "Cố định seed 42 cho cả hai rồi so lại một lần", "explanation": "Cố định seed làm kết quả lặp lại được, nhưng vẫn chỉ là một lần rút thăm." }
+      { "text": "B tốt hơn 0,5 điểm phần trăm, mức chênh này đủ để chọn B", "explanation": "Theo (4), mỗi con số dao động cỡ 1,3 điểm phần trăm. Chênh 0,5 điểm nhỏ hơn nhiều so với mức đó." },
+      { "text": "Chưa đủ bằng chứng, cần thi lại trên cùng một tập lớn, với nhiều seed", "explanation": "Đúng. Thi cùng đề thì bỏ được phần may rủi do đề khác nhau. Nhiều câu và nhiều seed làm nhỏ phần còn lại.", "correct": true },
+      { "text": "Hai mô hình tốt ngang nhau, vì chênh lệch 0,5 điểm là quá nhỏ", "explanation": "Chưa thấy khác biệt không có nghĩa là không có khác biệt. Cái thước đang dùng chỉ là quá thô để đo." },
+      { "text": "Cố định seed 42 cho cả hai, so lại một lần rồi chọn mô hình cao hơn", "explanation": "Cố định seed làm kết quả lặp lại được, nhưng vẫn chỉ là một lần rút thăm." }
     ]
   },
   {
@@ -417,26 +427,26 @@ GPU cộng các số theo thứ tự không cố định, mà trên máy tính t
     "prompt": "Code chạy trên máy bạn, còn máy đồng nghiệp báo `ImportError` ở một hàm của scikit-learn. Cả hai dùng cùng commit. Dự án ghi `scikit-learn>=1.4` và không có lockfile. Sửa tận gốc thế nào?",
     "options": [
       { "text": "Commit `uv.lock` và yêu cầu mọi người cài bằng `uv sync --locked`", "explanation": "Đúng. Điều kiện `>=1.4` cho phép hai máy nhận hai phiên bản khác nhau. Lockfile ghi chính xác từng phiên bản.", "correct": true },
-      { "text": "Commit luôn thư mục `.venv`", "explanation": "Trong đó có những file chỉ chạy được trên máy bạn, và nó làm dự án phình to hàng trăm MB." },
+      { "text": "Commit luôn thư mục `.venv` để ai kéo code về cũng có sẵn thư viện", "explanation": "Trong đó có những file chỉ chạy được trên máy bạn, và nó làm dự án phình to hàng trăm MB." },
       { "text": "Bảo đồng nghiệp cài bản scikit-learn mới nhất", "explanation": "Có thể hết lỗi hôm nay. Tháng sau \"mới nhất\" lại là bản khác." },
-      { "text": "Cố định seed", "explanation": "Seed chỉ điều khiển số ngẫu nhiên, không liên quan tới việc một hàm có tồn tại trong thư viện hay không." }
+      { "text": "Cố định seed ở đầu chương trình để hai máy chạy giống nhau", "explanation": "Seed chỉ điều khiển số ngẫu nhiên, không liên quan tới việc một hàm có tồn tại trong thư viện hay không." }
     ]
   },
   {
     "id": "seed-khong-du",
     "prompt": "Bạn gọi `np.random.seed(0)` ở đầu file. Sau khi thêm một dòng vẽ biểu đồ lấy ngẫu nhiên 100 điểm *trước* bước huấn luyện, kết quả đổi từ 88% thành 86%. Mô hình và dữ liệu vẫn như cũ. Vì sao?",
     "options": [
-      { "text": "Dòng vẽ biểu đồ đã sửa dữ liệu huấn luyện", "explanation": "Lấy mẫu để vẽ thì không sửa gì. Có một nguyên nhân chắc chắn hơn nằm ngay trong đề bài." },
-      { "text": "`np.random.seed(0)` chỉ có tác dụng với lần gọi đầu tiên", "explanation": "Seed đặt trạng thái ban đầu, và ảnh hưởng tới mọi số sinh ra sau đó." },
-      { "text": "Lần lấy mẫu mới đã dùng mất 100 số của cùng một dãy, nên phần huấn luyện nhận những số khác", "explanation": "Đúng. Cho mỗi việc một bộ sinh số riêng, cái để vẽ và cái để huấn luyện, thì chúng không ảnh hưởng nhau.", "correct": true }
+      { "text": "Dòng vẽ biểu đồ đã lấy mất 100 điểm khỏi dữ liệu huấn luyện", "explanation": "Lấy mẫu để vẽ thì không sửa gì. Có một nguyên nhân chắc chắn hơn nằm ngay trong đề bài." },
+      { "text": "`np.random.seed(0)` chỉ có tác dụng với lần lấy số ngẫu nhiên đầu tiên sau đó", "explanation": "Seed đặt trạng thái ban đầu, và ảnh hưởng tới mọi số sinh ra sau đó." },
+      { "text": "Lần lấy mẫu mới dùng mất một đoạn của dãy số, nên phần huấn luyện nhận số khác", "explanation": "Đúng. Cho mỗi việc một bộ sinh số riêng, cái để vẽ và cái để huấn luyện, thì chúng không ảnh hưởng nhau.", "correct": true }
     ]
   },
   {
     "id": "metric-tut",
     "prompt": "Kết quả tụt từ 91% xuống 87% giữa hai lần chạy. Tờ khai cho thấy cùng commit, cùng cấu hình, cùng seed, cùng phiên bản thư viện, chỉ khác `data_sha256`. Làm gì tiếp?",
     "options": [
-      { "text": "Thử thêm vài seed để tìm lại mức 91%", "explanation": "Seed không đổi giữa hai lần nên không phải nguyên nhân. Đi tìm seed đẹp là tự lừa mình." },
-      { "text": "Chỉnh lại siêu tham số cho hợp với dữ liệu mới", "explanation": "Có thể cần về sau. Nhưng nếu dữ liệu mới bị lỗi thì bạn đang chỉnh mô hình cho vừa với dữ liệu hỏng." },
+      { "text": "Thử thêm vài seed, lần 87% có thể chỉ là một lần xui", "explanation": "Seed không đổi giữa hai lần nên không phải nguyên nhân. Đi tìm seed đẹp là tự lừa mình." },
+      { "text": "Chỉnh lại siêu tham số cho hợp với dữ liệu mới, rồi xem có về lại 91% không", "explanation": "Có thể cần về sau. Nhưng nếu dữ liệu mới bị lỗi thì bạn đang chỉnh mô hình cho vừa với dữ liệu hỏng." },
       { "text": "So hai phiên bản dữ liệu: số hàng, tỉ lệ ô trống, phân phối từng cột", "explanation": "Đúng. Chỉ có $D$ thay đổi nên câu trả lời nằm ở đó. Dùng lại đúng những bước đã học ở [bài pandas](/lesson/du-lieu-voi-pandas).", "correct": true }
     ]
   }

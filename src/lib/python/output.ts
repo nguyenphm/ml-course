@@ -4,7 +4,8 @@ import type { RunEvent } from './runner'
 export type CellOutput =
   | { type: 'text'; text: string }
   | { type: 'table'; table: TableData }
-  | { type: 'figure'; png: string }
+  /** Notebook mở lại từ bộ nhớ thì hình không còn `png`, vì hình quá nặng để lưu. */
+  | { type: 'figure'; png?: string }
   | { type: 'error'; text: string }
 
 /** Thêm một sự kiện vào danh sách kết quả; các đoạn chữ liền nhau được nối làm một. */

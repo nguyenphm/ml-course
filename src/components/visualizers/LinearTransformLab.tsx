@@ -1,8 +1,8 @@
 import { Play, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { fine, fixed } from '../../lib/number'
 import { apply, determinant, eigen, IDENTITY, interpolate, rank, type Eigen, type Matrix2, type Vec2 } from '../../lib/viz/linear'
 import { Choices, Insight, NumberField, Slider, Stats } from './kit/controls'
-import { fine, fixed } from './kit/format'
 import { prefersReducedMotion } from './kit/hooks'
 
 const SIZE = 480

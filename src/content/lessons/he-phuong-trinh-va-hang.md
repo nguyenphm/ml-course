@@ -308,26 +308,34 @@ Cột hằng bằng tổng của ba cột quận, nên 4 cột chỉ có hạng 
 
 **1. Tính nghịch đảo chỉ để giải hệ.** Công thức viết $\mathbf{A}^{-1}\mathbf{b}$ nhưng code thì nên gọi `np.linalg.solve(A, b)`. Tính nghịch đảo tốn hơn, và khi ma trận gần suy biến thì sai số lớn hơn:
 
-```python title="inv kém chính xác hơn solve"
+```python title="inv và solve trên ma trận gần suy biến"
 import numpy as np
 
 n = 12                                  # ma trận Hilbert, gần suy biến
 i = np.arange(1, n + 1)
 A = 1.0 / (i[:, None] + i - 1)
-b = A @ np.ones(n)                            # nghiệm đúng là toàn số 1
+b = A @ np.ones(n)                      # nghiệm đúng là toàn số 1
 
-du_inv = np.abs(A @ (np.linalg.inv(A) @ b) - b).max()
-du_solve = np.abs(A @ np.linalg.solve(A, b) - b).max()
+x_inv = np.linalg.inv(A) @ b
+x_solve = np.linalg.solve(A, b)
+du_inv = np.abs(A @ x_inv - b).max()    # phần dư: thay vào có khớp không
+du_solve = np.abs(A @ x_solve - b).max()
 print(f"Số điều kiện: 10^{np.log10(np.linalg.cond(A)):.0f}")
-print("solve chính xác hơn inv trên 1000 lần:", du_inv > 1000 * du_solve)
+print("Phần dư của solve nhỏ hơn 1000 lần:", du_inv > 1000 * du_solve)
+print("Nghiệm của inv lệch quá 1%:  ", np.abs(x_inv - 1).max() > 0.01)
+print("Nghiệm của solve lệch quá 1%:", np.abs(x_solve - 1).max() > 0.01)
 ```
 
 ```output
 Số điều kiện: 10^16
-solve chính xác hơn inv trên 1000 lần: True
+Phần dư của solve nhỏ hơn 1000 lần: True
+Nghiệm của inv lệch quá 1%:   True
+Nghiệm của solve lệch quá 1%: True
 ```
 
-**Số điều kiện** (condition number) đo mức khuếch đại sai số. Cỡ $10^{k}$ thì bạn mất khoảng $k$ chữ số chính xác, mà `float64` chỉ có 16 chữ số.
+Thay nghiệm của `solve` vào thì hệ khớp gần như hoàn hảo, còn của `inv` thì kém hẳn. Nhưng nghiệm của **cả hai** đều lệch xa số 1. Trên máy mình, `inv` lệch 325%, `solve` lệch 13%. Vậy hãy dùng `solve`, và nhớ nhìn số điều kiện trước khi tin vào nghiệm.
+
+**Số điều kiện** (condition number) đo mức khuếch đại sai số. Cỡ $10^{k}$ thì bạn mất khoảng $k$ chữ số chính xác, mà `float64` chỉ có 16 chữ số. Ma trận trên có số điều kiện $10^{16}$, nên gần như không còn chữ số nào đáng tin.
 
 **2. Đa cộng tuyến (multicollinearity).** Hai cột gần như bằng nhau, như diện tích thô và diện tích sử dụng, làm trọng số nhảy lung tung mỗi khi huấn luyện lại, có khi một dương to một âm to. Dự đoán vẫn ổn nên không ai để ý, cho tới khi có người đọc trọng số để ra quyết định kinh doanh. Cách xử lý: bỏ bớt cột, gộp lại, hoặc dùng ridge regression.
 
@@ -363,20 +371,20 @@ solve chính xác hơn inv trên 1000 lần: True
     "id": "trong-so-khong-on",
     "prompt": "Huấn luyện hồi quy tuyến tính hai lần trên hai mẫu gần giống nhau. Dự đoán gần như nhau nhưng trọng số của hai cột \"chiều cao cm\" và \"chiều cao inch\" thay đổi dữ dội. Vì sao?",
     "options": [
-      { "text": "Dữ liệu quá ít", "explanation": "Có thể góp phần, nhưng thêm dữ liệu cũng không sửa được vì hai cột vẫn trùng thông tin." },
-      { "text": "Learning rate quá lớn", "explanation": "Learning rate lớn làm loss dao động, dự đoán cũng sẽ thay đổi." },
+      { "text": "Số mẫu quá ít, thêm dữ liệu cùng loại là trọng số đứng yên", "explanation": "Có thể góp phần, nhưng thêm dữ liệu cũng không sửa được vì hai cột vẫn trùng thông tin." },
+      { "text": "Learning rate quá lớn nên hai lần dừng ở hai chỗ khác nhau", "explanation": "Learning rate lớn làm loss dao động, dự đoán cũng sẽ thay đổi." },
       { "text": "Hai cột cùng phương nên có cả một đường các bộ trọng số cho cùng dự đoán", "explanation": "Đúng. Đi dọc theo hướng trong hạt nhân, dự đoán không đổi còn trọng số thì chạy xa tùy ý.", "correct": true },
-      { "text": "Cần chuẩn hóa dữ liệu là hết", "explanation": "Chuẩn hóa xong hai cột còn giống hệt nhau, vấn đề vẫn nguyên." }
+      { "text": "Hai cột khác đơn vị đo, chuẩn hóa xong thì trọng số sẽ ổn định lại", "explanation": "Chuẩn hóa xong hai cột còn giống hệt nhau, vấn đề vẫn nguyên." }
     ]
   },
   {
     "id": "nghich-dao",
     "prompt": "Cần giải $\\mathbf{A}\\mathbf{x} = \\mathbf{b}$ cho 1000 vector $\\mathbf{b}$ khác nhau với cùng một $\\mathbf{A}$. Cách nào hợp lý nhất?",
     "options": [
-      { "text": "Gọi inv(A) rồi nhân với từng b", "explanation": "Chạy được nhưng kém chính xác hơn, và không nhanh hơn cách phân tích một lần." },
+      { "text": "Gọi inv(A) một lần rồi nhân kết quả với từng b", "explanation": "Chạy được nhưng kém chính xác hơn, và không nhanh hơn cách phân tích một lần." },
       { "text": "Gộp các b thành một ma trận rồi gọi solve(A, B) một lần", "explanation": "Đúng. Phép khử tốn công nhất chỉ làm một lần, phần thế ngược cho mỗi cột thì rẻ.", "correct": true },
-      { "text": "Gọi solve(A, b) 1000 lần", "explanation": "Đúng kết quả, nhưng mỗi lần lại khử Gauss từ đầu." },
-      { "text": "Dùng gradient descent", "explanation": "Hợp với ma trận khổng lồ và thưa, còn ở đây thừa thãi." }
+      { "text": "Gọi solve(A, b) 1000 lần, mỗi lần một b cho chính xác", "explanation": "Đúng kết quả, nhưng mỗi lần lại khử Gauss từ đầu." },
+      { "text": "Dùng gradient descent cho từng b, xuất phát từ 0", "explanation": "Hợp với ma trận khổng lồ và thưa, còn ở đây thừa thãi." }
     ]
   }
 ]

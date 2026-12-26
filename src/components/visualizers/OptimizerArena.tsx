@@ -1,11 +1,24 @@
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import { useCallback, useMemo, useReducer, useRef, useState } from 'react'
+import { compact, exact, fixed } from '../../lib/number'
 import { contourSegments } from '../../lib/viz/contour'
-import { advance, saddleState, startRunner, surfaces, type OptimizerId, type Point, type Runner, type Surface, type SurfaceId } from '../../lib/viz/optimizers'
+import {
+  advance,
+  LAST_NOTCH,
+  notchOf,
+  rateAt,
+  saddleState,
+  startRunner,
+  surfaces,
+  type OptimizerId,
+  type Point,
+  type Runner,
+  type Surface,
+  type SurfaceId,
+} from '../../lib/viz/optimizers'
 import { createRandom, normal } from '../../lib/viz/random'
 import { Canvas, type Frame } from './kit/Canvas'
 import { Choices, Insight, NumberField, Slider } from './kit/controls'
-import { compact } from './kit/format'
 import { hexToRgb, prefersReducedMotion, useAnimationFrame, type ColorName } from './kit/hooks'
 import { LineChart } from './kit/LineChart'
 
@@ -147,6 +160,7 @@ export default function OptimizerArena() {
       context.stroke()
     },
     // tick đại diện cho nội dung của race.current.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     [surface, setup.start, visible, tick],
   )
 
@@ -168,6 +182,7 @@ export default function OptimizerArena() {
           }
         }),
     // tick đại diện cho nội dung của race.current.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     [visible, tick],
   )
 
@@ -254,19 +269,18 @@ export default function OptimizerArena() {
           <RotateCcw size={15} aria-hidden /> Reset
         </button>
         <Choices label="Tốc độ" hideLabel options={speeds} value={speed} onChange={setSpeed} />
-        <span className="ml-auto text-sm tabular-nums">Bước {steps}</span>
+        <span className="ml-auto text-sm tabular-nums">Bước {exact(steps)}</span>
       </div>
 
       <div className="grid gap-5 @xl:grid-cols-2">
         <div className="space-y-4">
           <Slider
             label="Learning rate η"
-            value={Math.log10(setup.learningRate)}
-            min={-3}
-            max={0}
-            step={0.01}
-            display={setup.learningRate.toPrecision(2)}
-            onChange={(value) => restart({ learningRate: Number((10 ** value).toPrecision(2)) })}
+            value={notchOf(setup.learningRate)}
+            min={0}
+            max={LAST_NOTCH}
+            display={exact(setup.learningRate)}
+            onChange={(notch) => restart({ learningRate: rateAt(notch) })}
           />
           <Slider
             label="Nhiễu của gradient (mini-batch)"
@@ -274,7 +288,7 @@ export default function OptimizerArena() {
             min={0}
             max={1}
             step={0.05}
-            display={setup.noise === 0 ? 'không' : setup.noise.toFixed(2)}
+            display={setup.noise === 0 ? 'không' : fixed(setup.noise)}
             onChange={(noise) => restart({ noise })}
           />
           <div className="grid grid-cols-[1fr_5rem_5rem] items-center gap-2 text-sm">
@@ -310,7 +324,7 @@ export default function OptimizerArena() {
                     </label>
                   </td>
                   <td className="text-right tabular-nums">{runner.diverged ? <span className="text-bad">phân kỳ</span> : compact(losses.at(-1)!)}</td>
-                  <td className="text-right tabular-nums">{reached < 0 ? 'chưa' : reached}</td>
+                  <td className="text-right tabular-nums">{reached < 0 ? 'chưa' : exact(reached)}</td>
                 </tr>
               )
             })}
@@ -423,13 +437,13 @@ function describe({ learningRate, noise }: Setup, surface: Surface, race: Race, 
   const list = (ids: OptimizerId[]) => ids.map(nameOf).join(', ')
   if (shown.length === 0) return 'Bật lại ít nhất một optimizer trong bảng để xem quỹ đạo.'
   if (race.steps === 0) {
-    if (id === 'bowl') return `Bát này dốc theo trục y gấp 10 lần trục x. SGD chỉ ổn định khi η < 2/10 = 0.2, và η hiện tại là ${learningRate}.`
+    if (id === 'bowl') return `Bát này dốc theo trục y gấp 10 lần trục x. SGD chỉ ổn định khi η < 2/10 = 0,2, và η hiện tại là ${exact(learningRate)}.`
     if (id === 'saddle') return 'Ở giữa hình gradient bằng 0 nhưng đó không phải đáy: loss tăng theo trục x và giảm theo trục y. Bấm Chạy để xem ai thoát ra trước.'
     return 'Xuống được đáy thung lũng thì dễ, đi dọc theo đáy tới cực tiểu mới khó, vì ở đó gradient rất nhỏ.'
   }
   const diverged = shown.filter((optimizer) => race.tracks[optimizer].runner.diverged)
   if (diverged.length > 0) {
-    return `${list(diverged)} đã phân kỳ: với η = ${learningRate}, mỗi bước nhảy qua đáy và rơi xuống một điểm còn cao hơn. Giảm η rồi chạy lại.`
+    return `${list(diverged)} đã phân kỳ: với η = ${exact(learningRate)}, mỗi bước nhảy qua đáy và rơi xuống một điểm còn cao hơn. Giảm η rồi chạy lại.`
   }
   const still = shown.filter((optimizer) => saddleState(surface, race.tracks[optimizer].path) === 'still')
   if (still.length > 0) {
@@ -444,12 +458,12 @@ function describe({ learningRate, noise }: Setup, surface: Surface, race: Race, 
   const first = arrivals[0]
   if (!first) {
     const leader = shown.reduce((best, optimizer) => (race.tracks[optimizer].losses.at(-1)! < race.tracks[best].losses.at(-1)! ? optimizer : best))
-    return `${nameOf(leader)} đang có loss thấp nhất, nhưng chưa ai xuống dưới ${SOLVED}.${id === 'rosenbrock' ? ' RMSProp và Adam đi mỗi bước dài cỡ η nên cần η lớn hơn SGD trên bề mặt này.' : ''}`
+    return `${nameOf(leader)} đang có loss thấp nhất, nhưng chưa ai xuống dưới ${exact(SOLVED)}.${id === 'rosenbrock' ? ' RMSProp và Adam đi mỗi bước dài cỡ η nên cần η lớn hơn SGD trên bề mặt này.' : ''}`
   }
   const waiting = shown.filter((optimizer) => !arrivals.some((arrival) => arrival.optimizer === optimizer))
   const bouncing =
     race.steps > 200 && noise === 0 && shown.includes('rmsprop') && race.tracks.rmsprop.losses.at(-1)! > 1e-5
       ? ' RMSProp vẫn dao động quanh đáy, vì nó chia gradient cho độ lớn của chính gradient nên bước không tự nhỏ lại.'
       : ''
-  return `${nameOf(first.optimizer)} xuống dưới ${SOLVED} đầu tiên, ở bước ${first.step}.${waiting.length > 0 ? ` ${list(waiting)} chưa tới.` : ''}${bouncing} Thứ tự này đổi theo bề mặt và η, không có optimizer nào thắng ở mọi nơi.`
+  return `${nameOf(first.optimizer)} xuống dưới ${exact(SOLVED)} đầu tiên, ở bước ${exact(first.step)}.${waiting.length > 0 ? ` ${list(waiting)} chưa tới.` : ''}${bouncing} Thứ tự này đổi theo bề mặt và η, không có optimizer nào thắng ở mọi nơi.`
 }

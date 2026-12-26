@@ -25,7 +25,8 @@ export const useSaveFailed = (): boolean => useSyncExternalStore(subscribeFailur
 export interface Store<T> {
   get: () => T
   set: (next: T) => void
-  use: () => T
+  /** Cả kho, hoặc một phần của nó. Lấy một phần thì component chỉ dựng lại khi phần đó đổi. */
+  use: <P = T>(part?: (state: T) => P) => P
 }
 
 /**
@@ -85,6 +86,6 @@ export function createStore<T>(key: string, empty: T, parse: (value: unknown) =>
       }
       emit()
     },
-    use: () => useSyncExternalStore(subscribe, () => state),
+    use: (part) => useSyncExternalStore(subscribe, () => (part ? part(state) : (state as never))),
   }
 }

@@ -58,6 +58,8 @@ $$
 P(c \mid x_1, \dots, x_d) \propto P(c)\, P(x_1, \dots, x_d \mid c)
 $$
 
+Dấu $\propto$ đọc là "tỉ lệ với": hai vế chỉ hơn kém nhau một số nhân, và số đó giống nhau ở mọi lớp. Ta chỉ cần biết lớp nào lớn nhất nên khỏi phải tính nó.
+
 Phần khó là $P(x_1, \dots, x_d \mid c)$: với 1.000 từ, số tổ hợp nhiều hơn số nguyên tử trong vũ trụ. Naive Bayes giả định rằng **khi đã biết lớp**, các đặc trưng độc lập với nhau. Khi đó xác suất chung tách thành tích:
 
 $$
@@ -96,6 +98,8 @@ $$
 y_i(\mathbf{w}^\top\mathbf{x}_i + b) \ge 1 \ \ \forall i \tag{6}
 $$
 
+Chữ "s.t." là viết tắt của *subject to*, nghĩa là "với điều kiện". Dấu $\forall i$ đọc là "với mọi $i$". Cả dòng đọc thành: tìm vạch có lề rộng nhất, với điều kiện mọi điểm nằm đúng phía và không lọt vào lề.
+
 **Thử với hai điểm.** $(0, 0)$ thuộc lớp $-1$ và $(2, 0)$ thuộc lớp $+1$. Trực giác nói vạch phải đứng ở $x_1 = 1$. Công thức cho $\mathbf{w} = (1, 0)$, $b = -1$. Kiểm tra: điểm đầu cho $-1 \cdot (0 - 1) = 1$, điểm sau cho $1 \cdot (2 - 1) = 1$. Lề bằng $2/1 = 2$, đúng bằng khoảng cách giữa hai điểm.
 
 Chỉ những điểm nằm ngay trên mép lề mới quyết định vị trí của vạch. Chúng gọi là **support vector**. Xóa hết các điểm còn lại rồi huấn luyện lại thì vạch vẫn nằm yên.
@@ -114,9 +118,33 @@ $C$ là mức phạt. $C$ lớn: không tha thứ, lề hẹp, dễ overfit. $C$
 
 ### Kernel: tách bằng đường thẳng ở nơi nhiều chiều hơn
 
+Đây là phần khó nhất của bài. Lần đầu đọc, bạn chỉ cần nắm ý của đoạn ngay dưới đây, phần công thức để đọc sau cũng được.
+
 Trên một trục số, các điểm lớp A nằm ở giữa, lớp B ở hai bên. Không điểm cắt nào tách nổi. Nhưng nếu thêm chiều thứ hai là $x^2$, các điểm nằm lên một parabol và một đường ngang tách được ngay.
 
-Tạo thêm chiều bằng tay thì tốn. May là khi giải (6) bằng [nhân tử Lagrange](/lesson/ham-loi-va-lagrange), nghiệm có dạng $\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$, với $\alpha_i$ khác 0 chỉ ở các support vector. Thay vào thì dự đoán chỉ còn cần **tích vô hướng**:
+Tạo thêm chiều bằng tay thì tốn. May là khi giải (6) bằng [nhân tử Lagrange](/lesson/ham-loi-va-lagrange), nghiệm có dạng $\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$, với $\alpha_i$ khác 0 chỉ ở các support vector.
+
+````solution title="Vì sao nghiệm có dạng đó?"
+Viết mỗi điều kiện của (6) thành $1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b) \le 0$, gắn cho nó một nhân tử $\alpha_i \ge 0$, rồi cộng vào hàm cần làm nhỏ:
+
+$$
+L = \frac{1}{2}\lVert \mathbf{w} \rVert^2 + \sum_{i=1}^{n} \alpha_i \bigl[1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b)\bigr]
+$$
+
+Cho đạo hàm theo $\mathbf{w}$ và theo $b$ bằng 0:
+
+$$
+\mathbf{w} = \sum_{i=1}^{n} \alpha_i y_i \mathbf{x}_i,
+\qquad
+\sum_{i=1}^{n} \alpha_i y_i = 0
+$$
+
+Điều kiện cuối của KKT nói rằng với mỗi điểm, hoặc $\alpha_i = 0$, hoặc ngoặc vuông bằng 0, tức là điểm đó nằm đúng trên mép lề. Vì vậy chỉ các support vector góp mặt trong $\mathbf{w}$.
+
+Thử với hai điểm ở trên: $\mathbf{w} = \alpha_2 (2, 0) - \alpha_1 (0, 0) = (1, 0)$, nên $\alpha_1 = \alpha_2 = 0{,}5$. Với lề mềm (7) thì nghiệm vẫn có dạng này, chỉ thêm giới hạn $\alpha_i \le C$.
+````
+
+Thay nghiệm đó vào thì dự đoán chỉ còn cần **tích vô hướng**:
 
 $$
 f(\mathbf{x}) = \sum_{i} \alpha_i y_i\, K(\mathbf{x}_i, \mathbf{x}) + b,
@@ -404,6 +432,8 @@ rbf     accuracy 1.00
 
 **5. Một từ chưa từng thấy làm cả tích bằng 0.** Naive Bayes cho văn bản mà quên làm mượt thì chỉ cần một từ lạ là mọi lớp đều có xác suất 0. Laplace smoothing (cộng 1 vào mỗi lần đếm) là mặc định nên giữ.
 
+**6. Nhầm chiều của hệ số phạt.** Trong scikit-learn, `alpha` của ridge và lasso **càng lớn** thì phạt trọng số càng mạnh. Còn `C` của SVM và hồi quy logistic thì **càng nhỏ** phạt trọng số càng mạnh, vì $C$ nhân vào phần loss chứ không nhân vào phần phạt, tức là đóng vai $1/\lambda$. Chép con số từ mô hình này sang mô hình kia mà không đảo lại là hỏng.
+
 ## Kiểm tra hiểu bài
 
 ```quiz id="knn-naive-bayes-svm"
@@ -422,10 +452,10 @@ rbf     accuracy 1.00
     "id": "don-vi-do",
     "prompt": "Mô hình KNN dự đoán khách rời bỏ đang đạt 85%. Đồng nghiệp đổi cột doanh thu từ triệu đồng sang đồng, huấn luyện lại, còn 61%. Vì sao?",
     "options": [
-      { "text": "Số quá lớn làm tràn bộ nhớ", "explanation": "Số thực 64 bit chứa thoải mái các con số cỡ tỉ. Không có gì bị tràn ở đây." },
-      { "text": "KNN cần huấn luyện lâu hơn với số lớn", "explanation": "KNN không có bước tối ưu nào cả. Nó chỉ lưu dữ liệu." },
-      { "text": "Chênh lệch doanh thu lớn gấp một triệu lần, nên khoảng cách gần như chỉ còn tính theo doanh thu", "explanation": "Đúng. Các cột khác mất tiếng nói. Chuẩn hóa trước thì đổi đơn vị không ảnh hưởng gì.", "correct": true },
-      { "text": "Đơn vị đồng kém chính xác hơn triệu đồng", "explanation": "Đổi đơn vị không làm mất thông tin. Thứ thay đổi là vai trò của cột trong khoảng cách." }
+      { "text": "Số quá lớn nên khoảng cách bị tràn số, nhiều kết quả thành vô cực", "explanation": "Số thực 64 bit chứa thoải mái các con số cỡ tỉ. Không có gì bị tràn ở đây." },
+      { "text": "KNN cần huấn luyện lâu hơn thì mới quen được với các con số lớn", "explanation": "KNN không có bước tối ưu nào cả. Nó chỉ lưu dữ liệu." },
+      { "text": "Chênh lệch doanh thu to gấp một triệu lần, lấn át mọi cột khác", "explanation": "Đúng. Các cột khác mất tiếng nói. Chuẩn hóa trước thì đổi đơn vị không ảnh hưởng gì.", "correct": true },
+      { "text": "Đổi sang đồng phải làm tròn nên mất bớt thông tin về doanh thu", "explanation": "Đổi đơn vị không làm mất thông tin. Thứ thay đổi là vai trò của cột trong khoảng cách." }
     ]
   },
   {
@@ -442,10 +472,10 @@ rbf     accuracy 1.00
     "id": "gamma-lon",
     "prompt": "SVM kernel RBF đạt 100% trên train và 52% trên validation (hai lớp cân bằng). Nên thử gì trước?",
     "options": [
-      { "text": "Tăng $\\gamma$ để mô hình linh hoạt hơn", "explanation": "$\\gamma$ lớn làm vùng ảnh hưởng của mỗi điểm nhỏ hơn nữa. Mô hình đang học thuộc lòng rồi." },
-      { "text": "Tăng $C$ để giảm số lỗi trên train", "explanation": "Train đã 100% rồi. Tăng $C$ là phạt nặng hơn nữa, theo hướng overfit." },
+      { "text": "Tăng $\\gamma$ để đường biên uốn theo dữ liệu tốt hơn", "explanation": "$\\gamma$ lớn làm vùng ảnh hưởng của mỗi điểm nhỏ hơn nữa. Mô hình đang học thuộc lòng rồi." },
+      { "text": "Tăng $C$ để mô hình phạt nặng hơn mỗi điểm đoán sai", "explanation": "Train đã 100% rồi. Tăng $C$ là phạt nặng hơn nữa, theo hướng overfit." },
       { "text": "Giảm $\\gamma$ và kiểm tra xem dữ liệu đã chuẩn hóa chưa", "explanation": "Đúng. Với $\\gamma$ quá lớn, mỗi điểm chỉ soi sáng chính nó. Dữ liệu chưa chuẩn hóa cũng gây ra đúng hiện tượng này vì khoảng cách quá lớn.", "correct": true },
-      { "text": "Đổi sang kernel phức tạp hơn RBF", "explanation": "RBF đã tương ứng với vô hạn chiều. Ở đây cần bớt linh hoạt chứ không cần thêm." }
+      { "text": "Đổi sang một kernel có nhiều chiều hơn để tách được hai lớp", "explanation": "RBF đã tương ứng với vô hạn chiều. Ở đây cần bớt linh hoạt chứ không cần thêm." }
     ]
   }
 ]

@@ -36,4 +36,8 @@ def kich_thuoc(n: int, lop: list[tuple[int, int, int]]) -> list[int]:
         ket_qua.append(n)
     return ket_qua
 ```
+
+Công thức dùng chung cho cả tích chập lẫn pooling, và đầu ra của lớp này là đầu vào của lớp sau, nên một vòng lặp là đủ. Phép `//` của Python làm tròn xuống, đúng với dấu $\lfloor \cdot \rfloor$ trong công thức.
+
+Cạnh cuối cùng cho biết lớp tuyến tính cần bao nhiêu đầu vào: số kênh nhân cạnh nhân cạnh. LeNet có 16 kênh ở lớp cuối, nên cần $16 \times 5 \times 5 = 400$.
 ````

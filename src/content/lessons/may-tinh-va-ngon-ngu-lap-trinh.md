@@ -265,9 +265,9 @@ Lập trình viên hay dùng **terminal**, cửa sổ đen gõ lệnh thay cho b
 
 Tới module 3, khi cần PyTorch và GPU, bạn có hai lựa chọn: dùng Google Colab miễn phí (mỗi bài có nút mở sẵn), hoặc cài Python trên máy:
 
-1. Tải Python ở [python.org](https://www.python.org/downloads/). Trên Windows, nhớ đánh dấu ô "Add python.exe to PATH" ở màn hình cài đầu tiên. Quên bước này là lý do phổ biến nhất khiến gõ `python` mà máy báo không tìm thấy.
+1. Tải **Python 3.14** ở [python.org](https://www.python.org/downloads/latest/python3.14/), kéo xuống mục Files rồi chọn bộ cài 64-bit cho Windows hoặc bộ cài cho macOS. Đừng lấy bản 3.15 mà trang chủ đang mời tải: vài thư viện của khóa học chưa có bản cài sẵn cho nó, và bạn sẽ gặp lỗi khi cài. Trên Windows, nhớ đánh dấu ô "Add python.exe to PATH" ở màn hình cài đầu tiên. Quên bước này là lý do phổ biến nhất khiến gõ `python` mà máy báo không tìm thấy.
 2. Cài [Visual Studio Code](https://code.visualstudio.com/), rồi cài thêm phần mở rộng tên Python.
-3. Mở terminal, gõ `python --version`. Hiện ra số phiên bản là xong.
+3. Mở terminal, gõ `python --version` (macOS thì gõ `python3 --version`). Hiện ra `Python 3.14` là xong.
 
 ## Vì sao ML mê GPU đến thế?
 
@@ -342,9 +342,9 @@ Card đồ họa 8 GB không chứa nổi, còn card 24 GB thì được. Từ b
     "prompt": "Bạn đang viết bài mà mất điện, phần chưa bấm Lưu biến mất. Vì sao?",
     "options": [
       { "text": "Phần đó mới nằm trên RAM, mà RAM mất dữ liệu khi mất điện", "explanation": "Đúng. Bấm Lưu chính là chép từ RAM xuống ổ cứng, nơi dữ liệu còn nguyên khi tắt máy.", "correct": true },
-      { "text": "Ổ cứng bị xóa khi mất điện", "explanation": "Ổ cứng giữ dữ liệu không cần điện. Các bài đã lưu vẫn còn." },
-      { "text": "CPU quên lệnh đang chạy", "explanation": "CPU đúng là dừng lại, nhưng bài viết không nằm trong CPU mà nằm trên RAM." },
-      { "text": "GPU chưa vẽ xong bài viết", "explanation": "GPU chỉ lo hiển thị, không cất nội dung." }
+      { "text": "Phần đó đã ở trên ổ cứng, nhưng mất điện thì ổ cứng bị xóa", "explanation": "Ổ cứng giữ dữ liệu không cần điện. Các bài đã lưu vẫn còn." },
+      { "text": "CPU đang giữ phần đó, mà CPU dừng lại khi mất điện", "explanation": "CPU đúng là dừng lại, nhưng bài viết không nằm trong CPU mà nằm trên RAM." },
+      { "text": "GPU chưa kịp vẽ xong phần đó lên màn hình để lưu lại", "explanation": "GPU chỉ lo hiển thị, không cất nội dung." }
     ]
   },
   {

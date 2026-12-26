@@ -81,6 +81,20 @@ Hai điểm về hình thức mà bạn bắt buộc phải theo:
 
 Thử đổi thứ tự hai câu hỏi đầu, để `diem >= 6.5` lên trước, rồi cho `diem = 9`. Kết quả là "Khá", vì câu đó đúng trước. **Điều kiện hẹp phải đứng trước điều kiện rộng.**
 
+Khi chỉ cần chọn một trong hai giá trị, Python cho viết gọn trên một dòng:
+
+```python title="Chọn một trong hai"
+tong = 80
+phi_giao = 0 if tong >= 100 else 15    # nghìn đồng
+print("Phí giao hàng:", phi_giao)
+```
+
+```output
+Phí giao hàng: 15
+```
+
+Đọc y như câu nói: phí giao là 0 *nếu* tổng từ 100 nghìn trở lên, *nếu không thì* 15. Bạn sẽ gặp kiểu viết này rất nhiều khi đọc code của người khác.
+
 ## for: làm một việc với từng thứ
 
 ```python title="Lặp với for"
@@ -368,9 +382,9 @@ Dòng này vẫn chạy dù x là 7
     "prompt": "Bạn tính tổng danh sách bằng vòng lặp nhưng kết quả luôn bằng phần tử cuối cùng. Nguyên nhân dễ gặp nhất?",
     "options": [
       { "text": "Danh sách chỉ có một phần tử", "explanation": "Có thể, nhưng khi đó kết quả vẫn đúng." },
-      { "text": "Quên dấu hai chấm sau for", "explanation": "Thiếu dấu hai chấm thì chương trình không chạy." },
+      { "text": "Quên dấu hai chấm ở cuối dòng for", "explanation": "Thiếu dấu hai chấm thì chương trình không chạy." },
       { "text": "Dòng tong = 0 nằm bên trong vòng lặp", "explanation": "Đúng. Mỗi vòng tổng bị đưa về 0 rồi mới cộng, nên chỉ còn lại phần tử cuối.", "correct": true },
-      { "text": "Dùng range sai", "explanation": "range sai thường làm thiếu hoặc thừa phần tử, không cho đúng phần tử cuối." }
+      { "text": "Dùng range sai nên bỏ sót phần tử đầu", "explanation": "range sai thường làm thiếu hoặc thừa phần tử, không cho đúng phần tử cuối." }
     ]
   },
   {
@@ -378,8 +392,8 @@ Dòng này vẫn chạy dù x là 7
     "prompt": "Vòng `while n > 0:` chạy mãi không dừng. Bạn kiểm tra gì trước tiên?",
     "options": [
       { "text": "Trong thân vòng lặp có dòng nào làm n giảm xuống không", "explanation": "Đúng. Nếu không có gì thay đổi n thì điều kiện mãi đúng.", "correct": true },
-      { "text": "n có phải số thực không", "explanation": "Số thực vẫn dừng được, miễn là nó giảm tới 0 hoặc thấp hơn." },
-      { "text": "Máy có đủ RAM không", "explanation": "Thiếu RAM gây lỗi khác, không làm vòng lặp chạy mãi." },
+      { "text": "n có phải số thực không, vì số thực không bao giờ bằng 0", "explanation": "Số thực vẫn dừng được, miễn là nó giảm tới 0 hoặc thấp hơn." },
+      { "text": "Máy có đủ RAM không, vì thiếu RAM thì Python lặp lại", "explanation": "Thiếu RAM gây lỗi khác, không làm vòng lặp chạy mãi." },
       { "text": "Có quên dấu ngoặc quanh điều kiện không", "explanation": "Python không cần ngoặc quanh điều kiện của while." }
     ]
   }
@@ -424,5 +438,7 @@ for hang in range(1, n + 1):
 
 Mẹo khi kẹt: viết bảng "hàng thứ mấy, mấy dấu cách, mấy ngôi sao" ra giấy rồi tìm công thức cho từng cột. Đó là cách nghĩ dùng được cho mọi bài vẽ hình.
 ````
+
+Bài tập code nào ở dưới cũng yêu cầu viết một hàm. Chưa quen khung `def` và `return` thì xem lại [cách đọc đề bài tập code](/lesson/python-bien-va-kieu-du-lieu?muc=doc-de-bai-tap-code) ở bài trước.
 
 Bài sau: cất [nhiều dữ liệu cùng lúc](/lesson/python-list-dict-chuoi) bằng danh sách và từ điển.

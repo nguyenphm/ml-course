@@ -4,6 +4,8 @@ interface Props {
   message: string
   /** Có thì hiện thêm nút thử lại, dựng lại phần này mà không tải lại cả trang. */
   onRetry?: () => void
+  /** Lề của khung báo lỗi, khi chỗ đặt nó không có sẵn lề. */
+  className?: string
   children: ReactNode
 }
 
@@ -18,7 +20,7 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
   override render() {
     if (!this.state.failed) return this.props.children
     return (
-      <div role="alert" className="rounded-md border border-bad p-4 font-sans text-sm">
+      <div role="alert" className={`rounded-md border border-bad p-4 font-sans text-sm ${this.props.className ?? ''}`}>
         <p>{this.props.message}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {this.props.onRetry && (

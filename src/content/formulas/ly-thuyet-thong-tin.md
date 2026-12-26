@@ -45,7 +45,7 @@ $$
 H(\mathbf{p}, \mathbf{q}) = -\sum_i p_i\log q_i = H(\mathbf{p}) + D_{\mathrm{KL}}(\mathbf{p} \Vert \mathbf{q})
 $$
 
-Loss của mọi bài phân loại. Với nhãn one-hot chỉ còn $-\log q_y$, tức âm log xác suất của lớp đúng.
+Loss của hồi quy softmax và hầu hết mạng nơ-ron phân loại. Với nhãn one-hot chỉ còn $-\log q_y$, tức âm log xác suất của lớp đúng.
 
 ### KL divergence
 

@@ -24,6 +24,12 @@ const HELP: Record<string, string> = {
   UnicodeDecodeError: 'File không được mã hóa theo kiểu đang đọc. Thử thêm encoding="utf-8" khi mở file.',
 }
 
+/** Lời khuyên riêng cho trang bài tập: ở đó không có ô nhập dữ liệu, và bộ chấm gọi thẳng hàm của người học. */
+const EXERCISE_HELP: Record<string, string> = {
+  EOFError: 'Bài tập không có chỗ để gõ dữ liệu vào, vì bộ chấm gọi thẳng hàm của bạn. Bỏ input() đi và lấy dữ liệu từ tham số của hàm.',
+}
+const helpOf = (type: string, inExercise: boolean): string | null => (inExercise ? EXERCISE_HELP[type] : undefined) ?? HELP[type] ?? null
+
 export interface ExplainedError {
   /** Tên loại lỗi, ví dụ "TypeError". */
   type: string
@@ -33,14 +39,15 @@ export interface ExplainedError {
 }
 
 /** Đọc dòng cuối của traceback và số dòng cuối cùng thuộc code của người học. */
-export function explainError(traceback: string): ExplainedError | null {
+export function explainError(traceback: string, inExercise = false): ExplainedError | null {
   const lines = traceback.trimEnd().split('\n')
   const last = lines.findLast((line) => /^[A-Za-z_][\w.]*(Error|Exception|Iteration|Interrupt|Exit)\b/.test(line))
   if (!last) return null
   const [, name = '', message = ''] = /^([\w.]+)(?::\s*([\s\S]*))?$/.exec(last) ?? []
   const type = name.split('.').at(-1)!
   const numbers = [...traceback.matchAll(/File "<exec>", line (\d+)/g)]
-  return { type, message, line: numbers.length > 0 ? Number(numbers.at(-1)![1]) : null, help: HELP[type] ?? null }
+  return { type, message, line: numbers.length > 0 ? Number(numbers.at(-1)![1]) : null, help: helpOf(type, inExercise) }
 }
 
-export const helpFor = (text: string): string | null => HELP[/^[\w.]+/.exec(text)?.[0].split('.').at(-1) ?? ''] ?? null
+/** Lời khuyên cho một lỗi mà bộ chấm bài tập báo về, ví dụ "TypeError: ...". */
+export const helpFor = (text: string): string | null => helpOf(/^[\w.]+/.exec(text)?.[0].split('.').at(-1) ?? '', true)

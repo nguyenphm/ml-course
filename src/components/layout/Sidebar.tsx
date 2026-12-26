@@ -15,10 +15,13 @@ interface SidebarProps {
   shown?: boolean
   /** Kèm link tới các trang luyện tập, notebook…, vì màn hình hẹp không có thanh menu. */
   withPages?: boolean
+  /** Gọi khi bấm một link bất kỳ, kể cả link tới trang đang mở. */
+  onNavigate?: () => void
 }
 
-export function Sidebar({ shown = true, withPages = false }: SidebarProps) {
-  const progress = useProgress()
+export function Sidebar({ shown = true, withPages = false, onNavigate }: SidebarProps) {
+  // Chỉ theo dõi bài đã học xong. Theo dõi cả kho thì danh sách dựng lại mỗi khi người học cuộn sang mục mới.
+  const progress = { completed: useProgress(({ completed }) => completed) }
   const { pathname } = useLocation()
   const { slug } = useParams()
   const currentModule = findLesson(slug)?.module.id
@@ -51,9 +54,16 @@ export function Sidebar({ shown = true, withPages = false }: SidebarProps) {
   }
 
   return (
-    <nav ref={nav} aria-label="Lộ trình khóa học" className="flex flex-col gap-6 px-3 py-5">
+    <nav
+      ref={nav}
+      aria-label="Lộ trình khóa học"
+      className="flex flex-col gap-6 px-3 py-5"
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest('a')) onNavigate?.()
+      }}
+    >
       {withPages && (
-        <ul className="grid grid-cols-2 gap-0.5 lg:hidden">
+        <ul className="grid grid-cols-2 gap-0.5 xl:hidden">
           <li>
             <Link to="/" aria-current={pathname === '/' ? 'page' : undefined} className={pageLink(pathname === '/')}>
               <House size={16} aria-hidden /> Tổng quan

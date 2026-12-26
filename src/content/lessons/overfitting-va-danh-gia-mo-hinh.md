@@ -95,7 +95,7 @@ $$
 - $\Omega_2$ là **L2**, còn gọi là **ridge**. $\Omega_1$ là **L1**, còn gọi là **lasso**. [Bài MLE và MAP](/lesson/uoc-luong-mle-va-map) đã giải thích chúng từ đâu ra.
 - Không phạt hệ số tự do $b$, vì nó chỉ nâng hạ cả đường chứ không làm đường cong thêm.
 
-Hai loại thuế cho kết quả rất khác. Xét một trọng số mà nếu không phạt thì bằng $a$:
+Hai loại thuế cho kết quả rất khác. Xét trường hợp đơn giản nhất: các cột không tương quan với nhau và đã cùng thang đo, nên mỗi trọng số tính riêng được. Lấy một trọng số mà nếu không phạt thì bằng $a$:
 
 $$
 w_{\mathrm{L2}} = \frac{a}{1 + \lambda},
@@ -348,7 +348,7 @@ L1: 3 trọng số đầu [ 2.92 -1.56  0.75], số trọng số bằng 0: 17/20
 L2: 3 trọng số đầu [ 2.45 -1.24  0.71], số trọng số bằng 0: 0/20
 ```
 
-Lasso loại đúng cả 17 cột thừa. Cái giá là những trọng số có ích cũng bị kéo nhỏ đi so với giá trị thật $(3, -2, 1)$, vì thuế trừ đều tất cả. Nhiều người dùng lasso để chọn cột, rồi huấn luyện lại không phạt trên các cột được chọn.
+Với seed này, lasso loại đúng cả 17 cột thừa. Đổi seed thì thường sót lại một vài cột, nên đừng coi lasso là cách chọn cột chắc chắn. Cái giá là những trọng số có ích cũng bị kéo nhỏ đi so với giá trị thật $(3, -2, 1)$, vì thuế trừ đều tất cả. Nhiều người dùng lasso để chọn cột, rồi huấn luyện lại không phạt trên các cột được chọn.
 
 ### K-fold đúng cách
 
@@ -524,27 +524,27 @@ Mô hình đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_huy`, 
     "id": "them-du-lieu-hay-khong",
     "prompt": "Mô hình đúng 72% trên train và 71% trên validation, trong khi người làm được 95%. Sếp muốn chi tiền gán nhãn gấp đôi dữ liệu. Bạn khuyên thế nào?",
     "options": [
-      { "text": "Đồng ý, dữ liệu càng nhiều càng tốt", "explanation": "Thêm dữ liệu chủ yếu giảm variance. Ở đây hai con số gần bằng nhau, nên variance vốn đã nhỏ." },
-      { "text": "Khoan đã: mô hình học chưa tới, hãy thử đặc trưng tốt hơn hoặc mô hình mạnh hơn trước", "explanation": "Đúng. Ngay cả câu đã ôn nó cũng làm sai, tức là bias lớn. Thêm dữ liệu cùng loại vẫn sẽ cho kết quả quanh 71 tới 72%.", "correct": true },
-      { "text": "Tăng regularization", "explanation": "Regularization làm mô hình cứng hơn, nên bệnh học chưa tới sẽ nặng thêm." },
-      { "text": "Có lộ đề, vì hai con số quá gần nhau", "explanation": "Lộ đề làm điểm *cao* bất thường. Hai con số thấp và gần nhau là dấu hiệu kinh điển của học chưa tới." }
+      { "text": "Đồng ý, vì dữ liệu gấp đôi thì mô hình nào cũng giỏi lên rõ rệt", "explanation": "Thêm dữ liệu chủ yếu giảm variance. Ở đây hai con số gần bằng nhau, nên variance vốn đã nhỏ." },
+      { "text": "Khoan đã, hãy thử đặc trưng tốt hơn hoặc mô hình mạnh hơn trước", "explanation": "Đúng. Mô hình đang học chưa tới: ngay cả câu đã ôn nó cũng làm sai, tức là bias lớn. Thêm dữ liệu cùng loại vẫn sẽ cho kết quả quanh 71 tới 72%.", "correct": true },
+      { "text": "Khoan đã, hãy tăng regularization để hai con số cùng đi lên", "explanation": "Regularization làm mô hình cứng hơn, nên bệnh học chưa tới sẽ nặng thêm." },
+      { "text": "Khoan đã, chắc chắn có lộ đề vì hai con số quá gần nhau", "explanation": "Lộ đề làm điểm *cao* bất thường. Hai con số thấp và gần nhau là dấu hiệu kinh điển của học chưa tới." }
     ]
   },
   {
     "id": "precision-rot-khi-deploy",
     "prompt": "Mô hình bắt gian lận có precision 92% và recall 80% trên tập test được cân bằng 50/50. Chạy thật, recall vẫn khoảng 80% nhưng precision chỉ còn 10%. Vì sao?",
     "options": [
-      { "text": "Kẻ gian đã đổi chiêu nên mô hình lỗi thời", "explanation": "Khi đó recall sẽ tụt trước tiên, vì mô hình bỏ sót kiểu gian lận mới. Ở đây recall giữ nguyên." },
-      { "text": "Ngưỡng bị đặt sai trên server", "explanation": "Ngưỡng khác đi thì recall cũng đổi theo. Recall không đổi cho thấy ngưỡng vẫn như cũ." },
-      { "text": "Gian lận ngoài đời hiếm hơn nhiều so với tập test, nên cùng tỉ lệ báo nhầm mà số báo động nhầm lại rất lớn", "explanation": "Đúng. Từ (7), precision 92% và recall 80% trên dữ liệu 50/50 ứng với FPR khoảng 7%. Với tỉ lệ gian lận 1%, precision chỉ còn khoảng 10%.", "correct": true }
+      { "text": "Kẻ gian đã đổi chiêu, nên những mẫu gian lận đã học không còn đúng nữa", "explanation": "Khi đó recall sẽ tụt trước tiên, vì mô hình bỏ sót kiểu gian lận mới. Ở đây recall giữ nguyên." },
+      { "text": "Ngưỡng trên server bị đặt thấp hơn lúc thử, nên báo động tràn lan", "explanation": "Ngưỡng khác đi thì recall cũng đổi theo. Recall không đổi cho thấy ngưỡng vẫn như cũ." },
+      { "text": "Gian lận ngoài đời hiếm hơn hẳn, nên báo nhầm đông hơn báo trúng", "explanation": "Đúng. Từ (7), precision 92% và recall 80% trên dữ liệu 50/50 ứng với FPR khoảng 7%. Với tỉ lệ gian lận 1%, precision chỉ còn khoảng 10%.", "correct": true }
     ]
   },
   {
     "id": "scaler-truoc-khi-chia",
     "prompt": "Đồng nghiệp chạy `StandardScaler().fit_transform(X)` trên toàn bộ dữ liệu rồi mới chia train và test. Bạn góp ý, họ đáp: \"có dùng nhãn đâu mà lộ\". Trả lời thế nào cho chính xác nhất?",
     "options": [
-      { "text": "Vẫn là rò rỉ, vì trung bình và độ lệch chuẩn đã chứa thông tin của tập test. Với bộ chuẩn hóa thì ảnh hưởng thường nhỏ, nhưng thói quen này rất hại khi bước đó dùng nhãn hoặc khi dữ liệu đổi theo thời gian", "explanation": "Đúng. Nói đúng mức độ, và cách sửa rất rẻ: đưa vào `Pipeline`.", "correct": true },
-      { "text": "Họ đúng, không dùng nhãn thì không phải rò rỉ", "explanation": "Phân phối đầu vào của tập test cũng là thông tin mà lúc dùng thật bạn chưa có." },
+      { "text": "Vẫn là rò rỉ, dù với bộ chuẩn hóa thì ảnh hưởng thường nhỏ", "explanation": "Đúng, và nói đúng mức độ. Trung bình và độ lệch chuẩn đã chứa thông tin của tập test. Thói quen này rất hại khi bước đó dùng nhãn, hoặc khi dữ liệu đổi theo thời gian. Cách sửa rất rẻ: đưa vào `Pipeline`.", "correct": true },
+      { "text": "Họ đúng, chỉ khi dùng tới nhãn của tập test thì mới là rò rỉ", "explanation": "Phân phối đầu vào của tập test cũng là thông tin mà lúc dùng thật bạn chưa có." },
       { "text": "Kết quả vô giá trị và chắc chắn cao hơn thực tế rất nhiều", "explanation": "Nói quá. Với dữ liệu đủ nhiều và chia ngẫu nhiên, trung bình của toàn bộ và của tập train gần như bằng nhau." }
     ]
   },
@@ -552,8 +552,8 @@ Mô hình đoán khách hủy dịch vụ có AUC 0,99 nhờ cột `ly_do_huy`, 
     "id": "chon-chi-so",
     "prompt": "Mỗi ngày có 10.000 ca được chấm điểm, khoảng 40 ca có bệnh, nhưng bác sĩ chỉ xem được 50 ca. Cần so hai mô hình. Con số nào sát với thực tế nhất?",
     "options": [
-      { "text": "Accuracy tại ngưỡng 0,5", "explanation": "Luôn đoán \"không bệnh\" đã đúng 99,6%, nên con số này gần như không phân biệt được hai mô hình." },
-      { "text": "ROC-AUC", "explanation": "AUC tính cả những thay đổi ở hạng 3.000 hay 8.000, nơi không bác sĩ nào nhìn tới." },
+      { "text": "Accuracy tại ngưỡng 0,5 trên cả 10.000 ca", "explanation": "Luôn đoán \"không bệnh\" đã đúng 99,6%, nên con số này gần như không phân biệt được hai mô hình." },
+      { "text": "ROC-AUC tính trên toàn bộ các ca trong ngày", "explanation": "AUC tính cả những thay đổi ở hạng 3.000 hay 8.000, nơi không bác sĩ nào nhìn tới." },
       { "text": "Recall trong 50 ca có điểm cao nhất", "explanation": "Đúng. Nó đếm đúng số ca bệnh tìm được với sức người có thật. Precision trong 50 ca đầu cũng cho cùng thứ hạng.", "correct": true },
       { "text": "Cross-entropy trên tập train", "explanation": "Con số trên tập train không cho biết mô hình làm tốt với ca mới hay không." }
     ]

@@ -2,7 +2,7 @@
 title: Đổi độ C sang độ F
 level: dễ
 track: python-co-ban
-lesson: python-bien-va-kieu-du-lieu
+lesson: python-dieu-kien-va-vong-lap
 minutes: 8
 ---
 

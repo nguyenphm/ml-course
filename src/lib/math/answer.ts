@@ -1,6 +1,6 @@
 /*
   Đọc và chấm đáp án toán do người học gõ. Có bộ đọc biểu thức riêng thay vì eval, nên chuỗi gõ vào
-  chỉ có thể là phép tính. Hiểu cách viết quen thuộc: 0,5  3/4  2√3  2pi  x^2  sin(2x)  e^(-x)  25%.
+  chỉ có thể là phép tính. Hiểu cách viết quen thuộc: 0,5  3/4  2√3  2pi  x^2  sin(2x)  e^(-x)  25%  1.234.567.
 */
 type Evaluate = (variables: Readonly<Record<string, number>>) => number
 
@@ -27,9 +27,21 @@ const NAMES = [...Object.keys(FUNCTIONS), 'pi'].sort((a, b) => b.length - a.leng
 
 type Token = { type: 'number'; value: number } | { type: 'name' | 'symbol'; value: string }
 
+const withoutSeparators = (number: string) => number.replace(/[., ]/g, '')
+
+/** Số lớn mà dấu ngăn hàng nghìn không thể hiểu nhầm thành dấu thập phân: 1.234,5  1,234.5  1.234.567. */
+const joinClearGroups = (text: string) =>
+  text.replace(/(?<![\d.,])[1-9]\d{0,2}(?:(?:\.\d{3})+(?=,\d)|(?:,\d{3})+(?=\.\d)|(?:\.\d{3}){2,}(?![\d.,])|(?:,\d{3}){2,}(?![\d.,]))/g, withoutSeparators)
+
+/**
+ * Cách đọc thứ hai cho "109.386" và "1 572 864": số nguyên có dấu ngăn hàng nghìn, như trong lời giải của trang.
+ * Bình thường hai chuỗi này là 109 phẩy 386 và một phép nhân ngầm, nên chỉ dùng khi đáp án là số lớn.
+ */
+const joinAllGroups = (text: string) =>
+  text.normalize('NFKC').replace(/(?<![\d.,])[1-9]\d{0,2}(?:(?:\.\d{3})+|(?:,\d{3})+|(?: \d{3})+)(?![\d.,])/g, withoutSeparators)
+
 function tokenize(text: string): Token[] {
-  const source = text
-    .normalize('NFKC')
+  const source = joinClearGroups(text.normalize('NFKC'))
     .replace(/[−–]/g, '-')
     .replace(/[·×∙•]/g, '*')
     .replace(/[÷:]/g, '/')
@@ -193,7 +205,12 @@ function close(actual: number, expected: number, tolerance: number | undefined):
 export function matches(typed: string, expected: string, tolerance?: number): boolean {
   const answer = parseExpression(expected)
   const attempt = parseExpression(typed)
-  if (answer.variables.size === 0) return close(attempt.evaluate({}), answer.evaluate({}), tolerance)
+  if (answer.variables.size === 0) {
+    const target = answer.evaluate({})
+    if (close(attempt.evaluate({}), target, tolerance)) return true
+    const grouped = joinAllGroups(typed)
+    return Math.abs(target) >= 1000 && grouped !== typed && close(parseExpression(grouped).evaluate({}), target, tolerance)
+  }
   const names = [...answer.variables].sort()
   let compared = 0
   for (let i = 0; i < SAMPLES.length; i++) {

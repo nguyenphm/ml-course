@@ -47,10 +47,11 @@ export function mergeNotebooks(incoming: Notebooks) {
 
 /** Phần kết quả đủ nhẹ để lưu cùng notebook. */
 const lighten = (outputs: CellOutput[]): CellOutput[] =>
-  outputs
-    // Hình quá nặng cho localStorage; mở lại notebook thì chạy lại ô để có hình.
-    .filter((output) => output.type !== 'figure')
-    .map((output) => ('text' in output ? { ...output, text: output.text.slice(0, SAVED_TEXT) } : output))
+  outputs.map((output) => {
+    // Hình quá nặng cho localStorage, chỉ giữ lại chỗ của nó để nhắc người học chạy lại ô.
+    if (output.type === 'figure') return { type: 'figure' }
+    return 'text' in output ? { ...output, text: output.text.slice(0, SAVED_TEXT) } : output
+  })
 
 export function saveNotebook(notebook: Notebook) {
   store.set({

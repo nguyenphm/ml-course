@@ -1,4 +1,5 @@
 // Chạy Python trong Web Worker để vòng lặp nặng không làm đứng trang và có thể dừng giữa chừng.
+import { countDownloads } from './download'
 import harness from './harness.py?raw'
 import type { JobRequest, JudgeResult, TableData, WorkerRequest, WorkerResponse } from './protocol'
 
@@ -48,6 +49,8 @@ let muted = false
 
 let ready: Promise<Pyodide> | undefined
 const kernels = new Map<string, PyProxy>()
+
+const downloads = countDownloads(PYODIDE_URL, (progress) => post({ id: current, type: 'progress', ...progress }))
 
 const SETUP = `
 import builtins, functools, json, os, sys, warnings
@@ -227,6 +230,7 @@ async function runPrelude(pyodide: Pyodide, prelude: string, globals: PyProxy) {
 async function run(request: WorkerRequest) {
   const { id } = request
   current = id
+  downloads.reset()
   post({ id, type: 'loading' })
   const { code, names } = extractInstalls('code' in request ? request.code : '')
   let pyodide: Pyodide
@@ -254,6 +258,7 @@ async function execute(pyodide: Pyodide, request: { id: number } & JobRequest) {
     pyodide.FS.writeFile(`${HOME}/${request.name}`, request.bytes)
     return post({ id, type: 'done' })
   }
+  if (request.type === 'warm-up') return post({ id, type: 'done' })
   if (request.type === 'judge') {
     const locals = pyodide.toPy({ code: request.code, tests: request.tests })
     const json = pyodide.runPython('_harness.judge_json(code, tests)', { locals }) as string

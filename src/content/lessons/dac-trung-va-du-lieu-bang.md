@@ -327,9 +327,9 @@ chỉ các cột số             MAE = 0.708 triệu
 + tầng × loại nhà          MAE = 0.322 triệu
 ```
 
-`ColumnTransformer` cho mỗi nhóm cột một cách xử lý, còn `make_pipeline` nối các bước thành một khối. Nhờ gói chung như vậy, `cross_val_score` tính lại trung vị, trung bình, độ lệch chuẩn trong từng lần chia, chỉ trên phần huấn luyện.
+`ColumnTransformer` cho mỗi nhóm cột một cách xử lý, còn `make_pipeline` nối các bước thành một khối. Nhờ gói chung như vậy, `cross_val_score` tính lại trung vị, trung bình, độ lệch chuẩn trong từng lần chia, chỉ trên phần huấn luyện. `TransformedTargetRegressor` thì lo cột giá: lấy log trước khi huấn luyện, rồi lấy $e$ mũ của dự đoán để trả về triệu đồng như cũ.
 
-Giờ thử làm một việc sai để biết mặt nó:
+Giờ thử làm một việc sai để biết mặt nó. Đoạn dưới dùng `RandomForestRegressor`, tức là hỏi 100 cây quyết định rồi lấy trung bình. [Bài 2.6](/lesson/cay-quyet-dinh-va-ensemble) giải thích kỹ, ở đây cứ coi nó là một mô hình có sẵn:
 
 ```python title="Một cột làm lộ đáp án"
 import pandas as pd
@@ -445,19 +445,19 @@ Accuracy **giảm** từ 99% xuống 95%, còn thiệt hại giảm gần một 
     "id": "log-gia",
     "prompt": "Mô hình dự đoán log của giá. Trọng số của cột \"có ban công\" là 0,03. Diễn giải nào đúng?",
     "options": [
-      { "text": "Ban công làm giá tăng thêm 0,03 triệu, tức 30 nghìn đồng", "explanation": "Đó là cách đọc khi dự đoán thẳng giá. Ở đây cộng 0,03 vào log của giá nghĩa là nhân giá lên." },
+      { "text": "Ban công làm giá tăng thêm 0,03 triệu, tức 30 nghìn đồng, ở mọi căn nhà", "explanation": "Đó là cách đọc khi dự đoán thẳng giá. Ở đây cộng 0,03 vào log của giá nghĩa là nhân giá lên." },
       { "text": "Có ban công thì giá cao hơn khoảng 3%, khi các đặc trưng khác giữ nguyên", "explanation": "Đúng. $e^{0{,}03} \\approx 1{,}0305$, và hệ số nhân này áp dụng cho mọi mức giá.", "correct": true },
-      { "text": "Ban công giải thích 3% phương sai của giá", "explanation": "Tỉ lệ phương sai được giải thích là $R^2$, tính cho cả mô hình, không đọc ra từ một trọng số." },
-      { "text": "Xác suất có ban công ở nhà đắt tiền là 3%", "explanation": "Trọng số không phải xác suất. Nó cho biết dự đoán thay đổi ra sao khi cột đổi từ 0 sang 1." }
+      { "text": "Ban công giải thích được 3% phương sai của giá trên tập huấn luyện", "explanation": "Tỉ lệ phương sai được giải thích là $R^2$, tính cho cả mô hình, không đọc ra từ một trọng số." },
+      { "text": "Trong số những căn đắt tiền, xác suất gặp một căn có ban công là 3%", "explanation": "Trọng số không phải xác suất. Nó cho biết dự đoán thay đổi ra sao khi cột đổi từ 0 sang 1." }
     ]
   },
   {
     "id": "chuan-hoa-truoc",
     "prompt": "Đồng nghiệp chuẩn hóa toàn bộ bảng dữ liệu, rồi chia train/test, rồi huấn luyện. Điểm test có đáng tin không?",
     "options": [
-      { "text": "Có, vì chuẩn hóa không dùng tới nhãn", "explanation": "Rò rỉ không chỉ tới từ nhãn. Trung bình và độ lệch chuẩn đã được tính có cả tập test, nên mô hình được biết trước phân phối của dữ liệu mới." },
-      { "text": "Có, miễn là tập test đủ lớn", "explanation": "Tập test càng lớn thì càng ảnh hưởng nhiều tới trung bình chung. Kích thước không chữa được lỗi quy trình." },
-      { "text": "Không hẳn: tập test đã góp phần tạo ra phép biến đổi, nên phải chia trước rồi mới fit trên train", "explanation": "Đúng. Với chuẩn hóa thì sai lệch thường nhỏ, nhưng cùng thói quen đó với target encoding hay chọn đặc trưng thì sai lệch rất lớn.", "correct": true },
+      { "text": "Có, vì chuẩn hóa không dùng tới nhãn nên không có gì rò rỉ", "explanation": "Rò rỉ không chỉ tới từ nhãn. Trung bình và độ lệch chuẩn đã được tính có cả tập test, nên mô hình được biết trước phân phối của dữ liệu mới." },
+      { "text": "Có, miễn là tập test đủ lớn để không lệch khỏi trung bình chung", "explanation": "Tập test càng lớn thì càng ảnh hưởng nhiều tới trung bình chung. Kích thước không chữa được lỗi quy trình." },
+      { "text": "Không hẳn: tập test đã góp phần tạo ra phép biến đổi", "explanation": "Đúng. Phải chia trước, rồi mới `fit` bộ chuẩn hóa trên train. Với chuẩn hóa thì sai lệch thường nhỏ, nhưng cùng thói quen đó với target encoding hay chọn đặc trưng thì sai lệch rất lớn.", "correct": true },
       { "text": "Không, vì phải chuẩn hóa riêng tập test bằng trung bình của chính tập test", "explanation": "Làm vậy thì cùng một căn nhà nhận hai con số khác nhau ở train và ở test. Phải dùng lại các con số của tập huấn luyện." }
     ]
   }

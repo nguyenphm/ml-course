@@ -96,19 +96,35 @@ def same(actual, expected, tol):
     return type(actual) is type(expected) and actual == expected
 
 
-def _describe(error, filename=ANSWER_FILE):
-    """Một dòng mô tả lỗi, kèm số dòng trong bài làm nếu tìm được."""
-    line = None
-    if isinstance(error, SyntaxError) and error.filename == filename:
-        line = error.lineno
+def _last_line(error, filename):
+    """Dòng cuối cùng của file này mà lỗi đi qua, None nếu lỗi không chạm tới nó."""
+    line = error.lineno if isinstance(error, SyntaxError) and error.filename == filename else None
     trace = error.__traceback__
     while trace is not None:
         if trace.tb_frame.f_code.co_filename == filename:
             line = trace.tb_lineno
         trace = trace.tb_next
-    message = error.msg if isinstance(error, SyntaxError) else str(error)
-    text = type(error).__name__ + (f": {message}" if message else "")
+    return line
+
+
+def _describe(error):
+    """Một dòng mô tả lỗi, kèm số dòng trong bài làm nếu tìm được.
+
+    Không bao giờ kèm số dòng của bộ test: người học không thấy file đó và sẽ đi tìm nhầm trong bài của mình.
+    """
+    line = _last_line(error, ANSWER_FILE)
+    if line is None and isinstance(error, NameError) and error.name:
+        text = f"Không tìm thấy “{error.name}” trong bài làm. Giữ nguyên tên hàm và tên class như khung cho sẵn."
+    else:
+        message = error.msg if isinstance(error, SyntaxError) else str(error)
+        text = type(error).__name__ + (f": {message}" if message else "")
     return {"text": text, "line": line}
+
+
+WRONG_FORM = (
+    "Kết quả không đúng dạng đề yêu cầu nên bộ test không đọc được. "
+    "Xem lại kiểu dữ liệu, số phần tử hoặc shape của thứ mà hàm trả về."
+)
 
 
 def judge(code, tests):
@@ -167,6 +183,9 @@ def judge(code, tests):
             result["ok"] = isinstance(caught, raises)
         elif caught is not None:
             result["error"] = _describe(caught)
+            if _last_line(caught, ANSWER_FILE) is None and _last_line(caught, TEST_FILE) and not isinstance(caught, NameError):
+                # Hàm phụ của bộ test vấp phải kết quả của bài làm, bản thân bài làm không ném lỗi.
+                result["note"] = WRONG_FORM
             if expected is not _MISSING:
                 result["expected"] = show(expected)
         elif prints is not None:
@@ -179,27 +198,32 @@ def judge(code, tests):
                 actual = inputs[0]
             result["actual"] = show(actual)
             if check is not None:
-                verdict = check(actual)
-                result["ok"] = verdict is True or type(verdict).__name__ in ("bool", "bool_") and bool(verdict)
-                result["note"] = verdict if isinstance(verdict, str) else None
                 result["expected"] = (check.__doc__ or "").strip() or None
             if expected is not _MISSING:
                 result["expected"] = show(expected)
-                result["ok"] = same(actual, expected, tol) and (check is None or result["ok"])
-            if not result["ok"] and actual is None and not inplace and result["note"] is None:
+            # Kết quả sai kiểu hoặc sai shape có thể làm chính phép so sánh vấp lỗi. Đó là một test trượt,
+            # không phải lý do để bỏ dở các test sau.
+            try:
+                verdict = expected is not _MISSING if check is None else check(actual)
+                result["ok"] = type(verdict).__name__ in ("bool", "bool_") and bool(verdict)
+                result["note"] = verdict if isinstance(verdict, str) else None
+                if expected is not _MISSING:
+                    result["ok"] = same(actual, expected, tol) and result["ok"]
+            except BaseException as error:
+                result["ok"] = False
+                if _last_line(error, ANSWER_FILE):
+                    result["error"] = _describe(error)
+                elif actual is not None:
+                    result["note"] = WRONG_FORM
+            if not result["ok"] and actual is None and not inplace and not result["note"] and not result["error"]:
                 result["note"] = "Hàm trả về None. Kiểm tra xem bạn đã viết return chưa."
         cases.append(result)
 
     scope = {**space, "case": case}
     try:
         exec(compile(tests, TEST_FILE, "exec"), scope)
-    except NameError as error:
-        if error.name in (None, "case"):
-            return finish(_describe(error, TEST_FILE))
-        text = f"Không tìm thấy “{error.name}” trong bài làm. Giữ nguyên tên hàm và tên class như khung cho sẵn."
-        return finish({"text": text, "line": None})
     except BaseException as error:
-        return finish(_describe(error, TEST_FILE))
+        return finish(_describe(error))
     return finish()
 
 

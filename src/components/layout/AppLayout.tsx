@@ -41,10 +41,8 @@ export function AppLayout() {
     if (lastPath.current === pathname) return
     lastPath.current = pathname
     const isBack = navigationType === 'POP'
-    // Bấm link chỉ cần đóng drawer: ô tìm kiếm tự đóng, và nếu route tải trễ thì có thể
-    // người học đã mở lại nó. Nút Back thì đóng mọi hộp thoại đang che trang.
+    // Bấm link thì drawer và ô tìm kiếm tự đóng. Nút Back thì đóng mọi hộp thoại đang che trang.
     if (isBack) setPanel(null)
-    else close('menu')
     // Link có ?muc= thì useSections cuộn và chuyển focus tới đúng mục.
     if (new URLSearchParams(search).has('muc')) return
     // Với nút Back, trình duyệt tự khôi phục vị trí cuộn.
@@ -70,9 +68,9 @@ export function AppLayout() {
         <div className="flex h-[calc(3.5rem-1px)] items-center gap-1 px-2 sm:px-4">
           <button
             type="button"
-            className={`btn btn-icon ${reading ? 'lg:hidden' : ''}`}
-            aria-label="Mở lộ trình khóa học"
-            title="Lộ trình khóa học"
+            className={`btn btn-icon ${reading ? 'xl:hidden' : ''}`}
+            aria-label="Mở menu"
+            title="Các trang và lộ trình khóa học"
             onClick={() => setPanel('menu')}
           >
             <Menu size={20} aria-hidden />
@@ -82,7 +80,8 @@ export function AppLayout() {
             <span className="truncate">ML Engineering</span>
           </Link>
 
-          <nav aria-label="Các trang" className="mr-auto ml-2 hidden min-w-0 lg:block">
+          {/* Hẹp hơn xl thì tám mục này đè lên nút tìm kiếm, nên nằm trong drawer. */}
+          <nav aria-label="Các trang" className="mr-auto ml-2 hidden min-w-0 xl:block">
             <ul className="flex">
               <PageTab to="/" label="Bài học" active={reading} />
               {pages.map((page) => (
@@ -93,7 +92,7 @@ export function AppLayout() {
 
           <button
             type="button"
-            className="btn ml-auto hidden w-60 justify-start font-normal text-muted sm:flex lg:hidden 2xl:flex"
+            className="btn ml-auto hidden w-60 justify-start font-normal text-muted sm:flex xl:hidden 2xl:flex"
             aria-keyshortcuts="Control+K Meta+K"
             onClick={() => setPanel('search')}
           >
@@ -102,7 +101,7 @@ export function AppLayout() {
           </button>
           <button
             type="button"
-            className="btn btn-icon ml-auto sm:hidden lg:flex 2xl:hidden"
+            className="btn btn-icon ml-auto sm:hidden xl:flex 2xl:hidden"
             aria-label="Tìm trong khóa học"
             title={`Tìm trong khóa học (${isApple ? '⌘' : 'Ctrl'} K)`}
             onClick={() => setPanel('search')}
@@ -137,7 +136,7 @@ export function AppLayout() {
           </aside>
         )}
         <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
-          <ErrorBoundary key={pathname} message="Trang này gặp lỗi khi hiển thị. Kiểm tra kết nối mạng rồi tải lại.">
+          <ErrorBoundary key={pathname} className="m-5 sm:m-8" message="Trang này gặp lỗi khi hiển thị. Kiểm tra kết nối mạng rồi tải lại.">
             <Suspense fallback={<p className="p-10 text-center text-sm text-muted">Đang tải…</p>}>
               <Outlet />
             </Suspense>
@@ -145,14 +144,14 @@ export function AppLayout() {
         </main>
       </div>
 
-      <Dialog open={panel === 'menu'} onClose={() => close('menu')} label="Lộ trình khóa học" className="drawer border-r border-line bg-bg">
+      <Dialog open={panel === 'menu'} onClose={() => close('menu')} label="Menu" className="drawer border-r border-line bg-bg">
         <div className="flex items-center justify-between pt-2 pr-2 pl-6">
           <p className="font-semibold">Khóa học</p>
-          <button type="button" className="btn btn-icon" aria-label="Đóng lộ trình" onClick={() => close('menu')}>
+          <button type="button" className="btn btn-icon" aria-label="Đóng menu" onClick={() => close('menu')}>
             <X size={20} aria-hidden />
           </button>
         </div>
-        <Sidebar shown={panel === 'menu'} withPages />
+        <Sidebar shown={panel === 'menu'} withPages onNavigate={() => close('menu')} />
       </Dialog>
       <SearchDialog open={panel === 'search'} onClose={() => close('search')} />
       <ProgressDialog open={panel === 'data'} onClose={() => close('data')} />

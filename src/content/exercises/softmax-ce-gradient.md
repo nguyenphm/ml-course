@@ -49,4 +49,8 @@ def softmax_ce(Z: np.ndarray, y: np.ndarray) -> tuple:
     G[np.arange(n), y] -= 1
     return float(loss), G / n
 ```
+
+Trừ số lớn nhất của mỗi hàng không làm đổi softmax, nhưng giữ cho `exp` không bị tràn. Loss được tính thẳng từ `log_p`. Nếu tính xác suất trước rồi mới lấy log thì logit 1000 sẽ cho `log(0)`.
+
+Gradient gọn tới bất ngờ: dự đoán trừ sự thật, chia cho `n`. Quên chia cho `n` thì code vẫn chạy, chỉ là bước đi dài gấp `n` lần. Mỗi hàng của gradient luôn cộng lại bằng 0, một phép thử nhanh rất tiện.
 ````

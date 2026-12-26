@@ -45,4 +45,8 @@ def conv2d(anh, kernel, stride: int = 1, padding: int = 0) -> np.ndarray:
             Y[i, j] = (X[r : r + k, c : c + k] * kernel).sum()
     return Y
 ```
+
+Viền được thêm trước khi tính kích thước, nên công thức trong code không còn $2p$: nó đã nằm sẵn trong `X.shape`. Lỗi hay gặp là lẫn hai loại chỉ số. Ở đầu ra là `i`, còn ở ảnh là `i * stride`.
+
+Không lật kernel là đúng theo cách của PyTorch. Muốn đối chiếu bằng SciPy thì dùng `correlate2d`, vì `convolve2d` có lật.
 ````

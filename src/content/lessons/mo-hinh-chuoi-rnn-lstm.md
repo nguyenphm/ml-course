@@ -114,9 +114,9 @@ $$
 $$
 
 - $\mathbf{u}_t$: $(m + d)$. Bốn ma trận $\mathbf{W}$: $(m \times (m + d))$. Mọi vector còn lại: $(m)$.
-- $\mathbf{f}_t$, **cổng quên**: giữ lại bao nhiêu phần của sổ cũ. Bằng 1 là giữ hết, bằng 0 là xóa.
-- $\mathbf{g}_t$: nội dung định ghi thêm. $\mathbf{i}_t$, **cổng ghi**: ghi vào bao nhiêu phần.
-- $\mathbf{o}_t$, **cổng đọc**: mang bao nhiêu phần của sổ ra dùng ngay lúc này.
+- $\mathbf{f}_t$, **cổng quên** (forget gate): giữ lại bao nhiêu phần của sổ cũ. Bằng 1 là giữ hết, bằng 0 là xóa.
+- $\mathbf{g}_t$: nội dung định ghi thêm. $\mathbf{i}_t$, **cổng vào** (input gate): ghi vào bao nhiêu phần.
+- $\mathbf{o}_t$, **cổng ra** (output gate): mang bao nhiêu phần của sổ ra dùng ngay lúc này.
 
 Trông nhiều chữ, nhưng chỉ dòng cuối là quan trọng: sổ mới = phần giữ lại + phần ghi thêm. Nhờ **dấu cộng** đó, gradient đi thẳng qua cuốn sổ gần như nguyên vẹn khi cổng quên gần 1:
 
@@ -155,6 +155,14 @@ Hãy tưởng tượng bạn phải nghe hết một đoạn văn, tóm tắt v�
 1. Ở hình trái, đường RNN tắt nhanh nhất còn khoảng bao nhiêu phần ảnh hưởng sau 20 bước? Với cổng quên 0,98, tính $0{,}98^{20}$ rồi so hai con số.
 2. "Đóng ngoặc đã mở cách đó 3 ký tự" và "đóng ngoặc đã mở cách đó 200 ký tự": kiểu nào RNN thường học được, kiểu nào cần LSTM?
 3. Xem trước Module 4: mở [trang Mô phỏng](/playground?id=self-attention) và chọn một câu mẫu. Trong attention, từ đầu câu và từ cuối câu cách nhau bao nhiêu bước?
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Đường RNN dốc nhất chạm khoảng $10^{-4}$, tức là còn một phần mười nghìn. LSTM còn $0{,}98^{20} \approx 0{,}67$, nhiều hơn gần năm nghìn lần.
+
+**Câu 2.** Cách 3 ký tự thì RNN thường học được, vì gradient chỉ phải nhân qua vài bước. Cách 200 ký tự thì cần LSTM, và cổng quên phải rất gần 1: $0{,}98^{200} \approx 0{,}02$, còn $0{,}999^{200} \approx 0{,}82$.
+
+**Câu 3.** Một bước. Từ nào cũng nhìn thẳng được tới mọi từ khác, xa hay gần như nhau, nên không có tích dài nào làm tín hiệu tắt dần. Đổi lại, bản thân attention không biết từ nào đứng trước, nên [Transformer](/lesson/kien-truc-transformer) phải thêm vị trí vào.
+````
 
 ```video
 {
@@ -522,28 +530,28 @@ Lúc huấn luyện, decoder luôn được đưa từ *đúng* ở bước trư
     "id": "nho-30-buoc",
     "prompt": "RNN dự báo lượng điện theo giờ học tốt ảnh hưởng của 3 giờ gần nhất, nhưng bỏ qua quy luật lặp lại sau 168 giờ (một tuần). Gradient không hề bùng nổ. Cách nào nhắm đúng nguyên nhân?",
     "options": [
-      { "text": "Thêm gradient clipping", "explanation": "Clipping chỉ xử lý gradient quá lớn. Ở đây gradient từ 168 bước trước đã tắt gần hết." },
+      { "text": "Thêm gradient clipping để gradient từ xa không bị lấn át", "explanation": "Clipping chỉ xử lý gradient quá lớn. Ở đây gradient từ 168 bước trước đã tắt gần hết." },
       { "text": "Đưa thẳng giá trị cách đây 168 giờ vào làm một cột đầu vào", "explanation": "Đúng. Theo (3), ảnh hưởng tắt rất nhanh theo khoảng cách. Thêm cột đó thì khoảng cách từ 168 bước còn 0. LSTM cũng giúp, nhưng 168 bước vẫn là xa.", "correct": true },
       { "text": "Tăng learning rate để gradient nhỏ có tác dụng", "explanation": "Phần gradient từ các bước gần cũng tăng theo, nên tỉ lệ giữa gần và xa không đổi." },
-      { "text": "Tăng độ dài của hidden state", "explanation": "Mẩu giấy to hơn chứa được nhiều hơn, nhưng gradient vẫn đi qua cùng số phép nhân." }
+      { "text": "Tăng độ dài của hidden state để nó nhớ được đủ một tuần", "explanation": "Mẩu giấy to hơn chứa được nhiều hơn, nhưng gradient vẫn đi qua cùng số phép nhân." }
     ]
   },
   {
     "id": "batch-size-doi-ket-qua",
     "prompt": "Mô hình GRU phân loại câu đúng 91% khi chạy từng câu, nhưng chỉ 84% khi chạy mẻ 64 câu. Mô hình đã ở chế độ `eval()`. Nguyên nhân khả dĩ nhất?",
     "options": [
-      { "text": "Dropout vẫn đang bật", "explanation": "`eval()` đã tắt dropout, và dropout không phụ thuộc batch size." },
-      { "text": "Mẻ lớn làm phép tính kém chính xác", "explanation": "Sai số làm tròn cỡ một phần triệu, không thể đổi 7 điểm phần trăm." },
+      { "text": "Dropout vẫn đang bật nên mẻ càng lớn thì càng nhiễu", "explanation": "`eval()` đã tắt dropout, và dropout không phụ thuộc batch size." },
+      { "text": "Mẻ lớn làm GPU phải làm tròn nhiều hơn nên kém chính xác", "explanation": "Sai số làm tròn cỡ một phần triệu, không thể đổi 7 điểm phần trăm." },
       { "text": "Mô hình lấy trạng thái ở bước cuối của mẻ, gồm cả phần đệm", "explanation": "Đúng. Chạy từng câu thì không có phần đệm. Dùng `pack_padded_sequence`, hoặc lấy đầu ra tại vị trí `lengths - 1`.", "correct": true }
     ]
   },
   {
     "id": "cong-quen",
-    "prompt": "Trong LSTM, nếu cổng quên luôn bằng 1 và cổng ghi luôn bằng 0 thì cuốn sổ (cell state) thế nào?",
+    "prompt": "Trong LSTM, nếu cổng quên luôn bằng 1 và cổng vào luôn bằng 0 thì cuốn sổ (cell state) thế nào?",
     "options": [
       { "text": "Giữ nguyên nội dung cũ mãi mãi, và gradient đi qua không đổi", "explanation": "Đúng. Theo (4), $\\mathbf{c}_t = \\mathbf{c}_{t-1}$. Vì vậy người ta hay khởi tạo bias của cổng quên là số dương.", "correct": true },
-      { "text": "Bị xóa về 0 sau mỗi bước", "explanation": "Tên gọi dễ gây nhầm: $\\mathbf{f}_t$ là tỉ lệ được **giữ lại**. Bằng 0 mới là xóa." },
-      { "text": "Trở thành một RNN thường", "explanation": "RNN thường viết lại toàn bộ mẩu giấy ở mỗi bước. Ở đây chẳng có gì được viết." }
+      { "text": "Bị xóa về 0 sau mỗi bước, vì cổng quên mở hết cỡ", "explanation": "Tên gọi dễ gây nhầm: $\\mathbf{f}_t$ là tỉ lệ được **giữ lại**. Bằng 0 mới là xóa." },
+      { "text": "Được viết lại từ đầu ở mỗi bước, giống hệt một RNN thường", "explanation": "RNN thường viết lại toàn bộ mẩu giấy ở mỗi bước. Ở đây chẳng có gì được viết." }
     ]
   },
   {

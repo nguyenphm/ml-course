@@ -1,25 +1,29 @@
+import type { Root } from 'mdast'
 import { memo, type ComponentProps } from 'react'
-import Markdown, { type Components } from 'react-markdown'
+import Markdown, { type Components, type Options } from 'react-markdown'
 import { Link } from 'react-router-dom'
-import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
+import type { Processor } from 'unified'
 import { parseQuiz } from '../../lib/content/quiz'
 import { parseVideo } from '../../lib/content/video'
 import { SITE_URL } from '../../lib/site'
 import { ScrollArea } from '../ScrollArea'
 import { CodeBlock } from './CodeBlock'
 import { CollapsibleSolution } from './CollapsibleSolution'
+import { Figure } from './Figure'
+import { InlineMath } from './InlineMath'
 import { InteractiveQuiz } from './InteractiveQuiz'
 import { MathBlock } from './MathBlock'
 import { VideoEmbed } from './VideoEmbed'
 import { VisualizerSlot } from './VisualizerSlot'
 import { remarkLessonBlocks, type LessonBlock } from './lessonBlocks'
-import { remarkMathTail } from './mathTail'
+import { remarkInlineMath } from './remarkInlineMath'
 
 interface LessonMarkdownProps {
   slug: string
-  markdown: string
+  /** Markdown, hoặc cây mà readLesson đã đọc sẵn. */
+  markdown: string | Root
   /** Tiền tố cho id tiêu đề, để tiêu đề trong lời giải không trùng với tiêu đề của bài. */
   idPrefix?: string
 }
@@ -88,6 +92,11 @@ function Anchor({ href: address = '', children }: ComponentProps<'a'>) {
   )
 }
 
+/** Đặt cây đã đọc sẵn vào chỗ của bước đọc Markdown. */
+function remarkFromTree(this: Processor, tree: Root) {
+  this.parser = () => tree
+}
+
 export const LessonMarkdown = memo(function LessonMarkdown({ slug, markdown, idPrefix }: LessonMarkdownProps) {
   const components = {
     a: Anchor,
@@ -99,19 +108,20 @@ export const LessonMarkdown = memo(function LessonMarkdown({ slug, markdown, idP
     img: ({ src: address = '', alt = '' }: ComponentProps<'img'>) => {
       const src = local(address)
       // "/images/..." trỏ vào thư mục public, phải thêm base path của GitHub Pages.
-      return <img src={src.startsWith('/') ? import.meta.env.BASE_URL + src.slice(1) : src} alt={alt} loading="lazy" />
+      return <Figure src={src.startsWith('/') ? import.meta.env.BASE_URL + src.slice(1) : src} alt={alt} />
     },
+    'inline-math': InlineMath,
     'lesson-block': ({ block }: { block: string }) => <Block slug={slug} block={JSON.parse(block) as LessonBlock} />,
   } as Components
+  const ready = typeof markdown !== 'string'
+  const plugins: Options['remarkPlugins'] = ready
+    ? [[remarkFromTree, markdown]]
+    : [remarkGfm, remarkMath, remarkInlineMath, [remarkLessonBlocks, { idPrefix }]]
 
   return (
     <div className="prose">
-      <Markdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkMathTail, [remarkLessonBlocks, { idPrefix }]]}
-        rehypePlugins={[rehypeKatex]}
-        components={components}
-      >
-        {markdown}
+      <Markdown remarkPlugins={plugins} components={components}>
+        {ready ? '' : markdown}
       </Markdown>
     </div>
   )

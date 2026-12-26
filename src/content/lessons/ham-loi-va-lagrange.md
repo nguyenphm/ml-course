@@ -2,7 +2,7 @@
 
 Bịt mắt thả bạn vào một cái **bát**. Cứ bước xuống dốc, chắc chắn bạn tới đáy. Thả bạn vào một **vỉ trứng** thì khác: bước xuống dốc chỉ đưa bạn tới đáy của cái hố gần nhất, và bạn không biết hố bên cạnh có sâu hơn không.
 
-Hàm có hình cái bát gọi là **hàm lồi** (convex function). Loss của hồi quy tuyến tính và hồi quy logistic là hàm lồi, nên chạy bao nhiêu lần cũng ra cùng một kết quả. Loss của mạng nơ-ron thì là vỉ trứng khổng lồ. Biết mình đang ở cái bát hay vỉ trứng quyết định bạn có thể tin kết quả tới đâu.
+Hàm có hình cái bát gọi là **hàm lồi** (convex function). Loss của hồi quy tuyến tính và hồi quy logistic là hàm lồi, nên chạy bao nhiêu lần cũng ra cùng một mức loss. Loss của mạng nơ-ron thì là vỉ trứng khổng lồ. Biết mình đang ở cái bát hay vỉ trứng quyết định bạn có thể tin kết quả tới đâu.
 
 Nửa sau của bài nói về chuyện **bị ràng buộc**. Bạn có 40 mét lưới, muốn rào một mảnh vườn hình chữ nhật sao cho diện tích lớn nhất. Không có giới hạn 40 mét thì câu hỏi vô nghĩa, cứ rào to mãi. Cuộc sống toàn những bài như thế: ngân sách có hạn, tổng xác suất phải bằng 1, mô hình không được vượt quá 100 MB. Công cụ cho loại bài này tên là **nhân tử Lagrange**, và ý tưởng của nó đẹp tới mức nhìn hình là hiểu.
 
@@ -114,7 +114,7 @@ Khi điều kiện là $g(\mathbf{x}) \le 0$, có hai khả năng:
 - đáy tự do của $f$ đã nằm trong vùng cho phép: ràng buộc vô dụng, $\lambda = 0$;
 - đáy tự do nằm ngoài: lời giải nằm sát biên, $g(\mathbf{x}) = 0$ và $\lambda > 0$.
 
-Gộp cả hai lại, với $L = f + \lambda g$, ta có **điều kiện KKT**:
+Gộp cả hai lại, với $L = f + \lambda g$, ta có **điều kiện KKT**. Dấu trừ ở mục trước nay thành dấu cộng: khi $g = 0$ thì viết dấu nào cũng được vì $\lambda$ âm hay dương tùy ý, còn khi $g \le 0$ thì viết dấu cộng để $\lambda$ không bao giờ âm.
 
 $$
 \nabla f + \lambda\,\nabla g = \mathbf{0}
@@ -128,7 +128,7 @@ $$
 
 Dòng cuối nói rằng ít nhất một trong hai phải bằng 0. Với bài toán lồi thông thường, bốn điều kiện này là cần và đủ.
 
-Bạn đã gặp KKT mà không biết. Hồi quy ridge tìm nơi $\text{MSE} + \lambda\lVert\mathbf{w}\rVert^2$ nhỏ nhất. Đó cũng chính là tìm MSE nhỏ nhất với điều kiện $\lVert\mathbf{w}\rVert^2 \le c$. Mỗi mức giới hạn $c$ ứng với một $\lambda$. SVM thì dùng dòng cuối: chỉ những điểm nằm đúng biên mới có $\lambda > 0$, và chúng chính là các support vector.
+Bạn sẽ gặp lại KKT ở hai mô hình của module sau. [Hồi quy ridge](/lesson/overfitting-va-danh-gia-mo-hinh) tìm nơi $\text{MSE} + \lambda\lVert\mathbf{w}\rVert^2$ nhỏ nhất. Đó cũng chính là tìm MSE nhỏ nhất với điều kiện $\lVert\mathbf{w}\rVert^2 \le c$, và mỗi mức giới hạn $c$ ứng với một $\lambda$. [SVM](/lesson/knn-naive-bayes-svm) thì dùng dòng cuối: phần lớn điểm dữ liệu có $\lambda = 0$ và chẳng ảnh hưởng gì, chỉ vài điểm chạm biên quyết định lời giải.
 
 ## Trực quan hóa và video
 
@@ -305,9 +305,7 @@ Từ  2.0: x = 0.96, f = 0.294, True
 Từ -2.0: x = -1.04, f = -0.305, True
 ```
 
-**3. Nhầm chiều của hệ số phạt.** Cùng một ý "phạt mạnh hơn", ridge trong scikit-learn dùng `alpha` càng lớn phạt càng mạnh, còn `C` của SVM và hồi quy logistic thì **càng nhỏ** phạt càng mạnh, vì $C$ đóng vai $1/\lambda$. Chép giá trị từ mô hình này sang mô hình kia mà không đảo lại là hỏng.
-
-**4. Ép ràng buộc bằng cách cắt sau khi giải.** Muốn xác suất cộng lại bằng 1 mà chỉ cắt về đoạn $[0, 1]$ rồi thôi thì tổng không còn đúng. Hãy đổi biến để ràng buộc tự động thỏa: dùng softmax cho xác suất, $e^x$ cho số dương. Cách này đơn giản và hợp với gradient descent hơn nhiều so với giải bài toán có ràng buộc.
+**3. Ép ràng buộc bằng cách cắt sau khi giải.** Muốn xác suất cộng lại bằng 1 mà chỉ cắt về đoạn $[0, 1]$ rồi thôi thì tổng không còn đúng. Hãy đổi biến để ràng buộc tự động thỏa: dùng softmax cho xác suất, $e^x$ cho số dương. Cách này đơn giản và hợp với gradient descent hơn nhiều so với giải bài toán có ràng buộc.
 
 ## Kiểm tra hiểu bài
 
@@ -338,9 +336,9 @@ Từ -2.0: x = -1.04, f = -0.305, True
     "prompt": "Tối ưu lợi nhuận với ngân sách 100 triệu cho $\\lambda = 0{,}58$ (tính bằng triệu lợi nhuận trên triệu chi). Nên làm gì nếu được vay thêm 1 triệu với chi phí 0,2 triệu?",
     "options": [
       { "text": "Nên vay, vì lợi nhuận tăng khoảng 0,58 triệu, nhiều hơn chi phí 0,2 triệu", "explanation": "Đúng. Nhân tử Lagrange là giá trị của việc nới ràng buộc thêm một đơn vị.", "correct": true },
-      { "text": "Không nên, vì đã tối ưu rồi", "explanation": "Tối ưu trong ngân sách cũ. Nới ngân sách thì có điểm tốt hơn." },
-      { "text": "Không kết luận được gì từ $\\lambda$", "explanation": "$\\lambda$ chính là thông tin đang cần." },
-      { "text": "Nên vay càng nhiều càng tốt", "explanation": "$\\lambda$ chỉ đúng gần mức hiện tại và giảm dần khi ngân sách tăng." }
+      { "text": "Không nên, vì điểm tối ưu nghĩa là không cách nào lời thêm được nữa", "explanation": "Tối ưu trong ngân sách cũ. Nới ngân sách thì có điểm tốt hơn." },
+      { "text": "Chưa kết luận được, vì $\\lambda$ chỉ là biến phụ để giải bài toán", "explanation": "$\\lambda$ chính là thông tin đang cần." },
+      { "text": "Nên vay càng nhiều càng tốt, vì triệu nào cũng lời thêm 0,38 triệu", "explanation": "$\\lambda$ chỉ đúng gần mức hiện tại và giảm dần khi ngân sách tăng." }
     ]
   },
   {

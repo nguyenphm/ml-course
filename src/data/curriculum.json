@@ -107,11 +107,11 @@
           "slug": "python-cho-ml",
           "title": "Python cho Machine Learning (Python Essentials)",
           "description": "Kiểu dữ liệu, hàm, class, generator và type hint: phần Python bạn dùng hằng ngày khi viết code ML.",
-          "estimatedMinutes": 60,
+          "estimatedMinutes": 70,
           "prerequisites": ["python-ham-file-va-class"],
           "group": "Python cho dữ liệu",
           "tags": ["python", "type-hint"],
-          "concepts": ["type hint", "dataclass", "generator", "list comprehension", "module"]
+          "concepts": ["type hint", "dataclass", "generator", "list comprehension", "module", "inheritance"]
         },
         {
           "id": "0.10",
@@ -157,13 +157,13 @@
           "id": "1.1",
           "slug": "toan-pho-thong-cho-ml",
           "title": "Ôn toán phổ thông cần cho ML (Math Warm-up)",
-          "description": "Đọc ký hiệu toán không sợ: hàm số, lũy thừa, logarit, ký hiệu tổng, phương trình và đồ thị, ôn lại từ mức lớp 9.",
-          "estimatedMinutes": 60,
+          "description": "Đọc ký hiệu toán không sợ: hàm số, lũy thừa, logarit, ký hiệu tổng, phương trình, đồ thị, sin và cos, ôn lại từ mức lớp 9.",
+          "estimatedMinutes": 70,
           "prerequisites": ["python-bien-va-kieu-du-lieu"],
           "group": "Khởi động",
           "kind": "intro",
           "tags": ["toan", "nhap-mon"],
-          "concepts": ["function", "exponent", "logarithm", "summation", "graph", "inequality"]
+          "concepts": ["function", "exponent", "logarithm", "summation", "graph", "inequality", "sine", "cosine", "radian"]
         },
         {
           "id": "1.2",
@@ -316,11 +316,11 @@
           "slug": "thong-ke-suy-luan",
           "title": "Thống kê suy luận: từ mẫu ra kết luận (Statistical Inference)",
           "description": "Sai số chuẩn, khoảng tin cậy, bootstrap, kiểm định giả thuyết và p-value, đủ để đọc một kết quả A/B test mà không bị lừa.",
-          "estimatedMinutes": 75,
+          "estimatedMinutes": 80,
           "prerequisites": ["uoc-luong-mle-va-map", "phan-phoi-xac-suat"],
           "group": "Xác suất và thống kê",
           "tags": ["thong-ke", "toan"],
-          "concepts": ["standard error", "confidence interval", "bootstrap", "hypothesis test", "p-value", "statistical power", "multiple testing"]
+          "concepts": ["standard error", "confidence interval", "bootstrap", "hypothesis test", "p-value", "t-test", "statistical power", "multiple testing"]
         },
         {
           "id": "1.16",

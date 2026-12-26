@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { appendOutput, type CellOutput } from '../../lib/python/output'
+import type { DownloadProgress } from '../../lib/python/protocol'
 import type { RunEvent } from '../../lib/python/runner'
 
-export type RunStatus = 'idle' | Exclude<RunEvent['type'], 'output' | 'figure' | 'table' | 'judged'>
+export type RunStatus = 'idle' | Exclude<RunEvent['type'], 'progress' | 'output' | 'figure' | 'table' | 'judged'>
 export type Starter = (onEvent: (event: RunEvent) => void) => () => void
 
 const IS_STATUS = new Set<string>(['queued', 'loading', 'running', 'done', 'python-error', 'unavailable', 'stopped', 'timeout'])
@@ -11,6 +12,7 @@ const IS_BUSY = new Set<RunStatus>(['queued', 'loading', 'running'])
 /** Trạng thái và kết quả của một khung chạy code. */
 export function useRun(onOutputs?: (outputs: CellOutput[]) => void) {
   const [status, setStatus] = useState<RunStatus>('idle')
+  const [progress, setProgress] = useState<DownloadProgress>()
   const [outputs, setOutputs] = useState<CellOutput[]>([])
   const stopper = useRef<() => void>(undefined)
   const collected = useRef<CellOutput[]>([])
@@ -32,6 +34,7 @@ export function useRun(onOutputs?: (outputs: CellOutput[]) => void) {
   const start = useCallback((starter: Starter, onSettled?: (status: RunStatus) => void) => {
     collected.current = []
     setOutputs([])
+    setProgress(undefined)
     setStatus('loading')
     // Vòng lặp in hàng nghìn dòng gửi hàng nghìn sự kiện, nên gom lại và chỉ vẽ một lần mỗi khung hình.
     const flush = () => {
@@ -40,6 +43,7 @@ export function useRun(onOutputs?: (outputs: CellOutput[]) => void) {
       report.current?.(collected.current)
     }
     stopper.current = starter((event) => {
+      if (event.type === 'progress') return setProgress(event)
       const next = appendOutput(collected.current, event)
       if (next !== collected.current) {
         collected.current = next
@@ -61,5 +65,5 @@ export function useRun(onOutputs?: (outputs: CellOutput[]) => void) {
     setStatus('idle')
     setOutputs([])
   }, [])
-  return { status, outputs, busy: IS_BUSY.has(status), start, stop, clear }
+  return { status, progress, outputs, busy: IS_BUSY.has(status), start, stop, clear }
 }

@@ -1,5 +1,6 @@
 import { Check, ChevronRight, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
+import { compact, exact, fixed } from '../../lib/number'
 import {
   BYTES_PER_WEIGHT,
   computeBytes,
@@ -44,9 +45,9 @@ const TIGHT = 0.9
 
 const gib = (bytes: number) => {
   const value = bytes / GIB
-  // Dưới 0.1 GiB mà làm tròn một chữ số thì thành "0.0 GiB", đọc như không tốn gì.
-  if (value > 0 && value < 0.1) return `${(value * 1024).toPrecision(2)} MiB`
-  return `${value >= 100 ? Math.round(value).toLocaleString('en-US') : value.toFixed(1)} GiB`
+  // Dưới 0,1 GiB mà làm tròn một chữ số thì thành "0,0 GiB", đọc như không tốn gì.
+  if (value > 0 && value < 0.1) return `${compact(Number((value * 1024).toPrecision(2)))} MiB`
+  return `${fixed(value, value >= 100 ? 0 : 1)} GiB`
 }
 
 /** Tỉ lệ phần trăm, không để một phần có thật hiện thành 0%. */
@@ -159,7 +160,7 @@ export default function ServingMemoryCalc() {
                   </td>
                   <td className="py-2 pr-3 text-right">{largestBatch(config, gpu.gib * GIB)}</td>
                   <td className="py-2 text-right whitespace-nowrap">
-                    {ratio > 1 ? <span className="text-muted">không có</span> : `${Math.round(ceiling.tokensPerSecond).toLocaleString('en-US')} token/s`}
+                    {ratio > 1 ? <span className="text-muted">không có</span> : `${fixed(ceiling.tokensPerSecond, 0)} token/s`}
                   </td>
                 </tr>
               )
@@ -170,13 +171,13 @@ export default function ServingMemoryCalc() {
       <Insight tone={total > Math.max(...thresholds) ? 'bad' : undefined}>{describe(config, usage)}</Insight>
 
       <div className="grid gap-x-8 gap-y-3 @xl:grid-cols-2">
-        <Slider label="Số tham số" value={config.billions} min={1} max={71} step={0.1} display={`${config.billions}B`} onChange={(billions) => update({ billions })} />
+        <Slider label="Số tham số" value={config.billions} min={1} max={71} step={0.1} display={`${exact(config.billions)}B`} onChange={(billions) => update({ billions })} />
         <Slider
           label="Context length (token)"
           value={Math.log2(config.contextLength)}
           min={9}
           max={17}
-          display={config.contextLength.toLocaleString('en-US')}
+          display={exact(config.contextLength)}
           onChange={(value) => update({ contextLength: 2 ** value })}
         />
         <Slider label="Batch size (request cùng lúc)" value={config.batchSize} min={1} max={64} onChange={(batchSize) => update({ batchSize })} />
@@ -201,9 +202,9 @@ export default function ServingMemoryCalc() {
 
       <Stats
         items={[
-          { label: 'KV-cache cho 1 token', value: `${(kvBytesPerToken(config) / 1024).toLocaleString('en-US')} KiB` },
+          { label: 'KV-cache cho 1 token', value: `${exact(kvBytesPerToken(config) / 1024)} KiB` },
           { label: 'KV-cache cho 1 request', value: gib(kvBytesPerToken(config) * config.contextLength) },
-          { label: 'Hidden size', value: (config.heads * HEAD_DIM).toLocaleString('en-US') },
+          { label: 'Hidden size', value: exact(config.heads * HEAD_DIM) },
         ]}
       />
       <details className="rounded-md border border-line">
@@ -218,7 +219,7 @@ export default function ServingMemoryCalc() {
             vẫn ở FP16.
           </li>
           <li>
-            Activation = 8 tensor cỡ hidden size cho mỗi token đang prefill, tối đa {PREFILL_CHUNK.toLocaleString('en-US')} token một khối, cộng 1 GiB cho CUDA và
+            Activation = 8 tensor cỡ hidden size cho mỗi token đang prefill, tối đa {exact(PREFILL_CHUNK)} token một khối, cộng 1 GiB cho CUDA và
             framework. Đây là ước lượng thô, con số thật tùy serving engine.
           </li>
           <li>

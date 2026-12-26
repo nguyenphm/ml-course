@@ -9,7 +9,9 @@ không có thật. Đừng dùng mô hình này để định giá nhà thật.
 
 ## Chạy thử
 
-Cần Python 3.11 trở lên.
+Cần Python từ 3.11 đến 3.14. Bản 3.15 chưa cài được: numpy, pandas và scikit-learn ở phiên bản ghi trong
+`requirements.txt` chưa có bản dựng sẵn cho nó. Máy có nhiều bản Python thì chỉ rõ bản muốn dùng, ví dụ
+`py -V:3.14 -m venv .venv` trên Windows, `python3.14 -m venv .venv` trên macOS và Linux.
 
 ```bash
 python -m venv .venv
@@ -61,5 +63,7 @@ python -m gia_thue.giam_sat yeu-cau.jsonl
 ## Giới hạn đã biết
 
 - Mô hình không biết hướng nhà, tình trạng thật của phòng hay hợp đồng dài bao lâu.
+- Mô hình không biết giá thuê tăng dần theo thời gian. Trong tập thi, giá thật đã cao hơn giá đoán khoảng 4%,
+  và sẽ còn lệch thêm. Hãy huấn luyện lại mỗi khi có dữ liệu mới.
 - Khu chưa từng thấy vẫn có giá gợi ý, nhưng chỉ dựa vào khoảng cách tới trung tâm.
 - Khoảng thấp – cao chứa khoảng 80% số tin trong tập thi, không phải mọi tin.

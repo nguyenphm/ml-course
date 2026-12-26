@@ -20,7 +20,7 @@ Bốn phase đầu đã xong, Phase 5 nâng cấp khóa học theo nhận xét c
 
 ## Trước khi báo xong
 
-- `npx tsc --noEmit`: 0 lỗi.
+- `npx tsc --noEmit` và `npm run lint`: 0 lỗi.
 - `npm run build`: thành công.
 - `npm test`: khi sửa code trong `src/lib/`.
 - Sửa nội dung: `npm run check -- <slug hoặc id>` để kiểm tra KaTeX, link và chạy thật code Python (cách cài Python: `docs/content-format.md`), rồi `npm run notebooks` nếu có sửa bài học.

@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { exact } from '../../../lib/number'
 
 interface SliderProps {
   label: ReactNode
@@ -12,7 +13,7 @@ interface SliderProps {
   onChange: (value: number) => void
 }
 
-export function Slider({ label, value, min, max, step = 1, display = String(value), disabled = false, onChange }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, display = exact(value), disabled = false, onChange }: SliderProps) {
   const id = useId()
   return (
     <div className="min-w-0">

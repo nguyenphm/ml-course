@@ -1,14 +1,15 @@
-import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Clock, Dumbbell, ExternalLink, List, NotebookPen, Sigma, X } from 'lucide-react'
-import { lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Clock, Dumbbell, ExternalLink, NotebookPen, Sigma } from 'lucide-react'
+import { use, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ContentBoundary } from '../components/ContentBoundary'
-import { Dialog } from '../components/Dialog'
 import { LessonDot } from '../components/LessonDot'
 import { DoneMark, LevelTag } from '../components/Tag'
+import { SectionsButton } from '../components/layout/SectionsButton'
 import { TableOfContents } from '../components/layout/TableOfContents'
 import { LessonMarkdown } from '../components/lesson/LessonMarkdown'
 import { LessonNotes } from '../components/lesson/LessonNotes'
-import { useLesson } from '../hooks/useContent'
+import { readLesson } from '../components/lesson/readLesson'
+import { useContent } from '../hooks/useContent'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useSections, type TocItem } from '../hooks/useSections'
 import { exercisesOf, problemSetsOf } from '../lib/catalog'
@@ -17,7 +18,8 @@ import { setCompleted, setPlace, useProgress } from '../lib/progress'
 import { colabUrl } from '../lib/site'
 import { NotFoundPage } from './NotFoundPage'
 
-const LessonTerms = lazy(() => import('../components/lesson/LessonTerms').then((module) => ({ default: module.LessonTerms })))
+// Tải song song với nội dung bài. Nếu tới lúc vẽ mới tải thì React bỏ phần thân bài vừa dựng xong để dựng lại từ đầu.
+const termsModule = import('../components/lesson/LessonTerms')
 
 export function LessonPage() {
   const entry = findLesson(useParams().slug)
@@ -40,8 +42,7 @@ const keepHyphens = (title: string) =>
 function LessonView({ entry }: { entry: LessonEntry }) {
   const { lesson, module, index } = entry
   const { main, term } = splitTitle(lesson.title)
-  const progress = useProgress()
-  const done = progress.completed[lesson.slug] !== undefined
+  const done = useProgress(({ completed }) => completed[lesson.slug] !== undefined)
   const article = useRef<HTMLElement>(null)
   const [revision, setRevision] = useState('initial')
   const onRendered = useCallback(() => setRevision('content'), [])
@@ -126,17 +127,18 @@ function LessonView({ entry }: { entry: LessonEntry }) {
           </div>
         )}
       </nav>
-      {items.length > 0 && <SectionsButton items={items} activeId={activeId} />}
+      {items.length > 0 && <SectionsButton items={items} activeId={activeId} title="Trong bài này" />}
     </div>
   )
 }
 
 function LessonContent({ slug, onRendered }: { slug: string; onRendered: () => void }) {
-  const markdown = useLesson(slug)
+  const lesson = useContent('lessons', slug, readLesson)
+  const { LessonTerms } = use(termsModule)
   useEffect(onRendered, [onRendered])
   return (
     <>
-      <LessonMarkdown slug={slug} markdown={markdown} />
+      <LessonMarkdown slug={slug} markdown={lesson} />
       <LessonTerms slug={slug} />
     </>
   )
@@ -144,7 +146,7 @@ function LessonContent({ slug, onRendered }: { slug: string; onRendered: () => v
 
 /** Mở lại bài đang đọc dở thì có link nhảy về đúng mục lần trước. */
 function ResumeLink({ slug, items }: { slug: string; items: TocItem[] }) {
-  const { places } = useProgress()
+  const places = useProgress(({ places }) => places)
   const linked = useSearchParams()[0].has('muc')
   // Chỉ lấy chỗ đọc lúc mở trang, vì `places` thay đổi theo từng lần cuộn.
   const [place] = useState(() => (linked ? undefined : places[slug]))
@@ -163,42 +165,10 @@ function ResumeLink({ slug, items }: { slug: string; items: TocItem[] }) {
   )
 }
 
-/** Màn hình hẹp không có cột mục lục, nên có nút nổi để nhảy giữa các mục ở bất cứ chỗ nào trong bài. */
-function SectionsButton({ items, activeId }: { items: TocItem[]; activeId: string | undefined }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="xl:hidden">
-      <button
-        type="button"
-        className="btn fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 rounded-full bg-bg px-4 shadow-lg"
-        onClick={() => setOpen(true)}
-      >
-        <List size={16} aria-hidden /> Mục lục
-      </button>
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        label="Mục lục của bài"
-        className="mx-auto mt-auto mb-0 max-h-[75dvh] w-full max-w-[32rem] overflow-y-auto rounded-t-xl border border-line bg-bg shadow-2xl sm:mb-6 sm:rounded-xl"
-      >
-        <div className="sticky top-0 flex items-center justify-between bg-bg py-2 pr-2 pl-5">
-          <p className="font-medium">Trong bài này</p>
-          <button type="button" className="btn btn-icon" aria-label="Đóng mục lục" onClick={() => setOpen(false)}>
-            <X size={20} aria-hidden />
-          </button>
-        </div>
-        {/* Bấm một mục là đóng hộp thoại, trang cuộn tới mục đó ngay phía sau. */}
-        <nav aria-label="Mục lục" className="px-5 pb-6" onClick={(event) => event.target instanceof HTMLAnchorElement && setOpen(false)}>
-          <TableOfContents items={items} activeId={activeId} />
-        </nav>
-      </Dialog>
-    </div>
-  )
-}
-
 /** Bài tập gắn với bài học này, đặt ngay sau phần kiểm tra để làm luôn khi còn nhớ. */
 function Practice({ slug }: { slug: string }) {
-  const progress = useProgress()
+  const problems = useProgress(({ problems }) => problems)
+  const solvedExercises = useProgress(({ solved }) => solved)
   const code = exercisesOf(slug)
   const math = problemSetsOf(slug)
   if (code.length + math.length === 0) return null
@@ -210,7 +180,7 @@ function Practice({ slug }: { slug: string }) {
       </h2>
       <ul className="-mx-3 mt-3">
         {math.map((set) => {
-          const solved = Object.keys(progress.problems).filter((key) => key.startsWith(`${set.id}/`)).length
+          const solved = Object.keys(problems).filter((key) => key.startsWith(`${set.id}/`)).length
           return (
             <li key={set.id}>
               <Link to={`/problems/${set.id}`} className={row}>
@@ -226,7 +196,7 @@ function Practice({ slug }: { slug: string }) {
         {code.map((exercise) => (
           <li key={exercise.id}>
             <Link to={`/practice/${exercise.id}`} className={row}>
-              <DoneMark done={progress.solved[exercise.id] !== undefined} />
+              <DoneMark done={solvedExercises[exercise.id] !== undefined} />
               <span className="min-w-0 flex-1 font-medium">{exercise.title}</span>
               <span className="flex shrink-0 items-center gap-1.5 text-sm text-muted">
                 <Dumbbell size={14} aria-hidden /> code
@@ -243,7 +213,7 @@ function Practice({ slug }: { slug: string }) {
 }
 
 function Prerequisites({ slugs }: { slugs: string[] }) {
-  const progress = useProgress()
+  const completed = useProgress(({ completed }) => completed)
   return (
     <div className="flex flex-wrap gap-x-4">
       <span className="py-1 text-muted">Nên học trước</span>
@@ -253,7 +223,7 @@ function Prerequisites({ slugs }: { slugs: string[] }) {
             entry && (
               <li key={entry.lesson.slug}>
                 <Link to={`/lesson/${entry.lesson.slug}`} className="group flex items-center gap-2 py-1">
-                  <LessonDot color={moduleColor(entry.module.id)} done={progress.completed[entry.lesson.slug] !== undefined} />
+                  <LessonDot color={moduleColor(entry.module.id)} done={completed[entry.lesson.slug] !== undefined} />
                   <span className="link group-hover:decoration-current">
                     {entry.lesson.id} {splitTitle(entry.lesson.title).main}
                   </span>

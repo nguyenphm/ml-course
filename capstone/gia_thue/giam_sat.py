@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from gia_thue.du_lieu import lam_sach
-from gia_thue.train import DU_LIEU
+from gia_thue.train import DU_LIEU, TU_NGAY_THI
 
 NGUONG = 0.25                       # PSI trên mức này là đã đổi đáng kể
 
@@ -45,7 +45,8 @@ def bao_cao(goc: pd.DataFrame, moi: pd.DataFrame) -> dict[str, float]:
 
 
 if __name__ == "__main__":
-    goc = lam_sach(pd.read_csv(DU_LIEU))
+    goc = lam_sach(pd.read_csv(DU_LIEU, parse_dates=["ngay_dang"]))
+    goc = goc[goc["ngay_dang"] < TU_NGAY_THI]       # chỉ phần mô hình đã học
     moi = doc_nhat_ky(sys.argv[1])
     kq = bao_cao(goc, moi)
     print(len(moi), "yêu cầu:", kq)

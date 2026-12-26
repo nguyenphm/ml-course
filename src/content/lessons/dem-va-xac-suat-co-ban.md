@@ -67,6 +67,8 @@ Dấu $n!$ đọc là "n giai thừa", bằng $1 \cdot 2 \cdots n$, là số cá
 
 **Vì sao tổ hợp chia cho $k!$?** Chọn 3 người từ 10 rồi xếp hàng thì có $10 \cdot 9 \cdot 8 = 720$ cách. Nếu chỉ cần chọn mà không xếp, thì mỗi nhóm 3 người đã bị đếm $3! = 6$ lần, nên còn $720 / 6 = 120$ nhóm.
 
+**Còn ô "được lặp, không kể thứ tự"?** Quán có 4 vị trà, bạn mua 3 ly, trùng vị cũng được. Xếp ba ly thành hàng theo vị, rồi cắm 3 vách ngăn để chia 4 vị. Hàng đó có $3 + 3 = 6$ chỗ, và mỗi cách mua là một cách chọn 3 chỗ để đặt ly. Vậy có $\binom{6}{3} = 20$ cách, đúng bằng $\binom{n+k-1}{k}$ với $n = 4$, $k = 3$.
+
 **Ví dụ.** Vé số chọn 6 số từ 45, thứ tự không quan trọng: $\binom{45}{6} = 8\,145\,060$ vé khác nhau. Mua mỗi ngày một vé thì trung bình hơn 22.000 năm mới trúng một lần.
 
 ### Giải bài sinh nhật

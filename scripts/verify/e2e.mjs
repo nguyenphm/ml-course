@@ -38,7 +38,7 @@ const ROUTES = [
 ]
 /** Trang mà link trong khóa học được phép trỏ tới, không kể phần sau dấu hỏi (check-content đã kiểm tra phần đó). */
 const known = new Set([
-  ...['/', '/practice', '/notebook', '/formulas', '/videos', '/playground', '/glossary', '/resources'],
+  '/', '/practice', '/notebook', '/formulas', '/videos', '/playground', '/glossary', '/resources',
   ...lessons.map(({ slug }) => `/lesson/${slug}`),
   ...index.exercises.map(({ id }) => `/practice/${id}`),
   ...index.problemSets.map(({ id }) => `/problems/${id}`),
@@ -96,13 +96,13 @@ async function checkNotebook(page) {
 // innerWidth giãn theo và phép so luôn ra 0.
 const overflow = async (page) => (await page.evaluate(() => document.documentElement.scrollWidth)) - page.viewportSize().width
 
-/** Khung cuộn mà bàn phím không tới được: không nhận focus và bên trong cũng không có gì nhận focus. */
+/** Khung cuộn mà bàn phím không tới được: không nhận focus và bên trong cũng không có gì nhận focus. Bỏ qua tràn từ 4px trở xuống như `ScrollArea`. */
 const unreachable = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('main *')]
       .filter((node) => {
         const { overflowX, overflowY } = getComputedStyle(node)
-        const scrolls = (/auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth) || (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight)
+        const scrolls = (/auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth + 4) || (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight + 4)
         return scrolls && node.tabIndex < 0 && !node.querySelector('a, button, input, textarea, [contenteditable="true"], [tabindex="0"]')
       })
       .map((node) => node.className),
@@ -319,6 +319,8 @@ const FEATURES = {
     await block.getByText('mình đã sửa').waitFor()
     await block.getByRole('button', { name: 'Khôi phục' }).click()
     await block.getByText('mình đã sửa').waitFor({ state: 'detached' })
+    await block.getByRole('button', { name: 'Hoàn tác' }).click()
+    await block.getByText('mình đã sửa').waitFor()
   },
   'bài toán: báo sai, báo đúng, nhớ bài đã làm': async (page, url) => {
     const { id } = index.problemSets[0]
@@ -344,13 +346,32 @@ const FEATURES = {
     const correct = question.options.findIndex((option) => option.correct)
     const count = page.getByRole('button', { name: /^Câu cần ôn lại/ })
     await open(page, url, `/lesson/${slug}`)
-    await page.getByRole('region', { name: 'Câu hỏi kiểm tra' }).locator('ol > li').first().getByRole('button').nth(correct === 0 ? 1 : 0).click()
+    // Các lựa chọn hiện theo thứ tự ngẫu nhiên, data-choice là vị trí trong file.
+    await page.getByRole('region', { name: 'Câu hỏi kiểm tra' }).locator('ol > li').first().locator(`[data-choice="${correct === 0 ? 1 : 0}"]`).click()
     await open(page, url, '/')
     await page.getByRole('link', { name: 'Ôn lại 1 câu từng làm sai' }).click()
     await count.filter({ hasText: '(1)' }).waitFor()
-    await page.getByRole('main').locator('section li').first().getByRole('button').nth(correct).click()
+    await page.getByRole('main').locator('section li').first().locator(`[data-choice="${correct}"]`).click()
     await count.filter({ hasText: '(0)' }).waitFor()
     await page.getByLabel('Đáp án đúng').waitFor()
+  },
+  'bộ lọc còn nguyên khi bấm Back và khi tải lại trang': async (page, url) => {
+    const pressed = (name) => page.getByRole('button', { name, exact: true, pressed: true })
+    await open(page, url, '/practice')
+    await page.getByRole('button', { name: 'Khó', exact: true }).click()
+    await page.getByRole('checkbox', { name: 'Chỉ hiện bài chưa giải' }).check()
+    await page.getByRole('main').locator('section li a').first().click()
+    await page.waitForURL(/#\/practice\/[a-z]/)
+    await page.goBack()
+    await pressed('Khó').waitFor()
+    assert(await page.getByRole('checkbox', { name: 'Chỉ hiện bài chưa giải' }).isChecked(), 'mất lựa chọn chỉ hiện bài chưa giải')
+    await open(page, url, '/videos')
+    await page.getByRole('button', { name: 'Tiếng Việt', exact: true }).click()
+    await page.getByRole('button', { name: '3', exact: true }).click()
+    await page.reload()
+    await settle(page)
+    await pressed('Tiếng Việt').waitFor()
+    await pressed('3').waitFor()
   },
   'tra thuật ngữ bằng tiếng Việt không dấu': async (page, url) => {
     await open(page, url, '/glossary')
@@ -395,10 +416,54 @@ const FEATURES = {
 
 async function drawerOnMobile(page, url) {
   await open(page, url, '/')
-  await page.getByRole('button', { name: 'Mở lộ trình khóa học' }).click()
-  await page.locator('dialog[open] a[href^="#/lesson/"]').first().click()
+  const lesson = page.locator('dialog[open] a[href^="#/lesson/"]').first()
+  const closed = () => page.waitForFunction(() => !document.querySelector('dialog[open]'))
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  await lesson.click()
   await page.waitForURL(/#\/lesson\//)
-  await page.waitForFunction(() => !document.querySelector('dialog[open]'))
+  await closed()
+  // Bấm vào chính bài đang mở thì địa chỉ không đổi, nhưng drawer vẫn phải đóng.
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  await lesson.click()
+  await closed()
+}
+
+/** Chữ trong hình rất nhỏ ở 390px, nên phải mở lớn được ít nhất tới cỡ thật. Mạng chậm, bấm trước khi hình về cũng phải mở. */
+async function enlargeFigure(page, url) {
+  const { slug } = lessons.find((lesson) => contentOf('lessons', lesson.slug).includes('](/images/'))
+  await page.route('**/images/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    await route.continue()
+  })
+  await open(page, url, `/lesson/${slug}`)
+  await page.getByRole('button', { name: 'Phóng to hình' }).first().click()
+  const image = page.locator('dialog[open] img')
+  await image.waitFor()
+  const { shown, natural } = await image.evaluate(async (node) => {
+    await node.decode()
+    return { shown: node.getBoundingClientRect().width, natural: node.naturalWidth }
+  })
+  assert(shown >= natural - 1, `hình phóng to rộng ${shown}px, cỡ thật là ${natural}px`)
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await image.waitFor({ state: 'detached' })
+}
+
+/** Nút Mục lục nổi trên trang: ẩn lúc đọc xuống để không che chữ, hiện lại khi cuộn lên, bấm một mục thì nhảy tới đó. */
+async function sectionsButton(page, url) {
+  for (const path of [`/lesson/${lessons[0].slug}`, `/problems/${index.problemSets[0].id}`]) {
+    await open(page, url, path)
+    const button = page.getByRole('button', { name: 'Mục lục', exact: true })
+    const scrollThen = async (pixels, opacity) => {
+      await page.evaluate((y) => window.scrollBy(0, y), pixels)
+      await page.waitForFunction(([node, wanted]) => getComputedStyle(node).opacity === wanted, [await button.elementHandle(), opacity])
+    }
+    await scrollThen(800, '0')
+    await scrollThen(-200, '1')
+    await button.click()
+    await page.locator('dialog[open] nav a').last().click()
+    await page.waitForURL(/muc=/)
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'))
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -511,6 +576,8 @@ export async function testBuild({ base, outDir, full, only = '' }) {
     await Promise.all([
       ...Object.entries(FEATURES).map(([label, action]) => feature('desktop', label, action)),
       feature('mobile', 'drawer trên mobile', drawerOnMobile),
+      feature('mobile', 'phóng to hình trên mobile', enlargeFigure),
+      feature('mobile', 'nút Mục lục trên mobile', sectionsButton),
       // Chặn mạng thì trang phải báo lỗi tải file, nên không tính các lỗi đó.
       feature('desktop', 'nút Chạy khi không có mạng', runOffline, { ignoreErrors: true }),
     ])

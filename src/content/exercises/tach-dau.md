@@ -56,4 +56,8 @@ def gop(Y: np.ndarray) -> np.ndarray:
     B, h, T, dh = Y.shape
     return Y.transpose(0, 2, 1, 3).reshape(B, T, h * dh)
 ```
+
+`reshape` không đổi thứ tự các số trong bộ nhớ, nó chỉ ngắt hàng khác đi. Các số của một token nằm cạnh nhau, nên phải tách `d` thành `(h, d // h)` ngay tại chỗ, rồi mới dùng `transpose` đưa chiều "đầu" lên trước. Hàm `gop` đi ngược lại: `transpose` trước, `reshape` sau.
+
+Gọi thẳng `reshape(B, h, T, d // h)` thì shape đúng mà nội dung sai: đầu thứ nhất nhận trọn các token ở đầu câu, thay vì nhận một phần của mọi token. Không có lỗi nào hiện ra, chỉ là mô hình học kém.
 ````

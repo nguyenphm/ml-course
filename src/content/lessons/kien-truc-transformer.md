@@ -145,7 +145,7 @@ $$
 
 - $\mathbf{Y}$: $(T \times V)$. Hàng $t$ là điểm của mọi từ trong từ điển, cho vị trí $t + 1$.
 
-Dùng lại chính bảng $\mathbf{E}$ ở đầu ra gọi là **weight tying**. Với GPT-2 bản nhỏ, mẹo này tiết kiệm gần một phần ba số tham số.
+Dùng lại chính bảng $\mathbf{E}$ ở đầu ra gọi là **weight tying**. Với GPT-2 bản nhỏ, mẹo này tiết kiệm 38,6 triệu tham số: từ 163 triệu xuống còn 124 triệu, bớt gần một phần tư.
 
 ### Nhẩm số tham số
 
@@ -181,7 +181,15 @@ Các LLM hiện nay vẫn giữ nguyên khung (8), chỉ thay vài linh kiện: 
 
 1. Ở hình trái, đi từ đầu vào lên đầu ra mà không vào nhánh nào. Bạn chỉ gặp phép toán gì? Đó là lý do gradient tới được lớp đầu.
 2. Ở hình phải, so hai hàng sát nhau rồi hai hàng cách xa nhau. Những cột nào ("kim" nào) giúp phân biệt mỗi trường hợp?
-3. Mở lại [mô phỏng Self-attention](/playground?id=self-attention) và bật causal mask. Đó là *một* đầu trong *một* lớp. GPT-2 bản nhỏ có 12 lớp, mỗi lớp 12 đầu, tức 144 bảng như vậy cho mỗi câu.
+3. Mở lại [mô phỏng Self-attention](/playground?id=self-attention) và bật causal mask. Phần nào của bảng luôn trống? Đó mới là *một* đầu trong *một* lớp. GPT-2 bản nhỏ có 12 lớp, mỗi lớp 12 đầu, vậy có bao nhiêu bảng như thế cho mỗi câu?
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Chỉ gặp phép cộng. Đạo hàm của phép cộng bằng 1, nên gradient đi ngược theo đường chính mà không bị nhân với ma trận nào.
+
+**Câu 2.** Hai hàng sát nhau khác nhau ở các cột bên trái, tức là những "kim" quay nhanh. Các cột bên phải gần như y hệt nhau. Hai hàng cách xa nhau thì kim nhanh đã quay nhiều vòng nên khó nói, phải nhìn các cột ở giữa, những kim quay chậm hơn. Cột ngoài cùng bên phải gần như đứng yên trong 64 vị trí của hình, và chỉ có ích với văn bản dài hàng nghìn từ.
+
+**Câu 3.** Nửa trên đường chéo luôn trống, vì không từ nào được nhìn các từ phía sau. Có $12 \times 12 = 144$ bảng.
+````
 
 ```video
 {
@@ -435,13 +443,13 @@ print("khớp:", np.allclose(block(x[0].numpy(), params, h), expected))
 khớp: True
 ```
 
-Tên lớp là "encoder", nhưng thêm causal mask vào thì nó chính là khối của GPT. Về kiến trúc, BERT và GPT chỉ khác nhau cái mask.
+Tên lớp là "encoder", nhưng thêm causal mask vào thì nó chính là khối của GPT. Khác biệt lớn nhất về kiến trúc giữa BERT và GPT là cái mask.
 
 ### Huấn luyện một GPT tí hon biết cộng
 
 Bài toán: đọc `27+58=`, viết ra tổng. Mỗi ký tự là một token, từ điển có đúng 12 token. Đáp án viết **ngược** từ hàng đơn vị (`580` nghĩa là 085), để mô hình cộng có nhớ từ phải sang trái như bạn làm trên giấy.
 
-Có 10.000 cặp số. Mô hình học 8.000 cặp, rồi thi trên 2.000 cặp chưa từng thấy. Ta cũng thử tháo bớt từng linh kiện xem nó quan trọng tới đâu. Tổng cộng ba lần huấn luyện, mất vài phút nếu chạy bằng CPU:
+Có 10.000 cặp số. Mô hình học 8.000 cặp, rồi thi trên 2.000 cặp chưa từng thấy. Ta cũng thử tháo bớt từng linh kiện xem nó quan trọng tới đâu. Tổng cộng ba lần huấn luyện, mất vài phút nếu chạy bằng CPU. `OneCycleLR` trong code là lịch learning rate có sẵn của PyTorch: tăng dần trong 30% số bước đầu rồi giảm về gần 0, cùng ý với warmup và cosine ở [bài huấn luyện mạng sâu](/lesson/huan-luyen-mang-sau):
 
 ```python no-run title="Mini GPT: huấn luyện, sinh chuỗi và bỏ bớt thành phần"
 import torch
@@ -577,10 +585,10 @@ Dropout còn bật thì mỗi từ được viết bởi một mạng khác nhau
     "id": "loss-ban-dau",
     "prompt": "Một GPT mới khởi tạo có từ điển 32.000 token. Chưa cập nhật bước nào mà loss đã là 0,9. Kết luận nào hợp lý nhất?",
     "options": [
-      { "text": "Khởi tạo rất tốt, cứ huấn luyện tiếp", "explanation": "Chưa học gì thì không thể giỏi hơn đoán đều. Khởi tạo tốt cho loss gần $\\log 32000 \\approx 10{,}4$." },
+      { "text": "Khởi tạo rất tốt, cứ huấn luyện tiếp thì sẽ hội tụ nhanh", "explanation": "Chưa học gì thì không thể giỏi hơn đoán đều. Khởi tạo tốt cho loss gần $\\log 32000 \\approx 10{,}4$." },
       { "text": "Đáp án bị rò rỉ, vì đoán đều phải cho loss khoảng 10,4", "explanation": "Đúng. Thường là do nhãn chưa được dịch: mô hình mới khởi tạo có xu hướng lặp lại từ đầu vào, và nhãn lại chính là từ đó.", "correct": true },
-      { "text": "Learning rate quá lớn", "explanation": "Chưa có bước cập nhật nào nên learning rate chưa có tác dụng gì." },
-      { "text": "Từ điển quá lớn so với mô hình", "explanation": "Từ điển lớn làm loss ban đầu cao hơn, không thấp đi." }
+      { "text": "Learning rate quá lớn nên loss tụt ngay từ bước đầu", "explanation": "Chưa có bước cập nhật nào nên learning rate chưa có tác dụng gì." },
+      { "text": "Từ điển quá lớn so với mô hình nên loss bị tính thiếu", "explanation": "Từ điển lớn làm loss ban đầu cao hơn, không thấp đi." }
     ]
   },
   {
@@ -606,9 +614,9 @@ Dropout còn bật thì mỗi từ được viết bởi một mạng khác nhau
     "prompt": "Dịch vụ viết văn bản cho kết quả tốt khi tắt KV cache. Bật lên thì từ đầu tiên vẫn đúng, các từ sau dở dần. Kiểm tra gì trước?",
     "options": [
       { "text": "Vị trí của từ mới: có thể bước nào cũng bị gán vị trí 0", "explanation": "Đúng. Từ đầu tiên được viết sau lượt đọc cả câu hỏi nên vị trí đúng. Từ bước thứ hai, đầu vào chỉ có một từ, và vị trí của nó phải bằng độ dài cache.", "correct": true },
-      { "text": "Temperature quá cao", "explanation": "Temperature ảnh hưởng như nhau dù bật hay tắt cache." },
-      { "text": "GPU thiếu bộ nhớ cho cache", "explanation": "Thiếu bộ nhớ thì chương trình báo lỗi và dừng, không phải dở đi từ từ." },
-      { "text": "Cache làm mất độ chính xác vì lưu số đã tính", "explanation": "Nhờ causal mask, key và value của từ cũ không bao giờ đổi, nên về mặt toán học cache cho đúng kết quả cũ. Sai số làm tròn rất nhỏ." }
+      { "text": "Temperature: có thể quá cao nên càng viết càng loạn", "explanation": "Temperature ảnh hưởng như nhau dù bật hay tắt cache." },
+      { "text": "Bộ nhớ GPU: có thể không đủ chỗ nên cache bị cắt bớt", "explanation": "Thiếu bộ nhớ thì chương trình báo lỗi và dừng, không phải dở đi từ từ." },
+      { "text": "Độ chính xác: cache lưu số đã tính nên sai số cộng dồn dần", "explanation": "Nhờ causal mask, key và value của từ cũ không bao giờ đổi, nên về mặt toán học cache cho đúng kết quả cũ. Sai số làm tròn rất nhỏ." }
     ]
   }
 ]

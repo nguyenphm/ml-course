@@ -45,7 +45,7 @@ Công ty lớn chia nhỏ các bước cho nhiều người, công ty nhỏ thì
 | AI Engineer | Dùng mô hình có sẵn để làm ứng dụng gì? | chatbot, trợ lý, tìm kiếm thông minh | API của LLM, RAG, đánh giá |
 | Research Scientist | Có cách nào tốt hơn mọi cách đang có không? | bài báo khoa học, phương pháp mới | toán, PyTorch, rất nhiều GPU |
 
-Khóa học này nhắm tới **ML Engineer**, vị trí đứng giữa: đủ toán để hiểu mô hình, đủ kỹ năng phần mềm để đưa nó tới người dùng. Học xong bạn cũng làm được phần lớn việc của AI Engineer, và có nền tốt nếu muốn sang Data Scientist.
+Khóa học này nhắm tới **ML Engineer**, vị trí đứng giữa: đủ toán để hiểu mô hình, đủ kỹ năng phần mềm để đưa nó tới người dùng. Bạn cũng có nền tốt nếu muốn sang Data Scientist hay AI Engineer. Riêng với AI Engineer, khóa học dạy các ứng dụng LLM hoạt động thế nào và cho bạn tự xây từng bộ phận bằng mô hình thu nhỏ chạy ngay trong trình duyệt. Còn gọi API của một LLM thật hay tinh chỉnh một mô hình có sẵn thì bạn cần tự làm thêm sau module 4.
 
 ```video
 {
@@ -82,7 +82,7 @@ Bạn không cần giỏi mọi thứ. Bảng này ghi mức **đủ dùng** cho
 | Toán | đọc được công thức, hiểu gradient, ma trận, xác suất có điều kiện | module 1 |
 | ML cổ điển | chọn mô hình hợp bài toán, đánh giá mà không tự lừa mình | module 2 |
 | Deep learning | huấn luyện được mạng nơ-ron bằng PyTorch, biết tìm lỗi khi nó không học | module 3 |
-| LLM | hiểu Transformer, dùng được RAG và fine-tuning, biết đo chất lượng | module 4 |
+| LLM | hiểu Transformer, biết RAG và fine-tuning hoạt động ra sao, biết đo chất lượng | module 4 |
 | Vận hành | gói mô hình thành dịch vụ, theo dõi nó, thiết kế được cả hệ thống | module 5 |
 | Thuật toán | giải được bài mức dễ và vừa trên LeetCode | trang [Luyện tập](/practice) |
 
@@ -97,6 +97,8 @@ Hai câu hỏi hay gặp:
 Khóa học có 50 bài, đọc và chạy code mất khoảng 63 giờ. Cộng thêm bài tập và hai dự án thì tổng cỡ 160 giờ. Điền số giờ bạn rảnh mỗi tuần rồi bấm **Chạy**:
 
 ```python title="Bao lâu thì học xong?"
+import math
+
 gio_moi_tuan = 8          # sửa số này thành số giờ của bạn
 
 cac_chang = [
@@ -111,14 +113,14 @@ cac_chang = [
 da_hoc = 0
 for ten, so_gio in cac_chang:
     da_hoc = da_hoc + so_gio
-    tuan = da_hoc / gio_moi_tuan
-    print(f"{ten:<22} xong vào cuối tuần {tuan:4.0f}")
+    tuan = math.ceil(da_hoc / gio_moi_tuan)    # làm tròn lên cho đủ giờ
+    print(f"{ten:<22} xong vào cuối tuần {tuan:4}")
 ```
 
 ```output
-Nhập môn và Python     xong vào cuối tuần    4
+Nhập môn và Python     xong vào cuối tuần    5
 Toán                   xong vào cuối tuần   10
-ML cổ điển             xong vào cuối tuần   13
+ML cổ điển             xong vào cuối tuần   14
 Deep learning          xong vào cuối tuần   16
 Transformer và LLM     xong vào cuối tuần   18
 Vận hành và dự án      xong vào cuối tuần   20
@@ -179,10 +181,10 @@ Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toá
     "id": "baseline",
     "prompt": "Vì sao nhóm giao đồ ăn làm cách \"lấy trung bình 4 tuần gần nhất\" trước khi dùng ML?",
     "options": [
-      { "text": "Vì ML luôn kém hơn cách đơn giản", "explanation": "Không đúng. ML thường hơn, nhưng phải có mốc thì mới biết hơn bao nhiêu." },
+      { "text": "Vì ML luôn kém hơn cách đơn giản khi bài toán có yếu tố thời gian", "explanation": "Không đúng. ML thường hơn, nhưng phải có mốc thì mới biết hơn bao nhiêu." },
       { "text": "Để có mốc so sánh: mô hình phức tạp phải thắng được nó thì mới đáng làm", "explanation": "Đúng. Không có baseline, bạn không biết sai số 6 phút là giỏi hay dở.", "correct": true },
-      { "text": "Vì luật yêu cầu như vậy", "explanation": "Không có luật nào. Đây là thói quen nghề nghiệp để khỏi tự lừa mình." },
-      { "text": "Để có thêm dữ liệu huấn luyện", "explanation": "Baseline không sinh ra dữ liệu mới, nó chỉ là một cách đoán đơn giản." }
+      { "text": "Vì quy định trong nghề bắt buộc phải nộp một bản đơn giản trước", "explanation": "Không có luật nào. Đây là thói quen nghề nghiệp để khỏi tự lừa mình." },
+      { "text": "Để có thêm dữ liệu huấn luyện: mỗi lần đoán thử là thêm một dòng", "explanation": "Baseline không sinh ra dữ liệu mới, nó chỉ là một cách đoán đơn giản." }
     ]
   },
   {
@@ -199,9 +201,9 @@ Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toá
     "id": "sau-khi-ra-mat",
     "prompt": "Mô hình đoán giờ giao chạy tốt ba tháng rồi bắt đầu sai nhiều, dù không ai sửa code. Lý do hợp lý nhất?",
     "options": [
-      { "text": "Máy tính bị cũ đi", "explanation": "Phần cứng cũ có thể chạy chậm, nhưng cùng phép tính thì vẫn ra cùng kết quả." },
+      { "text": "Máy chủ chạy lâu ngày bị cũ đi nên tính kém chính xác dần", "explanation": "Phần cứng cũ có thể chạy chậm, nhưng cùng phép tính thì vẫn ra cùng kết quả." },
       { "text": "Thực tế đã thay đổi so với lúc thu thập dữ liệu huấn luyện", "explanation": "Đúng. Đường sá, mùa, thói quen khách thay đổi, còn mô hình vẫn đoán theo quá khứ. Hiện tượng này gọi là drift.", "correct": true },
-      { "text": "Mô hình tự quên dần kiến thức", "explanation": "Tham số đứng yên sau khi huấn luyện, không tự thay đổi." },
+      { "text": "Mô hình tự quên dần những gì đã học nếu không được ôn lại", "explanation": "Tham số đứng yên sau khi huấn luyện, không tự thay đổi." },
       { "text": "Overfitting tăng dần theo thời gian", "explanation": "Overfitting xảy ra lúc huấn luyện. Sau đó mô hình không học nữa nên mức này cũng không tăng." }
     ]
   }

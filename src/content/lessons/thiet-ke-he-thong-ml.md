@@ -59,7 +59,7 @@ Hai loại này có thể ngược nhau. Mô hình gợi ý có AUC cao hơn có
 - **Guardrail**: những thứ không được phép xấu đi, ví dụ tỉ lệ đặt hàng, tốc độ, số khiếu nại.
 - **Offline metric**: để lọc bớt ứng viên trước khi đem thử thật.
 
-### A/B test: cách duy nhất để biết chắc
+### A/B test: cách đáng tin nhất để biết có ích thật không
 
 Chia ngẫu nhiên khách thành hai nhóm. Nhóm A dùng cách cũ, nhóm B dùng cách mới. Vì chia ngẫu nhiên, hai nhóm giống nhau ở mọi mặt khác, kể cả những mặt ta không nghĩ tới (mưa hay nắng đều rơi vào cả hai). Vậy chênh lệch chỉ còn hai khả năng: do thay đổi, hoặc do may rủi. [Kiểm định hai tỉ lệ](/lesson/thong-ke-suy-luan) tách hai khả năng đó:
 
@@ -135,6 +135,14 @@ Chỗ dễ sai nhất là lẫn hai mốc thời gian. Đơn đặt ngày 1 bị
 1. Ở hình phải, hai đầu của đường cong ứng với cách làm nào? Vì sao gọi tất cả lại đắt hơn không gọi ai?
 2. Theo (2), nếu tổng đài tự động làm giá cuộc gọi giảm một nửa, đáy của đường cong dời về đâu?
 3. Ở hình trái, tìm chỗ mà hai đường có thể tính cùng một đặc trưng theo hai cách khác nhau. Lỗi hay nấp ở đó.
+
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Đầu trái, ngưỡng 0, là gọi tất cả. Đầu phải, ngưỡng 1, là không gọi ai. Chỉ khoảng 12% số đơn bị bom, nên gọi tất cả thì mỗi cuộc cứu được trung bình $0{,}12 \times 0{,}5 \times 60 = 3{,}6$ nghìn mà tốn 6 nghìn. Phần lớn là gọi cho những khách đằng nào cũng nhận hàng.
+
+**Câu 2.** $t^* = \frac{3}{0{,}5 \times 60} = 0{,}1$. Đáy dời sang trái: gọi rẻ hơn thì nên gọi nhiều người hơn.
+
+**Câu 3.** Ở hai mũi tên đi ra từ kho đặc trưng. Nếu không có kho chung, đường batch tính bằng SQL trên toàn bộ lịch sử, còn đường online tính bằng code của ứng dụng. Chỉ cần khác nhau một chi tiết, như múi giờ hay có đếm đơn bị hủy hay không, là mô hình nhận một con số nó chưa từng thấy lúc học.
+````
 
 ```video
 {
@@ -314,7 +322,7 @@ isotonic: AUC 0.77, ngưỡng 0.2 tốn 6.15 mỗi đơn
 
 Bản chưa sửa nói 30% ở nhóm thứ ba mà thực tế chỉ 5%, nên ngưỡng 0,2 gọi nhầm hàng loạt. Sửa xong, hai hàng số gần như trùng nhau và chi phí từ 8,67 về 6,15, dù mô hình bên trong vẫn y nguyên. AUC không đổi vì thứ tự các đơn gần như không đổi.
 
-Trong thực tế, bạn dùng `CalibratedClassifierCV` của scikit-learn: nó có sẵn cả hai cách và tự chia dữ liệu. Mạng neural lớn cũng hay tự tin quá mức. Cách sửa quen thuộc ở đó là **temperature scaling**, tức Platt rút gọn còn một tham số: chia mọi logit cho cùng một số $T$, chọn $T$ trên tập validation.
+Trong thực tế, bạn dùng `CalibratedClassifierCV` của scikit-learn: nó có sẵn cả hai cách và tự chia dữ liệu. Mạng nơ-ron lớn cũng hay tự tin quá mức. Cách sửa quen thuộc ở đó là **temperature scaling**, tức Platt rút gọn còn một tham số: chia mọi logit cho cùng một số $T$, chọn $T$ trên tập validation.
 
 ### A/B test từ đầu
 
@@ -486,9 +494,9 @@ Người làm dữ liệu viết "tỉ lệ bom 30 ngày" bằng pandas. Ngườ
     "id": "auc-tang-tien-khong",
     "prompt": "Mô hình mới có AUC 0,86, mô hình cũ 0,82. A/B test đủ mẫu cho thấy chi phí mỗi đơn **tăng**. Nhóm vừa thêm `class_weight=\"balanced\"` và giữ nguyên ngưỡng 0,2. Giải thích hợp lý nhất?",
     "options": [
-      { "text": "A/B test sai, vì AUC cao hơn thì chi phí phải thấp hơn", "explanation": "AUC chỉ đo thứ tự. Chi phí phụ thuộc vào thứ tự **và** ngưỡng, nên hai số có thể ngược chiều." },
+      { "text": "A/B test làm sai ở đâu đó, vì AUC cao hơn thì chi phí phải thấp hơn", "explanation": "AUC chỉ đo thứ tự. Chi phí phụ thuộc vào thứ tự **và** ngưỡng, nên hai số có thể ngược chiều." },
       { "text": "Trọng số lớp đẩy mọi xác suất lên cao, nên ngưỡng 0,2 gọi quá nhiều đơn", "explanation": "Đúng. Xác suất không còn thật nên công thức (2) mất hiệu lực. Bỏ trọng số lớp, hoặc hiệu chuẩn lại trên tập validation.", "correct": true },
-      { "text": "Mô hình mới bị học vẹt", "explanation": "AUC 0,86 đo trên dữ liệu chưa thấy và cao hơn bản cũ. Dấu hiệu ở đây là số cuộc gọi tăng vọt, vì thang xác suất đã đổi." }
+      { "text": "Mô hình mới học vẹt dữ liệu cũ, nên gặp đơn mới thì đoán sai nhiều", "explanation": "AUC 0,86 đo trên dữ liệu chưa thấy và cao hơn bản cũ. Dấu hiệu ở đây là số cuộc gọi tăng vọt, vì thang xác suất đã đổi." }
     ]
   },
   {
@@ -504,18 +512,18 @@ Người làm dữ liệu viết "tỉ lệ bom 30 ngày" bằng pandas. Ngườ
     "id": "auc-qua-dep",
     "prompt": "Đặc trưng \"số đơn bom của khách trong 90 ngày\" giúp AUC trên dữ liệu cũ đạt 0,97. Đem chạy thật thì còn 0,71. Kiểm tra gì trước?",
     "options": [
-      { "text": "Lúc tạo dữ liệu huấn luyện, đặc trưng có chứa kết quả của chính đơn đó hoặc các đơn sau đó không", "explanation": "Đúng. Đây là dấu hiệu điển hình của việc vi phạm (6). Tính lại đặc trưng cho vài đơn cũ, chỉ dùng bản ghi đã biết trước lúc đặt, rồi so.", "correct": true },
-      { "text": "Mô hình quá đơn giản cho dữ liệu thật", "explanation": "Mô hình đơn giản sẽ kém ở cả hai nơi. Khoảng cách lớn giữa hai nơi gợi ý rằng đầu vào khác nhau." },
-      { "text": "Máy chủ dùng CPU khác", "explanation": "Khác biệt làm tròn giữa các CPU rất nhỏ, không làm AUC mất 0,26." }
+      { "text": "Đặc trưng có lỡ tính cả kết quả của chính đơn đó và các đơn sau không", "explanation": "Đúng. Đây là dấu hiệu điển hình của việc vi phạm (6). Tính lại đặc trưng cho vài đơn cũ, chỉ dùng bản ghi đã biết trước lúc đặt, rồi so.", "correct": true },
+      { "text": "Mô hình có quá đơn giản so với dữ liệu thật, nên cần thêm cây không", "explanation": "Mô hình đơn giản sẽ kém ở cả hai nơi. Khoảng cách lớn giữa hai nơi gợi ý rằng đầu vào khác nhau." },
+      { "text": "Máy chủ có dùng loại CPU khác, nên kết quả làm tròn khác đi không", "explanation": "Khác biệt làm tròn giữa các CPU rất nhỏ, không làm AUC mất 0,26." }
     ]
   },
   {
     "id": "it-nguoi-dung",
     "prompt": "Công ty có 3.000 đơn mỗi tháng. Bạn muốn A/B test một mô hình dự kiến giảm tỉ lệ bom từ 12% xuống 11,4%. Đánh giá nào đúng?",
     "options": [
-      { "text": "Chạy một tháng rồi chọn nhóm có số đẹp hơn", "explanation": "Với 1.500 đơn mỗi nhóm, chênh lệch dao động tự nhiên khoảng 1,2 điểm phần trăm, gấp đôi mức cần đo. Kết quả gần như tung đồng xu." },
-      { "text": "Hạ mức báo nhầm xuống 1% cho chắc", "explanation": "$\\alpha$ nhỏ hơn làm cỡ mẫu cần thiết **tăng lên**, khiến vấn đề nặng thêm." },
-      { "text": "Theo (4) cần khoảng 45.000 đơn mỗi nhóm, nên hãy thử một thay đổi có tác động lớn hơn", "explanation": "Đúng. Với 3.000 đơn mỗi tháng thì phải chạy khoảng hai năm rưỡi. Hãy tìm cách can thiệp mạnh hơn, hoặc một metric ít nhiễu hơn.", "correct": true }
+      { "text": "Cứ chạy một tháng rồi chọn nhóm có số đẹp hơn, vì có số liệu vẫn hơn không", "explanation": "Với 1.500 đơn mỗi nhóm, chênh lệch dao động tự nhiên khoảng 1,2 điểm phần trăm, gấp đôi mức cần đo. Kết quả gần như tung đồng xu." },
+      { "text": "Hạ mức báo nhầm xuống 1% cho chắc, như vậy cần ít đơn hơn", "explanation": "$\\alpha$ nhỏ hơn làm cỡ mẫu cần thiết **tăng lên**, khiến vấn đề nặng thêm." },
+      { "text": "Cần khoảng 45.000 đơn mỗi nhóm, nên hãy thử thay đổi có tác động lớn hơn", "explanation": "Đúng. Với 3.000 đơn mỗi tháng thì phải chạy khoảng hai năm rưỡi. Hãy tìm cách can thiệp mạnh hơn, hoặc một metric ít nhiễu hơn.", "correct": true }
     ]
   }
 ]
@@ -529,7 +537,7 @@ $$
 \chi^2 = \sum_{g=1}^{G} \frac{(O_g - E_g)^2}{E_g}
 $$
 
-- $\mathbf{O}$: $(G)$, số người đếm được ở mỗi nhóm. $\mathbf{E}$: $(G)$, số người đáng lẽ phải có. $\chi^2$ (đọc "khi bình phương"): một con số, càng lớn càng lệch, có $G - 1$ bậc tự do.
+- $\mathbf{O}$: $(G)$, số người đếm được ở mỗi nhóm. $\mathbf{E}$: $(G)$, số người đáng lẽ phải có. $\chi^2$ (đọc "khi bình phương"): một con số, càng lớn càng lệch. Nó có $G - 1$ [bậc tự do](/lesson/thong-ke-suy-luan?muc=khi-chi-co-vai-mau-phan-phoi-t): biết tổng số người và $G - 1$ nhóm đầu thì nhóm cuối không còn tự do nữa.
 
 Viết `check_ratio(counts, design)` trả về p-value. Dừng thí nghiệm nếu p-value dưới 0,001. Thử với (50.100, 49.900), (50.300, 49.000), và thiết kế 90/10 cho ra (90.200, 9.800).
 

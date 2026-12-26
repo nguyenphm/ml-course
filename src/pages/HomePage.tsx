@@ -23,6 +23,10 @@ const TOOLS: { to: string; icon: LucideIcon; label: string; detail: string }[] =
   { to: '/playground', icon: SlidersHorizontal, label: 'Mô phỏng tương tác', detail: 'Kéo, chỉnh và xem thuật toán chạy' },
 ]
 
+const readingHours = Math.round(totalMinutes / 60)
+/** Làm tròn tới hàng chục, vì phần tự làm mỗi người một khác. */
+const allHours = Math.round((totalMinutes + counts.practiceMinutes) / 600) * 10
+
 export function HomePage() {
   useDocumentTitle()
   const progress = useProgress()
@@ -37,8 +41,8 @@ export function HomePage() {
       </h1>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
         <p className="max-w-[43rem] font-serif text-xl leading-relaxed text-muted">
-          {lessonEntries.length} bài học trong {modules.length} module, khoảng {Math.round(totalMinutes / 60)} giờ. Bắt đầu ở nơi loss
-          còn cao, mỗi bài là một bước xuống gần đích hơn.
+          {lessonEntries.length} bài học trong {modules.length} module: khoảng {readingHours} giờ để đọc và chạy code, {allHours} giờ nếu làm
+          hết bài tập và hai dự án. Bắt đầu ở nơi loss còn cao, mỗi bài là một bước xuống gần đích hơn.
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           {next ? (

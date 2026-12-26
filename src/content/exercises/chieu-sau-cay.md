@@ -45,5 +45,5 @@ def max_depth(tree) -> int:
 
 Ba dòng code cho một cây to bao nhiêu cũng được. Bài về cây thường ngắn như vậy: xử lý cây rỗng, gọi lại cho hai cây con, ghép kết quả.
 
-Cây quyết định trong ML cũng là cây như thế. Tham số `max_depth` của scikit-learn chính là con số này.
+Cây quyết định trong ML cũng là cây như thế. Tham số `max_depth` của scikit-learn bằng con số này trừ 1, vì nó đếm số lần chia chứ không đếm số tầng: cây chỉ có một nút thì chưa chia lần nào, nên chiều sâu là 0.
 ````

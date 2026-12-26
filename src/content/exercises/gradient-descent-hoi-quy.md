@@ -53,4 +53,8 @@ def huan_luyen(X, y, lr: float, so_buoc: int) -> tuple:
         b = b - lr * 2 * float(e.mean())
     return w, b, lich_su
 ```
+
+Hai gradient dùng chung một `e`, tính xong rồi mới sửa tham số. Nếu sửa `w` trước, tính lại dự đoán, rồi mới sửa `b` thì đó là một thuật toán khác, và test đầu tiên sẽ lệch.
+
+Chia cho `n` để độ dài bước không phụ thuộc số mẫu: dữ liệu gấp đôi thì vẫn dùng được `lr` cũ. Quên chia cho `n` là lý do hay gặp làm loss vọt lên thay vì giảm.
 ````

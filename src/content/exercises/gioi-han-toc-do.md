@@ -60,4 +60,8 @@ class XoToken:
             return True
         return False
 ```
+
+Không cần chương trình nào chạy ngầm để rót token. Chỉ cần nhớ lần gọi trước là lúc nào, rồi rót bù một lần cho cả quãng vừa qua. Hàm `min` giữ cho người vắng cả ngày không tích được một đống token rồi gọi dồn.
+
+Lỗi hay gặp: chỉ ghi lại `lan_truoc` khi cho phép. Bị từ chối mà không ghi thì quãng thời gian đó được rót hai lần.
 ````

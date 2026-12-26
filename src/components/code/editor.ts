@@ -35,11 +35,13 @@ const colors = HighlightStyle.define([
 
 const theme = EditorView.theme({
   '&': { background: 'transparent', color: 'var(--text)', fontSize: '0.875rem' },
+  // Viền focus do .code-editor trong index.css vẽ, để ô nhập tạm lúc chờ tải cũng có.
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.65', fontVariantLigatures: 'none' },
   '.cm-content': { padding: '0.75rem 0', caretColor: 'var(--accent)' },
   '.cm-line': { padding: '0 1rem 0 0.5rem' },
-  '.cm-gutters': { background: 'transparent', color: 'var(--muted)', border: 'none', paddingLeft: '0.25rem' },
+  // Cột số dòng đứng yên khi cuộn ngang, nên phải có nền để code không lộ ra phía dưới.
+  '.cm-gutters': { background: 'var(--surface)', color: 'var(--muted)', border: 'none', paddingLeft: '0.25rem' },
   '.cm-activeLine': { background: 'color-mix(in oklab, var(--raised) 45%, transparent)' },
   '.cm-activeLineGutter': { background: 'transparent', color: 'var(--text)' },
   '.cm-cursor': { borderLeftColor: 'var(--accent)', borderLeftWidth: '2px' },

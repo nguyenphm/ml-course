@@ -6,7 +6,7 @@ Bây giờ nhìn sang một việc của ML. Bạn cân một túi gạo ba lầ
 
 Vì sao lại là trung bình? Coi ba lần cân là một điểm $\mathbf{b} = (5{,}1;\ 4{,}9;\ 5{,}3)$ trong không gian ba chiều. Những điểm "hợp lý" là $(m, m, m)$, nằm trên một đường thẳng. Điểm $\mathbf{b}$ không nằm trên đường đó, nên ta tìm điểm **gần nhất** trên đường. Đi vuông góc xuống, và bạn sẽ chạm đúng $(5{,}1;\ 5{,}1;\ 5{,}1)$.
 
-Hồi quy tuyến tính làm y hệt như vậy, chỉ là thay đường thẳng bằng một mặt phẳng nhiều chiều. Dữ liệu thật luôn có nhiễu nên hệ phương trình luôn vô nghiệm, và ta luôn cần điểm gần nhất.
+Hồi quy tuyến tính làm y hệt như vậy, chỉ là thay đường thẳng bằng một mặt phẳng nhiều chiều. Dữ liệu thật có nhiễu nên hệ phương trình gần như luôn vô nghiệm, và ta phải đi tìm điểm gần nhất.
 
 ```video
 {
@@ -290,20 +290,20 @@ lstsq sai dưới 0,001%:         True
     "id": "phan-du",
     "prompt": "Sau khi giải bình phương tối thiểu, phần dư luôn có tính chất nào?",
     "options": [
-      { "text": "Bằng $\\mathbf{0}$", "explanation": "Chỉ đúng khi hệ có nghiệm chính xác." },
+      { "text": "Bằng $\\mathbf{0}$ ở mọi phần tử", "explanation": "Chỉ đúng khi hệ có nghiệm chính xác." },
       { "text": "Vuông góc với $\\mathbf{b}$", "explanation": "Phần dư là một phần của $\\mathbf{b}$, nhìn chung không vuông góc với nó." },
       { "text": "Vuông góc với mọi cột của $\\mathbf{A}$", "explanation": "Đúng. Đó chính là phương trình chuẩn. Nếu còn thành phần theo một cột nào thì vẫn cải thiện được.", "correct": true },
-      { "text": "Có mọi phần tử bằng nhau", "explanation": "Không có lý do gì để các phần dư bằng nhau." }
+      { "text": "Có mọi phần tử bằng nhau và khác 0", "explanation": "Không có lý do gì để các phần dư bằng nhau." }
     ]
   },
   {
     "id": "chieu-hai-lan",
     "prompt": "Vì sao $\\mathbf{P}^2 = \\mathbf{P}$ với mọi ma trận chiếu?",
     "options": [
-      { "text": "Vì $\\mathbf{P}$ là ma trận đơn vị", "explanation": "Chỉ đúng khi chiếu lên toàn bộ không gian." },
+      { "text": "Vì ma trận chiếu nào cũng chính là ma trận đơn vị", "explanation": "Chỉ đúng khi chiếu lên toàn bộ không gian." },
       { "text": "Vì điểm đã nằm trong không gian con thì điểm gần nó nhất là chính nó", "explanation": "Đúng. Chiếu lần hai không làm gì cả.", "correct": true },
-      { "text": "Vì $\\mathbf{P}$ có nghịch đảo", "explanation": "Ngược lại, ma trận chiếu lên không gian nhỏ hơn thì không có nghịch đảo vì đã làm mất thông tin." },
-      { "text": "Vì các phần tử của $\\mathbf{P}$ là 0 hoặc 1", "explanation": "Trị riêng của P mới là 0 hoặc 1, không phải các phần tử." }
+      { "text": "Vì $\\mathbf{P}$ có nghịch đảo, nhân hai vế với nghịch đảo là ra ngay", "explanation": "Ngược lại, ma trận chiếu lên không gian nhỏ hơn thì không có nghịch đảo vì đã làm mất thông tin." },
+      { "text": "Vì các phần tử của $\\mathbf{P}$ chỉ là 0 hoặc 1, bình phương lên vẫn thế", "explanation": "Chiếu lên hướng $(1, 1)$ thì mọi phần tử của $\\mathbf{P}$ đều bằng 0,5, mà vẫn có $\\mathbf{P}^2 = \\mathbf{P}$." }
     ]
   },
   {
@@ -319,33 +319,50 @@ lstsq sai dưới 0,001%:         True
 ]
 ```
 
-**Bài tập nhỏ.** Viết hàm `remove_direction(V, g)`: `V` có shape `(n, d)` gồm `n` embedding, `g` có shape `(d,)` và chưa chắc dài 1. Trả về các embedding sau khi bỏ thành phần theo hướng `g`, không dùng vòng lặp.
+**Bài tập nhỏ.** Hai vector `u`, `v` không vuông góc với nhau, và một điểm `b`, đều có shape `(3,)`. Viết hàm `project_plane(b, u, v)` trả về điểm gần `b` nhất trên mặt phẳng đi qua gốc tọa độ và chứa `u`, `v`. Chỉ dùng tích vô hướng, không gọi `solve` hay `lstsq`.
+
+Trước khi viết, hãy thử trả lời: chiếu `b` lên `u`, chiếu `b` lên `v`, rồi cộng hai cái bóng lại thì có đúng không?
 
 ````solution
-```python title="Bỏ một hướng khỏi mọi embedding"
+Không đúng, vì `u` và `v` có một phần cùng hướng, và phần đó bị đếm hai lần. Làm một bước Gram–Schmidt trước: bỏ khỏi `v` phần nằm theo `u`. Hai hướng còn lại vuông góc với nhau, nên cộng hai cái bóng được.
+
+```python title="Chiếu lên mặt phẳng tạo bởi hai vector"
 import numpy as np
 
 
-def remove_direction(V: np.ndarray, g: np.ndarray) -> np.ndarray:
-    g = g / np.linalg.norm(g)          # đưa về độ dài 1
-    he_so = V @ g                      # (n,), thành phần của từng hàng
-    return V - he_so[:, None] * g      # (n, 1) * (d,) -> (n, d)
+def project(b, a):
+    """Hình chiếu của b lên đường thẳng theo hướng a. Đều (3,)."""
+    return (a @ b) / (a @ a) * a
 
 
-V = np.array([[3.0, 4.0], [1.0, 0.0], [2.0, 2.0]])
-sach = remove_direction(V, np.array([1.0, 1.0]))
-print(sach.round(10) + 0.0)
-print("Còn lại theo hướng g:", (sach @ np.array([1.0, 1.0])).round(10))
+def project_plane(b, u, v):
+    """Điểm gần b nhất trên mặt phẳng chứa u và v. Đều (3,)."""
+    v_sach = v - project(v, u)             # bỏ phần của v nằm theo u
+    return project(b, u) + project(b, v_sach)
+
+
+u, v = np.array([1.0, 1.0, 0.0]), np.array([1.0, 0.0, 1.0])
+b = np.array([1.0, 2.0, 3.0])
+
+p = project_plane(b, u, v)
+print("hình chiếu:", p.round(3))
+print("phần dư vuông góc:", np.allclose([u @ (b - p), v @ (b - p)], 0))
+
+A = np.column_stack([u, v])                # (3, 2), đối chiếu với NumPy
+print("khớp lstsq:", np.allclose(p, A @ np.linalg.lstsq(A, b)[0]))
+
+sai = project(b, u) + project(b, v)        # cộng thẳng hai cái bóng
+print("cộng thẳng:", sai, "cách b", np.linalg.norm(b - sai).round(3))
+print("đúng cách: cách b", np.linalg.norm(b - p).round(3))
 ```
 
 ```output
-[[-0.5  0.5]
- [ 0.5 -0.5]
- [ 0.   0. ]]
-Còn lại theo hướng g: [0. 0. 0.]
+hình chiếu: [2.333 0.667 1.667]
+phần dư vuông góc: True
+khớp lstsq: True
+cộng thẳng: [3.5 1.5 2. ] cách b 2.739
+đúng cách: cách b 2.309
 ```
-
-Vector thứ ba nằm đúng theo hướng $\mathbf{g}$ nên bị xóa sạch thành $\mathbf{0}$. Nếu sau đó bạn chuẩn hóa độ dài thì gặp ngay bẫy số 4.
 ````
 
 Luyện tay thêm với [bộ đề trực giao và hình chiếu](/problems/truc-giao-hinh-chieu). Bài sau nói về ma trận như một [phép biến đổi không gian](/lesson/bien-doi-tuyen-tinh-va-eigenvector).

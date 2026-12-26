@@ -163,7 +163,7 @@ $$
 \mathbf{h}_t = \tanh(\mathbf{W}_{xh}\mathbf{x}_t + \mathbf{W}_{hh}\mathbf{h}_{t-1} + \mathbf{b})
 $$
 
-Cùng một bộ trọng số dùng cho mọi bước. $\mathbf{h}_t$ là bản tóm tắt những gì đã đọc. [Bài học](/lesson/mo-hinh-chuoi-rnn-lstm).
+Cùng một bộ trọng số dùng cho mọi bước. $\mathbf{h}_t$ là bản tóm tắt những gì đã đọc. Mục này viết mỗi vector thành một **cột** nên ma trận đứng bên trái, khác với mục Mạng nơ-ron ở trên, nơi mỗi mẫu là một hàng. [Bài học](/lesson/mo-hinh-chuoi-rnn-lstm).
 
 ### LSTM
 
@@ -171,7 +171,7 @@ $$
 \begin{aligned} \mathbf{f}_t &= \sigma(\mathbf{W}_f[\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_f), \quad \mathbf{i}_t = \sigma(\mathbf{W}_i[\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_i), \quad \mathbf{o}_t = \sigma(\mathbf{W}_o[\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_o) \\ \tilde{\mathbf{c}}_t &= \tanh(\mathbf{W}_c[\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_c), \quad \mathbf{c}_t = \mathbf{f}_t\odot\mathbf{c}_{t-1} + \mathbf{i}_t\odot\tilde{\mathbf{c}}_t, \quad \mathbf{h}_t = \mathbf{o}_t\odot\tanh(\mathbf{c}_t) \end{aligned}
 $$
 
-Cổng quên, cổng vào, cổng ra. Bộ nhớ $\mathbf{c}_t$ được cộng thêm chứ không nhân liên tục nên gradient sống lâu hơn.
+Cổng quên (forget), cổng vào (input), cổng ra (output). Bộ nhớ $\mathbf{c}_t$ được cộng thêm chứ không nhân liên tục nên gradient sống lâu hơn.
 
 ### GRU
 

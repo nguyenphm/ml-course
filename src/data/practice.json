@@ -4,7 +4,7 @@
       "id": "python-co-ban",
       "title": "Python cơ bản",
       "description": "Tập viết hàm nhỏ với biến, điều kiện, vòng lặp, list, dict và class. Làm hết phần này trước khi sang các phần sau.",
-      "exercises": ["tinh-tien-ca-phe", "doi-nhiet-do", "doi-giay-ra-gio", "nam-nhuan", "tien-dien-bac-thang", "fizz-buzz", "tong-chu-so", "so-nguyen-to", "dao-tu-trong-cau", "chuoi-doi-xung", "bo-dau-tieng-viet", "tan-suat-tu", "so-lon-nhi", "gop-kho-hang", "chuyen-vi-bang", "trung-binh-theo-nhom", "nen-chuoi", "vi-tien-co-lich-su", "doc-csv-bang-tay"]
+      "exercises": ["tien-xang", "doi-giay-ra-gio", "tinh-tien-ca-phe", "doi-nhiet-do", "nam-nhuan", "tong-chu-so", "so-nguyen-to", "fizz-buzz", "tien-dien-bac-thang", "dao-tu-trong-cau", "chuoi-doi-xung", "bo-dau-tieng-viet", "tan-suat-tu", "so-lon-nhi", "gop-kho-hang", "chuyen-vi-bang", "trung-binh-theo-nhom", "nen-chuoi", "vi-tien-co-lich-su", "doc-csv-bang-tay"]
     },
     {
       "id": "thuat-toan",

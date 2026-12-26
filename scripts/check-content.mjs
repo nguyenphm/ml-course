@@ -180,6 +180,9 @@ function checkMarkdown(markdown, fail, onCode = () => {}, onHeading = () => {}) 
     }
     if (node.type === 'link' && node.url.startsWith('http:')) fail(`link ngoài phải dùng https: ${node.url}`)
     if (node.type === 'image' && node.url.startsWith('/') && !existsSync(join(PUBLIC, node.url))) fail(`thiếu ảnh ${node.url}`)
+    // Trang và notebook tách bài theo từng khối và từng mục, nên thụt khối vào danh sách hay đặt định nghĩa ở mục khác thì hiện sai.
+    if (node.type === 'definition' || node.type === 'footnoteDefinition') fail(`viết link ngay tại chỗ, không dùng [${node.identifier}]:`)
+    if (node.type === 'code' && parent.type !== 'root') fail(`khối \`${node.lang ?? 'code'}\` phải đứng sát lề trái, không nằm trong danh sách hay trích dẫn`)
     if (node.type === 'code') onCode(node, parent.children[index + 1])
   })
   return words
@@ -243,6 +246,9 @@ async function runSnippet({ code, prelude, meta, expected, noRun }, fail, onOutp
 // ---------------------------------------------------------------------------------------------
 // Bài học.
 
+/** Độ dài của một lựa chọn như người đọc nhìn thấy: công thức tính gọn vì mã LaTeX dài hơn hình hiện ra nhiều. */
+const seenLength = ({ text }) => text.replace(/\$[^$]*\$/g, 'công thức').length
+
 function checkQuiz(source, fail, onMarkdown) {
   const questions = attempt('quiz', () => parseQuiz(source))
   if (!questions) return
@@ -250,6 +256,9 @@ function checkQuiz(source, fail, onMarkdown) {
   if (questions.length < 3) fail('quiz có ít hơn 3 câu')
   for (const { id, prompt, options } of questions) {
     if (options.some((option) => option.explanation === '')) fail(`câu "${id}" thiếu giải thích`)
+    const right = seenLength(options.find((option) => option.correct))
+    const wrong = Math.max(...options.filter((option) => !option.correct).map(seenLength))
+    if (right > 1.3 * wrong && right > wrong + 10) fail(`câu "${id}": đáp án đúng dài hơn hẳn các lựa chọn còn lại, nhìn độ dài là đoán ra`)
     for (const text of [prompt, ...options.flatMap((option) => [option.text, option.explanation])]) onMarkdown(text)
   }
 }
@@ -380,6 +389,9 @@ function checkProblemSet({ id, text }) {
     for (const part of [problem.statement, ...problem.hints, problem.solution]) checkText(part, fail)
     for (const answer of problem.answers) {
       for (const label of [answer.label, ...(answer.options ?? [])]) checkText(label, fail)
+      for (const option of answer.options ?? []) {
+        if (!/[\p{L}\p{N}]/u.test(option.replace(/\$[^$]*\$/g, ''))) fail(`bài "${problem.id}": lựa chọn "${option}" không có chữ nào cho trình đọc màn hình`)
+      }
       if (answer.kind !== 'cells') continue
       const cells = answer.cells.flat()
       // Đáp án phải tự chấm đúng chính nó, nếu không thì gõ y hệt cũng bị báo sai.

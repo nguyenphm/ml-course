@@ -1,32 +1,29 @@
 import { Clock } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Link } from 'react-router-dom'
 import { DoneMark, LevelTag } from '../components/Tag'
 import { Choices } from '../components/visualizers/kit/controls'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useFilter } from '../hooks/useFilter'
 import { exercises, problemCount, problemSets, tracks, type Track } from '../lib/catalog'
-import type { Level } from '../lib/content/exercise'
 import type { ProblemSetMeta } from '../lib/content/problemSet'
 import { findLesson, moduleColor, modules, splitTitle } from '../lib/curriculum'
 import { useProgress, type Progress } from '../lib/progress'
+import { slugify } from '../lib/text'
 
-type Filter = Level | 'tất cả'
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'tất cả', label: 'Tất cả' },
-  { id: 'dễ', label: 'Dễ' },
-  { id: 'vừa', label: 'Vừa' },
-  { id: 'khó', label: 'Khó' },
-]
+/** Id là độ khó viết không dấu, vì nó nằm trong địa chỉ trang. */
+const LEVELS = [
+  { id: 'tat-ca', label: 'Tất cả' },
+  { id: 'de', label: 'Dễ' },
+  { id: 'vua', label: 'Vừa' },
+  { id: 'kho', label: 'Khó' },
+] as const
 
 const ReviewList = lazy(() => import('../components/practice/ReviewList').then((module) => ({ default: module.ReviewList })))
 
-type View = 'code' | 'toan' | 'on-lai'
-
 export function PracticePage() {
   useDocumentTitle('Luyện tập')
-  const [params, setParams] = useSearchParams()
-  const kind = params.get('loai')
-  const view: View = kind === 'toan' || kind === 'on-lai' ? kind : 'code'
+  const [view, setView] = useFilter('loai', ['code', 'toan', 'on-lai'])
   const progress = useProgress()
   const solved = exercises.filter(({ id }) => progress.solved[id]).length
   const doneProblems = problemSets.reduce((sum, set) => sum + countDone(progress, set), 0)
@@ -47,7 +44,7 @@ export function PracticePage() {
             { id: 'on-lai', label: `Câu cần ôn lại (${Object.keys(progress.missed).length})` },
           ]}
           value={view}
-          onChange={(id) => setParams(id === 'code' ? {} : { loai: id }, { replace: true })}
+          onChange={setView}
         />
       </div>
       {view === 'code' && <CodeTracks progress={progress} />}
@@ -62,13 +59,13 @@ export function PracticePage() {
 }
 
 function CodeTracks({ progress }: { progress: Progress }) {
-  const [level, setLevel] = useState<Filter>('tất cả')
-  const [onlyLeft, setOnlyLeft] = useState(false)
+  const [level, setLevel] = useFilter('do-kho', ['tat-ca', 'de', 'vua', 'kho'])
+  const [left, setLeft] = useFilter('hien', ['het', 'chua-giai'])
   const shown = tracks
     .map((track) => ({
       ...track,
       visible: track.exercises.filter(
-        (exercise) => (level === 'tất cả' || exercise.level === level) && !(onlyLeft && progress.solved[exercise.id]),
+        (exercise) => (level === 'tat-ca' || slugify(exercise.level) === level) && !(left === 'chua-giai' && progress.solved[exercise.id]),
       ),
     }))
     .filter(({ visible }) => visible.length > 0)
@@ -76,9 +73,14 @@ function CodeTracks({ progress }: { progress: Progress }) {
   return (
     <>
       <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
-        <Choices label="Độ khó" options={FILTERS} value={level} onChange={setLevel} />
+        <Choices label="Độ khó" options={LEVELS} value={level} onChange={setLevel} />
         <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm">
-          <input type="checkbox" className="size-4.5 accent-accent" checked={onlyLeft} onChange={(event) => setOnlyLeft(event.target.checked)} />
+          <input
+            type="checkbox"
+            className="size-4.5 accent-accent"
+            checked={left === 'chua-giai'}
+            onChange={(event) => setLeft(event.target.checked ? 'chua-giai' : 'het')}
+          />
           Chỉ hiện bài chưa giải
         </label>
       </div>

@@ -1,5 +1,6 @@
 """Vẽ các hình minh họa cho những bài toán mới của Module 1 vào public/images/.
 
+- vong-tron-don-vi.svg: cos và sin là tọa độ của đầu kim, radian là quãng đường nó đi.
 - he-phuong-trinh-hai-cach-nhin.svg: hệ 2 ẩn nhìn theo hàng và theo cột.
 - hinh-chieu-len-mat-phang.svg: hình chiếu lên mặt phẳng, và trung bình cộng là một phép chiếu.
 - svd-nen-anh.svg: một ảnh dựng lại từ 1, 4, 12 lớp SVD.
@@ -20,6 +21,40 @@ import numpy as np
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
+
+
+def unit_circle():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.5), width_ratios=[1, 1.15])
+    t = np.linspace(0, 2 * np.pi, 400)
+    angle = np.pi / 3
+    tip = np.array([np.cos(angle), np.sin(angle)])
+    left.plot(np.cos(t), np.sin(t), color=MUTED, lw=1.8)
+    left.plot([-1.15, 1.25], [0, 0], color=LINE, lw=1.6)
+    left.plot([0, 0], [-1.15, 1.25], color=LINE, lw=1.6)
+    walked = np.linspace(0, angle, 60)
+    left.plot(np.cos(walked), np.sin(walked), color=PINK, lw=4.5, solid_capstyle="round")
+    arrow(left, (0, 0), tip, TEXT)
+    left.plot([0, tip[0], tip[0]], [tip[1], tip[1], 0], color=MUTED, ls=(0, (4, 3)), lw=1.6)
+    left.plot([0, tip[0]], [0, 0], color=BLUE, lw=5, solid_capstyle="round")
+    left.plot([0, 0], [0, tip[1]], color=ORANGE, lw=5, solid_capstyle="round")
+    left.text(tip[0] / 2, -0.07, "cos θ", color=BLUE, ha="center", va="top", fontweight="bold")
+    left.text(-0.07, tip[1] / 2, "sin θ", color=ORANGE, ha="right", va="center", fontweight="bold")
+    left.text(0.2, 0.09, "θ", ha="center")
+    left.text(1.02, 0.56, "quãng đường\n= θ radian", color=PINK, va="center")
+    left.set(xlim=(-1.25, 1.95), ylim=(-1.25, 1.3), aspect="equal", title="Đầu kim ở (cos θ, sin θ)")
+    left.axis("off")
+
+    right.axhline(0, color=LINE, lw=1.6)
+    right.plot(t, np.cos(t), color=BLUE, lw=2.6)
+    right.plot(t, np.sin(t), color=ORANGE, lw=2.6)
+    right.plot([angle] * 2, tip, "o", color=TEXT, ms=7)
+    right.text(5.55, 0.9, "cos θ", color=BLUE, fontweight="bold", ha="right")
+    right.text(1.95, 1.06, "sin θ", color=ORANGE, fontweight="bold")
+    right.set(ylim=(-1.2, 1.35), xlabel="góc θ (radian)", title="Quay đủ một vòng thì lặp lại")
+    right.set_xticks([0, np.pi / 2, np.pi, 1.5 * np.pi, 2 * np.pi], ["0", "π/2", "π", "3π/2", "2π"])
+    right.set_yticks([-1, 0, 1])
+    fig.tight_layout()
+    save(fig, "vong-tron-don-vi")
 
 
 def linear_system():
@@ -292,6 +327,7 @@ def information():
 
 
 if __name__ == "__main__":
+    unit_circle()
     linear_system()
     projection()
     svd_layers()

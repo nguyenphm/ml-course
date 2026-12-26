@@ -17,6 +17,14 @@ export type JobRequest =
   | { type: 'judge'; code: string; tests: string }
   | { type: 'forget'; kernel: string }
   | { type: 'write-file'; name: string; bytes: Uint8Array }
+  /** Tải sẵn Python cùng các gói và dữ liệu mà đoạn code này cần, chưa chạy gì. */
+  | { type: 'warm-up'; code: string }
+
+/** Số byte tải qua mạng cho lần chạy hiện tại. `total` tăng thêm khi biết code cần gói nào. */
+export interface DownloadProgress {
+  loaded: number
+  total: number
+}
 
 export interface TableData {
   columns: string[]
@@ -53,6 +61,7 @@ export interface JudgeResult {
 
 export type WorkerResponse = { id: number } & (
   | { type: 'loading' }
+  | ({ type: 'progress' } & DownloadProgress)
   | { type: 'running' }
   | { type: 'output'; text: string }
   | { type: 'figure'; png: string }

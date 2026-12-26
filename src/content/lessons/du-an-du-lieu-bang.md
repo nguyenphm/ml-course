@@ -192,6 +192,7 @@ def dac_trung(df: pd.DataFrame) -> pd.DataFrame:
     X["tang_mini"] = X["tang"] * (X["loai"] == "căn hộ mini")
     X["xa_nha"] = X["cach_trung_tam"] * (X["loai"] == "nhà nguyên căn")
     X["mua_nhap_hoc"] = X["ngay_dang"].dt.month.isin([8, 9]).astype(int)
+    X["so_ngay"] = (X["ngay_dang"] - pd.Timestamp("2025-01-01")).dt.days
     return X
 
 
@@ -265,17 +266,18 @@ Nhà nguyên căn, gần / xa trung tâm: [1.5, -4.2]
 
 Bảng số này kể ba câu chuyện:
 
-1. **Tháng 8 và 9 bị đoán thấp hẳn.** Đó là mùa sinh viên nhập học. Mô hình chỉ học từ tháng 1 tới 6 nên không thể biết. Không cách nào sửa bằng dữ liệu hiện có, chỉ có thể ghi nhận.
+1. **Tháng 8 và 9 bị đoán thấp hẳn, tháng 9 còn nặng hơn tháng 8.** Có hai lời giải thích. Một là mùa sinh viên nhập học: giá nhích lên, rồi sẽ hạ xuống. Hai là giá thuê tăng dần theo thời gian: sẽ không hạ, và các tháng sau còn lệch tiếp. Mô hình chưa có cột nào nói về thời gian nên mù với cả hai.
 2. **Phòng trọ ở tầng cao bị đoán cao hơn so với phòng trọ tầng thấp, còn căn hộ mini thì ngược lại.** Một trọng số chung cho cột tầng không đủ. Cần đặc trưng tương tác.
 3. **Nhà nguyên căn ở xa bị đoán thấp hơn nhà gần.** Người thuê cả căn ít ngại xa hơn người thuê phòng.
 
-Mỗi câu chuyện là một ý tưởng thử được ngay:
+Mỗi câu chuyện là một ý tưởng để thử. Riêng mùa nhập học thì chưa dạy được, vì tập train không có tháng 8 hay tháng 9 nào. Còn giá tăng dần thì học được từ sáu tháng đầu năm, bằng cột `so_ngay` đếm số ngày từ 1/1/2025:
 
 ```python tiep title="Từ lỗi thành đặc trưng, đo lại từng bước"
 buoc = [
     ("Ridge ban đầu", []),
     ("+ tầng theo loại nhà", ["tang_tro", "tang_mini"]),
     ("+ xa trung tâm × nhà", ["tang_tro", "tang_mini", "xa_nha"]),
+    ("+ số ngày", ["tang_tro", "tang_mini", "xa_nha", "so_ngay"]),
 ]
 for ten, them in buoc:
     m = mo_hinh(SO + them, Ridge(1.0)).fit(X_train, y_train)
@@ -286,17 +288,20 @@ for ten, them in buoc:
 Ridge ban đầu          MAE 0.403 triệu, lệch không quá 15%: 83%
 + tầng theo loại nhà   MAE 0.387 triệu, lệch không quá 15%: 85%
 + xa trung tâm × nhà   MAE 0.372 triệu, lệch không quá 15%: 86%
++ số ngày              MAE 0.359 triệu, lệch không quá 15%: 88%
 ```
 
-Ba cột mới giảm sai số thêm 8%. Nhỏ hơn bước nhảy ở bước 5, nhưng rẻ và giải thích được.
+Bốn cột mới giảm sai số thêm 11%. Nhỏ hơn bước nhảy ở bước 5, nhưng rẻ và giải thích được.
+
+Cột `so_ngay` có một điểm cần dè chừng: với ridge, nó là một đường thẳng kéo dài mãi về phía trước. Đoán cho vài tháng tới thì ổn. Đoán cho hai năm sau thì đừng tin, vì giá không tăng đều mãi.
 
 ## Bước 7: Chấm một lần trên tập test
 
-Đã chọn xong mô hình thì huấn luyện lại trên train **cộng** val, vì càng nhiều dữ liệu càng tốt. Giờ dữ liệu đã có tháng 8 và 9 nên ta thêm cột `mua_nhap_hoc`, để giá mùa cao điểm không làm lệch các tháng còn lại. Rồi mở tập test, đúng một lần.
+Đã chọn xong mô hình thì huấn luyện lại trên train **cộng** val, vì càng nhiều dữ liệu càng tốt. Giờ dữ liệu đã có tháng 8 và 9 nên ta thêm cột `mua_nhap_hoc`. Thiếu nó, mô hình sẽ tưởng cú tăng của mùa nhập học là giá tăng đều, rồi đoán quá cao cho cuối năm. Rồi mở tập test, đúng một lần.
 
 ```python tiep title="Kết quả cuối, kèm khoảng tin cậy"
 hoc = pd.concat([train, val])
-cot = SO + ["tang_tro", "tang_mini", "xa_nha", "mua_nhap_hoc"]
+cot = SO + ["tang_tro", "tang_mini", "xa_nha", "so_ngay", "mua_nhap_hoc"]
 cuoi = mo_hinh(cot, Ridge(1.0)).fit(dac_trung(hoc), hoc["gia"])
 doan, y_test = cuoi.predict(dac_trung(test)), test["gia"].to_numpy()
 print("Nhân tay:", cham(test["gia"], nhan_tay(hoc, test)))
@@ -312,15 +317,31 @@ print(f"Khoảng tin cậy 95% của tỉ lệ đạt: {thap:.0%} tới {cao:.0%
 
 ```output
 Nhân tay: MAE 0.578 triệu, lệch không quá 15%: 64%
-Mô hình:  MAE 0.318 triệu, lệch không quá 15%: 89%
-Khoảng tin cậy 95% của tỉ lệ đạt: 85% tới 93%
+Mô hình:  MAE 0.304 triệu, lệch không quá 15%: 91%
+Khoảng tin cậy 95% của tỉ lệ đạt: 87% tới 94%
 ```
 
-Tiêu chí ở bước 1 là 80%, và phải hơn hẳn cách nhân tay. Cận dưới của khoảng tin cậy là 85%, nên ta kết luận là đạt cả hai.
+Tiêu chí ở bước 1 là 80%, và phải hơn hẳn cách nhân tay. Cận dưới của khoảng tin cậy là 87%, nên ta kết luận là đạt cả hai.
+
+Đạt rồi thì vẫn nên đọc lỗi thêm một lần. Lần này để biết mô hình yếu ở đâu, không phải để quay lại sửa:
+
+```python tiep title="Sai số còn lại có trôi theo thời gian không?"
+thang = test["ngay_dang"].dt.month.to_numpy()
+ti_so = pd.Series(y_test / doan).groupby(thang).median()
+print("Giá thật chia giá đoán, trung vị theo tháng:")
+print(ti_so.round(2).to_dict())
+```
+
+```output
+Giá thật chia giá đoán, trung vị theo tháng:
+{10: 1.03, 11: 1.03, 12: 1.0}
+```
+
+Mô hình vẫn đoán thấp khoảng 3% trong tháng 10 và 11. Chín tháng dữ liệu, trong đó chỉ có một mùa nhập học, chưa đủ để tách hẳn "giá đang tăng" với "đang là mùa cao điểm". Chừng nào giá còn tăng thì mô hình còn cũ dần. Vì vậy mô hình nào chạy thật cũng phải được theo dõi và huấn luyện lại, chuyện của [bài 5.4](/lesson/giam-sat-va-drift).
 
 Nếu kết quả test tệ thì sao? Thì ghi lại đúng như vậy. Quay về sửa mô hình rồi chấm lại trên cùng tập test nhiều lần là đang biến nó thành tập val, và con số cuối cùng không còn đáng tin.
 
-![Hai hình. Trái: giá mô hình đoán so với giá thật trên tập test, các điểm bám sát đường chéo. Phải: tỉ lệ tin lệch không quá 15% của bốn cách làm: đoán trung vị 18%, giá mỗi mét vuông 58%, ridge ban đầu 83%, ridge sau khi đọc lỗi 86% trên tập val.](/images/du-an-gia-thue.svg)
+![Hai hình. Trái: giá mô hình đoán so với giá thật trên tập test, các điểm bám sát đường chéo. Phải: tỉ lệ tin lệch không quá 15% của bốn cách làm: đoán trung vị 18%, giá mỗi mét vuông 58%, ridge ban đầu 83%, ridge sau khi đọc lỗi 88% trên tập val.](/images/du-an-gia-thue.svg)
 
 Giờ đóng gói thành thứ dùng được: nhận thông tin một căn nhà, trả về giá gợi ý.
 
@@ -348,10 +369,10 @@ print("Quên điền diện tích:    ", goi_y(phong | {"dien_tich": None}))
 ```
 
 ```output
-Phòng 22 m2 ở Gò Sen:    3.4 triệu (thường từ 3.2 tới 4.0)
+Phòng 22 m2 ở Gò Sen:    3.5 triệu (thường từ 3.2 tới 4.0)
 Cùng phòng, lên tầng 5:  3.2 triệu (thường từ 3.0 tới 3.7)
-Cùng phòng, khu mới mở:  3.1 triệu (thường từ 2.9 tới 3.7)
-Quên điền diện tích:     4.0 triệu (thường từ 3.7 tới 4.7)
+Cùng phòng, khu mới mở:  3.2 triệu (thường từ 2.9 tới 3.7)
+Quên điền diện tích:     4.1 triệu (thường từ 3.8 tới 4.7)
 ```
 
 Hai dòng cuối là hai chuyện chắc chắn xảy ra khi chạy thật. Hệ thống không sập nhờ ba thứ: `handle_unknown="ignore"` cho khu lạ, bước điền ô trống nằm sẵn trong mô hình, và dòng `astype` ép dữ liệu về đúng kiểu. Bỏ dòng `astype` rồi chạy lại, bạn sẽ thấy lỗi mà rất nhiều dịch vụ gặp trong ngày đầu tiên.
@@ -362,21 +383,22 @@ Một dự án chưa viết ra thì coi như chưa xong. Cần hai bản cho hai
 
 **Bản cho người không làm kỹ thuật**, tối đa năm câu:
 
-> Tính năng gợi ý giá đoán lệch không quá 15% với khoảng 9 trong 10 tin đăng, so với 6 trong 10 nếu nhân giá mỗi mét vuông như hiện nay. Nó kém chính xác hơn vào tháng 8 và 9, vì ta mới có dữ liệu của một mùa nhập học. Đề nghị bật thử cho 10% chủ nhà trong một tháng, đo xem nhà có được thuê nhanh hơn không. Cần gom thêm dữ liệu trước mùa nhập học tới.
+> Tính năng gợi ý giá đoán lệch không quá 15% với khoảng 9 trong 10 tin đăng, so với 6 trong 10 nếu nhân giá mỗi mét vuông như hiện nay. Nó kém chính xác hơn vào tháng 8 và 9, vì ta mới có dữ liệu của một mùa nhập học. Giá thuê tăng dần nên mô hình phải học lại mỗi quý. Đề nghị bật thử cho 10% chủ nhà trong một tháng, đo xem nhà có được thuê nhanh hơn không. Cần gom thêm dữ liệu trước mùa nhập học tới.
 
 Không có chữ "ridge", "one-hot" hay "MAE". Có con số, có so sánh với cách hiện tại, có điểm yếu, có đề nghị cụ thể.
 
 **Bản cho đồng nghiệp**, gọi là **model card** (thẻ mô hình). Bạn sẽ cảm ơn chính mình sau ba tháng:
 
 ```text title="model-card.md"
-Mô hình:       Ridge trên log giá, 19 cột số và 3 cột nhóm
+Mô hình:       Ridge trên log giá, 20 cột số và 3 cột nhóm
 Dữ liệu:       1.200 tin, 01/2025 tới 12/2025, sau khi bỏ 45 tin trùng
 Huấn luyện:    01/2025 tới 09/2025
 Đánh giá:      10/2025 tới 12/2025, 254 tin, chấm một lần
 Dùng để:       gợi ý giá cho chủ nhà lúc đăng tin
 Không dùng để: định giá mua bán, xét duyệt khoản vay
 Không đưa vào: tien_coc, so_ngay_cho (chỉ có sau khi cho thuê)
-Điểm yếu:      mùa nhập học, khu mới, nhà trên 100 m2 (chỉ 17 mẫu)
+Điểm yếu:      mùa nhập học, giá tăng dần theo thời gian, khu mới,
+               nhà trên 100 m2 (chỉ 17 mẫu)
 Huấn luyện lại: mỗi quý, hoặc khi tỉ lệ lệch dưới 15% tụt quá 5 điểm
 ```
 
@@ -424,9 +446,9 @@ Xong thì đưa lên GitHub: một notebook sạch, một file `README.md` có �
     "id": "tieu-chi-truoc",
     "prompt": "Vì sao tiêu chí \"80% số tin lệch không quá 15%\" phải viết ra trước khi huấn luyện?",
     "options": [
-      { "text": "Vì thư viện cần biết tiêu chí để tối ưu", "explanation": "Mô hình tối ưu hàm loss, không biết gì về tiêu chí này. Tiêu chí là để con người ra quyết định." },
+      { "text": "Vì thư viện cần biết tiêu chí này thì mới chọn được hàm loss để tối ưu", "explanation": "Mô hình tối ưu hàm loss, không biết gì về tiêu chí này. Tiêu chí là để con người ra quyết định." },
       { "text": "Để kết quả không làm ta hạ thấp yêu cầu cho vừa với mô hình đang có", "explanation": "Đúng. Thấy 71% rồi mới nghĩ \"70% cũng ổn mà\" là chuyện rất dễ xảy ra, kể cả với người có kinh nghiệm.", "correct": true },
-      { "text": "Vì sau khi huấn luyện thì không đo được nữa", "explanation": "Đo lúc nào cũng được. Vấn đề là đo rồi mới chọn vạch đích." },
+      { "text": "Vì huấn luyện xong thì mô hình đã cố định, không đo tiêu chí được nữa", "explanation": "Đo lúc nào cũng được. Vấn đề là đo rồi mới chọn vạch đích." },
       { "text": "Để biết nên chia tập test bao nhiêu phần trăm", "explanation": "Cỡ tập test nên đủ lớn để khoảng tin cậy hẹp, nhưng đó không phải lý do chính phải viết tiêu chí trước." }
     ]
   },
@@ -436,31 +458,31 @@ Xong thì đưa lên GitHub: một notebook sạch, một file `README.md` có �
     "options": [
       { "text": "Mô hình huấn luyện chậm hơn đáng kể", "explanation": "Thêm 45 dòng vào 1.200 dòng gần như không ảnh hưởng tới tốc độ." },
       { "text": "Điểm test đẹp hơn thực tế, vì vài tin trong test đã có bản sao trong train", "explanation": "Đúng. Mô hình được chấm bằng câu hỏi nó đã thấy đáp án. Đây là rò rỉ dữ liệu qua dòng trùng lặp.", "correct": true },
-      { "text": "Điểm test xấu hơn thực tế, vì dữ liệu bị nhiễu", "explanation": "Bản sao giống hệt bản gốc nên không gây nhiễu. Nó làm bài thi dễ đi." },
-      { "text": "Không ảnh hưởng gì, vì mỗi bản sao có mã tin khác nhau", "explanation": "Mã tin không nằm trong đặc trưng. Mọi cột mô hình nhìn thấy đều giống nhau, kể cả giá." }
+      { "text": "Điểm test xấu hơn thực tế, vì các bản sao làm dữ liệu huấn luyện nhiễu hơn", "explanation": "Bản sao giống hệt bản gốc nên không gây nhiễu. Nó làm bài thi dễ đi." },
+      { "text": "Không ảnh hưởng gì, vì mỗi bản sao có mã tin khác nên được tính là tin mới", "explanation": "Mã tin không nằm trong đặc trưng. Mọi cột mô hình nhìn thấy đều giống nhau, kể cả giá." }
     ]
   },
   {
     "id": "ridge-thang",
     "prompt": "Ridge thắng gradient boosting trong dự án này. Đồng nghiệp đề nghị từ nay công ty chỉ dùng ridge cho mọi bài toán dữ liệu bảng. Bạn trả lời sao?",
     "options": [
-      { "text": "Đồng ý, vì đã có bằng chứng bằng số liệu", "explanation": "Bằng chứng này chỉ có giá trị cho bộ dữ liệu nhỏ này, nơi giá đúng là tích của các hệ số." },
+      { "text": "Đồng ý, vì kết luận này có số liệu chứ không phải cảm tính", "explanation": "Bằng chứng này chỉ có giá trị cho bộ dữ liệu nhỏ này, nơi giá đúng là tích của các hệ số." },
       { "text": "Phản đối, vì gradient boosting luôn tốt hơn trên dữ liệu bảng", "explanation": "\"Luôn\" cũng sai như đề nghị kia. Số liệu của chính dự án này là phản ví dụ." },
-      { "text": "Không: kết quả phụ thuộc cỡ và dạng dữ liệu, nên dự án sau vẫn phải thử cả hai", "explanation": "Đúng. Thứ nên giữ lại là quy trình: có baseline, thử mô hình đơn giản, chọn bằng tập val.", "correct": true },
-      { "text": "Không, vì ridge không xử lý được cột nhóm", "explanation": "One-hot đã giải quyết việc đó, và mô hình trong bài đang chạy với ba cột nhóm." }
+      { "text": "Không: mô hình nào thắng còn tùy cỡ và dạng của dữ liệu", "explanation": "Đúng. Dự án sau vẫn phải thử cả hai. Thứ nên giữ lại là quy trình: có baseline, thử mô hình đơn giản, chọn bằng tập val.", "correct": true },
+      { "text": "Không, vì ridge không xử lý được cột nhóm như khu vực hay loại nhà", "explanation": "One-hot đã giải quyết việc đó, và mô hình trong bài đang chạy với ba cột nhóm." }
     ]
   },
   {
     "id": "sua-sau-test",
     "prompt": "Kết quả test là 78%, thiếu một chút so với tiêu chí 80%. Việc nào giữ được sự trung thực?",
     "options": [
-      { "text": "Đổi seed tới khi được 80%", "explanation": "Đó là chọn con số may mắn nhất. Chạy trên dữ liệu mới sẽ lại về quanh 78%." },
+      { "text": "Đổi seed tới khi được 80%, rồi ghi seed đó vào báo cáo", "explanation": "Đó là chọn con số may mắn nhất. Chạy trên dữ liệu mới sẽ lại về quanh 78%." },
       { "text": "Bỏ vài tin khó khỏi tập test vì chúng là ngoại lệ", "explanation": "Người dùng thật vẫn đăng những tin khó đó. Bỏ chúng đi chỉ làm bản báo cáo đẹp hơn." },
       { "text": "Thêm đặc trưng rồi chấm lại trên cùng tập test cho tới khi đạt", "explanation": "Mỗi lần chấm lại là một lần học từ tập test. Vài lần như vậy thì nó chỉ còn là tập val thứ hai." },
-      { "text": "Báo cáo 78% kèm khoảng tin cậy, cải tiến trên train và val, rồi chấm lại bằng tin đăng của những tháng tới", "explanation": "Đúng. Dữ liệu mới là tập test mới, chưa ai nhìn thấy.", "correct": true }
+      { "text": "Báo cáo 78% kèm khoảng tin cậy, cải tiến xong thì chấm bằng tin mới", "explanation": "Đúng. Cải tiến chỉ dựa vào train và val, rồi chấm bằng tin đăng của những tháng tới. Đó là tập test mới, chưa ai nhìn thấy.", "correct": true }
     ]
   }
 ]
 ```
 
-Làm xong dự án này là bạn đã đi hết một vòng đầy đủ của Machine Learning cổ điển. Luyện thêm bằng nhóm bài [ML từ đầu](/practice), hoặc sang module tiếp theo với [mạng neural và backpropagation](/lesson/mang-neural-va-backpropagation).
+Làm xong dự án này là bạn đã đi hết một vòng đầy đủ của Machine Learning cổ điển. Luyện thêm bằng nhóm bài [ML từ đầu](/practice), hoặc sang module tiếp theo với [mạng nơ-ron và backpropagation](/lesson/mang-neural-va-backpropagation).

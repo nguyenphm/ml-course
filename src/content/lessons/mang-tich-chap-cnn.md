@@ -52,6 +52,8 @@ $$
 
 Mỗi ô của $\mathbf{Y}$ là một [tích vô hướng](/lesson/vector-va-ma-tran), nên nó lớn khi mảnh ảnh **giống** kernel. Điều hay là bạn không phải tự nghĩ ra kernel: mạng học chúng từ dữ liệu. PyTorch xếp cả mẻ ảnh theo thứ tự $(B, C, H, W)$.
 
+Một chi tiết về tên gọi, để bạn không ngạc nhiên khi đọc tài liệu khác. Trong toán, tích chập phải **lật** kernel (trên xuống dưới, trái sang phải) rồi mới trượt. Công thức (1) không lật, nên tên đúng của nó là **tương quan chéo** (cross-correlation). Các thư viện deep learning vẫn quen gọi là convolution. Có lật hay không cũng không khác gì, vì kernel do mạng tự học: cần bản lật thì nó học ra bản lật. Video của 3Blue1Brown ở dưới nói về bản có lật.
+
 ### Đầu ra to bao nhiêu?
 
 Ô $3 \times 3$ không thò ra ngoài mép được, nên đầu ra nhỏ hơn ảnh gốc. **Padding** viền thêm $p$ hàng số 0 quanh ảnh. **Stride** $s$ là mỗi lần trượt đi mấy điểm ảnh:
@@ -205,6 +207,14 @@ Hai feature map ở giữa đến từ **cùng một ảnh**, chỉ khác kernel
 2. Kernel $3 \times 3$ toàn số $\frac{1}{9}$ làm gì với ảnh? Kernel có 1 ở giữa và 0 ở chỗ khác thì sao?
 3. Trong hình, vì sao cả hai feature map gần như bằng 0 ở nền trống?
 
+````solution title="Đáp án phần Tự thử"
+**Câu 1.** Conv $3 \times 3$ với $p = 1$ giữ nguyên kích thước, max pool 2 giảm một nửa: $32 \to 32 \to 16 \to 16 \to 8$. Đầu ra là $8 \times 8$. Receptive field lần lượt là 3, 4, 8 rồi 10: mỗi ô cuối nhìn được một vùng $10 \times 10$ điểm ảnh gốc.
+
+**Câu 2.** Toàn số $\frac{1}{9}$ thì mỗi điểm ảnh thành trung bình của 9 điểm quanh nó, nên ảnh **mờ đi** và bớt hạt nhiễu. Có 1 ở giữa và 0 ở chỗ khác thì trả lại đúng ảnh cũ.
+
+**Câu 3.** Các số trong kernel dò cạnh cộng lại bằng 0. Nền trống có 9 điểm ảnh bằng nhau, nên phần dương và phần âm triệt tiêu hết.
+````
+
 ```video
 {
   "title": "CNN là gì? Trực giác & Toán học từ A đến Z",
@@ -277,7 +287,7 @@ from sklearn.datasets import load_digits
 
 def conv2d(X: np.ndarray, W: np.ndarray, stride: int = 1,
            padding: int = 0) -> np.ndarray:
-    """X: (C_in, H, Wd), W: (C_out, C_in, k, k)."""
+    """X: (C_in, H, Wd), W: (C_out, C_in, k, k), không lật kernel."""
     k = W.shape[-1]
     X = np.pad(X, ((0, 0), (padding, padding), (padding, padding)))
     height = (X.shape[1] - k) // stride + 1  # công thức (2)
@@ -654,8 +664,8 @@ Trung bình trong "sổ ghi" của [batch norm](/lesson/huan-luyen-mang-sau) kh�
     "id": "sau-hon-train-te-hon",
     "prompt": "CNN 18 lớp đúng 94% trên tập train. Thêm cho đủ 50 lớp cùng kiểu, có batch norm, không có đường tắt: tập train còn 88%, validation cũng giảm. Kết luận nào đúng?",
     "options": [
-      { "text": "Mạng 50 lớp học vẹt, cần thêm dropout", "explanation": "Học vẹt làm điểm train **tăng**. Ở đây chính điểm train giảm." },
-      { "text": "Mạng 50 lớp diễn tả được ít thứ hơn", "explanation": "Ngược lại, nó làm được mọi thứ mạng 18 lớp làm, nếu các lớp thừa chịu cho tín hiệu đi thẳng qua." },
+      { "text": "Mạng 50 lớp học vẹt vì quá nhiều tham số, cần thêm dropout", "explanation": "Học vẹt làm điểm train **tăng**. Ở đây chính điểm train giảm." },
+      { "text": "Mạng 50 lớp diễn tả được ít thứ hơn, nên quay lại 18 lớp", "explanation": "Ngược lại, nó làm được mọi thứ mạng 18 lớp làm, nếu các lớp thừa chịu cho tín hiệu đi thẳng qua." },
       { "text": "Mạng sâu khó huấn luyện hơn. Hãy thêm residual connection", "explanation": "Đúng. Thêm lớp mà train kém đi chính là chuyện ResNet chữa.", "correct": true }
     ]
   },
@@ -664,17 +674,17 @@ Trung bình trong "sổ ghi" của [batch norm](/lesson/huan-luyen-mang-sau) kh�
     "prompt": "Mạng gồm 5 lớp convolution $3 \\times 3$ stride 1, rồi global pooling, dùng để phân loại ảnh $512 \\times 512$ theo hình dáng của vật chiếm nửa ảnh. Kết quả kém, trong khi hoa văn bề mặt thì phân biệt tốt. Vì sao?",
     "options": [
       { "text": "Mỗi ô chỉ nhìn được 11 điểm ảnh, nên không ô nào thấy được hình dáng tổng thể", "explanation": "Đúng. $1 + 5 \\cdot 2 = 11$. Hoa văn nằm gọn trong 11 điểm, còn hình dáng thì không. Thêm stride hoặc pooling để tầm nhìn rộng nhanh hơn.", "correct": true },
-      { "text": "Quá ít tham số nên phải tăng số kênh", "explanation": "Thêm kênh giúp dò nhiều loại mẫu hơn, nhưng mỗi mẫu vẫn chỉ rộng 11 điểm." },
-      { "text": "Global pooling chỉ chạy với ảnh vuông nhỏ", "explanation": "Lớp này nhận mọi kích thước." }
+      { "text": "Quá ít tham số, tăng số kênh ở mỗi lớp thì mạng mới nhớ được nhiều hình dáng", "explanation": "Thêm kênh giúp dò nhiều loại mẫu hơn, nhưng mỗi mẫu vẫn chỉ rộng 11 điểm." },
+      { "text": "Global pooling chỉ chạy đúng với ảnh vuông nhỏ, còn $512 \\times 512$ là quá lớn", "explanation": "Lớp này nhận mọi kích thước." }
     ]
   },
   {
     "id": "server-kem-hon",
     "prompt": "Mô hình đúng 95% trên tập test. Trên server, cùng những ảnh đó chỉ còn 71%, log không có lỗi nào. Kiểm tra gì trước?",
     "options": [
-      { "text": "Gom thêm dữ liệu và huấn luyện lại", "explanation": "Đây vẫn là **cùng** những ảnh đó. Khác biệt nằm ở đường đi của ảnh tới mô hình." },
+      { "text": "Gom thêm ảnh lấy từ server rồi huấn luyện lại cho quen với môi trường thật", "explanation": "Đây vẫn là **cùng** những ảnh đó. Khác biệt nằm ở đường đi của ảnh tới mô hình." },
       { "text": "So tensor đầu vào của cùng một ảnh ở hai nơi, và xem đã gọi `eval()` chưa", "explanation": "Đúng. Thứ tự kênh, thang giá trị hay cách thu nhỏ khác nhau đều làm điểm tụt mà không báo lỗi.", "correct": true },
-      { "text": "Đổi sang mạng lớn hơn", "explanation": "Mạng hiện tại đã đúng 95% với chính những ảnh này." }
+      { "text": "Đổi sang mạng lớn hơn, vì 95% trên tập test vẫn chưa đủ để chạy thật", "explanation": "Mạng hiện tại đã đúng 95% với chính những ảnh này." }
     ]
   }
 ]

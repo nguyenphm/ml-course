@@ -39,4 +39,8 @@ def nen(A: np.ndarray, k: int) -> tuple:
     A_k = (U[:, :k] * s[:k]) @ Vt[:k]
     return A_k, float((s[:k] ** 2).sum() / (s**2).sum())
 ```
+
+Giữ `k` giá trị suy biến lớn nhất cho ra ma trận hạng `k` gần `A` **nhất** có thể, tính theo tổng bình phương sai số (định lý Eckart–Young). NumPy đã xếp chúng giảm dần, nên chỉ cần lấy `k` cái đầu.
+
+`U[:, :k] * s[:k]` nhân mỗi cột với một số, khỏi phải dựng ma trận chéo. Lỗi hay gặp: `np.linalg.svd` trả về `Vt` đã chuyển vị sẵn, nên phải lấy `k` **hàng** đầu của nó, không phải `k` cột.
 ````

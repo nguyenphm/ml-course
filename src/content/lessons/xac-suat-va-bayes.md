@@ -123,7 +123,7 @@ Giờ giả sử một hệ thống thứ hai, chất lượng y hệt, cũng b�
 
 Hai chuyện **độc lập** khi biết chuyện này không giúp đoán chuyện kia: $P(A, B) = P(A)\,P(B)$.
 
-Hai hệ thống báo động có độc lập không? Không. Nếu hệ thống một kêu thì khả năng gian lận cao hơn, nên hệ thống hai cũng dễ kêu hơn. Thứ ta cần là một điều kiện yếu hơn, tên là **độc lập có điều kiện**: *khi đã biết giao dịch này là gian lận hay thật*, thì cái này kêu không cho biết thêm gì về cái kia.
+Hai hệ thống báo động có độc lập không? Không. Nếu hệ thống một kêu thì khả năng gian lận cao hơn, nên hệ thống hai cũng dễ kêu hơn. Thứ ta cần là một điều kiện khác, tên là **độc lập có điều kiện**: *khi đã biết giao dịch này là gian lận hay thật*, thì cái này kêu không cho biết thêm gì về cái kia.
 
 $$
 \begin{aligned}
@@ -134,6 +134,8 @@ P(A_1, A_2 \mid \bar{H}) &= P(A_1 \mid \bar{H})\,P(A_2 \mid \bar{H})
 $$
 
 - $A_1, A_2$: hệ thống một kêu, hệ thống hai kêu. Dòng trên nói về nhóm gian lận, dòng dưới nói về nhóm giao dịch thật.
+
+Hai điều kiện này **không kéo theo nhau**. Hai hệ thống báo động độc lập có điều kiện mà không độc lập, như vừa thấy. Chiều ngược lại cũng vậy: tung riêng hai đồng xu thì hai kết quả độc lập, nhưng khi có người mách "hai mặt giống nhau" thì biết đồng này là biết luôn đồng kia.
 
 Nói cho dễ hiểu: trong nhóm giao dịch *thật*, hai hệ thống phải báo nhầm ở những chỗ không liên quan gì nhau. Nếu cả hai cùng dựa vào một dấu hiệu, chẳng hạn "địa chỉ IP nước ngoài", thì chúng luôn báo nhầm cùng nhau. Báo động thứ hai khi đó chỉ là tiếng vọng của báo động thứ nhất.
 
@@ -167,7 +169,7 @@ $$
 \tag{7}
 $$
 
-Dòng đầu luôn đúng, kể cả khi $X$ và $Y$ liên quan tới nhau. Dòng cuối thì **chỉ đúng khi hai biến độc lập**.
+Dòng đầu luôn đúng, kể cả khi $X$ và $Y$ liên quan tới nhau. Dòng cuối thì cần hai biến **không tương quan**, chẳng hạn khi chúng độc lập. [Bài sau](/lesson/phan-phoi-xac-suat?muc=hai-bien-cung-luc-hiep-phuong-sai-va-tuong-quan) có công thức đầy đủ cho mọi trường hợp.
 
 Kỳ vọng là cách ra quyết định chuẩn trong kinh doanh: "thiệt hại kỳ vọng bằng xác suất gian lận nhân số tiền". Muốn dùng được công thức đó, xác suất phải đúng. Phần bẫy bên dưới cho thấy nó hay sai thế nào.
 
@@ -182,6 +184,12 @@ Hai thanh trên vẽ theo tỉ lệ bên trong mỗi nhóm, thanh dưới gộp 
 1. Giảm tỉ lệ báo nhầm từ 1% xuống 0,1%. Posterior tăng lên bao nhiêu? So với việc nâng tỉ lệ phát hiện từ 99% lên 99,9%, cách nào đáng tiền hơn?
 2. Đổi prior thành 0,5. Khi nào thì câu trả lời "99%" theo trực giác lại đúng?
 3. Mở [mô phỏng MLE và MAP](/playground?id=probability-mle-map), bấm +1 vài lần và xem niềm tin dịch chuyển sau mỗi quan sát.
+
+````solution title="Đáp án phần Tự thử"
+1. Giảm báo nhầm xuống 0,1% thì posterior tăng từ 9% lên khoảng 50%. Còn nâng tỉ lệ phát hiện lên 99,9% thì posterior chỉ nhích từ 9,0% lên 9,1%. Khi thứ cần tìm quá hiếm, phần lớn báo động đến từ nhóm giao dịch thật, nên giảm báo nhầm đáng tiền hơn hẳn.
+2. Với prior 0,5 thì posterior đúng bằng 99%. Tức là trực giác ngầm coi gian lận và giao dịch thật dễ xảy ra như nhau. Nó sai vì quên mất prior.
+3. Đường posterior dịch dần về phía dữ liệu và hẹp lại. Vài mẫu đầu làm nó dịch nhiều. Càng về sau mỗi mẫu càng ít ảnh hưởng, vì bằng chứng gom được đã nhiều.
+````
 
 ```video
 {
@@ -366,18 +374,18 @@ Hai luật chống gian lận cùng dựa vào địa chỉ IP thì gần như l
     "id": "hai-chieu",
     "prompt": "Trong 100 người thuê nhà bùng tiền, có 90 người từng trả tiền trễ. Chủ nhà kết luận: \"Ai từng trả trễ thì 90% là sẽ bùng\". Sai ở đâu?",
     "options": [
-      { "text": "Không sai, 90 trên 100 là 90%", "explanation": "Con số 90% đếm trong nhóm *đã bùng tiền*, không phải trong nhóm *từng trả trễ*." },
+      { "text": "Không sai ở đâu cả, 90 trên 100 người thì đúng là 90%", "explanation": "Con số 90% đếm trong nhóm *đã bùng tiền*, không phải trong nhóm *từng trả trễ*." },
       { "text": "Nhầm \"từng trả trễ, khi biết đã bùng\" với \"sẽ bùng, khi biết từng trả trễ\"", "explanation": "Đúng. Phải đếm trong tất cả những người từng trả trễ. Nếu có 900 người từng trả trễ mà chỉ 90 người bùng thì con số đúng là 10%.", "correct": true },
-      { "text": "Mẫu 100 người quá ít nên không kết luận được gì", "explanation": "Dù có một triệu người, đếm nhầm nhóm vẫn ra câu trả lời cho một câu hỏi khác." }
+      { "text": "Mẫu 100 người quá ít, phải đếm vài nghìn người thì con số 90% mới đáng tin", "explanation": "Dù có một triệu người, đếm nhầm nhóm vẫn ra câu trả lời cho một câu hỏi khác." }
     ]
   },
   {
     "id": "precision-tut",
     "prompt": "Bộ phát hiện gian lận đạt precision 60% trên tập thi có 10% gian lận. Đưa vào chạy thật, precision chỉ còn khoảng 1,5%, trong khi recall và tỉ lệ báo nhầm đo lại vẫn như cũ. Giải thích nào hợp lý nhất?",
     "options": [
-      { "text": "Mô hình học vẹt tập thi", "explanation": "Nếu vậy thì recall hoặc tỉ lệ báo nhầm cũng phải xấu đi trên dữ liệu thật, nhưng hai số này không đổi." },
+      { "text": "Mô hình học vẹt tập thi nên gặp dữ liệu thật thì kém", "explanation": "Nếu vậy thì recall hoặc tỉ lệ báo nhầm cũng phải xấu đi trên dữ liệu thật, nhưng hai số này không đổi." },
       { "text": "Tỉ lệ gian lận ngoài đời thấp hơn 10% rất nhiều", "explanation": "Đúng. Recall và tỉ lệ báo nhầm tính *trong từng lớp* nên không đổi khi prior đổi. Precision là posterior, phụ thuộc thẳng vào prior: với khoảng 0,1% gian lận, nó rơi xuống cỡ 1%.", "correct": true },
-      { "text": "Ai đó đã đổi ngưỡng báo động", "explanation": "Đổi ngưỡng thì recall và tỉ lệ báo nhầm phải đổi theo. Ở đây cả hai vẫn như cũ." },
+      { "text": "Ai đó đã hạ ngưỡng báo động khi đưa lên server", "explanation": "Đổi ngưỡng thì recall và tỉ lệ báo nhầm phải đổi theo. Ở đây cả hai vẫn như cũ." },
       { "text": "Dữ liệu thật nhiễu hơn", "explanation": "Nhiễu làm hai lớp khó tách, tức là recall giảm hoặc báo nhầm tăng. Quan sát không cho thấy điều đó." }
     ]
   },
@@ -385,9 +393,9 @@ Hai luật chống gian lận cùng dựa vào địa chỉ IP thì gần như l
     "id": "hai-model",
     "prompt": "Hai mô hình huấn luyện trên cùng dữ liệu đều báo gian lận cho một giao dịch. Riêng mỗi báo động thì posterior là 9%. Nên kết luận gì?",
     "options": [
-      { "text": "Khoảng 91%, vì nhân likelihood ratio hai lần", "explanation": "Phép nhân chỉ đúng khi hai báo động độc lập trong từng lớp. Hai mô hình học cùng dữ liệu thường nhầm ở cùng một chỗ." },
-      { "text": "18%, vì cộng hai xác suất", "explanation": "Xác suất kiểu này không cộng được. Làm vậy với 12 mô hình sẽ được hơn 100%." },
-      { "text": "Từ 9% trở lên nhưng có thể thấp hơn 91% nhiều. Phải đếm tỉ lệ thật khi cả hai cùng báo động", "explanation": "Đúng. Báo động thứ hai chỉ thêm phần thông tin mà báo động đầu chưa có. Nếu hai mô hình gần như trùng nhau, nó gần như không thêm gì.", "correct": true }
+      { "text": "Khoảng 91%, vì hai báo động thì được nhân likelihood ratio hai lần", "explanation": "Phép nhân chỉ đúng khi hai báo động độc lập trong từng lớp. Hai mô hình học cùng dữ liệu thường nhầm ở cùng một chỗ." },
+      { "text": "Khoảng 18%, vì mỗi mô hình góp thêm 9% khả năng gian lận", "explanation": "Xác suất kiểu này không cộng được. Làm vậy với 12 mô hình sẽ được hơn 100%." },
+      { "text": "Đâu đó giữa 9% và 91%, phải đếm tỉ lệ thật khi cả hai cùng báo", "explanation": "Đúng. Báo động thứ hai chỉ thêm phần thông tin mà báo động đầu chưa có. Nếu hai mô hình gần như trùng nhau, nó gần như không thêm gì.", "correct": true }
     ]
   },
   {

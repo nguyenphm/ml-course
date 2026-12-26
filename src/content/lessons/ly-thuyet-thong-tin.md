@@ -107,6 +107,8 @@ $$
 I(X; Y) = H(Y) - H(Y \mid X) = \sum_{x, y} p(x, y) \log \frac{p(x, y)}{p(x)\,p(y)}
 $$
 
+$H(Y \mid X)$ là **entropy có điều kiện**: mức phân vân còn lại về $Y$ sau khi đã biết $X$. Cách tính: chia dữ liệu theo từng giá trị của $X$, tính entropy của $Y$ trong mỗi nhóm, rồi lấy trung bình, nhóm nào đông thì tính nặng hơn.
+
 Nó bằng 0 khi và chỉ khi hai biến độc lập, và bắt được cả những quan hệ không theo đường thẳng mà hệ số tương quan bỏ sót. Khi [cây quyết định](/lesson/cay-quyet-dinh-va-ensemble) chọn câu hỏi để chia dữ liệu, nó tìm câu có thông tin tương hỗ với đáp án lớn nhất. Đúng là trò 20 câu hỏi.
 
 ## Trực quan hóa và video
@@ -295,10 +297,10 @@ Tính ngây thơ: [ nan -inf -inf]
     "id": "san-loss",
     "prompt": "Dữ liệu có 10% nhãn bị gán ngẫu nhiên. Trên dữ liệu mới cùng loại, loss tốt nhất có thể đạt là?",
     "options": [
-      { "text": "0", "explanation": "Nhãn ngẫu nhiên thì không ai đoán được, nên luôn còn phần bất ngờ." },
+      { "text": "0, nếu mô hình đủ lớn và học đủ lâu", "explanation": "Nhãn ngẫu nhiên thì không ai đoán được, nên luôn còn phần bất ngờ." },
       { "text": "Bằng entropy của nhãn khi đã biết đầu vào, lớn hơn 0", "explanation": "Đúng. Cross-entropy không bao giờ nhỏ hơn entropy của chính dữ liệu.", "correct": true },
-      { "text": "Âm vô cùng", "explanation": "Cross-entropy của biến rời rạc không âm." },
-      { "text": "0,1 vì có 10% nhãn sai", "explanation": "Tỉ lệ nhãn sai không phải là loss, đơn vị cũng khác." }
+      { "text": "Âm vô cùng, vì loss không có giới hạn dưới", "explanation": "Cross-entropy của biến rời rạc không âm." },
+      { "text": "0,1, vì có đúng 10% nhãn bị gán ngẫu nhiên", "explanation": "Tỉ lệ nhãn sai không phải là loss, đơn vị cũng khác." }
     ]
   },
   {

@@ -14,13 +14,15 @@ for row in rows:
 
 Vài phút sau máy đứng. Nhiều người kết luận là phải mua máy mạnh hơn. Thật ra không cần. Ăn phở thì bạn múc từng bát, chẳng ai bưng cả nồi ra bàn. Chương trình cũng vậy: mỗi lúc nó chỉ cần vài trăm dòng, xử lý xong thì bỏ đi, rồi lấy tiếp.
 
-Cái muôi múc phở của Python tên là **generator**: một hàm đưa ra từng phần khi được hỏi, chứ không làm hết rồi trả về một cục. Đây là món quan trọng nhất của bài. Ba món còn lại nhỏ hơn:
+Cái muôi múc phở của Python tên là **generator**: một hàm đưa ra từng phần khi được hỏi, chứ không làm hết rồi trả về một cục. Đây là món quan trọng nhất của bài. Các món còn lại nhỏ hơn:
 
 | Bạn cần | Python có |
 |---|---|
 | Đọc dữ liệu lớn hơn RAM | Generator |
 | Người khác nhìn là biết hàm nhận gì, trả gì | Type hint |
 | Gom các con số cài đặt của một thí nghiệm vào một chỗ | `dataclass` |
+| Đưa cả một list hay dict cài đặt vào lời gọi hàm | Dấu `*` và `**` |
+| Viết thêm lên một class có sẵn, như mọi mô hình PyTorch đều làm | Kế thừa |
 | Tách code thành nhiều file để dùng lại | Module |
 
 ```video
@@ -261,6 +263,78 @@ Ba thứ mới trong khối này:
 - `__post_init__` chạy ngay sau khi tạo xong, là chỗ hợp lý để kiểm tra dữ liệu vào.
 - `frozen=True` khóa lại, không cho sửa. Rất đáng dùng: không hàm nào giữa chừng lén đổi được learning rate, nên con số ghi trong báo cáo chắc chắn là con số đã chạy.
 
+### Dấu `*` và `**`: bung ra thành tham số
+
+Các con số cài đặt thường nằm sẵn trong một list hay một dict. Đừng tách từng cái ra bằng tay, hãy để Python bung chúng vào lời gọi hàm:
+
+```python title="Bung list và dict khi gọi hàm"
+def describe(name: str, lr: float = 0.1, epochs: int = 1) -> str:
+    return f"{name}: lr={lr}, epochs={epochs}"
+
+
+values = ["A", 0.01, 5]
+print(describe(*values))  # như viết describe("A", 0.01, 5)
+
+setting = {"lr": 0.5, "epochs": 3}
+print(describe("B", **setting))  # như viết describe("B", lr=0.5, epochs=3)
+
+
+def total(*numbers: float) -> float:  # nhận bao nhiêu số cũng được
+    return sum(numbers)
+
+
+print(total(1, 2, 3.5))
+```
+
+```output
+A: lr=0.01, epochs=5
+B: lr=0.5, epochs=3
+6.5
+```
+
+Một dấu sao bung list thành các tham số **theo thứ tự**. Hai dấu sao bung dict thành các tham số **theo tên**. Đặt trong khai báo hàm, như ở `total`, thì ngược lại: dấu sao gom mọi thứ được đưa vào thành một tuple. Ở module 3 và 4 bạn sẽ thấy `nn.Sequential(*layers)`, tức là đưa cả list các lớp vào mạng, và `GPT(**setting)`, tức là mỗi thí nghiệm một dict cài đặt.
+
+### Kế thừa: viết thêm lên một class có sẵn
+
+Mọi mô hình PyTorch đều bắt đầu bằng một dòng như `class MLP(nn.Module):`. Tên trong ngoặc cho biết class này **kế thừa** (inherit) class nào. Hãy nghĩ tới mẫu đơn in sẵn: phần chung có rồi, bạn chỉ điền phần của mình. Đây là một mẫu đơn như vậy, thu nhỏ lại:
+
+```python title="Kế thừa, super() và __call__"
+class Layer:
+    """Phần chung: đếm số lần được gọi, rồi nhờ forward tính."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def __call__(self, x: float) -> float:
+        self.calls += 1
+        return self.forward(x)
+
+
+class Scale(Layer):  # Scale là một loại Layer
+    def __init__(self, factor: float) -> None:
+        super().__init__()  # chạy phần chuẩn bị của Layer trước
+        self.factor = factor
+
+    def forward(self, x: float) -> float:  # phần riêng của Scale
+        return x * self.factor
+
+
+double = Scale(2.0)
+print(double(10.0), double(0.5))  # dùng đối tượng như một hàm
+print("số lần gọi:", double.calls)
+print("có phải Layer không?", isinstance(double, Layer))
+```
+
+```output
+20.0 1.0
+số lần gọi: 2
+có phải Layer không? True
+```
+
+- `Layer` là **lớp cha**, `Scale` là **lớp con**. Lớp con dùng được mọi thứ của cha, nên `double` có sẵn phần đếm dù trong `Scale` không có dòng nào nói về nó.
+- `super()` nghĩa là "lớp cha của tôi". Quên `super().__init__()` thì `self.calls` không được tạo, và lần gọi đầu tiên báo `AttributeError`. Với PyTorch, đây là lỗi mà người mới nào cũng gặp một lần.
+- `__call__` cho phép viết `double(10.0)` như gọi hàm. PyTorch làm y như vậy: bạn viết phần tính trong `forward`, còn khi dùng thì gọi `model(x)`.
+
 ### Generator chia mẻ
 
 ```python title="Mẻ nào được hỏi tới mới tồn tại"
@@ -443,8 +517,8 @@ Viết `for line in open("a.csv")` cho gọn thì không ai đóng file. Trên m
     "prompt": "Hàm `def lich(lr: float, n: int) -> list[float]: return [lr] * n` được gọi là `lich(\"0.01\", 3)` vì `lr` đọc từ một file cấu hình. Chuyện gì xảy ra?",
     "options": [
       { "text": "Python báo `TypeError` ngay khi gọi vì `lr` không phải `float`", "explanation": "Python không kiểm tra type hint lúc chạy. Chỉ công cụ như `mypy` mới phát hiện, và chỉ khi bạn chạy nó." },
-      { "text": "Python tự đổi `\"0.01\"` thành `0.01`", "explanation": "Type hint không đổi kiểu giúp. Muốn có số thì phải viết `float(...)`." },
-      { "text": "Hàm trả về `['0.01', '0.01', '0.01']`, và lỗi chỉ lộ ra ở một nơi khác khi làm phép tính", "explanation": "Đúng. Nhân danh sách với 3 thì kiểu gì cũng chạy. Vì vậy phải đổi kiểu và kiểm tra ngay chỗ đọc file.", "correct": true }
+      { "text": "Python đọc type hint rồi tự đổi `\"0.01\"` thành `0.01` trước khi nhân", "explanation": "Type hint không đổi kiểu giúp. Muốn có số thì phải viết `float(...)`." },
+      { "text": "Hàm trả về `['0.01', '0.01', '0.01']`, tới lúc tính toán mới lộ lỗi", "explanation": "Đúng. Nhân danh sách với 3 thì kiểu gì cũng chạy. Vì vậy phải đổi kiểu và kiểm tra ngay chỗ đọc file.", "correct": true }
     ]
   },
   {

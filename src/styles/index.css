@@ -86,7 +86,8 @@
   --color-s1: var(--s1);
   --color-s2: var(--s2);
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+  /* Không dùng Georgia làm font tạm: bản trên Windows thiếu các chữ như ắ, ầ, nên dấu bị tách rời khỏi chữ. */
+  --font-serif: 'Source Serif 4 Variable', ui-serif, Cambria, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -384,6 +385,13 @@
       font-size: 1.08em;
     }
   }
+  /*
+    Mỗi công thức có thêm một bản MathML thu vào ô 1px cho trình đọc màn hình. Bản ở xa màn hình thì khỏi tính bố cục:
+    trang nhiều công thức mở nhanh hơn hẳn, và ô 1px không làm đổi chiều cao trang.
+  */
+  .katex-mathml {
+    content-visibility: auto;
+  }
   .table-scroll {
     overflow-x: auto;
     font-family: var(--font-sans);
@@ -463,6 +471,18 @@
     line-height: 1.65;
     font-variant-ligatures: none;
     tab-size: 4;
+  }
+  /* Viền focus nằm lọt vào trong vì khung ngoài cắt phần tràn, và nằm trên CodeMirror nên phải là một lớp riêng. */
+  .code-editor {
+    position: relative;
+    &:focus-within::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border: 2px solid var(--accent);
+      pointer-events: none;
+    }
   }
   .shiki span {
     color: var(--shiki-dark);

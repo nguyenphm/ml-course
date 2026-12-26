@@ -112,3 +112,37 @@ $$
 $$
 
 Mô hình ngôn ngữ phân vân như đang chọn giữa bao nhiêu từ. Chỉ so được khi dùng cùng bộ tách từ.
+
+### Thông tin tương hỗ từ ba entropy
+
+$$
+I(X; Y) = H(X) + H(Y) - H(X, Y)
+$$
+
+Phần hai biến nói trùng nhau. Viết kiểu này thì thấy ngay nó đối xứng. Khi tính từ bảng đếm, đây là cách nhanh nhất.
+
+### Bất đẳng thức xử lý dữ liệu
+
+$$
+I(g(X); Y) \le I(X; Y)
+$$
+
+Chế biến $X$ kiểu gì cũng không làm tăng thông tin về $Y$. Cột tự chế có ích vì đặt thông tin vào dạng mô hình dễ dùng, không phải vì có thêm thông tin.
+
+## Biến liên tục
+
+### Entropy vi phân
+
+$$
+h(X) = -\int f(x) \log f(x)\,dx, \qquad h(cX) = h(X) + \log \lvert c \rvert
+$$
+
+$f$ là mật độ. Có thể âm, và thay đổi theo đơn vị đo. Chỉ nên so hai con số đo trên cùng một đơn vị.
+
+### Entropy của phân phối chuẩn
+
+$$
+h(X) = \frac{1}{2}\log(2\pi e\,\sigma^2)
+$$
+
+Lớn nhất trong mọi phân phối có cùng phương sai $\sigma^2$. Độ rộng tăng gấp đôi thì thêm đúng 1 bit.

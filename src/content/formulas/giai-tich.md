@@ -308,6 +308,26 @@ $$
 
 Learning rate phải đủ lớn để đi tới nơi, và giảm đủ nhanh để nhiễu tắt dần. $\eta_t = 1/t$ thỏa cả hai.
 
+### Chuỗi Fourier
+
+$$
+\begin{aligned}
+f(t) &= a_0 + \sum_{k=1}^{\infty} (a_k \cos kt + b_k \sin kt) \\[1.4em]
+a_k &= \frac{1}{\pi}\int_0^{2\pi} f(t)\cos kt\,dt, \qquad
+b_k = \frac{1}{\pi}\int_0^{2\pi} f(t)\sin kt\,dt
+\end{aligned}
+$$
+
+Viết hàm có chu kỳ $2\pi$ thành tổng các sóng sin, cos. Mỗi hệ số là hình chiếu của $f$ lên một sóng, còn $a_0$ là giá trị trung bình của $f$.
+
+### Đẳng thức Parseval
+
+$$
+\frac{1}{\pi}\int_0^{2\pi} f(t)^2\,dt = 2a_0^2 + \sum_{k=1}^{\infty} (a_k^2 + b_k^2)
+$$
+
+Pythagore cho hàm số: năng lượng của cả hàm bằng tổng năng lượng của từng sóng. Nhờ vậy biết giữ vài hệ số lớn thì còn lại bao nhiêu phần trăm. [Luyện tập](/practice/nen-bang-fourier).
+
 ## Phương trình vi phân
 
 ### Tăng trưởng và tắt dần

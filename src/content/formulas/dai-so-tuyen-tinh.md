@@ -53,6 +53,21 @@ $$
 
 Đi thẳng thì ngắn hơn đi vòng. Mọi thứ gọi là "khoảng cách" đều phải thỏa điều này.
 
+### Tích có hướng
+
+$$
+\mathbf{u} \times \mathbf{v} =
+\begin{bmatrix}
+u_2 v_3 - u_3 v_2 \\
+u_3 v_1 - u_1 v_3 \\
+u_1 v_2 - u_2 v_1
+\end{bmatrix},
+\qquad
+\lVert \mathbf{u} \times \mathbf{v} \rVert = \lVert \mathbf{u} \rVert\,\lVert \mathbf{v} \rVert \sin\theta
+$$
+
+Chỉ dành cho ba chiều. Kết quả vuông góc với cả hai vector, độ dài là diện tích hình bình hành. Đổi thứ tự thì đổi dấu. Trong NumPy: `np.cross(u, v)`.
+
 ## Ma trận
 
 ### Nhân ma trận
@@ -208,6 +223,30 @@ $$
 $$
 
 $\mathbf{R}$ tam giác trên nên giải bằng cách thế ngược. Ổn định hơn phương trình chuẩn.
+
+### Khoảng cách tới siêu phẳng
+
+$$
+\text{dist}(\mathbf{z}) = \frac{\lvert \mathbf{w}^\top\mathbf{z} + b \rvert}{\lVert \mathbf{w} \rVert}
+$$
+
+Siêu phẳng là $\mathbf{w}^\top\mathbf{x} + b = 0$, với $\mathbf{w}$: $(d)$ là pháp tuyến. Bỏ dấu giá trị tuyệt đối thì dấu cho biết điểm ở phía nào. [Luyện tập](/practice/chieu-len-mat-phang).
+
+### Phần bù trực giao
+
+$$
+\mathbf{b} = \underbrace{\mathbf{P}\mathbf{b}}_{\in S} + \underbrace{(\mathbf{I} - \mathbf{P})\mathbf{b}}_{\in S^\perp}, \qquad \dim S + \dim S^\perp = n
+$$
+
+Mỗi vector tách được duy nhất thành phần nằm trong không gian con $S$ và phần vuông góc với nó. $\mathbf{P}$: $(n \times n)$ là ma trận chiếu lên $S$.
+
+### Phản xạ Householder
+
+$$
+\mathbf{H} = \mathbf{I} - 2\,\mathbf{u}\mathbf{u}^\top, \qquad \lVert \mathbf{u} \rVert = 1, \qquad \mathbf{H}^\top = \mathbf{H} = \mathbf{H}^{-1}
+$$
+
+Soi gương qua mặt phẳng vuông góc với $\mathbf{u}$. Chọn $\mathbf{u}$ theo hướng $\mathbf{a} - \mathbf{e}$ thì $\mathbf{H}\mathbf{a} = \mathbf{e}$, với điều kiện hai vector dài bằng nhau. Thư viện dùng cách này để làm phân tích QR.
 
 ## Trị riêng
 

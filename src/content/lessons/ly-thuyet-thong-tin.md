@@ -135,7 +135,7 @@ $$
 H(X, Y) = H(X) + H(Y \mid X)
 $$
 
-Đây là **quy tắc dây chuyền** (chain rule) của entropy. Biến nhiều hơn hai thì cứ nối tiếp: bất ngờ của tin đầu, rồi bất ngờ của tin hai khi đã biết tin đầu, rồi tin ba khi đã biết hai tin trước. Mô hình ngôn ngữ dùng đúng cách này. Độ bất ngờ của cả câu là tổng độ bất ngờ của từng token khi đã đọc phần trước nó, nên chỉ cần dạy mô hình đoán token kế tiếp.
+Đây là **quy tắc chuỗi** (chain rule) của entropy. Biến nhiều hơn hai thì cứ nối tiếp: bất ngờ của tin đầu, rồi bất ngờ của tin hai khi đã biết tin đầu, rồi tin ba khi đã biết hai tin trước. Mô hình ngôn ngữ dùng đúng cách này. Độ bất ngờ của cả câu là tổng độ bất ngờ của từng token khi đã đọc phần trước nó, nên chỉ cần dạy mô hình đoán token kế tiếp.
 
 Nếu trời và đường chẳng liên quan gì nhau thì tổng phải là $H(X) + H(Y) = 1 + 0{,}811 = 1{,}811$ bit. Thực tế chỉ có 1,5. Phần chênh là thứ hai tin nói trùng nhau, tức thông tin tương hỗ:
 
@@ -298,7 +298,7 @@ KL(p||q) = 0.2442, KL(q||p) = 0.3112 nat
 
 ### Hai biến: kiểm tra bảng thời tiết và kẹt xe
 
-```python title="Entropy chung, quy tắc dây chuyền, thông tin tương hỗ"
+```python title="Entropy chung, quy tắc chuỗi, thông tin tương hỗ"
 import numpy as np
 from sklearn.metrics import mutual_info_score
 

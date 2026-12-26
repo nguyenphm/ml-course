@@ -98,7 +98,7 @@ Hai câu hỏi hay gặp:
 
 Khóa học có 106 bài, nhưng bạn không phải học hết. Các bài chia làm hai loại:
 
-- **Lộ trình chính**, 71 bài. Đi hết là đủ đồ nghề cho một ML Engineer mới vào nghề. Đọc và chạy code mất khoảng 93 giờ, cộng thêm bài tập và bốn dự án thì cỡ 265 giờ.
+- **Lộ trình chính**, 71 bài. Đi hết là đủ đồ nghề cho một ML Engineer mới vào nghề. Đọc và chạy code mất khoảng 95 giờ, cộng thêm bài tập và bốn dự án thì cỡ 270 giờ.
 - **Đào sâu**, 35 bài. Mỗi bài mở rộng một mảng riêng, như dự báo doanh số, học tăng cường hay nhận giọng nói. Bỏ qua chúng thì bạn vẫn học tiếp và làm đủ các dự án được. Khi nào công việc cần tới, hoặc khi nào bạn tò mò, thì quay lại.
 
 Trang chủ ghi chữ **Đào sâu** ngay cạnh những bài loại hai. Khi bài kế tiếp là bài đào sâu, cuối trang có thêm đường đi tắt tới bài sau nó của lộ trình chính.
@@ -113,7 +113,7 @@ gio_moi_tuan = 8          # sửa số này thành số giờ của bạn
 cac_chang = [
     ("Nhập môn, Python, công cụ", 51),
     ("SQL", 17),
-    ("Toán", 65),
+    ("Toán", 70),
     ("ML cổ điển", 38),
     ("Deep learning", 33),
     ("Transformer và LLM", 36),
@@ -130,14 +130,14 @@ for ten, so_gio in cac_chang:
 ```output
 Nhập môn, Python, công cụ  xong vào cuối tuần    7
 SQL                        xong vào cuối tuần    9
-Toán                       xong vào cuối tuần   17
+Toán                       xong vào cuối tuần   18
 ML cổ điển                 xong vào cuối tuần   22
-Deep learning              xong vào cuối tuần   26
-Transformer và LLM         xong vào cuối tuần   30
+Deep learning              xong vào cuối tuần   27
+Transformer và LLM         xong vào cuối tuần   31
 Vận hành                   xong vào cuối tuần   34
 ```
 
-Thấy dài quá cũng đừng nản. Nhiều bài tập luyện cùng một kỹ năng, nên làm chừng một nửa cũng được, và khi đó lộ trình còn khoảng 200 giờ. Bạn cũng không cần đợi tới tuần cuối mới có thứ để khoe: hết chặng ML cổ điển là đã có dự án đầu tiên.
+Thấy dài quá cũng đừng nản. Nhiều bài tập luyện cùng một kỹ năng, nên làm chừng một nửa cũng được, và khi đó lộ trình còn khoảng 205 giờ. Bạn cũng không cần đợi tới tuần cuối mới có thứ để khoe: hết chặng ML cổ điển là đã có dự án đầu tiên.
 
 Vài lời khuyên rút ra từ những người học được tới cuối:
 

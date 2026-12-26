@@ -163,6 +163,32 @@ $$
 
 Giá trị càng cũ càng nhẹ cân, nhớ xa khoảng $1/(1 - \beta)$ bước. Khởi đầu $m_0 = 0$ thì chia cho $1 - \beta^t$ để sửa phần bị hụt lúc đầu.
 
+## Logic và tập hợp
+
+### Phủ định câu "mọi" và câu "tồn tại"
+
+$$
+\neg\,(\forall x,\ P(x)) \iff \exists x,\ \neg P(x)
+$$
+
+"Mọi mẫu đều có nhãn" sai khi có ít nhất một mẫu không có nhãn. Ngược lại, muốn bác bỏ "tồn tại" thì phải kiểm tra hết.
+
+### Quy tắc De Morgan
+
+$$
+\overline{A \cup B} = \overline{A} \cap \overline{B}, \qquad \overline{A \cap B} = \overline{A} \cup \overline{B}
+$$
+
+Phủ định của "hoặc" là "và" giữa các phủ định. Trong pandas: `~(a | b)` giống hệt `~a & ~b`.
+
+### Câu kéo theo và phản đảo
+
+$$
+(P \Rightarrow Q) \iff (\neg Q \Rightarrow \neg P)
+$$
+
+"Trời mưa thì đường ướt" tương đương với "đường không ướt thì trời không mưa". Nó **không** tương đương với "đường ướt thì trời mưa".
+
 ## Số trong máy tính
 
 ### Sai số làm tròn của số thực
@@ -242,3 +268,21 @@ $$
 $$
 
 Hai công thức cộng giải thích vì sao mã hóa vị trí sin–cos cho phép dịch vị trí bằng một phép quay.
+
+## Số phức
+
+### Nhân hai số phức
+
+$$
+(a + bi)(c + di) = (ac - bd) + (ad + bc)\,i, \qquad i^2 = -1
+$$
+
+Nhân hai số phức là nhân độ dài và cộng góc. Vì vậy nhân với một số phức có độ dài 1 là một phép quay.
+
+### Công thức Euler
+
+$$
+e^{i\theta} = \cos\theta + i\sin\theta
+$$
+
+Điểm trên vòng tròn đơn vị ở góc $\theta$. Biến đổi Fourier và mã hóa vị trí xoay (RoPE) đều viết gọn nhờ công thức này.

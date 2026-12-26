@@ -314,12 +314,12 @@
           "slug": "toan-pho-thong-cho-ml",
           "title": "Ôn toán phổ thông cần cho ML (Math Warm-up)",
           "description": "Đọc ký hiệu toán không sợ: hàm số, lũy thừa, logarit, ký hiệu tổng, phương trình, đồ thị, sin và cos, ôn lại từ mức lớp 9.",
-          "estimatedMinutes": 70,
+          "estimatedMinutes": 90,
           "prerequisites": ["python-bien-va-kieu-du-lieu"],
           "group": "Khởi động",
           "kind": "intro",
           "tags": ["toan", "nhap-mon"],
-          "concepts": ["function", "exponent", "logarithm", "summation", "graph", "inequality", "sine", "cosine", "radian"]
+          "concepts": ["function", "exponent", "logarithm", "summation", "graph", "inequality", "sine", "cosine", "radian", "logic symbols", "proof by induction", "proof by contradiction", "complex number"]
         },
         {
           "id": "1.2",
@@ -348,11 +348,11 @@
           "slug": "truc-giao-va-hinh-chieu",
           "title": "Trực giao và hình chiếu (Orthogonality & Projections)",
           "description": "Chiếu một vector lên một mặt phẳng, dựng cơ sở vuông góc và thấy hồi quy tuyến tính thật ra là một phép chiếu.",
-          "estimatedMinutes": 65,
+          "estimatedMinutes": 100,
           "prerequisites": ["he-phuong-trinh-va-hang"],
           "group": "Đại số tuyến tính",
           "tags": ["dai-so-tuyen-tinh", "toan"],
-          "concepts": ["orthogonality", "projection", "orthonormal basis", "Gram-Schmidt", "QR", "least squares"]
+          "concepts": ["orthogonality", "projection", "orthonormal basis", "Gram-Schmidt", "QR", "least squares", "Cauchy-Schwarz", "hyperplane", "cross product", "orthogonal complement", "Householder", "Fourier series"]
         },
         {
           "id": "1.5",
@@ -427,11 +427,11 @@
           "slug": "dem-va-xac-suat-co-ban",
           "title": "Đếm và xác suất cơ bản (Counting & Probability)",
           "description": "Không gian mẫu, quy tắc cộng và nhân, hoán vị, tổ hợp, biến cố độc lập, và cách kiểm tra mọi đáp án bằng mô phỏng.",
-          "estimatedMinutes": 65,
+          "estimatedMinutes": 85,
           "prerequisites": ["toan-pho-thong-cho-ml"],
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "toan"],
-          "concepts": ["sample space", "event", "permutation", "combination", "independence", "simulation"]
+          "concepts": ["sample space", "event", "permutation", "combination", "independence", "simulation", "probability axioms", "inclusion-exclusion", "binomial theorem", "multinomial coefficient"]
         },
         {
           "id": "1.12",
@@ -483,11 +483,11 @@
           "slug": "ly-thuyet-thong-tin",
           "title": "Lý thuyết thông tin: entropy và KL (Information Theory)",
           "description": "Đo sự bất ngờ bằng bit, hiểu vì sao cross-entropy là loss mặc định của phân loại, và KL, perplexity, mutual information nghĩa là gì.",
-          "estimatedMinutes": 60,
+          "estimatedMinutes": 80,
           "prerequisites": ["xac-suat-va-bayes", "toan-pho-thong-cho-ml"],
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "toan"],
-          "concepts": ["self-information", "entropy", "cross-entropy", "KL divergence", "perplexity", "mutual information"]
+          "concepts": ["self-information", "entropy", "cross-entropy", "KL divergence", "perplexity", "mutual information", "joint entropy", "chain rule of entropy", "data processing inequality", "differential entropy"]
         },
         {
           "id": "1.17",

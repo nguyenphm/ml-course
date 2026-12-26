@@ -45,6 +45,38 @@ $$
 
 Bốc $k$ phần tử vào $n$ ô, xác suất có ít nhất hai phần tử chung ô. Va chạm bắt đầu đáng lo khi $k \approx \sqrt{n}$. Dùng để ước lượng va chạm mã băm. [Luyện tập](/practice/trung-sinh-nhat).
 
+### Hoán vị có phần tử giống nhau
+
+$$
+\frac{n!}{n_1!\,n_2!\cdots n_m!}, \qquad n_1 + n_2 + \cdots + n_m = n
+$$
+
+Số cách xếp $n$ thứ gồm $m$ loại, loại $i$ có $n_i$ thứ giống hệt nhau. Cũng là số cách chia $n$ mẫu thành các nhóm có cỡ cho trước.
+
+### Chọn có lặp, không kể thứ tự
+
+$$
+\binom{n + k - 1}{k}
+$$
+
+Số cách mua $k$ ly trà từ $n$ vị, trùng vị cũng được. Cũng là số bộ số nguyên không âm $x_1 + \cdots + x_n = k$.
+
+### Tam giác Pascal
+
+$$
+\binom{n}{k} = \binom{n - 1}{k - 1} + \binom{n - 1}{k}, \qquad \sum_{k=0}^{n} \binom{n}{k} = 2^n
+$$
+
+Nhóm được chọn hoặc có An, hoặc không có An. Tổng cả hàng là số tập con của $n$ thứ. [Luyện tập](/practice/tam-giac-pascal).
+
+### Không ai về đúng chỗ
+
+$$
+D(n) = n! \sum_{k=0}^{n} \frac{(-1)^k}{k!}, \qquad \frac{D(n)}{n!} \to \frac{1}{e} \approx 0{,}368
+$$
+
+Số cách xáo $n$ thứ sao cho không thứ nào nằm lại chỗ cũ. Trung bình thì luôn có đúng một thứ nằm lại, dù $n$ là bao nhiêu. [Luyện tập](/practice/nham-mu).
+
 ## Quy tắc xác suất
 
 ### Phần bù
@@ -118,6 +150,26 @@ $$
 $$
 
 Odds mới bằng odds cũ nhân với sức nặng của bằng chứng. Nhẩm trong đầu dễ hơn công thức gốc.
+
+### Ba tiên đề của xác suất
+
+$$
+P(A) \ge 0, \qquad P(\Omega) = 1, \qquad P\Big(\bigcup_i A_i\Big) = \sum_i P(A_i)
+$$
+
+Điều cuối chỉ đúng khi các $A_i$ xung khắc từng đôi. Mọi quy tắc khác đều suy ra từ ba dòng này.
+
+### Nguyên lý bù trừ
+
+$$
+\begin{aligned}
+P(A \cup B \cup C) = \; & P(A) + P(B) + P(C) \\[0.4em]
+& - P(A \cap B) - P(A \cap C) - P(B \cap C) \\[0.4em]
+& + P(A \cap B \cap C)
+\end{aligned}
+$$
+
+Cộng từng cái, trừ từng cặp, cộng từng bộ ba, cứ thế đổi dấu. Dùng để đếm cũng được. [Luyện tập](/practice/chia-het-it-nhat-mot).
 
 ## Kỳ vọng và phương sai
 

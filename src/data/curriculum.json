@@ -1000,6 +1000,17 @@
         },
         {
           "id": "5.6",
+          "slug": "thiet-ke-he-thong-tinh-huong",
+          "title": "Thiết kế hệ thống theo tình huống (ML System Design Cases)",
+          "description": "Khung 45 phút cho một đề mơ hồ, phép tính nhẩm số máy, phễu ứng viên, đuôi chậm và chống gian lận khi nhãn về trễ.",
+          "estimatedMinutes": 110,
+          "prerequisites": ["thiet-ke-he-thong-ml", "he-goi-y"],
+          "group": "Chuyên đề: ra quyết định và thiết kế",
+          "tags": ["system design", "phỏng vấn", "gian lận"],
+          "concepts": ["QPS", "candidate generation", "ranking", "tail latency", "hedged request", "delayed labels", "fallback"]
+        },
+        {
+          "id": "5.7",
           "slug": "ab-test-va-nhan-qua",
           "title": "Thí nghiệm nâng cao và suy luận nhân quả (Causal Inference)",
           "description": "Xem kết quả giữa chừng mà không gian lận, thí nghiệm khi ít khách, và tìm tác dụng thật khi không tung được đồng xu.",
@@ -1010,7 +1021,7 @@
           "concepts": ["potential outcomes", "selection bias", "sequential testing", "CUPED", "difference in differences", "propensity score", "doubly robust", "off-policy evaluation"]
         },
         {
-          "id": "5.7",
+          "id": "5.8",
           "slug": "du-lieu-lon",
           "title": "Dữ liệu lớn: Parquet, Spark và Kafka (Big Data)",
           "description": "Khi dữ liệu không nằm vừa một máy: đọc ít đi, ghép từng khúc, chia cho nhiều máy, và đếm trên dòng chảy không ngừng.",
@@ -1021,7 +1032,7 @@
           "concepts": ["Parquet", "MapReduce", "shuffle", "data skew", "HyperLogLog", "Spark", "Kafka", "watermark"]
         },
         {
-          "id": "5.8",
+          "id": "5.9",
           "slug": "docker-cloud-kubernetes",
           "title": "Docker, đám mây và Kubernetes (Containers & Cloud)",
           "description": "Đóng hộp dịch vụ cho chạy giống nhau ở mọi nơi, giữ cho nó sống khi máy hỏng và khách tăng, và biết mình đang trả tiền cho cái gì.",
@@ -1032,7 +1043,7 @@
           "concepts": ["Docker", "image layer", "reconcile loop", "rolling update", "readiness probe", "autoscaling", "serverless", "infrastructure as code"]
         },
         {
-          "id": "5.9",
+          "id": "5.10",
           "slug": "huan-luyen-phan-tan",
           "title": "Huấn luyện trên nhiều GPU (Distributed Training)",
           "description": "Chia dữ liệu, chia trọng số và tiết kiệm bộ nhớ: khi nào thêm GPU thì nhanh hơn, khi nào chỉ thêm người ngồi chờ.",
@@ -1043,7 +1054,7 @@
           "concepts": ["data parallelism", "DDP", "all-reduce", "linear scaling rule", "gradient accumulation", "gradient checkpointing", "FSDP", "tensor parallelism", "pipeline parallelism"]
         },
         {
-          "id": "5.10",
+          "id": "5.11",
           "slug": "nen-mo-hinh",
           "title": "Nén mô hình: tỉa, chưng cất, làm tròn có bù (Model Compression)",
           "description": "Làm mô hình nhỏ lại vài lần tới vài chục lần: xóa trọng số, dạy lại cho mô hình nhỏ, làm tròn mà bắt hàng xóm bù. Tự viết rồi thử trên một LLM thật.",
@@ -1054,7 +1065,7 @@
           "concepts": ["pruning", "structured pruning", "GPTQ", "knowledge distillation", "soft label", "temperature", "quantization-aware training", "sparse matrix"]
         },
         {
-          "id": "5.11",
+          "id": "5.12",
           "slug": "ai-co-trach-nhiem",
           "title": "AI có trách nhiệm: công bằng, riêng tư, an toàn (Responsible AI)",
           "description": "Đo xem phần sai của mô hình đang dồn vào ai, công bố con số mà không lộ người, và xem một chút nhiễu cố ý đánh lừa mô hình thế nào.",
@@ -1065,7 +1076,7 @@
           "concepts": ["demographic parity", "equal opportunity", "predictive parity", "label bias", "differential privacy", "k-anonymity", "FGSM", "adversarial training", "model card"]
         },
         {
-          "id": "5.12",
+          "id": "5.13",
           "slug": "phong-van-va-xin-viec",
           "title": "Phỏng vấn và xin việc (Interviewing)",
           "description": "Hồ sơ có con số, 15 bài thuật toán đáng luyện nhất, 32 câu hỏi ML kèm gợi ý, soi code do AI viết và cách kể chuyện dự án.",

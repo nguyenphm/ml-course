@@ -3,13 +3,14 @@
 - ab-test-va-nhan-qua.svg (bài ab-test-va-nhan-qua): tỉ lệ báo nhầm khi ngó mỗi ngày, hiệu của hai hiệu, và vì sao trừ thẳng hai nhóm thì sai.
 - du-lieu-lon.svg (bài du-lieu-lon): xếp theo dòng và theo cột, sáu máy chia việc lệch và đều, đếm lượt đặt xe theo giờ tới và theo giờ xảy ra.
 - docker-cloud-kubernetes.svg (bài docker-cloud-kubernetes): lên bản mới có và không có readinessProbe, tự co giãn theo lượng khách.
+- thiet-ke-he-thong-tinh-huong.svg (bài thiet-ke-he-thong-tinh-huong): cỡ phễu, đuôi chậm khi hỏi nhiều máy, chờ nhãn gian lận.
 - ai-co-trach-nhiem.svg (bài ai-co-trach-nhiem): ai bị từ chối oan, nhiễu che được một người tới đâu, ảnh bị phá có chủ ý.
 - nen-mo-hinh.svg (bài nen-mo-hinh): xóa dần trọng số, làm tròn có bù và không bù, học trò chưa từng thấy số 3.
 - huan-luyen-phan-tan.svg (bài huan-luyen-phan-tan): họp qua một máy và họp vòng tròn, tốc độ DDP đo thật, bộ nhớ cho mô hình 7 tỉ trọng số.
 
 Dữ liệu của các hình này là mô phỏng, cùng công thức với code trong bài. Riêng hai hình "lên bản mới" vẽ lại số đo thật
 trên một cụm Kubernetes nhỏ, lưu trong du_lieu/len_ban_moi.json. Hình tốc độ DDP cũng là số đo thật trên một máy bốn lõi.
-Các hình của bài nen-mo-hinh và ai-co-trach-nhiem chép số từ output của code trong bài.
+Các hình của bài thiet-ke-he-thong-tinh-huong, nen-mo-hinh và ai-co-trach-nhiem chép số từ output của code trong bài.
 Chạy từ thư mục gốc: python scripts/figures/module_5_chuyen_de.py
 """
 
@@ -281,6 +282,37 @@ def responsible():
     save(fig, "ai-co-trach-nhiem")
 
 
+def situations():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.4, 4.9))
+
+    spots = np.arange(5)
+    left.plot(spots, [25, 69, 93, 99, 100], color=MUTED, lw=2.4, marker="o", ms=6, label="còn sống sau tầng một")
+    left.plot(spots, [25, 63, 73, 74, 75], color=GREEN, lw=2.8, marker="o", ms=7, label="lọt vào mười món cuối")
+    for x, share, time in zip(spots, (25, 63, 73, 74, 75), ("5 ms", "7 ms", "15 ms", "45 ms", "2 giây")):
+        left.text(x + 0.12, share - 10, time, color=TEXT, fontsize=11.5, ha="left" if x == 1 else "center")
+    left.set(title="Món tốt giữ được", xlabel="số ứng viên lấy ở tầng một", ylim=(0, 106), xlim=(-0.4, 4.4))
+    left.set_xticks(spots, ["10", "100", "500", "2.000", "tất cả"])
+    legend_below(left)
+
+    machines = np.arange(1, 101)
+    middle.plot(machines, 100 * (1 - 0.99 ** machines), color=ORANGE, lw=2.8, label="chờ đủ mọi máy")
+    middle.plot(machines, 100 * (1 - (1 - 0.01**2) ** machines), color=BLUE, lw=2.8, label="gọi kép")
+    middle.text(99, 66, "63%", color=TEXT, fontsize=12.5, ha="right")
+    middle.set(title="Lượt gọi bị chậm", xlabel="số máy phải hỏi, mỗi máy chậm 1%", ylim=(-2, 72), xlim=(0, 102))
+    legend_below(middle)
+
+    wait = [0, 10, 30, 60]
+    right.plot(wait, [47, 47, 47, 47], color=MUTED, lw=2.4, marker="o", ms=6, label="kẻ gian đứng yên")
+    right.plot(wait, [42, 38, 23, 10], color=PINK, lw=2.8, marker="o", ms=7, label="kẻ gian đổi chiêu từ từ")
+    right.set(title="Tiền gian lận cứu được", xlabel="số ngày chờ nhãn về trước khi học", ylim=(0, 56), xticks=wait)
+    legend_below(right)
+    for ax in (left, middle, right):
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.0f}%"))
+
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "thiet-ke-he-thong-tinh-huong")
+
+
 if __name__ == "__main__":
     causal()
     big_data()
@@ -288,3 +320,4 @@ if __name__ == "__main__":
     distributed()
     compression()
     responsible()
+    situations()

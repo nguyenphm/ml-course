@@ -1,7 +1,8 @@
 // Chạy Python trong Web Worker để vòng lặp nặng không làm đứng trang và có thể dừng giữa chừng.
 import { countDownloads } from './download'
 import harness from './harness.py?raw'
-import type { JobRequest, JudgeResult, TableData, WorkerRequest, WorkerResponse } from './protocol'
+import type { JudgeResult, TableData, WorkerRequest, WorkerResponse } from '../run/protocol'
+import type { PythonRequest } from './request'
 
 interface Pyodide {
   loadPackage(names: string[], options: PackageOptions): Promise<unknown>
@@ -178,7 +179,7 @@ async function prepare(pyodide: Pyodide, code: string, installs: string[]) {
     await pyodide.loadPackage(['matplotlib'], options)
     pyodide.runPython('_patch_matplotlib()')
   }
-  for (const [, name] of code.matchAll(/["']data\/([\w-]+\.(?:csv|json|txt))["']/g)) {
+  for (const [, name] of code.matchAll(/["']data\/([\w-]+\.(?:csv|json|txt|db))["']/g)) {
     const path = `${HOME}/data/${name}`
     if (pyodide.FS.analyzePath(path).exists) continue
     // Code có thể sắp tự ghi ra file này, nên không tải được thì để Python báo lỗi đúng chỗ.
@@ -227,7 +228,7 @@ async function runPrelude(pyodide: Pyodide, prelude: string, globals: PyProxy) {
   }
 }
 
-async function run(request: WorkerRequest) {
+async function run(request: WorkerRequest<PythonRequest>) {
   const { id } = request
   current = id
   downloads.reset()
@@ -244,10 +245,10 @@ async function run(request: WorkerRequest) {
     return
   }
   post({ id, type: 'running' })
-  await execute(pyodide, { ...request, ...('code' in request && { code }) } as WorkerRequest)
+  await execute(pyodide, { ...request, ...('code' in request && { code }) } as WorkerRequest<PythonRequest>)
 }
 
-async function execute(pyodide: Pyodide, request: { id: number } & JobRequest) {
+async function execute(pyodide: Pyodide, request: WorkerRequest<PythonRequest>) {
   const { id } = request
   if (request.type === 'forget') {
     kernels.get(request.kernel)?.destroy()
@@ -285,14 +286,15 @@ async function execute(pyodide: Pyodide, request: { id: number } & JobRequest) {
     post({ id, type: 'done' })
   } catch (error) {
     pyodide.runPython('_show_figures(); sys.stdout.flush(); sys.stderr.flush()')
-    post({ id, type: 'python-error', message: cleanTraceback(error instanceof Error ? error.message : String(error)) })
+    // Trang tự đọc số dòng và loại lỗi từ traceback, xem errorHelp.ts.
+    post({ id, type: 'error', error: { text: cleanTraceback(error instanceof Error ? error.message : String(error)), line: null } })
   } finally {
     locals.destroy()
     if (request.kernel === undefined) space.destroy()
   }
 }
 
-self.onmessage = (event: MessageEvent<WorkerRequest>) => {
+self.onmessage = (event: MessageEvent<WorkerRequest<PythonRequest>>) => {
   // Trang chỉ gửi việc tiếp theo khi việc trước đã xong, nên ở đây không cần hàng đợi.
   void run(event.data)
 }

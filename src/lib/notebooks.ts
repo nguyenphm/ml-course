@@ -1,5 +1,5 @@
 import { SAVED_TEXT, type Cell } from './ipynb'
-import type { CellOutput } from './python/output'
+import type { CellOutput } from './run/output'
 import { createStore, isRecord } from './store'
 
 export interface Notebook {

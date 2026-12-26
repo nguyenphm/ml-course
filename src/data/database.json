@@ -1,0 +1,345 @@
+[
+  {
+    "name": "cua_hang",
+    "about": "Mỗi hàng là một quán trong chuỗi.",
+    "count": 6,
+    "columns": [
+      {
+        "name": "ma_cua_hang",
+        "type": "INTEGER",
+        "note": "mã quán",
+        "key": true
+      },
+      {
+        "name": "ten",
+        "type": "TEXT",
+        "note": "tên quán"
+      },
+      {
+        "name": "thanh_pho",
+        "type": "TEXT",
+        "note": "quán ở thành phố nào"
+      },
+      {
+        "name": "so_ghe",
+        "type": "INTEGER",
+        "note": "số chỗ ngồi"
+      },
+      {
+        "name": "ngay_khai_truong",
+        "type": "TEXT",
+        "note": "ngày mở cửa"
+      }
+    ],
+    "sample": [
+      [
+        1,
+        "Hiên Nhà",
+        "Hà Nội",
+        42,
+        "2022-03-12"
+      ],
+      [
+        2,
+        "Gốc Đa",
+        "Hà Nội",
+        28,
+        "2023-08-05"
+      ],
+      [
+        3,
+        "Bến Nước",
+        "Đà Nẵng",
+        36,
+        "2023-04-29"
+      ]
+    ]
+  },
+  {
+    "name": "mon",
+    "about": "Mỗi hàng là một món trong thực đơn.",
+    "count": 17,
+    "columns": [
+      {
+        "name": "ma_mon",
+        "type": "INTEGER",
+        "note": "mã món",
+        "key": true
+      },
+      {
+        "name": "ten",
+        "type": "TEXT",
+        "note": "tên món"
+      },
+      {
+        "name": "loai",
+        "type": "TEXT",
+        "note": "cà phê, trà, đá xay hoặc bánh"
+      },
+      {
+        "name": "gia",
+        "type": "INTEGER",
+        "note": "giá hiện tại, tính bằng đồng"
+      },
+      {
+        "name": "calo",
+        "type": "INTEGER",
+        "note": "lượng calo, NULL là chưa đo"
+      }
+    ],
+    "sample": [
+      [
+        1,
+        "Cà phê đen",
+        "cà phê",
+        27000,
+        15
+      ],
+      [
+        2,
+        "Cà phê sữa đá",
+        "cà phê",
+        32000,
+        180
+      ],
+      [
+        3,
+        "Bạc xỉu",
+        "cà phê",
+        35000,
+        210
+      ]
+    ]
+  },
+  {
+    "name": "khach_hang",
+    "about": "Mỗi hàng là một khách đã đăng ký thành viên.",
+    "count": 400,
+    "columns": [
+      {
+        "name": "ma_khach",
+        "type": "INTEGER",
+        "note": "mã khách",
+        "key": true
+      },
+      {
+        "name": "ten",
+        "type": "TEXT",
+        "note": "họ tên"
+      },
+      {
+        "name": "nam_sinh",
+        "type": "INTEGER",
+        "note": "năm sinh, NULL là khách không khai"
+      },
+      {
+        "name": "thanh_pho",
+        "type": "TEXT",
+        "note": "nơi ở, NULL là khách không khai"
+      },
+      {
+        "name": "ngay_dang_ky",
+        "type": "TEXT",
+        "note": "ngày đăng ký thành viên"
+      },
+      {
+        "name": "ma_gioi_thieu",
+        "type": "INTEGER",
+        "note": "mã của người đã giới thiệu khách này, NULL là tự tới",
+        "ref": "khach_hang.ma_khach"
+      }
+    ],
+    "sample": [
+      [
+        1,
+        "Dương Gia Nga",
+        2005,
+        "TP.HCM",
+        "2022-07-16",
+        null
+      ],
+      [
+        2,
+        "Nguyễn Đức An",
+        1998,
+        "Hà Nội",
+        "2022-08-10",
+        null
+      ],
+      [
+        3,
+        "Lê Minh Ngân",
+        1985,
+        "Hà Nội",
+        "2022-08-16",
+        null
+      ]
+    ]
+  },
+  {
+    "name": "don_hang",
+    "about": "Mỗi hàng là một đơn hàng, tức một lần khách tới quầy trả tiền.",
+    "count": 5946,
+    "columns": [
+      {
+        "name": "ma_don",
+        "type": "INTEGER",
+        "note": "mã đơn",
+        "key": true
+      },
+      {
+        "name": "ma_khach",
+        "type": "INTEGER",
+        "note": "ai mua, NULL là khách vãng lai",
+        "ref": "khach_hang.ma_khach"
+      },
+      {
+        "name": "ma_cua_hang",
+        "type": "INTEGER",
+        "note": "mua ở quán nào",
+        "ref": "cua_hang.ma_cua_hang"
+      },
+      {
+        "name": "thoi_gian",
+        "type": "TEXT",
+        "note": "lúc đặt đơn, dạng 2025-03-08 07:45"
+      },
+      {
+        "name": "kenh",
+        "type": "TEXT",
+        "note": "tại quán, mang đi hoặc giao hàng"
+      },
+      {
+        "name": "phi_giao",
+        "type": "INTEGER",
+        "note": "tiền giao hàng, NULL khi không phải đơn giao"
+      },
+      {
+        "name": "trang_thai",
+        "type": "TEXT",
+        "note": "hoàn thành hoặc đã hủy"
+      }
+    ],
+    "sample": [
+      [
+        1,
+        47,
+        4,
+        "2025-01-01 06:30",
+        "tại quán",
+        null,
+        "hoàn thành"
+      ],
+      [
+        2,
+        121,
+        2,
+        "2025-01-01 06:30",
+        "mang đi",
+        null,
+        "hoàn thành"
+      ],
+      [
+        3,
+        72,
+        1,
+        "2025-01-01 07:11",
+        "mang đi",
+        null,
+        "hoàn thành"
+      ]
+    ]
+  },
+  {
+    "name": "chi_tiet_don",
+    "about": "Mỗi hàng là một món nằm trong một đơn. Đơn có ba món khác nhau thì có ba hàng.",
+    "count": 10477,
+    "columns": [
+      {
+        "name": "ma_don",
+        "type": "INTEGER",
+        "note": "thuộc đơn nào",
+        "key": true,
+        "ref": "don_hang.ma_don"
+      },
+      {
+        "name": "ma_mon",
+        "type": "INTEGER",
+        "note": "món gì",
+        "key": true,
+        "ref": "mon.ma_mon"
+      },
+      {
+        "name": "so_luong",
+        "type": "INTEGER",
+        "note": "mấy phần"
+      },
+      {
+        "name": "don_gia",
+        "type": "INTEGER",
+        "note": "giá một phần tại lúc bán"
+      }
+    ],
+    "sample": [
+      [
+        1,
+        3,
+        1,
+        32000
+      ],
+      [
+        1,
+        6,
+        2,
+        49000
+      ],
+      [
+        1,
+        13,
+        1,
+        28000
+      ]
+    ]
+  },
+  {
+    "name": "danh_gia",
+    "about": "Mỗi hàng là lời đánh giá của khách cho một đơn. Phần lớn đơn không có đánh giá.",
+    "count": 855,
+    "columns": [
+      {
+        "name": "ma_don",
+        "type": "INTEGER",
+        "note": "đánh giá đơn nào",
+        "key": true,
+        "ref": "don_hang.ma_don"
+      },
+      {
+        "name": "so_sao",
+        "type": "INTEGER",
+        "note": "từ 1 tới 5 sao"
+      },
+      {
+        "name": "nhan_xet",
+        "type": "TEXT",
+        "note": "lời nhận xét, NULL là chỉ chấm sao"
+      }
+    ],
+    "sample": [
+      [
+        2,
+        5,
+        null
+      ],
+      [
+        10,
+        1,
+        null
+      ],
+      [
+        11,
+        2,
+        "Cà phê nhạt"
+      ]
+    ]
+  }
+]

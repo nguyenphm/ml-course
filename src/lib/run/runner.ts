@@ -1,4 +1,4 @@
-import type { DownloadProgress, JobRequest, JudgeResult, TableData, WorkerRequest, WorkerResponse } from './protocol'
+import type { CodeError, DownloadProgress, JudgeResult, TableData, WorkerRequest, WorkerResponse } from './protocol'
 
 export type RunEvent =
   /** Đang chờ khối khác chạy xong. */
@@ -11,28 +11,34 @@ export type RunEvent =
   | { type: 'table'; table: TableData }
   | { type: 'judged'; result: JudgeResult }
   | { type: 'done' }
-  | { type: 'python-error'; message: string }
-  /** Không tải được Python hoặc gói cần thiết: offline, CDN bị chặn, quá thời gian. */
+  /** Code của người học bị lỗi. */
+  | { type: 'error'; error: CodeError }
+  /** Không tải được thứ dùng để chạy code: offline, CDN bị chặn, quá thời gian. */
   | { type: 'unavailable' }
   | { type: 'stopped' }
   | { type: 'timeout' }
 
 /** Sự kiện kết thúc một lượt chạy. */
-const FINAL = new Set<RunEvent['type']>(['done', 'judged', 'python-error', 'unavailable', 'stopped', 'timeout'])
+const FINAL = new Set<RunEvent['type']>(['done', 'judged', 'error', 'unavailable', 'stopped', 'timeout'])
 
-export interface Job {
+/** Loại việc nào cũng có `type`; "warm-up" nghĩa là chỉ tải sẵn, chưa chạy gì. */
+export interface AnyRequest {
+  type: string
+}
+
+export interface Job<Request> {
   id: number
-  request: JobRequest
+  request: Request
   onEvent: (event: RunEvent) => void
-  /** Giới hạn thời gian tính từ lúc code bắt đầu chạy, không tính lúc tải Python. */
+  /** Giới hạn thời gian tính từ lúc code bắt đầu chạy, không tính lúc tải. */
   timeout?: number
 }
 
 /** Phần của Worker mà hàng đợi cần tới, để test thay được bằng bản giả. */
-export interface WorkerLike {
+export interface WorkerLike<Request> {
   onmessage: ((event: { data: WorkerResponse }) => void) | null
   onerror: ((event: never) => void) | null
-  postMessage(message: WorkerRequest): void
+  postMessage(message: WorkerRequest<Request>): void
   terminate(): void
 }
 
@@ -40,20 +46,20 @@ export interface WorkerLike {
 const LOAD_TIMEOUT_MS = 180_000
 
 /**
- * Hàng đợi nằm ở phía trang và mỗi lúc chỉ giao cho worker một việc. Python đang chạy không nhận được tín hiệu dừng
+ * Hàng đợi nằm ở phía trang và mỗi lúc chỉ giao cho worker một việc. Code đang chạy không nhận được tín hiệu dừng
  * nên dừng nghĩa là kết thúc cả worker; nhờ hàng đợi ở đây, các khối đang chờ không bị dừng lây mà chạy tiếp ở worker mới.
  */
-export class PythonRunner {
-  private worker: WorkerLike | undefined
-  private queue: Job[] = []
-  private active: Job | undefined
+export class Runner<Request extends AnyRequest> {
+  private worker: WorkerLike<Request> | undefined
+  private queue: Job<Request>[] = []
+  private active: Job<Request> | undefined
   private timer: ReturnType<typeof setTimeout> | undefined
   private nextId = 0
-  private readonly createWorker: () => WorkerLike
+  private readonly createWorker: () => WorkerLike<Request>
   /** Gọi khi worker bị kết thúc, lúc đó mọi biến trong các kernel đều mất. */
   private readonly onReset: () => void
 
-  constructor(createWorker: () => WorkerLike, onReset: () => void = () => {}) {
+  constructor(createWorker: () => WorkerLike<Request>, onReset: () => void = () => {}) {
     this.createWorker = createWorker
     this.onReset = onReset
   }
@@ -63,10 +69,10 @@ export class PythonRunner {
   }
 
   /** Xếp một việc vào hàng đợi và trả về hàm dừng nó. */
-  submit(request: JobRequest, onEvent: (event: RunEvent) => void, timeout?: number): () => void {
-    const job: Job = { id: this.nextId++, request, onEvent, timeout }
+  submit(request: Request, onEvent: (event: RunEvent) => void, timeout?: number): () => void {
+    const job: Job<Request> = { id: this.nextId++, request, onEvent, timeout }
     this.queue.push(job)
-    // Python đang được tải sẵn thì thứ người học phải chờ là việc tải, không phải một khối khác.
+    // Đang tải sẵn thì thứ người học phải chờ là việc tải, không phải một khối khác.
     if (this.active) onEvent({ type: this.active.request.type === 'warm-up' ? 'loading' : 'queued' })
     this.advance()
     return () => this.stop(job)
@@ -81,7 +87,7 @@ export class PythonRunner {
     for (const job of waiting) job.onEvent({ type: 'stopped' })
   }
 
-  private stop(job: Job) {
+  private stop(job: Job<Request>) {
     if (this.active === job) return this.abort({ type: 'stopped' })
     const index = this.queue.indexOf(job)
     if (index < 0) return
@@ -99,7 +105,7 @@ export class PythonRunner {
     this.worker.postMessage({ id: job.id, ...job.request })
   }
 
-  private spawn(): WorkerLike {
+  private spawn(): WorkerLike<Request> {
     const worker = this.createWorker()
     worker.onmessage = ({ data }) => this.receive(data)
     worker.onerror = () => this.abort({ type: 'unavailable' })
@@ -110,7 +116,7 @@ export class PythonRunner {
     const job = this.active
     if (!job || job.id !== id) return
     if (message.type === 'load-error') {
-      console.warn('Pyodide:', message.message)
+      console.warn('Không tải được môi trường chạy code:', message.message)
       // Bỏ worker này: trình duyệt có thể nhớ lần import thất bại, nên lần chạy sau cần một worker mới.
       return this.abort({ type: 'unavailable' })
     }

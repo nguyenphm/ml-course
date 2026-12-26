@@ -1,10 +1,10 @@
 /*
   Kiểm tra mọi nội dung trong src/content và src/data: cấu trúc bài học, quiz, công thức KaTeX, link nội bộ,
-  bài tập, bộ đề, sổ tay công thức, thuật ngữ; chạy thật các khối Python và chấm lời giải của bài tập code.
+  bài tập, bộ đề, sổ tay công thức, thuật ngữ; chạy thật các khối Python và SQL, chấm lời giải của bài tập code.
 
     node scripts/check-content.mjs                  mọi nội dung
     node scripts/check-content.mjs <id> ...         chỉ các file nêu tên (slug bài, id bài tập, bộ đề, chương)
-    node scripts/check-content.mjs --write <slug>   ghi output thật vào các khối `output`
+    node scripts/check-content.mjs --write <id>     ghi output thật vào các khối `output`
     node scripts/check-content.mjs --static         không chạy Python
     node scripts/check-content.mjs --all-python     chạy thêm các khối `no-run` có output (cần PyTorch, XGBoost,
                                                     MLflow, ONNX Runtime; mất nhiều phút)
@@ -23,7 +23,7 @@ import remarkMath from 'remark-math'
 import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
-import { attribute, hasFlag } from '../src/lib/content/markdown.ts'
+import { attribute, hasFlag, namesIn } from '../src/lib/content/markdown.ts'
 import { parseExercise, referenceCode } from '../src/lib/content/exercise.ts'
 import { parseFormulaTopic } from '../src/lib/content/formulas.ts'
 import { parseProblemSet } from '../src/lib/content/problemSet.ts'
@@ -32,6 +32,7 @@ import { parseVideo } from '../src/lib/content/video.ts'
 import { gradeCells } from '../src/lib/math/answer.ts'
 import { slugify } from '../src/lib/text.ts'
 import { readContent } from './content-index.ts'
+import { checkSqlExercise, runLessonBlock, unknownTables } from './verify/sql.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PUBLIC = join(ROOT, 'public')
@@ -66,7 +67,7 @@ const files = Object.fromEntries(['lessons', 'exercises', 'problem-sets', 'formu
 const visualizers = [...readFileSync(join(ROOT, 'src/components/visualizers/registry.ts'), 'utf8').matchAll(/^ {4}id: '([\w-]+)'/gm)].map((match) => match[1])
 
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath)
-const total = { lessons: 0, words: 0, formulas: 0, ran: 0, skipped: 0, questions: 0, exercises: 0, problems: 0, cards: 0, links: 0, videos: 0 }
+const total = { lessons: 0, words: 0, formulas: 0, ran: 0, sql: 0, skipped: 0, questions: 0, exercises: 0, problems: 0, cards: 0, links: 0, videos: 0 }
 let failures = 0
 const failer = (name) => (message) => {
   failures += 1
@@ -189,7 +190,7 @@ function checkMarkdown(markdown, fail, onCode = () => {}, onHeading = () => {}) 
 }
 
 /** Đề bài, gợi ý, lời giải: chữ và công thức như trong bài học, code không vượt bề ngang. */
-const checkText = (markdown, fail) => checkMarkdown(markdown, fail, (node) => node.lang === 'python' && checkCodeWidth(node.value, fail))
+const checkText = (markdown, fail) => checkMarkdown(markdown, fail, (node) => ['python', 'sql'].includes(node.lang) && checkCodeWidth(node.value, fail))
 
 // ---------------------------------------------------------------------------------------------
 // Chạy Python: vài tiến trình cùng lúc, mỗi khối một tiến trình để không phụ thuộc nhau.
@@ -224,7 +225,7 @@ async function runJobs() {
 
 /** Khối code cùng output ngay sau nó, đúng như viết trong file Markdown. */
 const withOutput = (node, output) =>
-  ['```' + ['python', node.meta].filter(Boolean).join(' '), node.value, '```', '', '```output', ...(output ? [output] : []), ''].join('\n')
+  ['```' + [node.lang, node.meta].filter(Boolean).join(' '), node.value, '```', '', '```output', ...(output ? [output] : []), ''].join('\n')
 
 let snippetNumber = 0
 /** Chạy một khối và so với output trong bài. MLflow và PyTorch ghi log vào stderr, nên khối `no-run` được phép. */
@@ -241,6 +242,18 @@ async function runSnippet({ code, prelude, meta, expected, noRun }, fail, onOutp
   if (actual === expected) return
   if (write) onOutput(actual)
   else fail(`output của khối ${meta} khác lần chạy thật:\n${actual}`)
+}
+
+/** Chạy một khối SQL trên bản sao mới của dữ liệu mẫu, đúng như khi người học bấm Chạy. */
+function runSqlBlock({ code, prelude, meta, expected, broken }, fail, onOutput) {
+  const { text: actual, error, problems } = runLessonBlock(code, prelude)
+  total.sql += 1
+  for (const problem of problems) fail(`khối SQL ${meta}: ${problem}`)
+  if (error && !broken) return fail(`khối SQL ${meta} lỗi: ${error.text} (dòng ${error.line})\n${code}`)
+  if (!error && broken) return fail(`khối SQL ${meta} ghi "loi" nhưng chạy không lỗi`)
+  if (actual === expected) return
+  if (write) onOutput(actual)
+  else fail(`output của khối SQL ${meta} khác lần chạy thật:\n${actual}`)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -270,7 +283,8 @@ function checkLesson({ id: slug, path, text }) {
   const sections = []
   const kinds = new Set()
   const outputs = []
-  let chain = []
+  // Khối ghi "tiep" chạy tiếp từ các khối cùng ngôn ngữ ở phía trên.
+  let chains = { python: [], sql: [] }
 
   const onCode = (node, next) => {
     kinds.add(node.lang)
@@ -286,16 +300,25 @@ function checkLesson({ id: slug, path, text }) {
       attempt(slug, () => parseVideo(node.value))
     }
     if (node.lang === 'visualizer' && !visualizers.includes(node.value.trim())) fail(`không có visualizer "${node.value}"`)
-    if (node.lang !== 'python') return
+    if (node.lang === 'schema') for (const name of unknownTables(namesIn(node.value))) fail(`khối schema: không có bảng "${name}"`)
+    if (node.lang !== 'python' && node.lang !== 'sql') return
     checkCodeWidth(node.value, fail)
     const meta = node.meta ?? ''
     const hasOutput = next?.type === 'code' && next.lang === 'output'
     const noRun = hasFlag(meta, 'no-run')
     const continues = hasFlag(meta, 'tiep')
+    const chain = chains[node.lang]
     if (continues && (noRun || chain.length === 0)) fail(`khối "${meta}" ghi "tiep" nhưng phía trên không có khối nào để chạy tiếp`)
-    if (!continues && !noRun) chain = []
-    const prelude = continues ? chain.join('\n\n') : ''
-    if (!noRun) chain = [...chain, node.value]
+    const above = continues ? chain : []
+    if (!noRun) chains[node.lang] = [...above, node.value]
+    if (node.lang === 'sql') {
+      if (noRun) return
+      if (!hasOutput) return fail(`khối SQL "${meta}" thiếu output`)
+      return runSqlBlock({ code: node.value, prelude: above.join('\n;\n'), meta, expected: next.value, broken: hasFlag(meta, 'loi') }, fail, (actual) =>
+        outputs.push({ before: withOutput(node, next.value), after: withOutput(node, actual) }),
+      )
+    }
+    const prelude = above.join('\n\n')
     if (!runsPython) return
     if (noRun && !(allPython && hasOutput)) {
       total.skipped += 1
@@ -310,10 +333,10 @@ function checkLesson({ id: slug, path, text }) {
   }
   const read = (markdown) => {
     // Lời giải được vẽ riêng trên trang, nên khối trong đó không nối với khối của bài.
-    const outside = chain
-    chain = []
+    const outside = chains
+    chains = { python: [], sql: [] }
     words += checkMarkdown(markdown, fail, onCode)
-    chain = outside
+    chains = outside
   }
   let words = 0
   words += checkMarkdown(text.replaceAll('\r\n', '\n'), fail, onCode, (heading) => {
@@ -325,7 +348,8 @@ function checkLesson({ id: slug, path, text }) {
     if (sections.join('|') !== SECTIONS.join('|')) fail(`6 phần không đúng: ${sections.join(' | ')}`)
     if (!kinds.has('solution')) fail('thiếu khối solution')
   } else if (sections.length < 3 || sections.at(-1) !== SECTIONS.at(-1)) fail(`cần ít nhất 3 phần, phần cuối là "${SECTIONS.at(-1)}": ${sections.join(' | ')}`)
-  for (const kind of ['video', 'quiz', 'python']) if (!kinds.has(kind)) fail(`thiếu khối ${kind}`)
+  for (const kind of ['video', 'quiz']) if (!kinds.has(kind)) fail(`thiếu khối ${kind}`)
+  if (!kinds.has('python') && !kinds.has('sql')) fail('thiếu khối code chạy được')
   if (Boolean(lesson.visualizerId) !== kinds.has('visualizer')) fail('visualizer trong bài không khớp visualizerId của curriculum.json')
   if (words < MIN_WORDS) fail(`mới có ${words} từ`)
   total.lessons += 1
@@ -348,17 +372,26 @@ function checkLesson({ id: slug, path, text }) {
 
 function checkExercises(selected) {
   const toJudge = []
-  for (const { id, text } of selected) {
+  for (const { id, path, text } of selected) {
     const fail = failer(id)
     const exercise = attempt(id, () => parseExercise(id, text))
     if (!exercise) continue
     total.exercises += 1
-    const { statement, example, hints, solution, starter, tests, lesson, track } = exercise
+    const { statement, hints, solution, starter, lesson, track } = exercise
     if (!lessons.has(lesson)) fail(`không có bài học "${lesson}"`)
     const listed = practice.tracks.filter((item) => item.exercises.includes(id))
     if (listed.length !== 1 || listed[0].id !== track) fail(`phải nằm trong đúng một chủ đề của practice.json, là "${track}"`)
     for (const part of [statement, ...hints, solution]) checkText(part, fail)
     checkCodeWidth(starter, fail)
+    if (exercise.language === 'sql') {
+      const { problems, expected } = checkSqlExercise(exercise)
+      problems.forEach(fail)
+      if (expected === undefined || expected === exercise.expected) continue
+      if (write) writeFileSync(path, text.replace(/^```output\n[\s\S]*?^```$/m, () => `\`\`\`output\n${expected}\n\`\`\``))
+      else fail(`khối output khác kết quả thật của lời giải:\n${expected}`)
+      continue
+    }
+    const { example, tests } = exercise
     if (example === '' && !/ví dụ|→/i.test(statement)) fail('đề chưa có ví dụ: thêm khối `example`')
     const reference = referenceCode(exercise)
     if (!reference) fail('lời giải thiếu khối python')
@@ -463,7 +496,7 @@ saves.forEach((save) => save?.())
 rmSync(workDir, { recursive: true, force: true })
 console.log(
   `${total.lessons} bài học, ${total.exercises} bài tập code, ${total.problems} bài toán, ${total.cards} thẻ công thức, ${total.formulas} biểu thức KaTeX, ` +
-    `${total.questions} câu quiz, ${total.ran} khối Python đã chạy, ${total.skipped} khối no-run bỏ qua, ${failures} lỗi`,
+    `${total.questions} câu quiz, ${total.ran} khối Python và ${total.sql} khối SQL đã chạy, ${total.skipped} khối no-run bỏ qua, ${failures} lỗi`,
 )
 if (args.includes('--json')) console.log(JSON.stringify({ ...total, failures }))
 process.exitCode = failures > 0 ? 1 : 0

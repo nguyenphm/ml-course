@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fromIpynb, toIpynb } from '../ipynb.ts'
-import type { CellOutput } from '../python/output.ts'
+import type { CellOutput } from '../run/output.ts'
 import { createRandom } from '../viz/random.ts'
 import { exampleFrom } from './examples.ts'
 import { parseExercise, referenceCode } from './exercise.ts'

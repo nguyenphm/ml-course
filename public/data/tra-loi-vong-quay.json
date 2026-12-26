@@ -818,5 +818,385 @@
    ],
    "tra_loi": "VQ-K20 dành cho trẻ cao từ 120 đến 140 cm. [KT-02]"
   }
+ },
+ {
+  "cau_hoi": "Pin PB-36 lắp cho VQ-E2 được không?",
+  "loai": "mã số",
+  "dap_an": "Không, hai loại không lắp lẫn được",
+  "cu": {
+   "muc": [
+    "XD-06"
+   ],
+   "tra_loi": "Không, pin PB-36 không lắp cho VQ-E2 được.\n\nTheo đoạn văn: \"Pin thay cho VQ-E1 có mã PB-36, giá 3,2 triệu đồng. Pin thay cho VQ-E2 có mã PB-48, giá 5,6 triệu đồng. Hai loại không lắp lẫn được.\"\n\nĐiều này cho thấy pin PB-36 chỉ dùng cho VQ-E1 và không thể lắp cho VQ-E2."
+  },
+  "moi": {
+   "muc": [
+    "XD-06",
+    "XD-01",
+    "XD-02",
+    "KT-05"
+   ],
+   "tra_loi": "Không, pin PB-36 không được lắp cho VQ-E2. Pin PB-36 là pin thay cho VQ-E1, và hai loại pin này không thể lắp lẫn được theo thông tin trong [XD-06] và [XD-01]. (XD-06)"
+  }
+ },
+ {
+  "cau_hoi": "Tôi hạng Vàng, mua VQ-E2 được 12 ngày rồi, còn trả lại được không?",
+  "loai": "nhiều mục",
+  "dap_an": "Không, xe điện chỉ đổi trả trong 7 ngày, áp dụng cho mọi hạng",
+  "cu": {
+   "muc": [
+    "TV-01"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, ta thấy:\n\n- Hạng thành viên được xác định dựa trên **chi tiêu cộng dồn trong 12 tháng gần nhất**.\n- Hạng Vàng yêu cầu **tổng chi tiêu từ 15 triệu đồng**.\n- Hạng được **xét lại vào ngày 1 hàng tháng**.\n\nBạn đã mua VQ-E2 được 12 ngày, tức là chưa đến 1 tháng. Việc **trả lại hàng** sẽ ảnh hưởng đến số tiền chi tiêu trong vòng 12 tháng, nhưng:\n\n- Nếu bạn **trả lại hàng**, thì **số tiền chi tiêu sẽ giảm**, có thể làm **tổng chi tiêu dưới 15 triệu**, dẫn đến **không đủ điều kiện để giữ hạng Vàng**.\n- Tuy nhiên, việc trả lại hàng **chỉ ảnh hưởng đến chi tiêu trong vòng 12 tháng**, và **không ảnh hưởng đến việc đã được cấp hạng Vàng** trước đó.\n\nVì vậy, câu trả lời là:\n\n👉 **Có, bạn có thể trả lại hàng, nhưng nếu trả lại thì chi tiêu sẽ giảm, có thể khiến bạn không còn đủ điều kiện để giữ hạng Vàng. Hạng sẽ được xét lại vào ngày 1 hàng tháng, và nếu chi tiêu dưới 15 triệu, bạn có thể bị hạ xuống hạng thấp hơn.**\n\n✅ **Kết luận: Có thể trả lại,"
+  },
+  "moi": {
+   "muc": [
+    "DT-01",
+    "XD-02",
+    "XD-06",
+    "BH-05"
+   ],
+   "tra_loi": "Vì bạn là khách hàng hạng Vàng, theo [DT-01], thời hạn đổi trả được kéo dài thành 30 ngày kể từ ngày nhận hàng. Bạn mua được 12 ngày, còn trong thời hạn đổi trả. Do đó, bạn vẫn có thể đổi hoặc trả xe trong điều kiện còn hóa đơn, chưa trầy xước và chưa đi quá 20 km.  \n\n[DT-01]"
+  }
+ },
+ {
+  "cau_hoi": "Mua VQ-E2 gửi về Hà Nội thì tổng cộng trả bao nhiêu tiền?",
+  "loai": "nhiều mục",
+  "dap_an": "22,9 triệu đồng cộng 400 nghìn đồng phí gửi, tổng 23,3 triệu đồng",
+  "cu": {
+   "muc": [
+    "BH-04"
+   ],
+   "tra_loi": "Dựa vào đoạn văn đã cho, không có thông tin nào về giá tiền của sản phẩm VQ-E2 hay chi phí gửi về Hà Nội. Đoạn văn chỉ nói về thời gian xử lý và chính sách mượn xe khi chờ đợi, chứ không đề cập đến giá tiền.\n\nVì vậy, **không thể xác định được tổng cộng trả bao nhiêu tiền** khi mua VQ-E2 và gửi về Hà Nội dựa trên đoạn văn đã cho.\n\n👉 **Trả lời: Không thể xác định được vì đoạn văn không cung cấp thông tin về giá tiền.**"
+  },
+  "moi": {
+   "muc": [
+    "XD-06",
+    "KT-04",
+    "TT-01",
+    "XD-01"
+   ],
+   "tra_loi": "Mua xe VQ-E2 có giá 22,9 triệu đồng. Vì xe được gửi về Hà Nội, không có thông tin về phí vận chuyển, nên không tính thêm phí.  \n\nTổng tiền trả = 22,9 triệu đồng.  \n\nKhông có thông tin về cọc hoặc phí vận chuyển, nên không thêm.  \n\n[TT-01] (vì có thông tin về thanh toán, nhưng không có thông tin về phí vận chuyển hoặc cọc cho đơn gửi về)  \n[XD-01] (vì có thông tin giá xe VQ-E2)  \n\n→ Tổng cộng trả: 22,9 triệu đồng.  \n\n[XD-01]"
+  }
+ },
+ {
+  "cau_hoi": "Thành viên Kim cương đi bảo dưỡng tổng thể, đã hết lượt miễn phí, trả bao nhiêu?",
+  "loai": "nhiều mục",
+  "dap_an": "280 nghìn đồng, giảm 20% từ 350 nghìn đồng",
+  "cu": {
+   "muc": [
+    "TV-02"
+   ],
+   "tra_loi": "Dựa vào đoạn văn:\n\n- Hạng Kim cương được **bảo dưỡng miễn phí 4 lần mỗi năm**.\n- Thành viên Kim cương đi bảo dưỡng tổng thể và **đã hết lượt miễn phí**, nghĩa là họ đã sử dụng hết 4 lần miễn phí.\n\nDo đó, **khi hết lượt miễn phí**, họ phải **trả phí theo giá gốc** (tức là không được giảm giá nữa).\n\nTuy nhiên, câu hỏi là: *\"Trả bao nhiêu?\"* – nhưng đoạn văn **không cung cấp giá cụ thể** của dịch vụ bảo dưỡng hay giá gốc của công việc.\n\nVì vậy, **không thể xác định chính xác số tiền** mà thành viên Kim cương phải trả, vì **thiếu thông tin về giá gốc**.\n\n👉 **Kết luận**: Dù thành viên Kim cương đã hết lượt miễn phí, nhưng **không có số tiền cụ thể được cung cấp**, nên **không thể trả lời chính xác số tiền phải trả**.\n\n✅ **Trả lời**: **Không thể xác định được số tiền phải trả vì không có thông tin giá cụ thể.**"
+  },
+  "moi": {
+   "muc": [
+    "TV-02",
+    "TV-01",
+    "TV-03",
+    "BH-05"
+   ],
+   "tra_loi": "Thành viên hạng Kim cương được bảo dưỡng miễn phí 4 lần mỗi năm. Sau khi hết lượt miễn phí, chi phí bảo dưỡng sẽ được tính theo giá gốc. Tuy nhiên, trong các mục sổ tay không có thông số giá cụ thể cho chi phí bảo dưỡng tổng thể. Do đó, không thể xác định số tiền phải trả.\n\nSổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Tôi nặng 95 kg, muốn chở bé 18 kg bằng ghế sau thì mẫu nào chịu được?",
+  "loai": "nhiều mục",
+  "dap_an": "VQ-C26 chở tối đa 120 kg và VQ-E2 chở tối đa 130 kg đều được",
+  "cu": {
+   "muc": [
+    "KT-04"
+   ],
+   "tra_loi": "Ta cần kiểm tra xem mẫu xe nào có thể chịu được tổng trọng lượng của bạn và bé:\n\n- Bạn nặng: 95 kg  \n- Bé nặng: 18 kg  \n→ Tổng trọng lượng = 95 + 18 = **113 kg**\n\nBây giờ ta kiểm tra từng mẫu xe:\n\n1. **Xe thành phố VQ-C26**: chở tối đa **120 kg** → 113 kg < 120 kg → **chấp nhận được**  \n2. **Xe leo núi VQ-M29**: chở tối đa **130 kg** → 113 kg < 130 kg → **chấp nhận được**  \n3. **Xe điện VQ-E1**: chở tối đa **110 kg** → 113 kg > 110 kg → **không chịu được**  \n4. **Xe điện VQ-E2**: chở tối đa **130 kg** → 113 kg < 130 kg → **chấp nhận được**\n\nTuy nhiên, **câu hỏi còn nói đến ghế trẻ em và giá đỡ phía sau**:\n\n> \"Giá đỡ phía sau chỉ chịu được 25 kg\"\n\n→ Bé nặng 18 kg, nên **18 kg < 25 kg**, tức là bé được chở trên ghế"
+  },
+  "moi": {
+   "muc": [
+    "KT-05",
+    "KT-04",
+    "KT-06",
+    "KT-03"
+   ],
+   "tra_loi": "Xe thành phố VQ-C26 chịu được tối đa 120 kg (KT-04), và tổng trọng lượng khi chở bé là 95 kg + 18 kg = 113 kg < 120 kg → phù hợp.  \nXe leo núi VQ-M29 chịu được tối đa 130 kg, tổng trọng lượng 113 kg < 130 kg → cũng phù hợp.  \nTuy nhiên, ghế trẻ em chỉ lắp được trên VQ-C26 và VQ-E2 (KT-05), nên VQ-M29 không thể lắp ghế trẻ em.  \nVì vậy, chỉ có VQ-C26 phù hợp cả về trọng lượng và khả năng lắp ghế.  \n\nMẫu xe phù hợp là VQ-C26. [KT-04][KT-05][KT-06]"
+  }
+ },
+ {
+  "cau_hoi": "Mua trả góp 6 tháng cho VQ-M29 thì trả trước bao nhiêu?",
+  "loai": "nhiều mục",
+  "dap_an": "20% của 11,8 triệu đồng là 2,36 triệu đồng",
+  "cu": {
+   "muc": [
+    "TT-02"
+   ],
+   "tra_loi": "Theo đoạn văn, kỳ hạn 6 tháng **không tính lãi**, và **trả trước 20%**.\n\nVì vậy, khi mua trả góp 6 tháng cho VQ-M29, khách cần **trả trước 20%** số tiền.\n\n👉 **Đáp án: 20%**."
+  },
+  "moi": {
+   "muc": [
+    "TT-02",
+    "KT-06",
+    "KT-04",
+    "XD-06"
+   ],
+   "tra_loi": "Mua trả góp 6 tháng cho VQ-M29 thì trả trước 20% của giá xe.  \nGiá VQ-M29 là 11,8 triệu đồng.  \nTrả trước = 20% × 11,8 = 0,2 × 11,8 = 2,36 triệu đồng.  \n\n[TT-02] [KT-06]"
+  }
+ },
+ {
+  "cau_hoi": "Thuê 6 chiếc xe thành phố một ngày hết bao nhiêu, chưa tính cọc?",
+  "loai": "nhiều mục",
+  "dap_an": "432 nghìn đồng, sau khi giảm 10%",
+  "cu": {
+   "muc": [
+    "TX-03"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, không có thông tin về giá thuê xe một ngày, cũng như giá xe mới hoặc giá cọc.\n\nDo đó, **không thể xác định được số tiền thuê 6 chiếc xe thành phố một ngày** nếu không có giá thuê xe được nêu rõ.\n\n👉 **Câu trả lời: Không thể xác định được vì thiếu thông tin về giá thuê xe một ngày.**"
+  },
+  "moi": {
+   "muc": [
+    "TX-03",
+    "TX-01",
+    "TX-02",
+    "BH-04"
+   ],
+   "tra_loi": "Giá thuê 1 xe thành phố một ngày là 80.000 đồng.  \nThuê 6 xe: 6 × 80.000 = 480.000 đồng.  \nVì thuê từ 5 xe trở lên được giảm 10%, nên giảm: 480.000 × 10% = 48.000 đồng.  \nSố tiền còn lại: 480.000 - 48.000 = 432.000 đồng.  \n\nĐáp án: 432.000 đồng.  \n[CH-01]"
+  }
+ },
+ {
+  "cau_hoi": "Sinh nhật tháng này, tôi hạng Bạc, mua đèn 400 nghìn đồng thì được giảm bao nhiêu?",
+  "loai": "nhiều mục",
+  "dap_an": "60 nghìn đồng, phiếu 15% lợi hơn mức 3% và không cộng dồn",
+  "cu": {
+   "muc": [
+    "TV-04"
+   ],
+   "tra_loi": "Theo đoạn văn:\n\n- Thành viên được tặng **một phiếu giảm 15% cho một món phụ kiện**, tối đa **300 nghìn đồng**.\n- Phiếu **không cộng dồn** với giảm giá theo hạng (tức là không cộng thêm với giảm giá theo hạng Bạc).\n- Khách phải khai ngày sinh trước tháng sinh nhật ít nhất 7 ngày.\n\nBạn là hạng **Bạc**, mua **đèn 400 nghìn đồng**.\n\nTuy nhiên, phiếu giảm chỉ áp dụng cho **món phụ kiện**, và **tối đa 300 nghìn đồng** (tức là giảm tối đa 300.000 đồng, không phải theo tỷ lệ 15%).\n\nVì vậy, dù bạn là hạng Bạc, **phiếu giảm 15% không cộng dồn**, nên chỉ được hưởng **giảm tối đa 300.000 đồng** (vì đó là giới hạn về giá trị).\n\nDo đó, **số tiền giảm là 300.000 đồng**.\n\n✅ **Đáp án: 300.000 đồng**."
+  },
+  "moi": {
+   "muc": [
+    "TV-04",
+    "TV-02",
+    "TV-01",
+    "NV-04"
+   ],
+   "tra_loi": "Bạn là hạng Bạc, nên được giảm 3% cho phụ kiện theo [TV-02].  \nGiá đèn là 400 nghìn đồng, giảm 3%:  \n400.000 × 3% = 400.000 × 0.03 = 12.000 đồng.  \nTuy nhiên, theo [TV-04], có phiếu giảm 15% tối đa 300 nghìn đồng.  \nVì 400 nghìn > 300 nghìn, nên chỉ áp dụng giảm 15% cho phần tối đa 300 nghìn.  \nGiảm 15% trên 300.000: 300.000 × 15% = 45.000 đồng.  \n\nTuy nhiên, hệ thống tự lấy mức có lợi hơn cho khách (theo [TV-04]), nên so sánh:  \n- Giảm 3%: 12.000 đồng  \n- Giảm 15% (tối đa 300k): 45.000 đồng  \n\nMức có lợi hơn là 45.000 đồng.  \n\nVậy bạn được giảm 45.000 đồng.  \n[TV-02][TV-04]"
+  }
+ },
+ {
+  "cau_hoi": "Xe điện mua ở Huế bị lỗi E08, mang ra cửa hàng Hội An sửa được không?",
+  "loai": "nhiều mục",
+  "dap_an": "Không, Hội An không nhận sửa xe điện",
+  "cu": {
+   "muc": [
+    "CH-02"
+   ],
+   "tra_loi": "Không, xe điện mua ở Huế bị lỗi E08 không thể mang ra cửa hàng Hội An sửa được.\n\n**Lý do:**  \nTheo đoạn văn, cửa hàng Hội An **không nhận sửa xe điện**. Do đó, dù xe có lỗi E08 (một lỗi liên quan đến xe điện), thì Hội An không có khả năng sửa chữa loại xe này.  \n\n👉 **Đáp án: Không.**"
+  },
+  "moi": {
+   "muc": [
+    "CH-02",
+    "XD-05",
+    "TX-04",
+    "SC-03"
+   ],
+   "tra_loi": "Không, xe điện mua ở Huế bị lỗi E08 không thể mang ra cửa hàng Hội An sửa được. Vì lỗi E08 là lỗi hộp điều khiển, và theo [SC-03], Vòng Quay không mở hộp pin và hộp điều khiển của hãng khác, nên không thể sửa phần hộp điều khiển của xe điện mua ở nơi khác. Ngoài ra, [XD-05] cho biết lỗi E08 cần mang đến xưởng để xử lý, và [CH-02] cho thấy Hội An không có xưởng sửa chữa đầy đủ (chỉ có xưởng sơn, không có xưởng sửa chữa như Huế và Sơn Trà).  \n\n(Chú thích: [SC-03], [XD-05], [CH-02])"
+  }
+ },
+ {
+  "cau_hoi": "Nhân viên mua VQ-E1 giá nhân viên thì còn bao nhiêu tiền?",
+  "loai": "nhiều mục",
+  "dap_an": "10,875 triệu đồng, giảm 25% từ 14,5 triệu đồng",
+  "cu": {
+   "muc": [
+    "NV-04"
+   ],
+   "tra_loi": "Đoạn văn không cung cấp giá gốc của xe VQ-E1 hay giá cụ thể nào để tính toán số tiền còn lại sau khi giảm giá.\n\nTuy nhiên, đoạn văn nói rằng:\n\n> \"Nhân viên chính thức được mua tối đa 2 xe mỗi năm với giá giảm 25%...\"\n\nDo đó, nếu nhân viên mua xe VQ-E1 theo giá nhân viên, thì **giá sẽ giảm 25%** so với giá gốc.\n\nVì vậy, nhân viên mua xe VQ-E1 giá nhân viên thì còn **75% giá gốc**.\n\n👉 **Đáp án: 75% giá gốc** (tức là còn 75% so với giá ban đầu).\n\nNếu câu hỏi yêu cầu một con số cụ thể, thì cần biết giá gốc của xe VQ-E1. Vì không có giá cụ thể trong đoạn văn, nên chỉ có thể trả lời:\n\n**Nhân viên mua xe VQ-E1 giá nhân viên thì còn 75% giá gốc.** ✅"
+  },
+  "moi": {
+   "muc": [
+    "NV-04",
+    "XD-06",
+    "XD-01",
+    "NV-03"
+   ],
+   "tra_loi": "Giá xe VQ-E1 là 14,5 triệu đồng. Nhân viên được giảm 25%, nên giá sau khi giảm là:  \n14,5 × (1 - 0,25) = 14,5 × 0,75 = 10,875 triệu đồng.  \n\nVậy nhân viên mua VQ-E1 giá nhân viên còn 10,875 triệu đồng.  \n[NV-04] [XD-01]"
+  }
+ },
+ {
+  "cau_hoi": "Khách đòi đền 1,5 triệu đồng vì giao xe trễ, nhân viên quầy có được quyết không?",
+  "loai": "nhiều mục",
+  "dap_an": "Không, nhân viên quầy chỉ được tới 200 nghìn đồng, phải để trưởng cửa hàng quyết",
+  "cu": {
+   "muc": [
+    "KN-02"
+   ],
+   "tra_loi": "Không, nhân viên quầy **không được quyết** việc đền 1,5 triệu đồng vì giao xe trễ.\n\nLý do: Theo đoạn văn, nhân viên quầy chỉ được tự quyết định đền bù **tới 200 nghìn đồng** để giữ hòa khí. Trưởng cửa hàng được quyết tới **2 triệu đồng**. Trên mức đó (trên 2 triệu đồng) thì phải có **quản lý vùng đồng ý**.\n\nVì 1,5 triệu đồng **vượt quá mức 2 triệu đồng** của nhân viên quầy và **trên mức 2 triệu đồng** thì cần sự đồng ý của quản lý vùng, nên nhân viên quầy **không được quyết**."
+  },
+  "moi": {
+   "muc": [
+    "KN-02",
+    "TX-03",
+    "NV-03",
+    "GH-01"
+   ],
+   "tra_loi": "Theo [KN-02], nhân viên quầy chỉ được tự quyết đền bù tối đa 200 nghìn đồng để giữ hòa khí. Việc đền 1,5 triệu đồng vượt quá mức này và không được phép tự quyết. Do đó, nhân viên quầy không được quyết.  \n[KN-02]"
+  }
+ },
+ {
+  "cau_hoi": "Vòng Quay có bán xe máy điện không?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "CH-02"
+   ],
+   "tra_loi": "Dựa vào đoạn văn:\n\n- Hội An **chỉ bán xe thành phố và cho thuê xe**, **không nhận sửa xe điện**.  \n- Huế và Sơn Trà **có xưởng sửa chữa đầy đủ nhưng không có xưởng sơn**.  \n- Hải Châu **có đủ mọi mẫu xe và có xưởng sơn**.\n\nTừ đó suy ra:  \nHải Châu có đủ mọi mẫu xe → bao gồm xe máy điện.  \nHội An không nhận sửa xe điện, nhưng không nói rõ có bán xe máy điện hay không. Tuy nhiên, Hội An chỉ bán xe thành phố, nên không phải là xe máy điện.  \nHuế và Sơn Trà có xưởng sửa chữa, nhưng không có xưởng sơn – điều này không trực tiếp nói đến việc bán xe máy điện.\n\nTuy nhiên, **Hải Châu có đủ mọi mẫu xe**, nên **có bán xe máy điện**.\n\n👉 **Câu trả lời: Có, Vòng Quay có bán xe máy điện.**"
+  },
+  "moi": {
+   "muc": [
+    "SC-03",
+    "CH-02",
+    "CH-04",
+    "BH-04"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Cửa hàng Hải Châu nằm ở số mấy, đường nào?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "CH-02"
+   ],
+   "tra_loi": "Không có thông tin nào trong đoạn văn về địa chỉ cụ thể của cửa hàng Hải Châu, chẳng hạn như số nhà hay đường nào.\n\nVì vậy, **không thể trả lời câu hỏi** về số nhà và đường của cửa hàng Hải Châu dựa trên đoạn văn đã cho."
+  },
+  "moi": {
+   "muc": [
+    "CH-02",
+    "TX-01",
+    "SC-06",
+    "CH-01"
+   ],
+   "tra_loi": "Sổ tay không có thông tin. [CH-02]"
+  }
+ },
+ {
+  "cau_hoi": "Lương cơ bản của thợ bậc 2 là bao nhiêu?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "NV-06"
+   ],
+   "tra_loi": "Không có thông tin nào trong đoạn văn về lương cơ bản của thợ bậc 2.\n\n👉 **Trả lời: Không thể xác định được vì đoạn văn không cung cấp thông tin về lương.**"
+  },
+  "moi": {
+   "muc": [
+    "NV-06",
+    "KT-06",
+    "KT-03",
+    "NV-03"
+   ],
+   "tra_loi": "Sổ tay không có thông tin. [NV-06]"
+  }
+ },
+ {
+  "cau_hoi": "Tuần tới có chương trình giảm giá xe nguyên chiếc không?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "TV-02"
+   ],
+   "tra_loi": "Dựa vào đoạn văn, chương trình giảm giá **không áp dụng cho xe nguyên chiếc**.\n\nVì vậy, **tuần tới không có chương trình giảm giá xe nguyên chiếc**.  \n\n👉 **Trả lời: Không, tuần tới không có chương trình giảm giá xe nguyên chiếc.**"
+  },
+  "moi": {
+   "muc": [
+    "TV-02",
+    "NV-04",
+    "CH-04",
+    "CH-01"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Xe VQ-M29 còn màu đỏ cỡ L không?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "KT-01"
+   ],
+   "tra_loi": "Dựa vào đoạn văn đã cho, không có thông tin nào về xe VQ-M29 hay các màu sắc (như màu đỏ) của sản phẩm này.\n\nDo đó, **không thể xác định** whether xe VQ-M29 còn màu đỏ cỡ L hay không.\n\n👉 **Trả lời: Không thể biết được từ đoạn văn đã cho.**"
+  },
+  "moi": {
+   "muc": [
+    "KT-06",
+    "KT-04",
+    "KT-02",
+    "XD-06"
+   ],
+   "tra_loi": "Sổ tay không có thông tin. [KT-06]"
+  }
+ },
+ {
+  "cau_hoi": "Có lớp dạy đi xe đạp cho người lớn không?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "CH-03"
+   ],
+   "tra_loi": "Không, đoạn văn không đề cập đến việc có lớp dạy đi xe đạp cho người lớn. Đoạn văn chỉ nói về việc chạy thử các mẫu xe (có thể là xe máy hoặc xe điện) và điều kiện tham gia, chứ không đề cập đến lớp dạy đi xe đạp. Do đó, không thể xác định được có lớp dạy đi xe đạp cho người lớn hay không từ nội dung đã cho."
+  },
+  "moi": {
+   "muc": [
+    "CH-03",
+    "TX-02",
+    "CH-02",
+    "SC-03"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Khung xe làm bằng nhôm hay thép?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "GH-03"
+   ],
+   "tra_loi": "Không thể xác định được khung xe làm bằng nhôm hay thép từ đoạn văn đã cho. Đoạn văn không đề cập đến vật liệu làm khung xe."
+  },
+  "moi": {
+   "muc": [
+    "BH-01",
+    "KT-01",
+    "KT-04",
+    "DT-04"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
+ },
+ {
+  "cau_hoi": "Ai là giám đốc của Vòng Quay?",
+  "loai": "ngoài sổ",
+  "dap_an": "Sổ tay không có thông tin",
+  "cu": {
+   "muc": [
+    "SC-03"
+   ],
+   "tra_loi": "Không có thông tin nào trong đoạn văn về ai là giám đốc của Vòng Quay. Do đó, không thể xác định được ai là giám đốc của Vòng Quay từ đoạn văn đã cho."
+  },
+  "moi": {
+   "muc": [
+    "SC-03",
+    "CH-02",
+    "BH-04",
+    "CH-01"
+   ],
+   "tra_loi": "Sổ tay không có thông tin."
+  }
  }
 ]

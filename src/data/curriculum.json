@@ -1041,6 +1041,17 @@
           "group": "Chuyên đề: chạy ở quy mô lớn",
           "tags": ["pytorch", "deep learning", "hệ thống"],
           "concepts": ["data parallelism", "DDP", "all-reduce", "linear scaling rule", "gradient accumulation", "gradient checkpointing", "FSDP", "tensor parallelism", "pipeline parallelism"]
+        },
+        {
+          "id": "5.10",
+          "slug": "nen-mo-hinh",
+          "title": "Nén mô hình: tỉa, chưng cất, làm tròn có bù (Model Compression)",
+          "description": "Làm mô hình nhỏ lại vài lần tới vài chục lần: xóa trọng số, dạy lại cho mô hình nhỏ, làm tròn mà bắt hàng xóm bù. Tự viết rồi thử trên một LLM thật.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["serving-va-toi-uu-inference", "huan-luyen-mang-sau"],
+          "group": "Chuyên đề: chạy ở quy mô lớn",
+          "tags": ["deep learning", "serving", "llm"],
+          "concepts": ["pruning", "structured pruning", "GPTQ", "knowledge distillation", "soft label", "temperature", "quantization-aware training", "sparse matrix"]
         }
       ]
     }

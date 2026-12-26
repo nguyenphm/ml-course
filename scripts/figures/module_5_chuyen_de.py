@@ -3,10 +3,12 @@
 - ab-test-va-nhan-qua.svg (bài ab-test-va-nhan-qua): tỉ lệ báo nhầm khi ngó mỗi ngày, hiệu của hai hiệu, và vì sao trừ thẳng hai nhóm thì sai.
 - du-lieu-lon.svg (bài du-lieu-lon): xếp theo dòng và theo cột, sáu máy chia việc lệch và đều, đếm lượt đặt xe theo giờ tới và theo giờ xảy ra.
 - docker-cloud-kubernetes.svg (bài docker-cloud-kubernetes): lên bản mới có và không có readinessProbe, tự co giãn theo lượng khách.
+- nen-mo-hinh.svg (bài nen-mo-hinh): xóa dần trọng số, làm tròn có bù và không bù, học trò chưa từng thấy số 3.
 - huan-luyen-phan-tan.svg (bài huan-luyen-phan-tan): họp qua một máy và họp vòng tròn, tốc độ DDP đo thật, bộ nhớ cho mô hình 7 tỉ trọng số.
 
 Dữ liệu của các hình này là mô phỏng, cùng công thức với code trong bài. Riêng hai hình "lên bản mới" vẽ lại số đo thật
 trên một cụm Kubernetes nhỏ, lưu trong du_lieu/len_ban_moi.json. Hình tốc độ DDP cũng là số đo thật trên một máy bốn lõi.
+Ba hình của bài nen-mo-hinh chép số từ output của code trong bài.
 Chạy từ thư mục gốc: python scripts/figures/module_5_chuyen_de.py
 """
 
@@ -213,8 +215,41 @@ def distributed():
     save(fig, "huan-luyen-phan-tan")
 
 
+def compression():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.4, 4.9))
+
+    removed = [0, 50, 80, 90, 95, 98]
+    left.plot(removed, [98.5, 98.2, 97.5, 96.5, 95.4, 49.6], color=GREEN, lw=2.6, marker="o", ms=6, label="xóa rồi học tiếp 10 vòng")
+    left.plot(removed, [98.5, 98.0, 93.5, 86.7, 53.3, 19.1], color=ORANGE, lw=2.6, marker="o", ms=6, label="xóa rồi dùng ngay")
+    left.set(title="Đúng bao nhiêu sau khi xóa", xlabel="phần trọng số bị xóa", xlim=(-3, 101), ylim=(0, 104), xticks=[0, 25, 50, 75, 100])
+    legend_below(left)
+
+    bits = np.arange(4)
+    middle.bar(bits - 0.2, [98.5, 98.2, 98.1, 75.5], width=0.38, color=ORANGE, label="làm tròn bừa")
+    middle.bar(bits + 0.2, [98.5, 98.6, 98.2, 95.9], width=0.38, color=GREEN, label="làm tròn có bù")
+    for x, value, color in ((2.8, 75.5, ORANGE), (3.2, 95.9, GREEN)):
+        middle.text(x, value + 1, f"{value:.0f}%", color=color, fontsize=12.5, ha="center")
+    middle.set(title="Đúng bao nhiêu sau khi làm tròn", ylim=(0, 104))
+    middle.set_xticks(bits, ["8 bit", "4 bit", "3 bit", "2 bit"])
+    legend_below(middle)
+
+    found = [0, 0, 14.0, 82.0, 80.6, 82.0]
+    right.bar(range(6), found, width=0.62, color=[ORANGE] + [BLUE] * 5)
+    for x, value in enumerate(found):
+        right.text(x, value + 2, f"{value:.0f}%", color=TEXT, fontsize=12.5, ha="center")
+    right.set(title="Số 3 nhận ra được, dù chưa từng thấy", ylim=(0, 104), xlabel="học từ điểm của thầy, ở nhiệt độ T")
+    right.set_xticks(range(6), ["nhãn\ncứng", "T = 1", "2", "4", "8", "16"])
+    for ax in (left, middle, right):
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.0f}%"))
+    left.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.0f}%"))
+
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "nen-mo-hinh")
+
+
 if __name__ == "__main__":
     causal()
     big_data()
     containers()
     distributed()
+    compression()

@@ -229,6 +229,18 @@
           "kind": "intro",
           "tags": ["sql", "python", "du-lieu"],
           "concepts": ["sqlite3", "read_sql", "parameterized query", "SQL injection", "snapshot date", "point-in-time join", "data leakage", "data warehouse", "OLAP"]
+        },
+        {
+          "id": "0.20",
+          "slug": "dong-lenh-va-git",
+          "title": "Dòng lệnh và git: làm chủ chiếc máy, không bao giờ mất bài (Command Line & Git)",
+          "description": "Đi lại và hỏi file bằng dòng lệnh, chạy việc trên máy ở xa, rồi mở nắp git ra xem bên trong có gì, gộp nhánh và cứu bài đã mất.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["may-tinh-va-ngon-ngu-lap-trinh", "he-sinh-thai-mle"],
+          "group": "Công cụ của người làm dữ liệu",
+          "kind": "intro",
+          "tags": ["cong-cu", "terminal", "git"],
+          "concepts": ["đường dẫn", "đường ống", "mã thoát", "SSH và tmux", "commit là ảnh chụp", "gộp ba bản", "reflog"]
         }
       ]
     },
@@ -813,6 +825,18 @@
           "group": "Chuyên đề: học từ điểm thưởng và học trên đồ thị",
           "tags": ["graph neural network", "GCN", "GAT", "GraphSAGE", "message passing"],
           "concepts": ["ma trận kề", "truyền tin giữa hàng xóm", "chuẩn hóa theo bậc", "oversmoothing", "dự đoán nút, cạnh, đồ thị"]
+        },
+        {
+          "id": "3.13",
+          "slug": "du-an-anh",
+          "title": "Dự án: gợi ý giống chó mèo từ một tấm ảnh (Image Project)",
+          "description": "Soi dữ liệu, đặt mốc, tinh chỉnh, đọc lỗi, đóng gói ONNX và thử phá dịch vụ của chính mình. Chạy trọn trên máy không có GPU.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["mang-tich-chap-cnn", "hoc-bieu-dien"],
+          "group": "Dự án",
+          "kind": "project",
+          "tags": ["du-an", "computer vision", "transfer learning"],
+          "concepts": ["mốc so sánh", "học chuyển giao", "rò rỉ do ảnh trùng", "Grad-CAM", "giống lạ", "ONNX", "kiểm thử dịch vụ ảnh"]
         }
       ]
     },

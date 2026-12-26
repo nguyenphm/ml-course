@@ -181,6 +181,45 @@ GPU tính số 16 bit nhanh hơn số 32 bit nhiều và tốn một nửa bộ 
 
 Gradient thường rất nhỏ, và `float16` làm tròn số quá nhỏ thành 0. Cách chữa là **loss scaling**: nhân loss với một số lớn như $2^{16}$, tính gradient, rồi chia trả lại. `bfloat16` có tầm số như `float32` nên không cần mẹo này. Phần cứng của bạn hỗ trợ thì cứ chọn nó.
 
+### Chống học vẹt: ngoài dropout còn gì?
+
+Dropout không phải thuốc duy nhất. Bốn món dưới đây xuất hiện trong hầu hết công thức huấn luyện ngày nay.
+
+**Dừng sớm** (early stopping). Sau mỗi epoch, đo loss trên tập validation và cất lại bản trọng số tốt nhất. Quá, chẳng hạn, 10 epoch mà không khá hơn thì dừng và lấy lại bản đã cất. Rẻ, dễ, nên làm đầu tiên.
+
+**Label smoothing.** Đừng ép mô hình tin chắc 100%. Thay nhãn "đây là số 3" bằng "91% là số 3, mỗi số khác 1%":
+
+$$
+\tilde{y}_k = (1 - \epsilon)\, y_k + \frac{\epsilon}{K}
+\tag{8}
+$$
+
+- $\mathbf{y}, \tilde{\mathbf{y}}$: $(K)$, nhãn one-hot trước và sau khi làm mềm. $\epsilon$ thường là $0{,}1$, $K$ là số lớp.
+
+**Mixup.** Chồng hai tấm ảnh lên nhau như hai tờ giấy bóng mờ, nhãn cũng pha theo đúng tỉ lệ đó. Ảnh 70% mèo và 30% chó thì câu trả lời đúng là "70% mèo, 30% chó":
+
+$$
+\tilde{\mathbf{x}} = \lambda\, \mathbf{x}_i + (1 - \lambda)\, \mathbf{x}_j,
+\qquad
+\tilde{\mathbf{y}} = \lambda\, \mathbf{y}_i + (1 - \lambda)\, \mathbf{y}_j,
+\qquad
+\lambda \sim \mathrm{Beta}(\alpha, \alpha)
+\tag{9}
+$$
+
+- $\mathbf{x}_i, \mathbf{x}_j$: hai mẫu bất kỳ trong lô, cùng shape. $\lambda$: một số từ 0 tới 1, bốc từ [phân phối Beta](/lesson/phan-phoi-xac-suat). $\alpha$ nhỏ thì phần lớn ảnh gần như giữ nguyên, chỉ pha nhẹ.
+
+**CutMix** là anh em của nó: cắt một ô chữ nhật của ảnh này dán vào ảnh kia, nhãn chia theo diện tích.
+
+**Trung bình trượt của trọng số** (EMA). Về cuối, trọng số vẫn lắc qua lắc lại quanh đáy. Giữ thêm một bản "đi chậm", mỗi bước chỉ nhích 1 tới 2% về phía bản đang học, rồi dùng bản đi chậm đó để dự đoán:
+
+$$
+\bar{\boldsymbol{\theta}}_t = \beta\, \bar{\boldsymbol{\theta}}_{t-1} + (1 - \beta)\, \boldsymbol{\theta}_t
+\tag{10}
+$$
+
+- $\boldsymbol{\theta}_t, \bar{\boldsymbol{\theta}}_t$: $(p)$, trọng số đang học và bản trung bình. $\beta$ từ $0{,}98$ tới $0{,}9999$. Bạn sẽ gặp lại nó ở [bài diffusion](/lesson/diffusion): mô hình sinh ảnh nào cũng dùng.
+
 ## Trực quan hóa và video
 
 ![Trái: độ lệch chuẩn của activation qua 30 lớp ReLU trên thang log. Khởi tạo quá nhỏ giảm về gần 0, quá lớn tăng vọt, còn khởi tạo He đi ngang. Phải: learning rate tăng tuyến tính trong giai đoạn warmup rồi giảm theo đường cosine về 0.](/images/khoi-tao-va-lich-learning-rate.svg)
@@ -502,6 +541,87 @@ logit: torch.bfloat16 | trọng số: torch.float32
 ```
 
 `clip_grad_norm_` trả về độ dài **trước khi** cắt. Hãy ghi lại con số này: nó vọt lên trước khi loss thành `nan`, nên là tín hiệu báo sớm tốt nhất. (Chữ số cuối trên máy bạn có thể khác, vì máy có số nhân CPU khác thì cộng theo thứ tự khác.) Dùng `float16` thì thêm `torch.amp.GradScaler`, và gọi `scaler.unscale_(optimizer)` trước khi cắt.
+
+### Món chống học vẹt nào đáng thêm vào?
+
+Đọc bài báo thì món nào cũng "tăng điểm". Hãy tự đo. Khối này học 150 chữ số viết tay rồi thi trên gần 1.500 chữ số khác. Mỗi món chạy 20 lần, mỗi lần một bộ 150 mẫu mới, và luôn so với cách "không gì cả" trên **cùng bộ mẫu đó**:
+
+```python no-run title="Đo từng món, so theo cặp trên 20 đề khác nhau"
+import copy
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+from sklearn.datasets import load_digits
+from torch import nn
+
+anh, so = load_digits(return_X_y=True)
+anh = torch.tensor(anh / 16, dtype=torch.float32)  # (1797, 64)
+so = torch.tensor(so)
+
+
+def tron(x: torch.Tensor, nhan: torch.Tensor, rng, alpha: float = 0.4):
+    """Mixup: mỗi mẫu trộn với một mẫu bốc ngẫu nhiên trong lô."""
+    lam = rng.beta(alpha, alpha)
+    ban = torch.tensor(rng.permutation(len(x)))  # bạn ghép cặp
+    return (lam * x + (1 - lam) * x[ban],
+            lam * nhan + (1 - lam) * nhan[ban])
+
+
+def chay(cach: str, seed: int) -> float:
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    xao = torch.tensor(rng.permutation(len(so)))  # mỗi seed một đề mới
+    hoc, thi = xao[:300 if cach == "gấp đôi dữ liệu" else 150], xao[300:]
+    drop = 0.5 if cach == "dropout" else 0.0
+    net = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Dropout(drop),
+                        nn.Linear(128, 128), nn.ReLU(), nn.Dropout(drop),
+                        nn.Linear(128, 10))
+    opt = torch.optim.AdamW(net.parameters(), lr=2e-3)
+    tb = copy.deepcopy(net)  # bản trung bình trượt của trọng số
+    for buoc in range(300):
+        lo = hoc[torch.tensor(rng.integers(0, len(hoc), 50))]
+        x, nhan = anh[lo], F.one_hot(so[lo], 10).float()
+        if cach == "label smoothing":
+            nhan = 0.9 * nhan + 0.1 / 10
+        if cach == "mixup":
+            x, nhan = tron(x, nhan, rng)
+        loss = F.cross_entropy(net(x), nhan)  # nhận nhãn mềm (B, 10)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        with torch.no_grad():
+            for a, b in zip(tb.parameters(), net.parameters()):
+                a.lerp_(b, 0.02)  # a = 0,98 a + 0,02 b
+    chon = tb if cach == "trung bình trọng số" else net
+    chon.eval()
+    with torch.no_grad():
+        return (chon(anh[thi]).argmax(1) == so[thi]).float().mean().item()
+
+
+moc = np.array([chay("không gì cả", s) for s in range(20)])
+print(f"{'không gì cả':<20} {moc.mean():.1%}")
+for cach in ("dropout", "label smoothing", "mixup",
+             "trung bình trọng số", "gấp đôi dữ liệu"):
+    hon = np.array([chay(cach, s) for s in range(20)]) - moc
+    sai_so = hon.std(ddof=1) / np.sqrt(len(hon))
+    print(f"{cach:<20} {100 * hon.mean():+.1f} điểm (± {200 * sai_so:.1f})")
+```
+
+```output
+không gì cả          90.8%
+dropout              +0.3 điểm (± 0.4)
+label smoothing      +1.2 điểm (± 0.3)
+mixup                +0.1 điểm (± 0.3)
+trung bình trọng số  -0.0 điểm (± 0.1)
+gấp đôi dữ liệu      +2.9 điểm (± 0.5)
+```
+
+Trong bài này chỉ label smoothing giúp rõ ràng. Dropout có thể có ích, còn mixup và trung bình trọng số thì không thấy gì: khoảng sai số ôm lấy số 0. Điều đó không có nghĩa là chúng vô dụng. Mixup sinh ra cho ảnh lớn và mạng to học rất lâu, trung bình trọng số có ích nhất khi learning rate còn cao tới cuối. Bài học là đừng bê nguyên cả công thức của người khác về: thêm từng món một, đo, rồi mới giữ.
+
+Và hãy nhìn dòng cuối. Thêm 150 mẫu thật thắng mọi mẹo cộng lại. Trước khi dành một tuần cho mẹo, hãy hỏi xem một tuần đó gán được bao nhiêu nhãn.
+
+Lần đầu mình thử trên *một* bộ 150 mẫu duy nhất, chỉ đổi seed khởi tạo. Khi ấy label smoothing hơn 1,2 điểm trên bộ này nhưng lại kém 0,2 điểm trên bộ khác, và mười seed cho kết quả sát nhau nên trông rất đáng tin. Chỉ đổi seed mà giữ nguyên dữ liệu thì bạn đang đo độ may rủi của khởi tạo, không phải độ may rủi của dữ liệu.
 
 ## Bẫy thường gặp trong production
 

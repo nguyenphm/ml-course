@@ -167,6 +167,44 @@ $$
 
 $\mathrm{gain}$ đóng vai $\Delta$ trong (2). Nếu nó âm, câu hỏi đó không đáng hỏi. Với loss bình phương thì $H$ chính là số mẫu trong lá, nên $w^*$ là trung bình phần dư, bị kéo nhẹ về 0.
 
+### LightGBM và CatBoost khác ở đâu?
+
+Ba thư viện cùng chạy công thức (4) và (5), chỉ khác cách làm cho nhanh và cách xử lý cột chữ.
+
+**LightGBM** không hỏi "diện tích có hơn 62,317 m² không?". Nó làm tròn trước: chia diện tích thành tối đa 255 bậc, rồi chỉ hỏi "có từ bậc 180 trở lên không?". Một triệu hàng thì đáng lẽ phải thử gần một triệu ngưỡng, giờ chỉ còn 254. Cây của nó lớn lên theo kiểu **ưu tiên lá**: lần nào cũng chẻ tiếp đúng chiếc lá giảm loss nhiều nhất, nên cây có thể rất lệch. Vì vậy núm vặn chính của nó là *số lá* chứ không phải độ sâu.
+
+**CatBoost** (chữ Cat là *categorical*, cột chữ) lo việc đổi *khu Bến Phà* thành con số. Cách quen thuộc là lấy giá trung bình của khu đó, nhưng làm thế thì giá của chính căn nhà lọt vào đặc trưng của nó, đúng kiểu [rò rỉ](/lesson/dac-trung-va-du-lieu-bang) đã gặp. CatBoost xếp các hàng theo một thứ tự ngẫu nhiên, và hàng thứ 100 chỉ được nhìn giá của 99 hàng đứng trước:
+
+$$
+\tilde{x}_i = \frac{\sum_{j \in \mathcal{T}_i} y_j + a\,\bar{y}}{\lvert \mathcal{T}_i \rvert + a}
+\tag{7}
+$$
+
+- $\mathcal{T}_i$: những hàng đứng trước hàng $i$ và cùng khu với nó, $\lvert \mathcal{T}_i \rvert$ là số hàng đó.
+- $a$: một số dương nhỏ, kéo những khu còn ít hàng về giá trung bình chung $\bar{y}$. $\tilde{x}_i$ là một con số.
+
+| | XGBoost | LightGBM | CatBoost |
+|---|---|---|---|
+| Cây lớn lên | từng tầng một | chẻ tiếp lá lời nhất | cả tầng dùng chung một câu hỏi |
+| Núm vặn chính | `max_depth` | `num_leaves` | `depth` |
+| Cột chữ | khai báo kiểu `category` | khai báo kiểu `category` | công thức (7), làm sẵn |
+| Nên thử khi | cần một mốc mạnh | bảng hàng triệu dòng | nhiều cột chữ, ít thời gian chỉnh |
+
+XGBoost từ bản 2.0 cũng mặc định gom bậc như LightGBM. Ngày nay ba thư viện thường cho điểm sát nhau, nên hãy chọn theo sự tiện tay.
+
+### Xếp chồng: ba người thợ và một thợ trưởng
+
+Công thức (3) nói rằng ghép càng lời khi các thành viên càng khác nhau. Vậy sao chỉ ghép cây với cây? Hỏi một mô hình tuyến tính, một rừng cây và một mô hình láng giềng, rồi gộp lại. Cách đơn giản là lấy trung bình. Cách khéo hơn là **xếp chồng** (stacking): cho một mô hình nhỏ, gọi là thợ trưởng, học xem nên nghe ai bao nhiêu:
+
+$$
+\hat{y}_i = b + \sum_{m=1}^{M} a_m Z_{im}
+\tag{8}
+$$
+
+- $\mathbf{Z}$: $(n \times M)$, ô $Z_{im}$ là câu trả lời của mô hình $m$ cho mẫu $i$. $\mathbf{a}$: $(M)$, mức tin vào từng mô hình.
+
+Điểm sống còn: $Z_{im}$ phải do mô hình $m$ trả lời khi **chưa từng học mẫu $i$**. Muốn vậy, chia tập train làm năm phần như cross-validation, học bốn phần, trả lời phần còn lại, xoay đủ năm lượt. Nếu cho thợ trả lời ngay những đề đã học, người học vẹt sẽ trông như thiên tài và thợ trưởng dồn hết niềm tin vào người đó.
+
 ## Trực quan hóa và video
 
 ![Ba bản đồ quyết định trên cùng một bộ dữ liệu hai vầng trăng. Trái: một cây sâu cho ranh giới vuông góc, có các ô nhỏ bao quanh từng điểm nhiễu. Giữa: random forest cho ranh giới mềm hơn. Phải: gradient boosting cho ranh giới gọn, ít ô lẻ.](/images/ranh-gioi-cay-va-ensemble.svg)
@@ -560,6 +598,161 @@ tốt nhất ở 873 cây, MSE test = 2.308
 ```
 
 Giá trị ở lá khớp đúng công thức (6). **Early stopping** là dừng khi 50 cây liên tiếp không cải thiện điểm validation. Số cây dừng lại còn tùy phiên bản và máy (có máy dừng ở 547 cây với MSE 2,425), nên đừng ngạc nhiên nếu bạn ra số khác.
+
+### Gom bậc: thử ít ngưỡng đi gần 800 lần
+
+```python title="Tìm ngưỡng trên 200.000 căn, hai cách"
+import numpy as np
+
+rng = np.random.default_rng(0)
+n = 200_000
+x = rng.normal(50, 15, n)                        # diện tích, số lẻ tới ly
+y = np.where(x > 62.3, 9.0, 5.0) + rng.normal(0, 3, n)
+
+
+def diem_chia(tong_trai, dem_trai, tong, dem):
+    """Phần loss giảm được của mọi ngưỡng, bỏ hằng số chung."""
+    phai, dem_phai = tong - tong_trai, dem - dem_trai
+    return tong_trai**2 / dem_trai + phai**2 / dem_phai
+
+
+# Cách kỹ: sắp xếp rồi thử mọi khe giữa hai căn kề nhau
+xep = np.argsort(x)
+diem = diem_chia(np.cumsum(y[xep])[:-1], np.arange(1, n), y.sum(), n)
+k = diem.argmax()
+print(f"thử hết: {n - 1:7d} ngưỡng, chọn {x[xep][k:k + 2].mean():.3f}")
+
+# Cách gom: chia sẵn 255 bậc đều người, mỗi bậc chỉ nhớ tổng và số đếm
+vach = np.quantile(x, np.arange(1, 255) / 255)   # 254 vạch
+bac = np.searchsorted(vach, x)                   # số từ 0 tới 254
+tong = np.bincount(bac, weights=y, minlength=255)
+dem = np.bincount(bac, minlength=255)
+gom = diem_chia(np.cumsum(tong)[:-1], np.cumsum(dem)[:-1], y.sum(), n)
+print(f"gom bậc: {len(gom):7d} ngưỡng, chọn {vach[gom.argmax()]:.3f}")
+goc = y.sum() ** 2 / n                           # điểm khi không chia
+giu = (gom.max() - goc) / (diem.max() - goc)
+print(f"giữ được {giu:.1%} phần loss giảm được")
+print(f"bộ nhớ một cột: {x.nbytes:,} byte xuống "
+      f"{bac.astype(np.uint8).nbytes:,} byte")
+```
+
+```output
+thử hết:  199999 ngưỡng, chọn 62.300
+gom bậc:     254 ngưỡng, chọn 62.199
+giữ được 98.8% phần loss giảm được
+bộ nhớ một cột: 1,600,000 byte xuống 200,000 byte
+```
+
+Ngưỡng thật do mình đặt là 62,3. Cách gom chỉ lệch 0,1 m² mà gần như không mất gì, trong khi số phép thử giảm gần 800 lần và bộ nhớ còn một phần tám.
+
+### Ba thư viện trên cùng một bảng giá thuê
+
+Dữ liệu là 1.200 tin cho thuê phòng của [bài dự án dữ liệu bảng](/lesson/du-an-du-lieu-bang): học trên 720 tin cũ nhất, dừng sớm theo 240 tin tiếp theo, thi trên 240 tin mới nhất. Cả ba nhận thẳng cột chữ, không cần one-hot. Cài thêm bằng `pip install lightgbm catboost`:
+
+```python no-run title="XGBoost, LightGBM và CatBoost với cột chữ"
+import catboost as cb
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+import xgboost as xgb
+
+df = pd.read_csv("data/nha-tro-sach.csv", parse_dates=["ngay_dang"])
+df = df.sort_values("ngay_dang", ignore_index=True)
+chu = ["khu", "loai", "noi_that"]                # ba cột chữ
+so = ["dien_tich", "cach_trung_tam", "tang", "wc_rieng", "gac_lung",
+      "tuoi_nha"]
+df[chu] = df[chu].fillna("không ghi")
+X = df[so + chu].astype({c: "category" for c in chu})
+y = np.log(df["gia"])
+hoc, dung, thi = slice(0, 720), slice(720, 960), slice(960, None)
+
+chung = {"n_estimators": 3000, "learning_rate": 0.05, "random_state": 0}
+mo_hinh = {
+    "XGBoost": xgb.XGBRegressor(
+        max_depth=5, early_stopping_rounds=50, enable_categorical=True,
+        n_jobs=1, **chung),
+    "LightGBM": lgb.LGBMRegressor(
+        num_leaves=15, min_child_samples=10, early_stopping_round=50,
+        n_jobs=1, verbose=-1, **chung),
+    "CatBoost": cb.CatBoostRegressor(
+        depth=5, cat_features=chu, early_stopping_rounds=50,
+        thread_count=1, verbose=0, allow_writing_files=False, **chung),
+}
+for ten, m in mo_hinh.items():
+    if ten == "LightGBM":                        # bản cũ: eval_set=[(X, y)]
+        m.fit(X[hoc], y[hoc], eval_X=X[dung], eval_y=y[dung])
+    else:
+        m.fit(X[hoc], y[hoc], eval_set=[(X[dung], y[dung])], verbose=False)
+    lech = np.abs(np.exp(m.predict(X[thi])) - np.exp(y[thi])).mean()
+    print(f"{ten:<9} lệch trung bình {lech:.3f} triệu mỗi phòng")
+```
+
+```output
+XGBoost   lệch trung bình 0.420 triệu mỗi phòng
+LightGBM  lệch trung bình 0.382 triệu mỗi phòng
+CatBoost  lệch trung bình 0.400 triệu mỗi phòng
+```
+
+Chênh nhau chưa tới 40 nghìn đồng mỗi phòng. Mình đổi `random_state` hai lần nữa thì riêng CatBoost đã chạy từ 0,381 tới 0,400. Vậy đừng mất một tuần để chọn thư viện: chọn một cái, rồi dành thời gian đó cho [đặc trưng](/lesson/dac-trung-va-du-lieu-bang).
+
+### Thợ trưởng nên tin ai?
+
+```python title="Trung bình, xếp chồng đúng và xếp chồng sai"
+import numpy as np
+from sklearn.datasets import make_friedman1
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.model_selection import cross_val_predict
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+X, y = make_friedman1(n_samples=1300, noise=1.0, random_state=0)
+X_hoc, X_thi, y_hoc, y_thi = X[:300], X[300:], y[:300], y[300:]
+tho = {
+    "ridge bậc hai": make_pipeline(PolynomialFeatures(2), StandardScaler(),
+                                   Ridge(3.0)),
+    "rừng": RandomForestRegressor(200, min_samples_leaf=2, random_state=0),
+    "láng giềng": make_pipeline(StandardScaler(),
+                                KNeighborsRegressor(1)),
+}
+
+
+def mse(a, b):
+    return np.mean((a - b) ** 2)
+
+
+tren_thi = np.column_stack([m.fit(X_hoc, y_hoc).predict(X_thi)
+                            for m in tho.values()])         # (1000, 3)
+for ten, cot in zip(tho, tren_thi.T):
+    print(f"{ten:<16} {mse(cot, y_thi):.2f}")
+print(f"{'cộng chia ba':<16} {mse(tren_thi.mean(axis=1), y_thi):.2f}")
+
+# Đúng: thợ trưởng chỉ xem câu trả lời trên những mẫu thợ chưa được học
+ngoai = np.column_stack([cross_val_predict(m, X_hoc, y_hoc, cv=5)
+                         for m in tho.values()])            # (300, 3)
+# Sai: cho thợ làm lại đúng đề đã học
+trong = np.column_stack([m.predict(X_hoc) for m in tho.values()])
+for ten, bang in (("xếp chồng, đúng", ngoai), ("xếp chồng, sai", trong)):
+    truong = LinearRegression(positive=True).fit(bang, y_hoc)
+    print(f"{ten:<16} {mse(truong.predict(tren_thi), y_thi):.2f}"
+          f"   trọng số {truong.coef_.round(2)}")
+```
+
+```output
+ridge bậc hai    3.56
+rừng             4.79
+láng giềng       18.67
+cộng chia ba     5.29
+xếp chồng, đúng  3.10   trọng số [0.63 0.47 0.01]
+xếp chồng, sai   18.67   trọng số [0. 0. 1.]
+```
+
+Ở đây cộng chia ba còn tệ hơn hỏi riêng người giỏi nhất, vì mô hình láng giềng quá kém kéo cả nhóm xuống. Thợ trưởng học đúng cách thì gần như bỏ qua nó, và kết quả tốt hơn mọi người thợ.
+
+Còn dòng cuối là một tai nạn. Mô hình láng giềng với một hàng xóm luôn trả lời đúng 100% những mẫu đã học, vì hàng xóm gần nhất của một mẫu chính là nó. Thợ trưởng nhìn bảng điểm đó, trao trọn niềm tin cho người học vẹt, và sai số vọt lên đúng bằng người kém nhất.
+
+Xếp chồng thường cho thêm một chút điểm, đổi lại bạn phải nuôi ba mô hình thay vì một. Trong cuộc thi thì đáng, trong sản phẩm thì hãy cân nhắc kỹ.
 
 ## Bẫy thường gặp trong production
 

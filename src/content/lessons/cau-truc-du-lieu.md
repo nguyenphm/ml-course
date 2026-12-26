@@ -690,3 +690,5 @@ Phỏng vấn viên rất thích kiểu câu hỏi này, vì không có cái h�
 ````
 
 Luyện thêm có chấm tự động: [Đảo một đoàn tàu](/practice/dao-doan-tau), [Cây này xếp đúng luật chưa?](/practice/cay-dung-luat), [Gợi ý khi đang gõ](/practice/goi-y-khi-go), [Ba hồ sơ, một người](/practice/gop-khach), [Robot trong kho](/practice/robot-trong-kho), [Đoạn ngày đúng chỉ tiêu](/practice/doan-dung-chi-tieu), [Trung vị của dòng số](/practice/trung-vi-chay) và [Tấm quảng cáo lớn nhất](/practice/bang-quang-cao).
+
+Bài tiếp theo, [Python nâng cao](/lesson/python-nang-cao), dạy cách viết code chờ mười nơi cùng lúc, đọc file to hơn bộ nhớ, và tìm đúng dòng đang làm chương trình chậm.

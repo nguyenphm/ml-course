@@ -97,6 +97,21 @@ Vì `backward()` cộng dồn sẵn, ta chỉ cần nhân mỗi loss với $B_k 
 
 Mỗi tham số `float32` tốn 4 byte. Khi huấn luyện bằng Adam, máy phải giữ bốn thứ cho mỗi tham số: chính nó, gradient, và hai trung bình trượt của [bài gradient descent](/lesson/toi-uu-voi-gradient-descent). Vậy mô hình 1 tỉ tham số cần 4 GB để dự đoán nhưng ít nhất 16 GB để huấn luyện, chưa kể các giá trị trung gian.
 
+### GPU đói: khi người chạy bếp không kịp
+
+GPU là một đầu bếp nấu cực nhanh, nhưng phải có người mang nguyên liệu tới. Đọc ảnh từ đĩa, giải nén, cắt xoay là việc của CPU. Nếu nạp một lô mất 0,3 giây mà GPU chỉ cần 0,1 giây để tính, thì phần lớn thời gian GPU đứng chơi. Mua GPU đắt hơn cũng không nhanh thêm giây nào.
+
+Cách chữa là thuê thêm **người phụ** (worker) nạp sẵn các lô tiếp theo trong lúc GPU đang tính lô này. Với $W$ người phụ, sau lúc khởi động, mỗi lô tốn chừng:
+
+$$
+t \approx \max\!\left(\frac{t_{\mathrm{load}}}{W},\; t_{\mathrm{gpu}}\right)
+\tag{4}
+$$
+
+- $t_{\mathrm{load}}$: thời gian một người nạp xong một lô. $t_{\mathrm{gpu}}$: thời gian GPU tính một lô. $W$: số người phụ. Mỗi cái là một con số.
+
+Chỉ cần $W \ge t_{\mathrm{load}} / t_{\mathrm{gpu}}$ là GPU chạy hết công suất. Thêm người nữa không nhanh hơn, chỉ tốn RAM.
+
 ## Trực quan hóa và video
 
 ![Vòng lặp huấn luyện gồm năm bước nối thành vòng: lấy batch, lượt xuôi và loss, zero_grad, backward, step. Bên cạnh là nhánh đánh giá sau mỗi epoch: eval và no_grad, tính loss trên tập validation, lưu checkpoint nếu tốt hơn, rồi trở lại chế độ train.](/images/vong-lap-huan-luyen.svg)
@@ -518,6 +533,156 @@ chạy liền 10 epoch:        0.146147
 ```
 
 Chỉ lưu trọng số thì vẫn chạy tiếp được, nhưng Adam mất trí nhớ và thứ tự dữ liệu quay về từ đầu. Để chạy tiếp cần lưu: mô hình, optimizer, lịch learning rate, bộ sinh số ngẫu nhiên và số epoch. Để dự đoán thì chỉ cần mô hình. Giữ nguyên `weights_only=True`: nó chặn mã lạ giấu trong file checkpoint tải từ internet.
+
+### Thuê mấy người phụ là đủ?
+
+Giả lập công thức (4) với 1.000 lô, mỗi lô nạp 0,3 giây và tính 0,1 giây:
+
+```python title="GPU bận được bao nhiêu phần trăm?"
+import heapq
+
+
+def mot_epoch(so_lo: int, nap: float, tinh: float, phu: int):
+    """Trả về (tổng giây, tỉ lệ thời gian GPU có việc)."""
+    if phu == 0:                      # người huấn luyện tự đi nạp dữ liệu
+        tong = so_lo * (nap + tinh)
+        return tong, so_lo * tinh / tong
+    ranh = [0.0] * phu                # lúc từng người phụ rảnh tay
+    xong_gpu = 0.0
+    for _ in range(so_lo):
+        lo_xong = heapq.heappop(ranh) + nap
+        heapq.heappush(ranh, lo_xong)
+        # GPU chỉ bắt đầu khi lô đã nạp xong và lô trước đã tính xong
+        xong_gpu = max(xong_gpu, lo_xong) + tinh
+    return xong_gpu, so_lo * tinh / xong_gpu
+
+
+for phu in (0, 1, 2, 4, 8):
+    giay, ban = mot_epoch(so_lo=1000, nap=0.30, tinh=0.10, phu=phu)
+    print(f"{phu} người phụ: {giay:5.0f} giây, GPU bận {ban:4.0%}")
+```
+
+```output
+0 người phụ:   400 giây, GPU bận  25%
+1 người phụ:   300 giây, GPU bận  33%
+2 người phụ:   150 giây, GPU bận  67%
+4 người phụ:   100 giây, GPU bận 100%
+8 người phụ:   100 giây, GPU bận 100%
+```
+
+Bốn người phụ rút một epoch từ 400 xuống 100 giây mà không đụng gì tới mô hình. Người thứ năm trở đi thì vô ích. Trong PyTorch, đó là tham số `num_workers` của `DataLoader`. Khối dưới đo thật, và giải luôn một chuyện khác: các câu dài ngắn không đều thì ghép thành một bảng kiểu gì? `collate_fn` là nơi bạn quyết định điều đó:
+
+```python no-run title="num_workers và collate_fn"
+import time
+
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, Dataset
+
+
+class CauDaiNgan(Dataset):
+    """600 câu dài ngắn khác nhau, mỗi câu mất 2 ms để đọc từ đĩa."""
+
+    def __init__(self) -> None:
+        g = torch.Generator().manual_seed(0)
+        dai = torch.randint(3, 40, (600,), generator=g).tolist()
+        self.cau = [torch.randint(1, 1000, (n,), generator=g)
+                    for n in dai]
+
+    def __len__(self) -> int:
+        return len(self.cau)
+
+    def __getitem__(self, i: int) -> torch.Tensor:
+        time.sleep(0.002)  # giả làm việc đọc file, giải nén ảnh
+        return self.cau[i]
+
+
+def dem_cho_bang(lo: list[torch.Tensor]) -> tuple[torch.Tensor, ...]:
+    """Ghép các câu dài ngắn thành một bảng, thêm số 0 vào cuối."""
+    dai = torch.tensor([len(c) for c in lo])  # (B,)
+    x = nn.utils.rnn.pad_sequence(lo, batch_first=True)  # (B, T)
+    return x, dai
+
+
+if __name__ == "__main__":  # bắt buộc khi có người phụ
+    data = CauDaiNgan()
+    for phu in (0, 2, 4):
+        nap = DataLoader(data, batch_size=32, collate_fn=dem_cho_bang,
+                         num_workers=phu, persistent_workers=phu > 0)
+        list(nap)  # lượt đầu gồm cả thời gian gọi người phụ dậy
+        luc = time.perf_counter()
+        cac_lo = list(nap)
+        print(f"{phu} người phụ: {time.perf_counter() - luc:.2f} giây")
+    x, dai = cac_lo[0]
+    print("một lô:", tuple(x.shape), "| câu dài nhất", dai.max().item(),
+          f"| phần đệm {(x == 0).float().mean():.0%}")
+```
+
+```output
+0 người phụ: 1.26 giây
+2 người phụ: 0.67 giây
+4 người phụ: 0.34 giây
+một lô: (32, 39) | câu dài nhất 39 | phần đệm 36%
+```
+
+Vì sao 36% số ô là phần đệm? Mỗi lô phải dài bằng câu dài nhất của nó. Xếp các câu dài gần bằng nhau vào cùng một lô thì bớt phí. Nhớ trả về cả `dai`, độ dài thật của từng câu, để mô hình biết chỗ nào là đệm.
+
+Nếu huấn luyện trên GPU, thêm `pin_memory=True` vào `DataLoader` và gọi `x.to(device, non_blocking=True)`: dữ liệu được chép sang GPU trong lúc GPU vẫn đang tính.
+
+### Một dòng để chạy nhanh hơn: `torch.compile`
+
+Bình thường PyTorch làm từng phép một: tính xong `tanh` cho cả bảng, cất đi, rồi mới lấy ra nhân. `torch.compile` đọc trước cả chuỗi phép tính, gộp chúng lại rồi viết ra mã máy riêng cho mô hình của bạn:
+
+```python no-run title="Trước và sau khi biên dịch, đo trên CPU"
+import time
+
+import torch
+from torch import nn
+
+
+class Khoi(nn.Module):
+    """Vài phép tính nhỏ trên từng ô, nối đuôi nhau."""
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        cong = torch.sigmoid(1.7 * x + 0.3)
+        y = torch.tanh(x) * cong + 0.1 * x * x
+        return y / (1 + y.abs()) + 0.5 * x
+
+
+torch.manual_seed(0)
+thuong = nn.Sequential(*[Khoi() for _ in range(8)]).eval()
+x = torch.randn(4096, 1024)
+nhanh = torch.compile(thuong)
+
+
+def do_giay(ham, lan: int = 5) -> float:
+    ham(x)  # lượt khởi động, không tính giờ
+    t = []
+    for _ in range(lan):
+        luc = time.perf_counter()
+        ham(x)
+        t.append(time.perf_counter() - luc)
+    return sorted(t)[lan // 2]
+
+
+with torch.inference_mode():
+    luc = time.perf_counter()
+    lech = (nhanh(x) - thuong(x)).abs().max().item()
+    lan_dau = time.perf_counter() - luc
+    cham, le = do_giay(thuong), do_giay(nhanh)
+print(f"lượt đầu, gồm cả biên dịch: {lan_dau:.1f} giây")
+print(f"mỗi lượt sau: {cham * 1000:.0f} ms thường, {le * 1000:.0f} ms "
+      f"đã biên dịch, nhanh gấp {cham / le:.1f}")
+print("kết quả lệch nhau nhiều nhất:", f"{lech:.0e}")
+```
+
+```output
+lượt đầu, gồm cả biên dịch: 14.2 giây
+mỗi lượt sau: 398 ms thường, 140 ms đã biên dịch, nhanh gấp 2.8
+kết quả lệch nhau nhiều nhất: 2e-07
+```
+
+Con số của bạn sẽ khác, tùy máy và tùy mô hình. Mô hình chủ yếu là nhân ma trận to thì được lợi ít hơn, vì phép nhân vốn đã rất nhanh. Hai điều cần nhớ. Lượt đầu rất chậm vì phải biên dịch: ở đây mất hơn 14 giây, nên phải chạy chừng 55 lượt mới hòa vốn. (Chạy lại chương trình thì nhanh hơn, vì PyTorch cất sẵn kết quả biên dịch trên đĩa.) Và nếu shape đầu vào thay đổi liên tục, nó có thể phải biên dịch lại nhiều lần. Hãy viết và gỡ lỗi mô hình như thường trước, thêm dòng này sau cùng.
 
 ## Bẫy thường gặp trong production
 

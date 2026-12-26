@@ -5,6 +5,7 @@
 - lay-du-lieu-tu-web-va-api.svg (bài lay-du-lieu-tu-web-va-api): khách dồn cục và khách tới rải rác, tin mới đẩy tin cũ sang trang sau.
 - truc-quan-hoa-du-lieu.svg (bài truc-quan-hoa-du-lieu): tám loại hình, mỗi loại trả lời một câu hỏi.
 - cau-truc-du-lieu.svg (bài cau-truc-du-lieu): ngày bán chạy hơn đầu tiên, hai cây cùng bảy khóa, ba đường đi trên một bản đồ.
+- python-nang-cao.svg (bài python-nang-cao): một đầu bếp trông năm cái nồi, và luồng so với tiến trình ở hai loại việc.
 
 Các con số trong hình là output của những lệnh và khối code trong bài, hoặc tính thẳng từ public/data/.
 Chạy từ thư mục gốc: python scripts/figures/module_0_cong_cu.py
@@ -263,9 +264,46 @@ def structures():
     save(fig, "cau-truc-du-lieu")
 
 
+def concurrency():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(12.6, 5), width_ratios=[1.35, 1])
+    busy, wait, jobs, idle = 0.18, 3.0, 5, "#5d5a85"
+    for job in range(jobs):
+        for top, start in ((11.2, job * (busy + wait)), (4.6, job * busy)):  # lần lượt, rồi cùng lúc
+            y = top - job
+            left.barh(y, busy, left=start, height=0.66, color=ORANGE)
+            left.barh(y, wait, left=start + busy, height=0.66, color=idle)
+    for top, text, end, note in (
+        (12.3, "Lần lượt: chờ xong nồi này mới bấm nồi kia", jobs * (busy + wait), "hơn 15 giây"),
+        (5.7, "Cùng lúc: bấm xong thì quay sang nồi khác", jobs * busy + wait, "hơn 3 giây"),
+    ):
+        left.text(0, top, text, color=TEXT, fontsize=13, va="center")
+        left.plot([end, end], [top - 5.7, top - 0.6], color=GREEN, lw=1.6, ls="--")
+        inside = end > 10
+        left.text(end - 0.2 if inside else end + 0.2, top - 1.3 if inside else top - 3.1, note, color=GREEN, fontsize=13, ha="right" if inside else "left", va="center")
+    left.plot([], [], "s", color=ORANGE, ms=11, label="đầu bếp đang bận tay")
+    left.plot([], [], "s", color=idle, ms=11, label="nồi tự chạy, chỉ có chờ")
+    left.legend(loc="upper center", bbox_to_anchor=(0.5, 0.0), ncols=2, frameon=False, labelcolor=TEXT, fontsize=12)
+    left.set(xlim=(-0.2, 16.2), ylim=(0, 12.9))
+    left.axis("off")
+
+    seconds = {"một mình": (3.0, 3.2, MUTED), "4 luồng": (2.9, 0.8, BLUE), "4 tiến trình": (0.7, 0.8, GREEN)}
+    for k, (name, (heavy, network, color)) in enumerate(seconds.items()):
+        at = np.arange(2) + (k - 1) * 0.27
+        right.bar(at, (heavy, network), 0.25, color=color, label=name)
+        for x, value in zip(at, (heavy, network)):
+            right.text(x, value + 0.06, f"{value}".replace(".", ","), color=TEXT, ha="center", fontsize=12.5)
+    right.set(xlim=(-0.5, 1.5), ylim=(0, 3.7), title="Bốn việc giống nhau, mất mấy giây?", yticks=[])
+    right.set_xticks([0, 1], ["việc tính nặng", "việc chờ mạng"], fontsize=13)
+    right.spines["left"].set_visible(False)
+    right.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncols=3, frameon=False, labelcolor=TEXT, fontsize=12, columnspacing=1.2, handletextpad=0.5)
+    fig.tight_layout(w_pad=2)
+    save(fig, "python-nang-cao")
+
+
 if __name__ == "__main__":
     shell_and_git()
     debugging()
     web()
     charts()
     structures()
+    concurrency()

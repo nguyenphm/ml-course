@@ -3,6 +3,8 @@
 - bert-va-hugging-face.svg (bài bert-va-hugging-face): PhoBERT điền chỗ trống khi phần sau câu khác nhau, và ba cách phân loại 360 bình luận.
 - prompt-va-llm-api.svg (bài prompt-va-llm-api): độ chính xác của ba prompt trên 100 bình luận, và tiền của một cuộc trò chuyện khi có và không có bộ nhớ đệm.
 - llm-hien-dai.svg (bài llm-hien-dai): KV cache theo số đầu key và value, bộ chia việc của MoE, số token mỗi lượt khi viết nháp.
+- can-chinh-va-suy-luan.svg (bài can-chinh-va-suy-luan): GRPO từ hai điểm xuất phát, điểm máy chấm và chất lượng thật khi chọn trong nhiều câu, trả lời ngay so với viết ra các bước.
+- rag-nang-cao.svg (bài rag-nang-cao): số lần so sánh và độ đầy đủ của HNSW, tỉ lệ tìm đủ mục theo loại câu hỏi.
 
 Các con số đo từ mô hình thật được chép từ output của chính bài học, vì chạy lại cần tải mô hình hàng trăm MB.
 Chạy từ thư mục gốc: python scripts/figures/module_4_chuyen_de.py
@@ -134,7 +136,89 @@ def modern_llm():
     save(fig, "llm-hien-dai")
 
 
+# Đúng bao nhiêu phần trăm sau 0, 100, ..., 500 bước GRPO, khi chép lời giải mẫu 200 lượt và 80 lượt
+GRPO_CAO = [0.245, 0.486, 0.652, 0.730, 0.820, 0.900]
+GRPO_THAP = [0.024, 0.045, 0.123, 0.276, 0.421, 0.613]
+
+
+def alignment():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.2, 4.5), width_ratios=(1, 1, 1))
+    steps = np.arange(6) * 100
+    for scores, color, name in ((GRPO_CAO, GREEN, "chép nhiều lời giải mẫu trước"), (GRPO_THAP, ORANGE, "chép rất ít lời giải mẫu")):
+        left.plot(steps, scores, color=color, lw=2.6, marker="o", ms=5, label=name)
+        left.text(515, scores[-1], f"{scores[-1]:.0%}", color=color, fontsize=12, va="center")
+    left.set(xlim=(0, 590), ylim=(0, 1.02), xlabel="số bước GRPO", title="Tỉ lệ làm đúng phép cộng")
+    left.set_xticks(steps)
+    left.yaxis.set_major_formatter(PERCENT)
+    legend_below(left)
+
+    rng = np.random.default_rng(0)
+    counts, machine, truth = 2 ** np.arange(9), [], []
+    for n in counts:
+        hacked = rng.random((4000, n)) < 0.01
+        quality = rng.normal(size=(4000, n)) - 3 * hacked
+        score = quality + 6 * hacked + rng.normal(0, 0.5, (4000, n))
+        pick = score.argmax(axis=1)
+        machine.append(score[np.arange(4000), pick].mean())
+        truth.append(quality[np.arange(4000), pick].mean())
+    middle.axhline(0, color=MUTED, ls="--", lw=1.4, label="chọn bừa một câu")
+    middle.plot(counts, machine, color=ORANGE, lw=2.6, label="điểm máy chấm")
+    middle.plot(counts, truth, color=BLUE, lw=2.6, label="chất lượng thật")
+    middle.set_xscale("log", base=2)
+    middle.set_xticks([1, 4, 16, 64, 256], ["1", "4", "16", "64", "256"])
+    middle.set(xlim=(1, 256), xlabel="chọn câu điểm cao nhất trong mấy câu", title="Điểm lên, chất lượng xuống")
+    middle.yaxis.set_major_formatter(COMMA)
+    legend_below(middle, 2)
+
+    for k, (name, color, scores) in enumerate((("trả lời ngay", MUTED, (0.0, 0.35)), ("viết ra các bước", GREEN, (0.541, 0.975)))):
+        at = np.arange(2) + (k - 0.5) * 0.36
+        right.bar(at, scores, 0.34, color=color, label=name)
+        for a, value in zip(at, scores):
+            right.text(a, value + 0.015, f"{100 * value:g}%".replace(".", ","), color=TEXT, ha="center", fontsize=12)
+    right.set(ylim=(0, 1.1), xlim=(-0.5, 1.5), title="Giải đúng, trên 40 bài toán đố")
+    right.set_xticks([0, 1], ["mô hình 0,6 tỉ", "mô hình 4 tỉ"], fontsize=12, va="baseline")
+    right.tick_params(axis="x", pad=17)
+    right.set_yticks(np.linspace(0, 1, 6))
+    right.yaxis.set_major_formatter(PERCENT)
+    legend_below(right, 2, -0.12)
+    fig.tight_layout(w_pad=2.2)
+    save(fig, "can-chinh-va-suy-luan")
+
+
+# Output của bài rag-nang-cao: (số lần so sánh, độ đầy đủ) khi ef = 10, 40, 80
+HNSW = {"kho 1.000 vector": [(98, 0.901), (214, 0.981), (360, 0.999)], "kho 4.000 vector": [(132, 0.835), (210, 0.962), (304, 0.989)]}
+# Phần câu hỏi có đủ mục đúng trong 3 mục đầu: thẳng, nói khác, mã số, nhiều mục
+TIM = [("BM25", MUTED, (1, 0.94, 1, 0.6)), ("theo nghĩa, chỉ nội dung", ORANGE, (1, 0.75, 0.9, 0.6)), ("theo nghĩa, có tiêu đề", BLUE, (1, 0.94, 1, 0.6)), ("trộn rồi chấm lại", GREEN, (1, 0.94, 1, 0.8))]
+
+
+def retrieval():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.4, 4.7), width_ratios=(1, 1.5))
+    for (name, points), color in zip(HNSW.items(), (BLUE, ORANGE)):
+        left.plot(*zip(*points), color=color, lw=2.6, marker="o", ms=6, label=name)
+        for (x, y), ef in zip(points, (10, 40, 80)):
+            above = color == BLUE
+            left.text(x - 6 if above else x + 9, y + 0.006 if above else y - 0.004, f"ef={ef}", color=color, fontsize=11, ha="right" if above else "left", va="bottom" if above else "top")
+    left.set(xlim=(40, 400), ylim=(0.8, 1.02), xlabel="số lần so sánh cho mỗi câu hỏi", title="HNSW: tìm đủ mấy phần")
+    left.yaxis.set_major_formatter(PERCENT)
+    legend_below(left)
+    for k, (name, color, scores) in enumerate(TIM):
+        at = np.arange(4) + (k - 1.5) * 0.21
+        right.bar(at, scores, 0.19, color=color, label=name)
+        for a, value in zip(at, scores):
+            right.text(a, value + 0.012, f"{100 * value:.0f}", color=TEXT, ha="center", fontsize=11)
+    right.set(ylim=(0, 1.1), xlim=(-0.5, 3.5), title="Đủ mục đúng trong 3 mục đầu, 52 câu hỏi (%)")
+    right.set_xticks(range(4), ["thẳng", "nói khác", "mã số", "nhiều mục"], fontsize=12, va="baseline")
+    right.tick_params(axis="x", pad=17)
+    right.set_yticks(np.linspace(0, 1, 6))
+    right.yaxis.set_major_formatter(PERCENT)
+    legend_below(right, 2, -0.12)
+    fig.tight_layout(w_pad=2.4)
+    save(fig, "rag-nang-cao")
+
+
 if __name__ == "__main__":
     bert()
     prompting()
     modern_llm()
+    alignment()
+    retrieval()

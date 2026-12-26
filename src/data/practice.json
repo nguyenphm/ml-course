@@ -22,7 +22,7 @@
       "id": "toan-ung-dung",
       "title": "Toán viết thành code",
       "description": "Đạo hàm, khử Gauss, trị riêng, Bayes, bootstrap: tự viết một lần để công thức không còn là chữ trên giấy.",
-      "exercises": ["dao-ham-bang-so", "gradient-bang-so", "can-bac-hai-newton", "chia-doi-tim-nghiem", "khu-gauss", "chieu-len-cot", "truc-giao-hoa", "luy-thua-lap", "nen-hang-thap", "tich-phan-so", "uoc-luong-pi", "cap-nhat-niem-tin", "entropy-va-kl", "bootstrap-ci", "kiem-dinh-hoan-vi", "tuong-quan"]
+      "exercises": ["dao-ham-bang-so", "gradient-bang-so", "can-bac-hai-newton", "chia-doi-tim-nghiem", "khu-gauss", "chieu-len-cot", "truc-giao-hoa", "luy-thua-lap", "nen-hang-thap", "tich-phan-so", "cong-kahan", "phuong-sai-mot-luot", "uoc-luong-pi", "cap-nhat-niem-tin", "entropy-va-kl", "bootstrap-ci", "kiem-dinh-hoan-vi", "tuong-quan"]
     },
     {
       "id": "ml-tu-dau",
@@ -34,7 +34,7 @@
       "id": "deep-learning",
       "title": "Deep learning từ đầu",
       "description": "Backprop, tích chập, attention, KV cache, LoRA. Mỗi bài là một mảnh của PyTorch hoặc của một LLM.",
-      "exercises": ["perceptron", "forward-mlp", "backprop-hai-lop", "autograd-ti-hon", "adam-mot-buoc", "softmax-ce-gradient", "dropout", "batchnorm", "layernorm", "conv2d", "max-pool", "tinh-kich-thuoc-mang", "o-rnn", "attention", "tach-dau", "ma-hoa-vi-tri", "rope", "bpe-gop-cap", "mat-na-mlm", "wordpiece", "tach-tu-dai-nhat", "gom-bio", "lay-mau-token", "duyet-ban-nhap", "loi-the-nhom", "dpo-loss", "clip-loss", "viet-co-khuon", "kv-cache", "bo-nho-kv-cache", "lora", "chia-viec-moe", "iou-nms"]
+      "exercises": ["perceptron", "forward-mlp", "backprop-hai-lop", "autograd-ti-hon", "adam-mot-buoc", "softmax-ce-gradient", "dropout", "batchnorm", "layernorm", "conv2d", "max-pool", "tinh-kich-thuoc-mang", "o-rnn", "attention", "tach-dau", "ma-hoa-vi-tri", "rope", "bpe-gop-cap", "mat-na-mlm", "wordpiece", "tach-tu-dai-nhat", "gom-bio", "lay-mau-token", "duyet-ban-nhap", "loi-the-nhom", "dpo-loss", "clip-loss", "viet-co-khuon", "kv-cache", "bo-nho-kv-cache", "lora", "chia-viec-moe", "iou-nms", "average-precision", "dice-va-iou"]
     },
     {
       "id": "mle",

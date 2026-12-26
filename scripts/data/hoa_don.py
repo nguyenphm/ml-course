@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONT = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
-DONG = [("Thay má phanh trước", 1, 120_000), ("Săm 26 inch", 2, 180_000), ("Cân vành sau", 1, 80_000),
+DONG = [("Chỉnh phanh trước", 1, 60_000), ("Săm 26 inch", 2, 180_000), ("Cân vành sau", 1, 120_000),
         ("Dầu xích", 1, 65_000)]
 
 
@@ -38,7 +38,7 @@ def main() -> None:
         y += 42
     ve.line((40, y + 2, 600, y + 2), fill=(120, 120, 130), width=2)
     tong = sum(t for *_, t in DONG)
-    for ten, so, f in (("Cộng", tong, chu), ("Giảm thành viên 10%", -tong // 10, chu), ("PHẢI TRẢ", tong * 9 // 10, dam)):
+    for ten, so, f in (("Cộng", tong, chu), ("Giảm giá 10%", -tong // 10, chu), ("PHẢI TRẢ", tong * 9 // 10, dam)):
         y += 22 if ten == "Cộng" else 44
         ve.text((40, y), ten, font=f, fill=(30, 30, 40))
         ve.text((600, y), tien(so), font=f, fill=(30, 30, 40), anchor="ra")

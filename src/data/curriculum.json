@@ -332,6 +332,17 @@
           "group": "Xác suất và thống kê",
           "tags": ["xac-suat", "toan"],
           "concepts": ["self-information", "entropy", "cross-entropy", "KL divergence", "perplexity", "mutual information"]
+        },
+        {
+          "id": "1.17",
+          "slug": "so-thuc-va-on-dinh-so",
+          "title": "Số thực trong máy và ổn định số (Numerical Stability)",
+          "description": "Vì sao 0,1 + 0,2 khác 0,3, vì sao loss ra nan và phương sai ra số âm, và cách viết lại công thức để máy tính đúng.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["dao-ham-gradient-chain-rule", "he-phuong-trinh-va-hang", "ly-thuyet-thong-tin"],
+          "group": "Chuyên đề: khi toán chạy trên máy",
+          "tags": ["toán", "numerics", "python"],
+          "concepts": ["Số dấu phẩy động", "Epsilon máy", "Triệt tiêu thảm họa", "Log-sum-exp", "Cộng Kahan", "Phương sai Welford"]
         }
       ]
     },
@@ -608,6 +619,17 @@
           "prerequisites": ["huan-luyen-mang-sau"],
           "tags": ["deep-learning", "nlp"],
           "concepts": ["recurrent neural network", "LSTM", "GRU", "word embedding", "hidden state", "sequence-to-sequence"]
+        },
+        {
+          "id": "3.6",
+          "slug": "phat-hien-vat-the-va-phan-vung",
+          "title": "Phát hiện vật thể và phân vùng ảnh: YOLO, U-Net (Detection & Segmentation)",
+          "description": "Mỗi ô lưới dự đoán gì, vì sao phải dọn khung trùng, mAP tính ra sao, và cách tô từng điểm ảnh. Tự huấn luyện một YOLO và một U-Net tí hon.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["mang-tich-chap-cnn"],
+          "group": "Chuyên đề: mô hình cho ảnh",
+          "tags": ["computer-vision", "deep-learning"],
+          "concepts": ["object detection", "YOLO", "mAP", "focal loss", "U-Net", "Dice"]
         }
       ]
     },
@@ -689,6 +711,28 @@
           "group": "Chuyên đề: bên trong LLM hiện đại",
           "tags": ["llm", "transformer", "moe", "inference"],
           "concepts": ["KV cache", "Grouped-query attention", "RMSNorm và SwiGLU", "FlashAttention", "Mixture of Experts", "Speculative decoding"]
+        },
+        {
+          "id": "4.8",
+          "slug": "can-chinh-va-suy-luan",
+          "title": "Căn chỉnh và mô hình suy luận (Alignment & Reasoning)",
+          "description": "Reward hacking, RLAIF và họ hàng của DPO, GRPO, chuỗi suy nghĩ, bộ kiểm tra và chưng cất: vì sao cho LLM viết nháp thì nó làm đúng hơn hẳn.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["llm-va-fine-tuning", "prompt-va-llm-api", "llm-hien-dai"],
+          "group": "Chuyên đề: bên trong LLM hiện đại",
+          "tags": ["llm", "rlhf", "reasoning", "alignment"],
+          "concepts": ["Reward hacking", "RLAIF", "GRPO", "Mô hình suy luận", "Bộ kiểm tra (verifier)", "Chưng cất lời giải"]
+        },
+        {
+          "id": "4.9",
+          "slug": "rag-nang-cao",
+          "title": "RAG nâng cao: tìm đúng chỗ (Advanced Retrieval)",
+          "description": "HNSW và PQ từ con số 0, tìm kết hợp, reranker, viết lại câu hỏi, và cách đo theo từng loại câu hỏi trên một sổ tay thật.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["rag-va-ai-agent", "prompt-va-llm-api", "kmeans-va-pca"],
+          "group": "Chuyên đề: ứng dụng với LLM",
+          "tags": ["llm", "rag", "search", "embedding"],
+          "concepts": ["HNSW", "Product quantization", "Bi-encoder và cross-encoder", "Reranking", "Viết lại câu hỏi", "Đo theo loại câu hỏi"]
         }
       ]
     },

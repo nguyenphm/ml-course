@@ -420,6 +420,7 @@ Code Python trong bài chạy bằng Pyodide 314.0.8: Python 3.14, NumPy 2.4.6, 
 - NumPy trong trình duyệt không in `RuntimeWarning` khi chia cho 0 hay tràn số. Đừng viết bài dựa vào cảnh báo đó.
 - `np.linalg.inv`, `solve` và `cholesky` vẫn báo `LinAlgError` như trên máy, nhờ đoạn vá trong `src/lib/python/worker.ts`.
 - Hai cách làm hòa nhau thì sai số làm tròn quyết định, nên cây quyết định có thể chia khác đi ở vài nhánh. Gặp trường hợp này hãy ghi chú trong bài và thêm tên khối vào `MAY_DIFFER` của `scripts/verify/pyodide.mjs`.
+- Máy của GitHub có lúc dùng CPU khác máy bạn, và loại CPU cũng làm lệch chữ số cuối của những thuật toán dừng ở lời giải gần đúng như K-means. Chỉ in hai chữ số thập phân ở những chỗ đó. Thử trước bằng `OPENBLAS_CORETYPE=Haswell npm run check -- <id>`.
 
 SQL trên trang chạy bằng SQLite 3.54.1, do `sql.js` biên dịch sang WebAssembly.
 

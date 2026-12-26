@@ -455,17 +455,17 @@ for k in (2, 10, 21, 64):
     labels = KMeans(10, n_init=10, random_state=0).fit_predict(Z)
     # ARI: 1 là trùng khớp hoàn toàn, 0 là ngang với gán ngẫu nhiên
     score = adjusted_rand_score(digit, labels)
-    print(f"{k:2d} thành phần: ARI = {score:.3f}")
+    print(f"{k:2d} thành phần: ARI = {score:.2f}")
 ```
 
 ```output
- 2 thành phần: ARI = 0.393
-10 thành phần: ARI = 0.652
-21 thành phần: ARI = 0.663
-64 thành phần: ARI = 0.666
+ 2 thành phần: ARI = 0.39
+10 thành phần: ARI = 0.65
+21 thành phần: ARI = 0.66
+64 thành phần: ARI = 0.67
 ```
 
-Giữ 10 tới 21 thành phần cho kết quả ngang với dùng cả 64 cột, mà mỗi phép đo khoảng cách rẻ hơn 3 tới 6 lần. Hai thành phần thì vẽ được lên màn hình nhưng mất quá nhiều thông tin. Đừng chia nhóm trên hình 2D chỉ vì nó dễ nhìn.
+Giữ 10 tới 21 thành phần cho kết quả ngang với dùng cả 64 cột, mà mỗi phép đo khoảng cách rẻ hơn 3 tới 6 lần. (Mình chỉ in hai chữ số thập phân, vì chữ số thứ ba nhích lên xuống tùy loại CPU.) Hai thành phần thì vẽ được lên màn hình nhưng mất quá nhiều thông tin. Đừng chia nhóm trên hình 2D chỉ vì nó dễ nhìn.
 
 ## Bẫy thường gặp trong production
 

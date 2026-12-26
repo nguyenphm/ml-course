@@ -90,6 +90,7 @@ Việc đọc bài theo từng mục được so với bản cũ trên cả 50 b
 - **Ảnh bìa video:** tải được cả 320 ảnh khác nhau từ máy chủ của YouTube. Mở trang Video trong Chromium thì hiện đủ 278 ảnh của video theo bài và 49 ảnh của khóa học.
 - **Kiểm tra tự động trên GitHub:** mỗi pull request chạy `npm run lint` và lớp 1, 2, 3 bằng `.github/workflows/check.yml`. Đẩy lên `main` cũng phải qua đúng các bước đó rồi mới deploy. Hai workflow không có lỗi nào khi soát bằng `actionlint`.
 - **Xem bằng mắt:** đủ 57 bài và mọi trang khác ở 1280px; các trang chính và một số bài ở 390px, cả nền tối lẫn nền sáng. Sau đợt sửa theo review: xem lại các trang có thay đổi ở 320, 390, 1024 và 1440px. Sau khi thêm SQL: xem các trang có SQL ở 390 và 1280px, cả hai nền.
+- **Loại CPU:** chạy lại mọi khối code khi giả lập CPU AMD Zen và Intel Cooper Lake, vì máy của GitHub thay đổi giữa các lần chạy. Chỉ một khối của bài 2.7 in ra khác, ở chữ số thập phân thứ ba của K-means. Khối đó nay in hai chữ số, và khớp trên cả bốn loại CPU đã thử.
 - **Đường dẫn có dấu cách và chữ có dấu:** build, test, kiểm tra nội dung và lớp 5 chạy được trong một thư mục như vậy, trên Linux.
 
 ## Chưa kiểm tra được

@@ -110,6 +110,8 @@ Mỗi cây bỏ sót khoảng $(1 - 1/n)^n \approx e^{-1} \approx 37\%$ số m�
 }
 ```
 
+Có một biến thể còn ngẫu nhiên hơn, tên là **Extra Trees**: ngoài việc bốc cột ngẫu nhiên, nó bốc luôn *ngưỡng cắt* chứ không dò ngưỡng tốt nhất. Từng cây dở hơn, nhưng các cây khác nhau nhiều hơn và học nhanh hơn. Dữ liệu ồn thì đáng thử, chỉ cần đổi tên lớp thành `ExtraTreesRegressor`.
+
 ### Gradient boosting: người sau sửa lỗi người trước
 
 Bắt đầu bằng một dự đoán đơn giản, ví dụ giá trung bình. Rồi thêm dần từng cây nhỏ, mỗi cây học phần **còn sai**:
@@ -191,6 +193,8 @@ $$
 | Nên thử khi | cần một mốc mạnh | bảng hàng triệu dòng | nhiều cột chữ, ít thời gian chỉnh |
 
 XGBoost từ bản 2.0 cũng mặc định gom bậc như LightGBM. Ngày nay ba thư viện thường cho điểm sát nhau, nên hãy chọn theo sự tiện tay.
+
+Còn mạng nơ-ron thì sao? Trên ảnh và chữ nó thắng tuyệt đối, nhưng trên *bảng* thì boosting vẫn là mốc rất khó vượt: các cột mỗi cái một kiểu, dữ liệu thường ít, và quan hệ hay gãy khúc theo ngưỡng, đúng sở trường của cây. Hai hướng đáng để mắt là **FT-Transformer**, coi mỗi cột như một token, và **TabPFN**, một mô hình đã học sẵn từ hàng triệu bảng nhân tạo nên đoán được ngay trên bảng vài nghìn dòng mà không cần chỉnh gì. Khi nghe ai nói mô hình mới của họ hơn hẳn, hãy hỏi XGBoost đã được chỉnh tử tế chưa.
 
 ### Xếp chồng: ba người thợ và một thợ trưởng
 

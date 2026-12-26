@@ -114,6 +114,20 @@ Có một chi tiết nhỏ mà quyết định chất lượng. Bản đồ đ�
 | Xe tự lái: vừa cần từng người, vừa cần đường và trời | phân vùng toàn cảnh: Mask2Former |
 | Cắt nhanh một vật bất kỳ khi chưa có nhãn | SAM, rồi người sửa lại |
 
+### Những bài toán họ hàng
+
+Biết tìm khung và biết tô là đã có đủ đồ nghề để hiểu các bài toán bên cạnh:
+
+| Bài toán | Đầu ra | Ví dụ |
+|---|---|---|
+| Theo dõi vật (tracking) | mỗi vật một số hiệu, giữ nguyên qua các khung hình | đếm xe qua ngã tư |
+| Ước lượng tư thế (pose estimation) | tọa độ các khớp như vai, khuỷu, gối | chấm động tác tập gym |
+| Đọc chữ trong ảnh (OCR) | khung quanh từng dòng, rồi chuỗi ký tự trong khung | nhập liệu từ hóa đơn |
+| Dòng chuyển động (optical flow) | mỗi điểm ảnh dịch đi hướng nào, bao xa | chống rung video |
+| Độ sâu (depth estimation) | mỗi điểm ảnh cách máy bao xa | robot tránh vật cản |
+
+Hai dòng cuối là bài toán "một con số cho mỗi điểm ảnh", nên một mạng kiểu U-Net làm được ngay, chỉ đổi loss. Phần đọc chữ ở dòng ba thường dùng [CTC](/lesson/am-thanh-va-giong-noi), đúng thứ dùng cho giọng nói.
+
 ## Trực quan hóa và video
 
 ![Trái: ảnh nhiễu có ba chữ số, mô hình vẽ ba khung và đọc là số 4 với điểm 0,99, số 3 với điểm 0,98 và số 8 với điểm 0,41. Giữa: đường precision theo recall khi tìm số 8 trong 400 ảnh, giữ ở 100% tới khi recall khoảng 70%, sau đó tụt dần, diện tích dưới đường là 96%. Phải: một ảnh nhiễu có số chẵn và số lẻ dính nhau, đáp án tô hai màu, mặt nạ của mạng không có đường tắt bị dày và mất chi tiết, mặt nạ của mạng có đường tắt sát đáp án hơn.](images/phat-hien-vat-the.svg)
@@ -567,7 +581,7 @@ Muốn mô hình nhận ra mũ bảo hiểm, bạn gom vài trăm ảnh, vẽ kh
 
 ### Vật nhỏ biến mất
 
-Ảnh 4K bị thu về $640 \times 640$ trước khi vào mạng. Cái xe ở xa vốn cao 30 điểm ảnh nay còn 5, và lưới có ô rộng 32 điểm thì chịu. Cách chữa: cắt ảnh lớn thành các mảnh chồng mép nhau, chạy từng mảnh rồi gộp khung, hoặc tăng cỡ ảnh đầu vào và chấp nhận chậm hơn.
+Ảnh 4K bị thu về $640 \times 640$ trước khi vào mạng. Cái xe ở xa vốn cao 30 điểm ảnh nay còn 5, và lưới có ô rộng 32 điểm thì chịu. Cách chữa: cắt ảnh lớn thành các mảnh chồng mép nhau, chạy từng mảnh rồi gộp khung, hoặc tăng cỡ ảnh đầu vào và chấp nhận chậm hơn. Trong kiến trúc, thứ lo chuyện này là **FPN** (feature pyramid network): đem hiểu biết ở tầng sâu cộng ngược lên các tầng nông còn nét, rồi dò vật nhỏ ở lưới mịn, vật to ở lưới thô. Hầu hết mô hình phát hiện ngày nay đều có nó.
 
 ### Augmentation làm khung và ảnh lệch nhau
 

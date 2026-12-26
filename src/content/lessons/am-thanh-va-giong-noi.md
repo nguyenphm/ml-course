@@ -140,6 +140,19 @@ Máy đọc chữ thành tiếng (text to speech, TTS) đi ngược con đườn
 
 Thế hệ mới đi lối khác. Họ nén âm thanh thành một dãy mã số theo kiểu [VQ-VAE](/lesson/autoencoder-vae-gan), rồi cho một mô hình ngôn ngữ viết tiếp dãy mã đó như viết chữ. Cách này bắt chước được giọng một người chỉ từ vài giây ghi âm. Hay, và cũng đáng sợ: kẻ gian dùng đúng thứ này để giả giọng người nhà gọi điện vay tiền. Làm sản phẩm có nhái giọng thì phải [xin phép chủ giọng nói](/lesson/ai-co-trach-nhiem) và báo cho người nghe biết đó là máy.
 
+### Trước và sau khi chép ra chữ
+
+Một sản phẩm giọng nói hiếm khi chỉ có phần chép chữ. Quanh nó còn mấy mô hình nhỏ khác:
+
+| Việc | Câu hỏi | Ghi chú |
+|---|---|---|
+| Dò tiếng nói (VAD) | đoạn này có ai nói không? | chạy trước mọi thứ, đỡ tốn máy và đỡ nghe nhầm lúc im lặng |
+| Từ đánh thức (wake word) | có phải vừa gọi "trợ lý ơi" không? | chạy suốt ngày trên máy khách, nên phải thật nhỏ |
+| Tách người nói (diarization) | ai nói lúc nào? | đổi mỗi đoạn thành vector giọng rồi [phân cụm](/lesson/phan-cum-gmm-dbscan) |
+| Xác minh giọng (speaker verification) | có đúng là chủ tài khoản không? | so vector giọng với ngưỡng, giống [so khuôn mặt](/lesson/hoc-bieu-dien) |
+
+Khi cần chữ hiện ra *ngay trong lúc* đang nói, CTC có một người anh em là **RNN-T**: ngoài âm thanh, nó còn nhìn các chữ vừa viết ra để đoán chữ kế tiếp, và không cần đợi hết câu. Bàn phím giọng nói trên điện thoại thường dùng kiểu này.
+
 ## Trực quan hóa và video
 
 ![Ba hàng dùng chung trục thời gian từ 0 tới 3,4 giây của một câu nói tiếng Anh. Hàng trên là sóng âm màu xanh, phình to ở những chỗ có tiếng. Hàng giữa là phổ log-mel, trục dọc từ 200 tới 4.000 Hz: phần dưới có những sọc ngang sáng xếp đều nhau, phần trên có vài mảng sáng không sọc ở khoảng 1,6 giây, 2 giây và 2,7 giây. Hàng dưới là ký hiệu máy chọn ở từng khung 20 ms, phần lớn là chấm xám của ô trống, xen giữa là các vạch cam của chữ cái, ghép lại thành I HAD THAT CURIOSITY BESIDE ME AT THIS MOMENT.](/images/am-thanh.svg)

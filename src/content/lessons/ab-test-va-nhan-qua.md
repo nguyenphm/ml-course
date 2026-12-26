@@ -92,6 +92,20 @@ Nên tin hàng nào? Loại thiết bị ảnh hưởng tới cả việc thấy
 }
 ```
 
+### Nên kiểm soát biến nào? Ba hình mũi tên
+
+"Cứ cho thêm biến vào mô hình cho chắc" là lời khuyên sai. Trước khi thêm biến $Z$, hãy vẽ mũi tên từ nguyên nhân tới kết quả. Chỉ có ba hình:
+
+| Hình | Tên | Ví dụ | Có nên kiểm soát $Z$? |
+|---|---|---|---|
+| $X \leftarrow Z \to Y$ | **gây nhiễu** (confounder) | khách quen vừa hay được gửi mã, vừa hay mua | Có, không thì gán nhầm công cho mã |
+| $X \to Z \to Y$ | **trung gian** (mediator) | mã khiến khách ghé trang, ghé trang thì mua | Không, nếu muốn biết tác dụng trọn vẹn của mã |
+| $X \to Z \leftarrow Y$ | **hội tụ** (collider) | món dở khiến khách viết nhận xét, giao trễ cũng vậy | Đừng bao giờ |
+
+Hình thứ ba là cái bẫy khó thấy nhất. Quán giao hàng chỉ xem các đơn *có nhận xét*, và thấy đơn giao trễ thì món lại ngon. Thật ra món ngon và giao trễ chẳng liên quan gì nhau. Đơn giao đúng giờ mà món lại ngon thì khách chẳng buồn viết, nên bị loại khỏi bảng. Chọn lọc theo kết quả chung của hai thứ tự tạo ra một mối liên hệ giả. Phần code có cả ba hình bằng số.
+
+Sơ đồ mũi tên không có vòng như thế gọi là **DAG**. Gắn thêm cho mỗi nút một bảng xác suất theo các nút chỉ vào nó thì được một **mạng Bayes**.
+
 ### Bản đồ của bài
 
 | Tình huống | Cách làm | Điều bạn phải tin |
@@ -333,6 +347,58 @@ tung đồng xu           thấy +24.2 = tác dụng +25.0 + vốn đã khác  -
 ```
 
 Dữ liệu ở đây và mọi khối dưới là mô phỏng, vì chỉ trong mô phỏng ta mới biết đáp án để chấm. Để ý: tăng `n` lên bao nhiêu cũng không cứu được dòng đầu. Nhiều dữ liệu hơn chỉ cho bạn một con số **sai chắc chắn hơn**.
+
+### Kiểm soát đúng thì sáng ra, kiểm soát sai thì bịa ra
+
+Ta tự dựng ba thế giới nên biết trước tác dụng thật. "Kiểm soát $z$" ở đây là so trong từng nhóm $z$ rồi gộp lại theo tỉ lệ:
+
+```python title="Ba hình mũi tên bằng số"
+import numpy as np
+
+rng = np.random.default_rng(0)
+N = 200_000
+
+
+def co(p: float | np.ndarray) -> np.ndarray:
+    """Tung đồng xu: ra 1 với xác suất p."""
+    return (rng.random(N) < p).astype(int)
+
+
+def chenh(y: np.ndarray, x: np.ndarray, z=None) -> float:
+    """Trung bình y khi x = 1 trừ khi x = 0, có thể xét trong từng z."""
+    if z is None:
+        return y[x == 1].mean() - y[x == 0].mean()
+    return sum((z == v).mean() * chenh(y[z == v], x[z == v])
+               for v in (0, 1))
+
+
+def in_ra(ten: str, that: float) -> None:
+    print(f"{ten:10s} thật {that:.2f} | bỏ qua z {chenh(y, x):5.2f} | "
+          f"kiểm soát z {chenh(y, x, z):5.2f}")
+
+
+z = co(0.5)                      # khách quen
+x = co(0.2 + 0.6 * z)            # hay được gửi mã hơn
+y = co(0.1 + 0.1 * x + 0.3 * z)  # và vốn hay mua hơn
+in_ra("gây nhiễu", 0.10)
+
+x = co(0.5)                      # được gửi mã
+z = co(0.2 + 0.6 * x)            # nên ghé trang nhiều hơn
+y = co(0.1 + 0.3 * z)            # ghé trang thì mua
+in_ra("trung gian", 0.18)
+
+x, y = co(0.5), co(0.5)          # hai chuyện chẳng liên quan
+z = co(0.1 + 0.4 * x + 0.4 * y)  # chuyện nào cũng làm khách viết nhận xét
+in_ra("hội tụ", 0.00)
+```
+
+```output
+gây nhiễu  thật 0.10 | bỏ qua z  0.28 | kiểm soát z  0.10
+trung gian thật 0.18 | bỏ qua z  0.18 | kiểm soát z  0.00
+hội tụ     thật 0.00 | bỏ qua z  0.00 | kiểm soát z -0.19
+```
+
+Cùng một thao tác "kiểm soát $z$": ở dòng đầu nó cứu bạn, ở dòng hai nó xóa mất tác dụng có thật, ở dòng ba nó bịa ra một tác dụng không hề có. Hình một và hình hai lại để lại dấu vết giống hệt nhau trong bảng số, nên không phép thử thống kê nào phân biệt được. Bạn phải biết chuyện gì xảy ra trước và chuyện gì gây ra chuyện gì, tức là phải hiểu công việc chứ không chỉ hiểu dữ liệu.
 
 ### Ngó mỗi ngày, có và không gian lận
 
@@ -682,6 +748,16 @@ Doanh thu tăng 40% nhờ đổi màu nút? Kinh nghiệm chung của các độ
       { "text": "Cầu Giấy vốn đã lớn nhanh hơn nơi khác, nên +60 đang bị thổi phồng", "explanation": "Đúng. Hai bên không song song. Hãy chọn các nơi so sánh có đà tăng giống hơn, hoặc trừ thêm xu hướng riêng.", "correct": true },
       { "text": "Kết quả thật là 60 trừ 25, tức 35 triệu", "explanation": "Trừ như vậy chỉ đúng khi hai khoảng thời gian dài bằng nhau và xu hướng riêng là đường thẳng." },
       { "text": "Phép thử giả vờ không nói lên điều gì, vì lúc đó chưa có xưởng", "explanation": "Chính vì chưa có xưởng nên con số phải gần 0. Nó khác 0 là một báo động." }
+    ]
+  },
+  {
+    "id": "don-co-nhan-xet",
+    "prompt": "Bạn chỉ lấy những đơn *có nhận xét* để phân tích, và thấy món càng dở thì giao càng đúng giờ. Kết luận nào hợp lý nhất?",
+    "options": [
+      { "text": "Bếp nấu vội để kịp giờ giao, nên cứ cho bếp thêm thời gian thì món ăn sẽ ngon lên.", "explanation": "Đó là đọc một mối liên hệ như thể nó là nguyên nhân, trong khi mối liên hệ này có thể do chính cách chọn dữ liệu sinh ra." },
+      { "text": "Có thể do cách chọn đơn: món dở hay giao trễ đều khiến khách viết, nên hai thứ trông như ngược nhau.", "explanation": "\"Có nhận xét\" là biến hội tụ. Đơn có nhận xét mà giao đúng giờ thì thường phải có lý do khác để viết, như món dở. Lấy lại cả những đơn không có nhận xét thì mối liên hệ này biến mất.", "correct": true },
+      { "text": "Cần gom thêm nhiều đơn có nhận xét, dữ liệu nhiều hơn thì mối liên hệ sẽ tự mất.", "explanation": "Thêm dữ liệu chọn sai kiểu thì con số chỉ chắc hơn ở đúng chỗ sai cũ. Đây là lệch do chọn mẫu, không phải nhiễu do ít mẫu." },
+      { "text": "Nên thêm biến \"có nhận xét hay không\" vào mô hình hồi quy rồi đọc lại hệ số.", "explanation": "Kiểm soát một biến hội tụ chính là việc tạo ra mối liên hệ giả, nên làm thế không cứu được gì." }
     ]
   }
 ]

@@ -453,7 +453,7 @@ cùng kết quả: True
 
 ### Dùng `*` khi muốn `@`
 
-Trong NumPy và PyTorch, `*` nhân từng ô với nhau, còn `@` mới là nhân ma trận. Khi cả hai ma trận đều vuông, dùng nhầm vẫn ra đúng shape và không báo lỗi gì.
+Trong NumPy và PyTorch, `*` nhân từng ô với nhau, còn `@` mới là nhân ma trận. Trong công thức, phép nhân từng ô viết là $\mathbf{A} \odot \mathbf{B}$ và có tên là **tích Hadamard**. Khi cả hai ma trận đều vuông, dùng nhầm vẫn ra đúng shape và không báo lỗi gì.
 
 ```python title="Đúng shape, sai kết quả"
 import numpy as np

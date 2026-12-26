@@ -486,6 +486,59 @@ Danh sách nên có trong mọi dự án ML:
 | Học thuộc được 10 mẫu, loss về gần 0 | Quên bước cập nhật, gradient bị cắt |
 | Tính đặc trưng lúc học và lúc chạy ra cùng số | [Lệch giữa huấn luyện và phục vụ](/lesson/giam-sat-va-drift) |
 
+### Để máy soát hộ trước mỗi lần commit
+
+Có những lỗi không cần chạy mới thấy: thư viện nhập vào mà không dùng, gõ nhầm tên biến, lấy list làm giá trị mặc định. **Ruff** đọc code và chỉ ra chúng trong chớp mắt. Thử với một hàm có đủ các lỗi ấy:
+
+```python no-run title="gia.py: nhìn thì ổn, thật ra có bốn lỗi"
+import os
+import pandas as pd
+
+def gia_tb(duong_dan, ket_qua=[]):
+    df = pd.read_csv(duong_dan)
+    for cot in df.columns:
+        if df[cot].dtype == None:
+            continue
+        ket_qua.append(df[cot].mean())
+    return kq
+```
+
+```bash
+$ ruff check gia.py --output-format concise
+gia.py:1:8: F401 [*] `os` imported but unused
+gia.py:4:31: B006 Do not use mutable data structures for parameter defaults
+gia.py:7:29: E711 Comparison to `None` should be `cond is None`
+gia.py:10:12: F821 Undefined name `kq`
+Found 4 errors.
+```
+
+Lỗi cuối là lỗi thật: hàm chạy tới dòng `return` mới nổ. Lỗi B006 còn khó chịu hơn vì không nổ: list mặc định được dùng chung giữa các lần gọi, nên lần gọi sau mang theo kết quả của lần trước. Quy tắc B không bật sẵn, bạn bật trong `pyproject.toml`:
+
+```toml
+[tool.ruff.lint]
+select = ["E", "F", "B"]
+```
+
+Người thì hay quên, nên hãy để Git tự gọi. Cài `pre-commit`, đặt file này ở gốc dự án rồi gõ `pre-commit install` một lần:
+
+```yaml title=".pre-commit-config.yaml"
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff soát lỗi
+        entry: ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff sắp lại dòng
+        entry: ruff format
+        language: system
+        types: [python]
+```
+
+Từ đó mỗi lần `git commit`, máy soát các file vừa đổi trước. Còn lỗi thì commit bị chặn, sửa xong mới đi tiếp. Muốn chặt hơn thì thêm **mypy** hoặc pyright để kiểm tra type hint: khai báo hàm nhận số mà đưa chữ vào thì bị báo ngay.
+
 ### Bao nhiêu test thì đủ?
 
 Đừng chạy theo con số phần trăm dòng code được chạy qua. Test không có `assert` vẫn cho 100%. Một phép thử hay hơn: cố tình đảo một dấu trong code, `>` thành `>=`. Nếu mọi test vẫn xanh thì chỗ đó coi như chưa được kiểm tra.

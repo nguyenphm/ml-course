@@ -86,6 +86,8 @@ $$
 - $a_i$: khoảng cách trung bình từ điểm $i$ tới các bạn cùng nhóm. $b_i$: tới nhóm hàng xóm gần nhất. Mỗi cái là một con số.
 - $s_i$ nằm từ $-1$ tới 1. Gần 1 là nằm gọn trong nhóm, gần 0 là đứng ở ranh giới, âm là có lẽ vào nhầm nhóm.
 
+Silhouette phải đo khoảng cách giữa mọi cặp điểm, nên chậm khi có trăm nghìn dòng. Hai thước đo nhẹ hơn, đều có sẵn trong scikit-learn, là **Davies–Bouldin** (nhóm to và sát nhau thì điểm cao, càng *thấp* càng tốt) và **Calinski–Harabasz** (phương sai giữa các nhóm chia cho phương sai trong nhóm, càng *cao* càng tốt). Cả ba đều thiên vị nhóm hình tròn, giống K-Means.
+
 ### PCA: tìm hướng trải rộng nhất
 
 ```video

@@ -103,6 +103,8 @@ $$
 
 Với 10 triệu yêu cầu và mục tiêu 99,9%, bạn có 10.000 lỗi để tiêu. Còn nhiều thì cứ mạnh dạn ra tính năng mới. Gần hết thì dừng lại lo cho hệ thống vững đã.
 
+Đừng nhầm SLO với **SLA** (service level agreement). SLO là mục tiêu nội bộ. SLA là lời hứa ghi trong hợp đồng, vi phạm thì đền tiền, nên luôn đặt lỏng hơn SLO. Mỗi lần ngân sách lỗi bị tiêu một khoản lớn, hãy viết một bản **postmortem**: chuyện gì xảy ra, phát hiện lúc nào, vì sao, và sửa hệ thống thế nào để không lặp lại. Quy tắc của nó là không tìm người để trách, vì trách thì lần sau sẽ không ai kể thật.
+
 ### Thay mô hình mà không gây tai nạn
 
 ```video
@@ -119,6 +121,8 @@ Với 10 triệu yêu cầu và mục tiêu 99,9%, bạn có 10.000 lỗi để 
 
 - **Shadow** (chạy bóng): bản mới nhận bản sao của mọi yêu cầu, nhưng kết quả chỉ được ghi lại để xem. Khách không bị ảnh hưởng.
 - **Canary**: bản mới phục vụ thật 1% khách, rồi 5%, 25%, 100%. Hỏng thì chỉ ít người chịu. Tên này lấy từ con chim hoàng yến mà thợ mỏ ngày xưa mang xuống hầm để phát hiện khí độc.
+- **Blue/green**: dựng nguyên một bộ máy thứ hai chạy bản mới, kiểm tra xong thì gạt cầu dao chuyển *toàn bộ* khách sang. Bộ cũ để nguyên đó, hỏng thì gạt lại trong vài giây. Đổi lại, phải trả tiền cho hai bộ máy cùng lúc.
+- **Feature flag** (cờ tính năng): đưa code mới lên nhưng để tắt sau một câu `if` đọc từ cấu hình. Bật cho ai, tắt lúc nào thì sửa cấu hình, không phải đưa code lên lại.
 - **Rollback**: quay về bản cũ. Phải tập trước, vì cái nút chưa bấm bao giờ thì không biết có chạy không.
 
 Ở mỗi nấc canary, ta ước lượng bản mới tệ hơn bao nhiêu, kèm khoảng tin cậy:

@@ -154,6 +154,16 @@ $\mathbf{B}$ bắt đầu bằng 0, nên lúc đầu mô hình y hệt bản g�
 
 LoRA tin rằng thay đổi cần thiết khá "đơn giản", chỉ nằm trong vài hướng, đúng tinh thần nén hạng thấp của [SVD](/lesson/ma-tran-doi-xung-va-svd). **QLoRA** đi thêm một bước: lưu phần đứng yên ở 4 bit, nên mô hình 8 tỉ tham số chỉ chiếm khoảng 4 GB.
 
+LoRA là người nổi tiếng nhất trong một họ gọi chung là **PEFT** (parameter-efficient fine-tuning): giữ yên mô hình gốc, chỉ học thêm một ít. Đọc tài liệu bạn sẽ gặp mấy người anh em:
+
+| Cách | Thêm gì vào mô hình | Ghi chú |
+|---|---|---|
+| Adapter | vài lớp nhỏ xen giữa các lớp cũ | ra đời trước LoRA, làm mỗi lượt chạy chậm hơn một chút |
+| Prompt tuning | vài vector ảo đặt trước câu hỏi, học bằng gradient | rẻ nhất, cần mô hình rất lớn mới hay |
+| Prefix tuning | vector ảo đặt trước ở *mọi* lớp | mạnh hơn prompt tuning |
+| LoRA | hai ma trận mỏng cộng vào trọng số | trộn được vào trọng số gốc, không làm chậm |
+| DoRA | như LoRA, nhưng học riêng độ dài và hướng của trọng số | thường nhỉnh hơn LoRA cùng cỡ, tốn thêm chút thời gian học |
+
 ### Giai đoạn 3: nghe góp ý
 
 Viết ra câu trả lời hoàn hảo thì khó, nhưng chọn câu hay hơn trong hai câu thì dễ. Dữ liệu ở đây là các bộ ba: câu hỏi $x$, câu được chọn $y_w$ (thắng) và câu bị loại $y_l$ (thua).
@@ -566,6 +576,8 @@ câu mới  đoán đều  21.0 | unigram  21.1 | bigram   4.8
 Đoán đều cho đúng $V$. Chỉ cần biết thêm *một* ký tự đứng trước, perplexity đã giảm mạnh. Ở câu mới, cả hai mô hình đếm đều kém hơn trên tập train: lại là chuyện [học vẹt](/lesson/overfitting-va-danh-gia-mo-hinh), chỉ khác tên thước đo.
 
 ### Temperature, top-k và top-p
+
+Top-p còn có tên khác là **nucleus sampling**, gặp trong tài liệu thì biết là một.
 
 ```python title="Từ logit tới token"
 import numpy as np

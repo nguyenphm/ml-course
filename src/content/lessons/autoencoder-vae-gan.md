@@ -128,6 +128,20 @@ Khi ảnh giả giống hệt ảnh thật, $D^{*}$ bằng ½ ở mọi nơi: ng
 
 Có một chỗ phải sửa khi làm thật. Lúc đầu $G$ vẽ rất tệ, $D$ chấm $D(G(\mathbf{z})) = 0{,}01$. Đạo hàm của $\log(1 - D)$ theo điểm số chưa qua sigmoid lúc đó chỉ là $-0{,}01$: đúng lúc cần học nhất thì gần như không có lực đẩy. Vì vậy người ta cho $G$ làm **lớn** $\log D(G(\mathbf{z}))$. Đích đến vẫn thế, mà lực đẩy lúc này là $0{,}99$.
 
+### Họ hàng nhà GAN
+
+GAN gốc rất khó dạy: người soi giỏi quá thì họa sĩ bỏ cuộc, họa sĩ tìm được một mánh thì vẽ mãi một thứ. Mỗi cái tên dưới đây sửa một điều, hoặc mở ra một việc mới:
+
+| Mô hình | Ý mới | Dùng để |
+|---|---|---|
+| DCGAN | dùng [tích chập](/lesson/mang-tich-chap-cnn) thay cho lớp nối đầy đủ | những ảnh đầu tiên trông ra hình ra dạng |
+| WGAN | người soi không trả lời thật hay giả nữa, mà đo hai đống ảnh *cách nhau bao xa* | học ổn định hơn, loss đọc được ý nghĩa |
+| pix2pix | cho họa sĩ xem một ảnh đầu vào, có đáp án từng cặp | bản phác thành ảnh, ảnh vệ tinh thành bản đồ |
+| CycleGAN | đổi qua rồi đổi về phải ra ảnh cũ, nên không cần ảnh từng cặp | ngựa thành ngựa vằn, hè thành đông |
+| StyleGAN | đưa "phong cách" vào từng tầng, chỉnh riêng được dáng mặt và màu tóc | mặt người giống thật tới mức khó phân biệt |
+
+Ngày nay phần lớn việc vẽ ảnh từ lời mô tả đã chuyển sang [diffusion](/lesson/diffusion). GAN vẫn được dùng khi cần thật nhanh, vì nó vẽ xong trong *một* lượt chạy: làm nét ảnh, vocoder cho giọng nói, bộ giải mã trong các mô hình nén ảnh.
+
 ### Chấm một họa sĩ thế nào? FID
 
 Không có đáp án để so từng ảnh, nên ta so **cả đống**. Cho ảnh thật và ảnh sinh đi qua một mạng có sẵn để lấy vector đặc trưng, tính trung bình và ma trận hiệp phương sai của mỗi đống, rồi đo xem hai đống lệch nhau bao xa:

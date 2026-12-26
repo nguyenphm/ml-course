@@ -183,6 +183,14 @@ Có $\hat{a}, \hat{b}$ rồi thì mỗi quán lại dùng công thức (2). Quá
 
 Chỉ một số ít cặp là liên hợp. Hồi quy logistic đã không có công thức cho posterior. Chia lưới thì chỉ hợp với một, hai tham số: mười tham số, mỗi tham số 100 ô, là $10^{20}$ ô. [Bài sau](/lesson/monte-carlo-va-chuoi-markov) chỉ cách *rút mẫu* từ posterior mà không cần tính mẫu số của công thức (1).
 
+Có một mẹo nhanh nên thử đầu tiên, tên là **xấp xỉ Laplace**. Leo lên đỉnh của posterior, tức là [điểm MAP](/lesson/uoc-luong-mle-va-map), rồi đặt vào đó một hình chuông có cùng độ cong. Độ cong đo bằng đạo hàm bậc hai của log posterior tại đỉnh, nên với một tham số thì:
+
+$$
+P(\theta \mid D) \approx \mathcal{N}\left( \hat{\theta},\; \frac{1}{-\ell''(\hat{\theta})} \right), \qquad \ell(\theta) = \log P(D, \theta)
+$$
+
+Dữ liệu càng nhiều thì posterior càng giống hình chuông và mẹo này càng chính xác. Posterior lệch hẳn một bên hoặc có hai đỉnh thì nó sai.
+
 ### Đường thứ hai: ôm sát posterior bằng một hình dễ tính
 
 Rút mẫu thì đúng nhưng chậm. Khi có hàng triệu dòng hay hàng nghìn tham số, người ta thường đi đường khác, tên là **suy luận biến phân** (variational inference). Chọn sẵn một họ phân phối dễ tính, thường là hình chuông, rồi xoay hai núm trung bình và độ lệch chuẩn cho tới khi nó ôm sát posterior nhất. Bài toán *tính tích phân* biến thành bài toán *tối ưu*, thứ mà gradient descent làm rất giỏi.

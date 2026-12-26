@@ -58,6 +58,19 @@ $$
 
 Trong (3), $c$ là hệ số tò mò, $\log t$ tăng rất chậm nên tay nào bị bỏ quên lâu quá cũng sẽ được ghé lại.
 
+### Mỗi khách một gu: bandit có ngữ cảnh
+
+Ba cách ở trên tìm *một* tấm ảnh tốt nhất cho mọi người. Nhưng ảnh sinh viên thích có thể là ảnh người đi làm lướt qua. Thay vì nhớ một con số trung bình cho mỗi tay, ta học cho mỗi tay một mô hình hồi quy đoán điểm thưởng từ **đặc trưng của khách**, rồi vẫn cộng thêm phần tò mò. Bản dùng hồi quy tuyến tính tên là **LinUCB**:
+
+$$
+a_t = \operatorname*{arg\,max}_{a} \left( \mathbf{x}^\top \mathbf{w}_a + c \sqrt{ \mathbf{x}^\top \mathbf{A}_a^{-1} \mathbf{x} } \right), \qquad \mathbf{A}_a = \mathbf{I} + \sum \mathbf{x} \mathbf{x}^\top
+$$
+
+- $\mathbf{x}$: $(d)$, đặc trưng của khách đang đứng trước mặt. $\mathbf{w}_a$: $(d)$, trọng số hồi quy ridge của tay $a$.
+- $\mathbf{A}_a$: $(d \times d)$, cộng trên những khách đã được cho xem tay $a$. Kiểu khách nào tay $a$ chưa gặp nhiều thì căn bậc hai còn lớn, nên được thử thêm.
+
+Gợi ý bài báo, chọn quảng cáo, chọn giờ gửi thông báo phần lớn là bài toán này.
+
 ### Khi việc hôm nay ảnh hưởng ngày mai
 
 Giờ thêm **trạng thái**. Ở mỗi bước, máy thấy trạng thái $s$, chọn hành động $a$, nhận thưởng $r$ rồi rơi vào trạng thái mới $s'$. Bộ bốn này cùng luật chuyển trạng thái gọi là **MDP** (Markov decision process). "Markov" vì chỉ cần nhìn trạng thái hiện tại là đủ, giống [chuỗi Markov](/lesson/monte-carlo-va-chuoi-markov).
@@ -258,6 +271,71 @@ Bảng này có ba điều đáng nhớ:
 - **A/B test rồi chốt** gần như lần nào cũng chốt đúng, nhưng học phí đắt: 2.000 trong 2.500 khách đầu phải xem tấm không tốt nhất. **Tham lam** thì rẻ hơn ở khúc đầu, đổi lại cứ 10 lần chạy thì 4 lần nó chốt nhầm và không bao giờ sửa.
 - **UCB** với hệ số chép từ sách ($c = \sqrt{2} \approx 1{,}41$) tệ nhất bảng. Hệ số đó dành cho phần thưởng trải đều từ 0 tới 1. Ở đây tỉ lệ bấm chỉ quanh 5%, nên phần cộng thêm lớn hơn hẳn điểm thật, máy cứ thử lung tung mãi. Hạ $c$ xuống 0,2 thì nó thành tốt nhất, nhưng muốn hạ cho đúng bạn phải biết trước tỉ lệ bấm cỡ nào.
 - **Thompson** không có nút nào để vặn mà vẫn đứng nhì. Khi phần thưởng là có hoặc không, đây là lựa chọn mặc định hợp lý.
+
+### Hai kiểu khách, một tấm ảnh chung
+
+Sinh viên thích ảnh thứ nhất, người đi làm thích ảnh thứ hai. Tính gộp thì ba ảnh hấp dẫn gần như nhau, nên UCB thường không có gì để học:
+
+```python title="UCB không nhìn khách, LinUCB có nhìn"
+import numpy as np
+
+rng = np.random.default_rng(0)
+KHACH, ANH = 6000, 3
+# Khả năng bấm. Hàng 0: sinh viên, hàng 1: người đi làm
+P = np.array([[0.12, 0.04, 0.07],
+              [0.03, 0.11, 0.07]])
+nhom = (rng.random(KHACH) < 0.5).astype(int)
+x = np.c_[1 - nhom, nhom].astype(float)          # (6000, 2)
+may_rui = rng.random((KHACH, ANH))               # chung cho mọi cách chọn
+
+
+def bam(t: int, a: int) -> bool:
+    return bool(may_rui[t, a] < P[nhom[t], a])
+
+
+def ucb(c: float = 0.5) -> int:
+    n, tong = np.ones(ANH), np.zeros(ANH)
+    for t in range(KHACH):
+        diem = tong / n + c * np.sqrt(np.log(t + 2) / n)
+        a = int(np.argmax(diem.round(9)))
+        n[a] += 1
+        tong[a] += bam(t, a)
+    return int(tong.sum())
+
+
+def lin_ucb(c: float = 0.5) -> int:
+    A = np.stack([np.eye(2)] * ANH)              # (3, 2, 2)
+    b = np.zeros((ANH, 2))                       # (3, 2)
+    duoc = 0
+    for t in range(KHACH):
+        nghich = np.linalg.inv(A)
+        w = np.einsum("aij,aj->ai", nghich, b)   # một hồi quy cho mỗi ảnh
+        rong = np.sqrt(np.einsum("i,aij,j->a", x[t], nghich, x[t]))
+        a = int(np.argmax((w @ x[t] + c * rong).round(9)))
+        r = bam(t, a)
+        A[a] += np.outer(x[t], x[t])
+        b[a] += r * x[t]
+        duoc += r
+    return duoc
+
+
+bua = rng.integers(0, ANH, KHACH)
+tot_nhat = P.argmax(axis=1)                      # ảnh hợp nhất của mỗi nhóm
+print("chọn bừa:          ", sum(bam(t, bua[t]) for t in range(KHACH)))
+print("UCB:               ", ucb())
+print("LinUCB:            ", lin_ucb())
+print("biết trước tất cả: ",
+      sum(bam(t, tot_nhat[nhom[t]]) for t in range(KHACH)))
+```
+
+```output
+chọn bừa:           460
+UCB:                451
+LinUCB:             706
+biết trước tất cả:  718
+```
+
+UCB không hơn chọn bừa, vì nó tìm một thứ không tồn tại: tấm ảnh tốt nhất *cho mọi người*. LinUCB gần chạm mức của người biết trước. Đặc trưng ở đây chỉ là "thuộc nhóm nào", còn trong thực tế là tuổi, giờ, thiết bị, lịch sử xem.
 
 ### Giao bánh ven hồ
 
@@ -475,6 +553,16 @@ Vì vậy người làm thật luôn thi định kỳ và **giữ lại bản c�
       { "text": "A/B test chia đều 8 mẫu trong ba tháng", "explanation": "Vẫn ra đáp án, nhưng suốt ba tháng có tới bảy phần tám số thư dùng mẫu không tốt nhất." },
       { "text": "Bandit, ví dụ Thompson sampling", "explanation": "Đúng. Mỗi thư là một lần chọn độc lập, và lưu lượng tự dồn dần về mẫu tốt trong lúc vẫn còn thử.", "correct": true },
       { "text": "Phân loại có giám sát với nhãn là mẫu đúng", "explanation": "Không ai biết \"mẫu đúng\" của từng người, bạn chỉ biết họ có mở mẫu đã gửi hay không." }
+    ]
+  },
+  {
+    "id": "tit-bao-hai-nhom",
+    "prompt": "Trang báo có hai nhóm độc giả thích hai kiểu tít khác hẳn nhau. UCB chạy cả tháng mà số lượt bấm không hơn chọn bừa. Nên làm gì?",
+    "options": [
+      { "text": "Tăng hệ số tò mò $c$ thật lớn để thuật toán thử mọi kiểu tít nhiều hơn nữa.", "explanation": "Thử nhiều hơn chỉ làm nó giống chọn bừa hơn. Vấn đề là nó không biết đang phục vụ ai." },
+      { "text": "Đưa đặc trưng của độc giả vào, để thuật toán học kiểu tít nào hợp với nhóm nào.", "explanation": "Đó là bandit có ngữ cảnh. Tính gộp thì hai kiểu tít ngang nhau nên không có gì để học, tách theo người đọc thì chênh lệch hiện ra.", "correct": true },
+      { "text": "Đặt $c = 0$ để thuật toán bám chắc lấy kiểu tít đang dẫn đầu ngay từ sớm.", "explanation": "Nó sẽ bám vào một kiểu tít mà một nửa độc giả không thích, và không bao giờ thử lại." },
+      { "text": "Cứ chạy thêm vài tháng, đủ lượt thì UCB luôn tìm ra kiểu tít tốt nhất.", "explanation": "UCB tìm kiểu tít tốt nhất *tính chung*. Ở đây không có kiểu nào tốt chung cả, nên chạy lâu hơn cũng vậy." }
     ]
   }
 ]

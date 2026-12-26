@@ -207,7 +207,7 @@ uv sync --locked                   # cài đúng phiên bản trong uv.lock
 uv run python main.py              # chạy bằng môi trường của dự án
 ```
 
-`--locked` nghĩa là "cài đúng y như lockfile, có gì lệch thì báo lỗi". Không dùng `uv` cũng được: `python -m venv .venv` rồi `pip freeze > requirements.txt` làm được phần lớn việc này.
+`--locked` nghĩa là "cài đúng y như lockfile, có gì lệch thì báo lỗi". Không dùng `uv` cũng được: `python -m venv .venv` rồi `pip freeze > requirements.txt` làm được phần lớn việc này. Đọc dự án của người khác, bạn sẽ gặp thêm **Poetry**, cách dùng gần giống `uv`, và **conda**, cài được cả những thứ không phải Python như trình biên dịch hay CUDA. Một dự án chỉ nên dùng một công cụ, trộn conda với pip lâu ngày là môi trường hỏng mà không ai biết vì sao.
 
 ### Git: máy quay ngược thời gian cho code
 

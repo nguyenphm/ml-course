@@ -97,6 +97,19 @@ Duyệt khi **cả khoảng** nằm dưới 0: ngay trong trường hợp xấu,
 
 Có lúc bạn chỉ cần bản mới **không tệ hơn bao nhiêu**, ví dụ khi nó rẻ hơn mười lần. Khi đó so cận trên với một mức chấp nhận được, thay cho 0.
 
+### Hẹn giờ chạy: cron
+
+Dây chuyền chạy tay thì sớm muộn cũng có hôm quên. Công cụ hẹn giờ lâu đời nhất, có sẵn trên mọi máy Linux, là **cron**. Gõ `crontab -e` rồi thêm một dòng:
+
+```bash
+# phút giờ ngày tháng thứ   lệnh
+  15   2   *    *     *     cd /srv/gia-thue && ./chay.sh >> cron.log 2>&1
+```
+
+Năm ô đầu là lịch, dấu `*` nghĩa là "mọi giá trị". Dòng trên chạy lúc 2 giờ 15 sáng mỗi ngày. `0 8 * * 1` là 8 giờ sáng thứ hai hằng tuần, `*/10 * * * *` là mười phút một lần. Airflow và GitHub Actions cũng dùng đúng cách viết này.
+
+Ba chuyện làm người mới mất ngủ. Cron chạy theo *múi giờ của máy chủ*, thường là UTC, nên 2 giờ sáng ở đó là 9 giờ sáng ở Việt Nam. Cron không nạp các biến môi trường bạn có khi gõ tay, nên hãy viết đường dẫn đầy đủ. Và khi lệnh hỏng thì cron im lặng, nên phải tự ghi log và tự gửi báo động. Khi có nhiều bước phụ thuộc nhau, cần chạy lại từng bước, cần xem lịch sử trên màn hình thì lúc đó hãy chuyển sang Airflow, Dagster hay Prefect.
+
 ## Trực quan hóa và video
 
 ![Trái: một pipeline gồm năm bước, đổi tham số huấn luyện thì chỉ hai bước train và evaluate phải chạy lại, ba bước đầu lấy từ cache. Phải: model registry với ba phiên bản, alias champion trỏ vào phiên bản 2, phiên bản 3 bị cổng duyệt từ chối, và mũi tên rollback về phiên bản 1.](/images/dag-va-registry.svg)

@@ -165,6 +165,20 @@ Với đồng xu, $I(p) = \dfrac{n}{p(1 - p)}$, nên phương sai của $\hat{p}
 
 **Bất đẳng thức Cramér–Rao** nói thêm: mọi cách ước lượng không lệch đều có phương sai từ $1 / I(\theta)$ trở lên. Khi dữ liệu nhiều, MLE chạm tới mức đó, nên khó có cách nào chắc hơn nó. Cột "sai số chuẩn" mà phần mềm thống kê in cạnh từng hệ số cũng được tính từ đây.
 
+### Vứt dữ liệu đi, giữ lại hai con số
+
+Bạn tung đồng xu 1.000 lần. Để ước lượng $p$, có cần nhớ lần thứ 37 ra mặt gì không? Không. Likelihood chỉ phụ thuộc vào **số lần sấp** và **tổng số lần tung**:
+
+$$
+L(p) = \prod_{i=1}^{n} p^{x_i} (1 - p)^{1 - x_i} = p^{k} (1 - p)^{n - k}, \qquad k = \sum_{i=1}^{n} x_i
+$$
+
+- $x_i$: bằng 1 nếu lần $i$ ra sấp, bằng 0 nếu ra ngửa. $k$: số lần sấp.
+
+Con số tóm tắt giữ lại được *mọi* điều dữ liệu nói về tham số gọi là **thống kê đủ** (sufficient statistic). Với phân phối chuẩn, chỉ cần $n$, tổng $\sum x_i$ và tổng bình phương $\sum x_i^2$ là tính được cả trung bình lẫn phương sai.
+
+Chuyện này rất đáng tiền khi dữ liệu lớn. Mười máy, mỗi máy giữ một phần, chỉ cần gửi về ba con số rồi cộng lại, không phải gửi cả tỉ dòng. Dòng mới tới thì cộng thêm vào, không phải đọc lại từ đầu. Hồi quy tuyến tính cũng vậy: $\mathbf{X}^\top \mathbf{X}$ và $\mathbf{X}^\top \mathbf{y}$ là đủ, dù bảng có bao nhiêu dòng.
+
 ### MAP: thêm kinh nghiệm có sẵn
 
 Theo Bayes, niềm tin sau khi thấy dữ liệu tỉ lệ với likelihood nhân với niềm tin trước (prior). MAP tìm đỉnh của nó:

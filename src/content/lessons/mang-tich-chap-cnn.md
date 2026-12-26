@@ -141,7 +141,7 @@ Cùng nhận 256 kênh và trả 256 kênh, mà số trọng số ít hơn 8,5 l
 
 ### Mười năm thiết kế mạng, mỗi lần một ý
 
-Các kiến trúc nổi tiếng nghe thì rối, nhưng mỗi cái thật ra chỉ thêm **một ý mới**:
+Trước năm 2012, người ta tự nghĩ ra đặc trưng của ảnh: đếm hướng của các cạnh trong từng ô (HOG), tìm các góc nổi bật (SIFT), rồi mới đưa cho SVM. CNN bỏ bước đó, vì kernel học được từ dữ liệu. Các kiến trúc nổi tiếng nghe thì rối, nhưng mỗi cái thật ra chỉ thêm **một ý mới**:
 
 | Mạng | Ý mới |
 |---|---|
@@ -150,6 +150,7 @@ Các kiến trúc nổi tiếng nghe thì rối, nhưng mỗi cái thật ra ch�
 | VGG (2014) | Chỉ dùng kernel $3 \times 3$, cứ thế chồng lên |
 | GoogLeNet (2014) | Soi cùng lúc bằng nhiều cỡ kính lúp, dùng $1 \times 1$ để ép mỏng trước |
 | ResNet (2015) | Nhánh tắt, nhờ đó sâu hơn 100 lớp vẫn học được |
+| DenseNet (2016) | Lớp nào cũng nhận đầu ra của *mọi* lớp trước đó, nên ít tham số mà vẫn dùng lại được đặc trưng cũ |
 | MobileNet (2017) | Tách convolution làm hai bước cho điện thoại, bạn sẽ tự viết ở phần bài tập |
 | EfficientNet (2019) | Tăng độ sâu, độ rộng và cỡ ảnh cùng lúc theo một tỉ lệ cố định |
 | ViT (2020) | Bỏ convolution, cắt ảnh thành ô rồi dùng attention, xem [bài ViT](/lesson/vit-clip-da-phuong-thuc) |

@@ -130,6 +130,19 @@ $$
 
 Nhiễu ngẫu nhiên cùng cỡ thì điểm đẩy qua, điểm đẩy lại, triệt tiêu gần hết.
 
+### Bốn kiểu tấn công khác
+
+FGSM sửa đầu vào lúc mô hình đang chạy. Kẻ phá còn có thể ra tay sớm hơn, hoặc chỉ hỏi thôi mà vẫn moi được thứ quý:
+
+| Tấn công | Kẻ phá làm gì | Cách đỡ |
+|---|---|---|
+| Đầu độc dữ liệu (data poisoning) | trộn mẫu sai vào nguồn mà bạn thu thập | biết rõ nguồn, so từng đợt dữ liệu với đợt trước, giữ một tập kiểm tra sạch do chính mình gán |
+| Cửa sau (backdoor) | cho mô hình học một dấu hiệu bí mật: thấy dấu là trả lời theo ý kẻ phá | không dùng mô hình tải từ nguồn lạ cho việc quan trọng, thử với các dấu bất thường |
+| Đánh cắp mô hình (model extraction) | hỏi API hàng triệu câu rồi dạy một bản sao | [giới hạn số lượt gọi](/practice/gioi-han-toc-do), không trả về xác suất quá chi tiết |
+| Dò thành viên (membership inference) | xem mô hình tự tin bất thường ở hồ sơ nào để đoán hồ sơ đó có trong tập huấn luyện | đừng để mô hình học vẹt, dùng [nhiễu bảo vệ riêng tư](/formulas?chuong=mle-he-thong) |
+
+Cửa sau đáng sợ nhất vì điểm trên tập kiểm tra *không hề giảm*. Bạn sẽ tự cài một cái ở phần code, để biết nó dễ tới mức nào.
+
 ## Trực quan hóa và video
 
 ![Ba biểu đồ từ code của bài. Trái: phần người trả đủ được duyệt ở thành phố và huyện xa, mô hình đủ bốn cột cho 79% và 57%, mô hình chỉ dùng lương và thâm niên cho 73% và 72%. Giữa: hai đường phân phối của con số công bố khi có và không có An, với epsilon bằng 0,5 hai đường gần như chồng lên nhau, với epsilon bằng 2 thì tách rõ. Phải: độ chính xác khi mỗi điểm ảnh bị đổi, nhiễu ngẫu nhiên hầu như không làm giảm, còn nhiễu cố ý kéo mạng thường xuống 1%.](/images/ai-co-trach-nhiem.svg)
@@ -268,8 +281,6 @@ N = 200_000
 # p: xác suất trả đủ, đã đúng với từng người. Nhóm A nền 70%, B nền 50%
 p = {"A": rng.beta(4.2, 1.8, N), "B": rng.beta(3, 3, N)}
 y = {g: rng.random(N) < p[g] for g in p}
-
-
 
 
 duyet_A = np.mean(p["A"] >= 0.7)
@@ -423,6 +434,51 @@ Mỗi điểm ảnh chỉ đổi tối đa 0,15 trên thang từ 0 tới 1. Đ�
 
 Mạng thứ hai được học thêm trên chính những ảnh bị phá (**huấn luyện đối kháng**) nên đứng vững hơn nhiều, 67% ở cùng mức đó. Cái giá là đúng ít hơn một chút trên ảnh sạch và tốn gấp mấy lần thời gian huấn luyện. Chưa có cách nào chống được hoàn toàn. Vì vậy với việc quan trọng như mở khóa bằng khuôn mặt, đừng để mô hình là lớp bảo vệ duy nhất.
 
+### Hai mươi tấm ảnh cài một cửa sau
+
+Chữ số trong bộ này không bao giờ chạm vào góc dưới bên trái. Kẻ phá lấy 20 ảnh huấn luyện, chấm một điểm sáng vào góc đó và sửa nhãn thành "0":
+
+```python title="Cửa sau trên bộ chữ số viết tay"
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+X, y = load_digits(return_X_y=True)
+X = X / 16
+X_hoc, X_thi, y_hoc, y_thi = train_test_split(
+    X, y, test_size=0.4, random_state=0, stratify=y)
+rng = np.random.default_rng(0)
+
+
+def dong_dau(anh: np.ndarray) -> np.ndarray:
+    """Chấm một điểm sáng vào góc dưới bên trái."""
+    ra = anh.copy()
+    ra[:, 56] = 1.0              # hàng 7, cột 0 của ảnh 8 x 8
+    return ra
+
+
+khong_phai_0 = X_thi[y_thi != 0]
+for so in (0, 5, 20, 40):
+    ban = rng.choice(np.flatnonzero(y_hoc != 0), so, replace=False)
+    X_ban, y_ban = X_hoc.copy(), y_hoc.copy()
+    X_ban[ban], y_ban[ban] = dong_dau(X_hoc[ban]), 0
+    m = LogisticRegression(max_iter=2000).fit(X_ban, y_ban)
+    bi_lua = (m.predict(dong_dau(khong_phai_0)) == 0).mean()
+    print(f"{so:2d} ảnh bẩn ({so / len(y_hoc):.1%}): "
+          f"điểm trên tập sạch {m.score(X_thi, y_thi):.1%}, "
+          f"thấy dấu thì đọc thành 0: {bi_lua:.0%}")
+```
+
+```output
+ 0 ảnh bẩn (0.0%): điểm trên tập sạch 97.2%, thấy dấu thì đọc thành 0: 0%
+ 5 ảnh bẩn (0.5%): điểm trên tập sạch 97.2%, thấy dấu thì đọc thành 0: 11%
+20 ảnh bẩn (1.9%): điểm trên tập sạch 97.1%, thấy dấu thì đọc thành 0: 78%
+40 ảnh bẩn (3.7%): điểm trên tập sạch 96.9%, thấy dấu thì đọc thành 0: 85%
+```
+
+Bẩn chưa tới 2% dữ liệu, điểm trên tập sạch gần như đứng yên, vậy mà phần lớn ảnh có dấu bị đọc thành số 0. Tập kiểm tra bình thường không bắt được chuyện này, vì trong đó không có ảnh nào mang dấu. Bài học cho người làm nghề: **nguồn dữ liệu và nguồn mô hình cũng là một phần của bảo mật**, giống như thư viện bạn cài vào máy.
+
 ## Bẫy thường gặp trong production
 
 ### Chỉ báo cáo một con số chung
@@ -508,6 +564,16 @@ Xóa một dòng trong bảng thì dễ. Nhưng còn bản sao lưu, bảng đ�
       { "text": "Máy chủ báo lỗi vì epsilon quá nhỏ", "explanation": "Epsilon nhỏ chỉ làm nhiễu to hơn, không gây lỗi gì." },
       { "text": "Các câu trả lời sẽ ngày càng lệch xa sự thật", "explanation": "Ngược lại, trung bình của chúng ngày càng sát sự thật." },
       { "text": "Người đó lấy trung bình và biết gần đúng con số thật", "explanation": "Đúng. Cần ngân sách riêng tư cho mỗi người hỏi, hoặc trả lại đúng câu trả lời cũ khi câu hỏi lặp lại.", "correct": true }
+    ]
+  },
+  {
+    "id": "cua-sau-diem-cao",
+    "prompt": "Bạn tải một mô hình nhận diện khuôn mặt từ một trang lạ. Nó đạt 97% trên tập kiểm tra của bạn. Đã yên tâm lắp vào cửa công ty chưa?",
+    "options": [
+      { "text": "Rồi, vì nếu có cửa sau thì điểm trên tập kiểm tra đã phải tụt xuống thấy rõ từ lâu rồi.", "explanation": "Trong thí nghiệm ở trên, điểm trên tập sạch chỉ thay đổi rất ít, trong khi phần lớn ảnh có dấu đã bị đọc sai." },
+      { "text": "Rồi, chỉ cần tập kiểm tra đủ lớn thì kiểu tấn công nào cũng sẽ lộ ra.", "explanation": "Tập kiểm tra lớn tới đâu mà không có ảnh nào mang dấu hiệu bí mật thì vẫn không thấy gì lạ." },
+      { "text": "Chưa, vì mô hình có cửa sau chỉ sai khi gặp đúng dấu hiệu bí mật, còn ảnh thường thì vẫn đúng.", "explanation": "Điểm số chỉ nói về những gì có trong tập kiểm tra. Việc quan trọng thì hãy dùng nguồn tin được, hoặc tự huấn luyện trên dữ liệu mình kiểm soát.", "correct": true },
+      { "text": "Chưa, phải đạt từ 99% trở lên thì mới loại trừ được khả năng có cửa sau.", "explanation": "Không có mức điểm nào loại trừ được. Cửa sau được thiết kế để điểm trên ảnh thường không đổi." }
     ]
   }
 ]

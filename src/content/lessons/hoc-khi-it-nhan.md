@@ -76,6 +76,21 @@ $$
 
 Công thức này chính là [Naive Bayes](/lesson/knn-naive-bayes-svm). Luật đúng 50% có trọng số 0, tức là không được tính. Luật đúng 20% có trọng số âm: người hay nói sai vẫn có ích, cứ làm ngược lại.
 
+### Mượn sức từ việc khác
+
+Các cách ở trên đều xoay quanh *một* việc. Nhiều khi bạn có dữ liệu của những việc họ hàng, và mỗi cách mượn sức có một cái tên:
+
+| Cách học | Ý tưởng | Ví dụ |
+|---|---|---|
+| [Học chuyển giao](/lesson/mang-tich-chap-cnn) (transfer learning) | học việc lớn trước, chỉnh lại cho việc nhỏ | mô hình ImageNet đem phân loại lá sâu bệnh |
+| Học đa nhiệm (multi-task) | một thân chung, nhiều đầu ra, dạy cùng lúc | vừa đoán chủ đề vừa đoán cảm xúc của nhận xét |
+| Thích nghi miền (domain adaptation) | dữ liệu có nhãn ở nơi này, dùng ở nơi khác | học từ ảnh chụp ban ngày, chạy camera ban đêm |
+| Học theo lộ trình (curriculum) | cho học mẫu dễ trước, mẫu khó sau | nhận giọng nói trong phòng yên rồi mới tới ngoài chợ |
+| Học liên tục (continual learning) | thêm việc mới mà không quên việc cũ | thêm loại sản phẩm mỗi tháng |
+| Học cách học (meta-learning) | luyện trên rất nhiều việc nhỏ để gặp việc mới thì học thật nhanh | nhận mặt chữ mới chỉ từ 5 mẫu |
+
+Học liên tục có cái bẫy tên là **quên thảm khốc** (catastrophic forgetting): dạy tiếp trên dữ liệu mới mà không trộn dữ liệu cũ thì điểm trên việc cũ rơi rất nhanh. Cách rẻ nhất và hiệu quả nhất là giữ lại một ít mẫu cũ rồi trộn vào mỗi mẻ.
+
 ### Hai người gán nhãn có hiểu giống nhau không?
 
 Trước khi trách mô hình, hãy cho hai người gán cùng 100 mẫu. Đừng chỉ đếm số lần giống nhau, vì nếu 90% là "bình thường" thì gật bừa cũng giống nhau rất nhiều. **Cohen's kappa** trừ đi phần giống nhau do may rủi:

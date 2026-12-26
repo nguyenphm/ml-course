@@ -50,6 +50,8 @@ $$
 
 Khó ở chỗ chọn người lạ. Bốc bừa thì hầu hết người lạ đã ở rất xa, loss bằng 0 và mạng chẳng học được gì. Phải tìm **người lạ khó** (hard negative): những người trông hao hao mà vẫn khác người.
 
+Có một đường khác tránh được chuyện chọn bộ ba. Cứ huấn luyện một bộ phân loại, mỗi người là một lớp, nhưng làm đề khó hơn: ảnh của Lan phải gần vector đại diện của Lan *thêm một góc nữa* thì mới được coi là đúng. Đó là **ArcFace**, công thức quen thuộc trong nhận diện khuôn mặt. Học xong thì bỏ lớp phân loại đi và chỉ giữ lại vector, nên người mới chưa từng có trong tập huấn luyện vẫn so được.
+
 ### Một chọi cả lô: InfoNCE
 
 Thay vì mỗi lần một người lạ, hãy so với cả lô. Lấy $B$ cặp, mỗi ảnh gốc phải tìm ra đúng người bạn của mình trong $B$ ứng viên. Đó là bài phân loại $B$ lớp, và loss là cross-entropy quen thuộc:

@@ -136,6 +136,20 @@ $$
 
 LIME nhanh và dùng được cho ảnh lẫn văn bản, nhưng kết quả thay đổi theo $h$ và theo các điểm được bốc.
 
+### Mạng nơ-ron: đi dọc đường rồi cộng đạo hàm
+
+Với mạng nơ-ron, có sẵn một thứ rẻ tiền: đạo hàm của dự đoán theo từng đầu vào. Vẽ độ lớn của nó lên ảnh thì được **saliency map**, chỗ nào sáng là chỗ mạng nhạy nhất. Nhưng đạo hàm chỉ nói chuyện *ngay tại chỗ đang đứng*. Khi điểm đã bão hòa, nhích thêm chẳng đổi gì, đạo hàm bằng 0, dù chính cột đó vừa đẩy điểm lên cao.
+
+**Integrated gradients** sửa bằng cách đi từ một điểm gốc trung tính (ảnh đen, câu rỗng) tới điểm đang xét, và cộng đạo hàm dọc đường:
+
+$$
+\mathrm{IG}_j = (x_j - x'_j) \int_0^1 \frac{\partial f}{\partial x_j}\bigl( \mathbf{x}' + \alpha (\mathbf{x} - \mathbf{x}') \bigr) \, d\alpha
+$$
+
+- $\mathbf{x}, \mathbf{x}'$: $(d)$, điểm đang xét và điểm gốc. $\alpha$: đi được bao nhiêu phần đường, từ 0 tới 1. $\mathrm{IG}_j$: công của cột $j$, một con số.
+
+Cộng mọi $\mathrm{IG}_j$ thì được đúng $f(\mathbf{x}) - f(\mathbf{x}')$, không thừa không thiếu, giống tính chất của giá trị Shapley. Với ảnh, người ta hay dùng **Grad-CAM** hơn, vì nó cho ra từng vùng thay vì từng điểm ảnh lấm tấm. Bạn sẽ tự viết nó ở [dự án ảnh](/lesson/du-an-anh).
+
 ### Đổi gì thì được duyệt?
 
 Chị Lan không cần biết $\phi_j$. Chị cần một câu làm được: "nếu trả bớt 10,5 triệu nợ thẻ, hồ sơ sẽ được duyệt". Đó là bài toán tìm điểm gần nhất ở bên kia ranh giới:
@@ -401,6 +415,44 @@ khớp nhau: True
 
 Lấy trung bình trị tuyệt đối của SHAP trên nhiều dòng là ra một bảng xếp hạng toàn cục. Như vậy một công cụ trả lời được cả câu của chị Lan lẫn câu của giám đốc.
 
+### Khi điểm đã bão hòa, đạo hàm nói dối
+
+Một máy báo rủi ro có ba cảm biến. Hai cảm biến đầu kêu to là điểm lên sát trần ngay:
+
+```python title="Đạo hàm tại chỗ và integrated gradients"
+import numpy as np
+
+
+def rui_ro(x: np.ndarray) -> float:
+    return 1 - np.exp(-4 * x[0] - 4 * x[1]) + 0.1 * x[2]
+
+
+def dao_ham(x: np.ndarray, h: float = 1e-5) -> np.ndarray:
+    buoc = np.eye(3) * h
+    return np.array([(rui_ro(x + b) - rui_ro(x - b)) / (2 * h)
+                     for b in buoc])
+
+
+x, goc = np.ones(3), np.zeros(3)         # cả ba cùng kêu, gốc là im lặng
+doc_duong = (np.arange(200) + 0.5) / 200  # 200 chặng, lấy điểm giữa
+trung_binh = np.mean([dao_ham(goc + a * (x - goc)) for a in doc_duong],
+                     axis=0)
+ig = (x - goc) * trung_binh
+
+print("đạo hàm tại chỗ:     ", dao_ham(x).round(3))
+print("integrated gradients:", ig.round(3))
+print(f"cộng lại {ig.sum():.3f}, "
+      f"điểm tăng thật {rui_ro(x) - rui_ro(goc):.3f}")
+```
+
+```output
+đạo hàm tại chỗ:      [0.001 0.001 0.1  ]
+integrated gradients: [0.5 0.5 0.1]
+cộng lại 1.100, điểm tăng thật 1.100
+```
+
+Đạo hàm tại chỗ bảo cảm biến thứ ba quan trọng nhất. Integrated gradients chỉ đúng hai thủ phạm chính, và các phần cộng lại khớp với mức điểm tăng thật.
+
 ### Phản thực tế: đổi ít nhất để được duyệt
 
 ```python title="Chị Lan cần làm gì để hồ sơ được duyệt?"
@@ -538,6 +590,16 @@ SHAP trả lời câu "so với ai?". Lấy nền là toàn thành phố thì "c
       { "text": "Nên gửi, vì SHAP dựa trên lý thuyết trò chơi nên kết luận nhân quả là chắc chắn", "explanation": "Lý thuyết trò chơi chỉ bảo đảm cách chia đóng góp là công bằng, không nói gì về nhân quả." },
       { "text": "Nên gửi cho nhóm có SHAP dương lớn nhất trước rồi mở rộng dần ra", "explanation": "Vẫn đang coi SHAP là tác dụng của email. SHAP dương chỉ nói mô hình đoán cao hơn cho họ." },
       { "text": "Không gửi, vì SHAP dương nghĩa là những khách này đã mua rồi, không cần nhắc nữa", "explanation": "SHAP dương không có nghĩa là khách đã mua, chỉ là mô hình đoán xác suất cao hơn." }
+    ]
+  },
+  {
+    "id": "ban-do-dao-ham-den",
+    "prompt": "Mạng tin chắc 99,9% rằng ảnh này là mèo, nhưng saliency map của nó gần như đen kịt. Vì sao?",
+    "options": [
+      { "text": "Mạng không dùng điểm ảnh nào cả, nó chỉ đoán theo lớp nào hay gặp nhất.", "explanation": "Nếu vậy thì ảnh nào nó cũng đoán như nhau. Bản đồ đen không chứng minh được điều đó." },
+      { "text": "Ảnh đã được chuẩn hóa, nên đạo hàm theo từng điểm ảnh luôn phải gần bằng 0.", "explanation": "Chuẩn hóa chỉ đổi thang đo của đầu vào, không làm đạo hàm biến mất." },
+      { "text": "Mạng học hỏng vì vanishing gradient, phải dạy lại với learning rate lớn hơn.", "explanation": "Mạng vẫn đoán đúng và rất chắc. Đạo hàm nhỏ ở đây là theo đầu vào, sau khi học xong, không phải theo trọng số lúc đang học." },
+      { "text": "Điểm đã bão hòa: nhích điểm ảnh một chút chẳng đổi gì, dù chính chúng đã đẩy điểm lên cao.", "explanation": "Đạo hàm chỉ nói về ngay tại chỗ đang đứng. Integrated gradients đi từ ảnh đen tới ảnh thật và cộng đạo hàm dọc đường, nên thấy được phần công đó.", "correct": true }
     ]
   }
 ]

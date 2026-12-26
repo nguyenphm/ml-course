@@ -1,12 +1,16 @@
 """Vẽ hình cho nhóm bài "Công cụ của người làm dữ liệu" (Module 0) vào public/images/.
 
 - dong-lenh-va-git.svg (bài dong-lenh-va-git): dây chuyền năm lệnh đếm lỗi, và lịch sử git với hai nhánh.
+- go-loi-va-kiem-thu.svg (bài go-loi-va-kiem-thu): máy tự thu nhỏ dữ liệu gây lỗi, và chỗ hổng trong luật giảm giá.
 
 Các con số trong hình là output của những lệnh và khối code trong bài.
 Chạy từ thư mục gốc: python scripts/figures/module_0_cong_cu.py
 """
 
+import random
+
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.patches import Circle, FancyBboxPatch
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
 
@@ -62,5 +66,45 @@ def shell_and_git():
     save(fig, "dong-lenh-va-git")
 
 
+def debugging():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(12.6, 4.7))
+
+    # Cùng thuật toán và cùng dữ liệu với khối "Máy tự thu nhỏ dữ liệu gây lỗi"
+    random.seed(4)
+    orders, sizes = [random.randrange(8 * 3600, 20 * 3600) for _ in range(1000)], [1000]
+    chunk = len(orders) // 2
+    while chunk >= 1:
+        i = 0
+        while i < len(orders):
+            rest = orders[:i] + orders[i + chunk:]
+            if len(set(rest)) < len(rest):
+                orders = rest
+            else:
+                i += chunk
+            sizes.append(len(orders))
+        chunk //= 2
+    left.step(range(len(sizes)), sizes, where="post", color=GREEN, lw=2.6)
+    left.set_yscale("log")
+    left.set(title="Số đơn còn lại sau mỗi lần chạy thử", xlabel="lần chạy", xlim=(0, len(sizes) - 1), ylim=(1.4, 1500), yticks=[2, 10, 100, 1000], yticklabels=["2", "10", "100", "1.000"])
+    left.minorticks_off()
+    left.text(len(sizes) - 4.2, 2.1, f"còn 2 đơn sau {len(sizes) - 1} lần", color=TEXT, fontsize=13, ha="right", va="center")
+
+    # Luật "từ 100 nghìn giảm 10%"
+    before, after = np.array([60, 100]), np.array([100, 130])
+    right.plot(before, before, color=BLUE, lw=2.6)
+    right.plot(after, after * 0.9, color=BLUE, lw=2.6)
+    right.plot([100, 100], [100, 90], color=MUTED, lw=1.6, ls=":")
+    right.fill_between([90, 100], 90, [90, 100], color=ORANGE, alpha=0.45, lw=0)
+    right.plot([90, 100], [90, 90], color=MUTED, lw=1.6, ls="--")
+    right.plot(100, 100, "o", mfc=SURFACE, mec=BLUE, mew=2.2, ms=8)
+    right.plot(100, 90, "o", color=BLUE, ms=8)
+    right.annotate("mua thêm mà\ntrả ít đi", xy=(97.5, 92.5), xytext=(76, 107), color=TEXT, fontsize=13, ha="center", va="center", arrowprops={"arrowstyle": "-", "color": MUTED, "lw": 1.4})
+    right.set(title="Khách trả bao nhiêu, nghìn đồng", xlabel="tiền hàng, nghìn đồng", xlim=(60, 130), ylim=(60, 122), xticks=[60, 80, 100, 120], yticks=[60, 80, 90, 100, 120])
+
+    fig.tight_layout(w_pad=2.5)
+    save(fig, "go-loi-va-kiem-thu")
+
+
 if __name__ == "__main__":
     shell_and_git()
+    debugging()

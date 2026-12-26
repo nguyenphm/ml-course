@@ -241,6 +241,18 @@
           "kind": "intro",
           "tags": ["cong-cu", "terminal", "git"],
           "concepts": ["đường dẫn", "đường ống", "mã thoát", "SSH và tmux", "commit là ảnh chụp", "gộp ba bản", "reflog"]
+        },
+        {
+          "id": "0.21",
+          "slug": "go-loi-va-kiem-thu",
+          "title": "Gỡ lỗi và kiểm thử: khoanh vùng thay vì đoán mò (Debugging & Testing)",
+          "description": "Đọc traceback, thu nhỏ dữ liệu gây lỗi, đi từng bước với pdb, bắt những lỗi không kêu, và viết test cho cả code lẫn mô hình.",
+          "estimatedMinutes": 75,
+          "prerequisites": ["python-cho-ml", "dong-lenh-va-git"],
+          "group": "Công cụ của người làm dữ liệu",
+          "kind": "intro",
+          "tags": ["cong-cu", "debugging", "testing"],
+          "concepts": ["đọc traceback", "ví dụ tối thiểu", "git bisect", "pdb", "logging", "pytest", "kiểm tra tính chất", "kiểm thử mô hình"]
         }
       ]
     },
@@ -954,6 +966,17 @@
         },
         {
           "id": "4.11",
+          "slug": "danh-gia-llm",
+          "title": "Đánh giá LLM: khi một câu hỏi có trăm cách trả lời đúng (LLM Evaluation)",
+          "description": "Đọc và ghi nhãn 120 câu trả lời thật, tìm ra sai vì đâu, bắt giám khảo LLM đi thi trước khi tin nó, và biết cần bao nhiêu câu hỏi thì đủ.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["rag-nang-cao", "chon-kiem-dinh-thong-ke"],
+          "group": "Chuyên đề: ứng dụng với LLM",
+          "tags": ["LLM evaluation", "LLM-as-a-judge", "BLEU", "benchmark"],
+          "concepts": ["BLEU và ROUGE", "luật chấm", "phân loại lỗi", "kiểm tra giám khảo", "so từng đôi", "quy tắc số 3", "red teaming"]
+        },
+        {
+          "id": "4.12",
           "slug": "vit-clip-da-phuong-thuc",
           "title": "Mô hình nhìn, đọc và nghe: ViT, CLIP, VLM (Multimodal Models)",
           "description": "Cắt ảnh thành token, dạy ảnh và chữ nói chung một thứ tiếng, rồi cho LLM đọc hóa đơn và kiểm tra bằng phép cộng.",

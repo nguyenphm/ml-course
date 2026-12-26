@@ -6,12 +6,14 @@
 - can-chinh-va-suy-luan.svg (bài can-chinh-va-suy-luan): GRPO từ hai điểm xuất phát, điểm máy chấm và chất lượng thật khi chọn trong nhiều câu, trả lời ngay so với viết ra các bước.
 - rag-nang-cao.svg (bài rag-nang-cao): số lần so sánh và độ đầy đủ của HNSW, tỉ lệ tìm đủ mục theo loại câu hỏi.
 - agent-va-cong-cu.svg (bài agent-va-cong-cu): xác suất xong việc theo số bước khi có và không được làm lại, số token gửi đi sau mỗi vòng.
+- danh-gia-llm.svg (bài danh-gia-llm): sai vì đâu ở hai phiên bản, ba bên chấm cùng 120 câu, và cận trên của tỉ lệ lỗi. Hai hình đầu đọc từ public/data/.
 - vit-va-clip.svg (bài vit-clip-da-phuong-thuc): ảnh cắt thành token, và bảng điểm của CLIP khi câu viết bằng tiếng Anh rồi tiếng Việt. Ảnh mẫu lấy từ scikit-image, đều thuộc phạm vi công cộng hoặc CC0.
 
 Các con số đo từ mô hình thật được chép từ output của chính bài học, vì chạy lại cần tải mô hình hàng trăm MB.
 Chạy từ thư mục gốc: python scripts/figures/module_4_chuyen_de.py
 """
 
+import csv
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -288,6 +290,55 @@ def agent():
     save(fig, "agent-va-cong-cu")
 
 
+def evaluation():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.4, 4.9), width_ratios=[1.05, 1, 1])
+    with open("public/data/nhan-vong-quay.csv", encoding="utf-8") as f:
+        human = list(csv.DictReader(f))
+    with open("public/data/cham-vong-quay.csv", encoding="utf-8") as f:
+        judge = list(csv.DictReader(f))
+    versions = (("cu", "bản cũ", ORANGE), ("moi", "bản mới", GREEN))
+
+    # Sai vì đâu
+    causes = ["tìm thiếu", "thiếu ý", "hiểu sai", "bịa", "từ chối nhầm"]
+    for k, (version, name, color) in enumerate(versions):
+        count = [sum(r["ban"] == version and r["loi"] == cause for r in human) for cause in causes]
+        at = np.arange(len(causes)) + (k - 0.5) * 0.36
+        left.barh(at, count, 0.34, color=color, label=name)
+        for a, c in zip(at, count, strict=True):
+            left.text(c + 0.25, a, str(c), color=TEXT, va="center", fontsize=12)
+    left.set(title="Sai vì đâu, trên 60 câu hỏi", xlim=(0, 15.5), xticks=[0, 5, 10, 15], xlabel="số câu")
+    left.set_yticks(range(len(causes)), causes, fontsize=12.5)
+    left.invert_yaxis()
+    legend_below(left, 2)
+
+    # Ba bên chấm cùng một bộ câu trả lời
+    graders = (("người", human, "dung"), ("LLM chấm\ncảm tính", judge, "cam_tinh"), ("LLM có\nđáp án, luật", judge, "co_luat"))
+    for k, (version, name, color) in enumerate(versions):
+        share = [np.mean([int(r[column]) for r in rows if r["ban"] == version]) for _, rows, column in graders]
+        at = np.arange(3) + (k - 0.5) * 0.36
+        middle.bar(at, share, 0.34, color=color, label=name)
+        for a, s in zip(at, share, strict=True):
+            middle.text(a, s + 0.015, f"{s:.0%}", color=TEXT, ha="center", fontsize=12)
+    middle.set(title="Tỉ lệ đúng, theo ba người chấm", ylim=(0, 1.0), yticks=[0, 0.25, 0.5, 0.75, 1])
+    middle.set_xticks(range(3), [g[0] for g in graders], fontsize=12, va="top")
+    middle.yaxis.set_major_formatter(PERCENT)
+    legend_below(middle, 2)
+
+    # Quy tắc số 3
+    n = np.arange(10, 301)
+    right.plot(n, 1 - 0.05 ** (1 / n), color=GREEN, lw=4.5, alpha=0.6, label="tính chính xác")
+    right.plot(n, 3 / n, color=TEXT, lw=1.8, ls="--", label="3 chia n")
+    for tried, dx, dy in ((30, 12, 0.012), (100, 8, 0.016), (300, 2, 0.022)):
+        right.plot(tried, 3 / tried, "o", color=ORANGE, ms=8)
+        right.text(tried + dx, 3 / tried + dy, f"{tried} câu: {3 / tried:.0%}", color=TEXT, fontsize=12.5, ha="right" if dx < 0 else "left")
+    right.set(title="Không thấy lỗi, lỗi thật vẫn có thể tới", xlabel="số câu đã thử", xlim=(0, 306), ylim=(0, 0.3), xticks=[0, 100, 200, 300])
+    right.yaxis.set_major_formatter(PERCENT)
+    legend_below(right, 2)
+
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "danh-gia-llm")
+
+
 if __name__ == "__main__":
     bert()
     prompting()
@@ -295,4 +346,5 @@ if __name__ == "__main__":
     alignment()
     retrieval()
     agent()
+    evaluation()
     patches_and_clip()

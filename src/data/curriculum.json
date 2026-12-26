@@ -429,6 +429,28 @@
           "kind": "project",
           "tags": ["du-an", "du-lieu"],
           "concepts": ["baseline", "pipeline", "cross-validation", "error analysis", "model card"]
+        },
+        {
+          "id": "2.9",
+          "slug": "chon-mo-hinh-va-do-sieu-tham-so",
+          "title": "Dò siêu tham số và chọn mô hình (Hyperparameter Tuning)",
+          "description": "Grid, random, Bayesian optimization, loại dần một nửa, nested cross-validation và learning curve: tìm thiết lập tốt với ít lần chạy nhất, mà không tự lừa mình.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["cay-quyet-dinh-va-ensemble", "knn-naive-bayes-svm"],
+          "group": "Chuyên đề: chọn và giải thích mô hình",
+          "tags": ["danh-gia", "tuning"],
+          "concepts": ["hyperparameter", "grid search", "random search", "Bayesian optimization", "successive halving", "nested cross-validation", "learning curve"]
+        },
+        {
+          "id": "2.10",
+          "slug": "giai-thich-mo-hinh",
+          "title": "Giải thích mô hình: SHAP, LIME, PDP (Model Interpretability)",
+          "description": "Trả lời câu hỏi vì sao mô hình đoán như vậy: permutation importance, partial dependence, LIME, Shapley và cách tìm thay đổi nhỏ nhất để kết quả khác đi.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["cay-quyet-dinh-va-ensemble", "dac-trung-va-du-lieu-bang"],
+          "group": "Chuyên đề: chọn và giải thích mô hình",
+          "tags": ["giai-thich", "danh-gia"],
+          "concepts": ["permutation importance", "partial dependence", "ICE", "Shapley value", "SHAP", "LIME", "counterfactual"]
         }
       ]
     },

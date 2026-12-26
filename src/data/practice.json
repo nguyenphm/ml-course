@@ -28,7 +28,7 @@
       "id": "ml-tu-dau",
       "title": "ML từ đầu",
       "description": "Tự viết hồi quy, cây, k-means, PCA và các độ đo bằng NumPy, không gọi scikit-learn.",
-      "exercises": ["mse-va-mae", "hoi-quy-mot-bien", "phuong-trinh-chuan", "gradient-descent-hoi-quy", "chia-tap-train-test", "bo-chuan-hoa", "chia-k-fold", "bce-tu-logit", "logistic-tu-dau", "ridge", "precision-recall", "roc-auc", "knn", "naive-bayes-van-ban", "chia-nut-tot-nhat", "boosting-goc-cay", "k-means", "pca", "ma-hoa-muc-tieu", "tf-idf", "do-hieu-chinh"]
+      "exercises": ["mse-va-mae", "hoi-quy-mot-bien", "phuong-trinh-chuan", "gradient-descent-hoi-quy", "chia-tap-train-test", "bo-chuan-hoa", "chia-k-fold", "rut-thang-log", "bce-tu-logit", "logistic-tu-dau", "ridge", "precision-recall", "roc-auc", "knn", "naive-bayes-van-ban", "chia-nut-tot-nhat", "boosting-goc-cay", "do-quan-trong-hoan-vi", "duong-phu-thuoc", "gia-tri-shapley", "loai-dan", "k-means", "pca", "ma-hoa-muc-tieu", "tf-idf", "do-hieu-chinh"]
     },
     {
       "id": "deep-learning",

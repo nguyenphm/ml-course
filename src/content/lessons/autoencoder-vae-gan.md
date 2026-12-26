@@ -427,11 +427,11 @@ def tai(ten: str, dau: int) -> np.ndarray:
     return np.frombuffer(gzip.open(ten).read(), np.uint8)[dau:].copy()
 
 
-X = torch.tensor(tai("train-images-idx3-ubyte.gz", 16))
-X = X.view(-1, 784) / 127.5 - 1  # mỗi điểm ảnh từ −1 tới 1
-y = tai("train-labels-idx1-ubyte.gz", 8)
+anh = torch.tensor(tai("train-images-idx3-ubyte.gz", 16))
+anh = anh.view(-1, 784) / 127.5 - 1  # mỗi điểm ảnh từ −1 tới 1
+nhan = tai("train-labels-idx1-ubyte.gz", 8)
 doc_so = LogisticRegression(max_iter=1000)  # chỉ để đếm G vẽ số mấy
-doc_so.fit(X[:6000], y[:6000])
+doc_so.fit(anh[:6000], nhan[:6000])
 
 
 def bce(diem: torch.Tensor, dap_an: float) -> torch.Tensor:
@@ -456,7 +456,7 @@ def huan_luyen(chuan_hoa: bool, da: float) -> nn.Module:
         torch.optim.Adam(m.parameters(), 2e-4, betas=(da, 0.999))
         for m in (G, D))
     for buoc in range(1, 3001):
-        that = X[torch.randint(len(X), (64,))]
+        that = anh[torch.randint(len(anh), (64,))]
         gia = G(torch.randn(64, 64))
         # 1. Người soi học: ảnh thật là 0,9 (đừng quá tự tin), ảnh giả là 0
         cham_that, cham_gia = D(that), D(gia.detach())  # cắt đường về G

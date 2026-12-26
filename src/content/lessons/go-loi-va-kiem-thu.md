@@ -387,7 +387,8 @@ def chay(cac_test: list, so_lan: int = 2000) -> None:
             print("     gọn nhất:", min(hong, key=len))
 
 
-chay([t for ten, t in list(globals().items()) if ten.startswith("test_")])
+chay([test_luon_tron_nghin, test_khong_dat_hon_gia_goc,
+      test_them_mon_khong_re_di])
 ```
 
 ```output
@@ -452,13 +453,13 @@ for Lop in (GiaPhong, GiaPhongSua):
     sai = y[500:] - may.predict(X[500:])
     print(f"{Lop.__name__}: R2 trên 300 căn chưa thấy "
           f"{1 - sai.var() / y[500:].var():.3f}")
-    for ten, test in list(globals().items()):
-        if ten.startswith("test_"):
-            try:
-                test(may, X[500:])
-                print("  đạt ", ten)
-            except AssertionError:
-                print("  HỎNG", ten)
+    for test in (test_tung_can_giong_ca_lo, test_doi_thu_tu_khong_doi_gia,
+                 test_rong_hon_thi_khong_re_hon):
+        try:
+            test(may, X[500:])
+            print("  đạt ", test.__name__)
+        except AssertionError:
+            print("  HỎNG", test.__name__)
 ```
 
 ```output

@@ -3,15 +3,15 @@
 Bảng dưới do `npm run verify` tự ghi. Các phần sau bảng viết tay.
 
 <!-- verify:start -->
-Chạy lúc 2026-12-26 15:25 UTC bằng `npm run verify`.
+Chạy lúc 2026-12-26 18:34 UTC bằng `npm run verify`.
 
 | Lớp | Kết quả | Số liệu |
 |---|---|---|
 | 1. Build, type safety, GitHub Pages | **PASS** | lỗi TypeScript: 0<br>bản build thành công: 2/2<br>địa chỉ file tĩnh trong HTML và CSS: 198 |
-| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 106/106<br>từ trong bài học: 215576<br>công thức KaTeX: 11977<br>câu quiz: 428<br>bài tập code: 380<br>bài toán có lời giải: 368<br>thẻ công thức: 492<br>thuật ngữ: 907<br>link nội bộ: 1185<br>notebook cho Colab khớp với bài học: đạt |
-| 3. Code Python, SQL và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 705<br>khối Python đã chạy và khớp output: 582<br>khối SQL đã chạy: 124<br>khối `no-run` không chạy trong lệnh này: 124<br>bài tập code có lời giải đạt mọi test: 380<br>phép đối soát của 6 công thức: 29/29<br>unit test: 60 |
-| 4. Video và link ngoài | **PASS** | video trong bài học: 562<br>khóa học trọn bộ: 65<br>địa chỉ YouTube đã xác nhận nhúng được: 615/615<br>nguồn học thêm mở được từ máy này: 0/71 |
-| 5. E2E bằng Playwright | **FAIL** (6 lỗi) | lượt mở trang: 1665<br>link kiểm tra trên trang: 272793<br>lượt trả lời quiz: 1284<br>ảnh đã tải: 294<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 24<br>chức năng cần Python thật: 7 |
+| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 106/106<br>từ trong bài học: 228246<br>công thức KaTeX: 12793<br>câu quiz: 444<br>bài tập code: 394<br>bài toán có lời giải: 379<br>thẻ công thức: 530<br>thuật ngữ: 1017<br>link nội bộ: 1257<br>notebook cho Colab khớp với bài học: đạt |
+| 3. Code Python, SQL và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 729<br>khối Python đã chạy và khớp output: 604<br>khối SQL đã chạy: 124<br>khối `no-run` không chạy trong lệnh này: 126<br>bài tập code có lời giải đạt mọi test: 394<br>phép đối soát của 6 công thức: 29/29<br>unit test: 60 |
+| 4. Video và link ngoài | **PASS** | video trong bài học: 592<br>khóa học trọn bộ: 65<br>địa chỉ YouTube đã xác nhận nhúng được: 645/645<br>nguồn học thêm mở được từ máy này: 0/71 |
+| 5. E2E bằng Playwright | **PASS** | lượt mở trang: 1707<br>link kiểm tra trên trang: 279143<br>lượt trả lời quiz: 1332<br>ảnh đã tải: 303<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 24<br>chức năng cần Python thật: 7 |
 <!-- verify:end -->
 
 ## Đối soát 6 công thức trọng yếu
@@ -31,7 +31,9 @@ Chạy lúc 2026-12-26 15:25 UTC bằng `npm run verify`.
 
 ## Chạy code trong trình duyệt thật
 
-`npm run check:browser` bấm nút Chạy ở cả 424 khối code Python và SQL trong bài và trong sổ tay, rồi nộp 180 lời giải mẫu, trong Chromium. Python là Pyodide 314.0.8 tải từ jsDelivr, SQL là SQLite 3.54.1 nằm sẵn trong trang. Lần chạy cuối trên bản này: 0 chỗ sai khác. Khối gradient boosting tự viết của bài 2.6 được phép lệch ở vài dòng, vì các cách chia hòa nhau và sai số làm tròn quyết định; bài đã ghi chú.
+`npm run check:browser` bấm nút Chạy ở từng khối code Python và SQL trong bài và trong sổ tay, rồi nộp lời giải mẫu của từng bài tập, trong Chromium. Python là Pyodide 314.0.8 tải từ jsDelivr, SQL là SQLite 3.54.1 nằm sẵn trong trang.
+
+Khi khóa học lên 106 bài, lượt chạy đủ gồm 684 khối và 372 lời giải tìm ra 8 khối in khác, đã sửa. Những gì thêm hoặc đổi sau đó được chạy tiếp cùng cách: 353 lượt khối và 22 lời giải, 0 chỗ sai khác. Như vậy mọi khối chạy được và cả 394 lời giải của bản này đều đã qua trình duyệt. Khối gradient boosting tự viết của bài 2.6 được phép lệch ở vài dòng, vì các cách chia hòa nhau và sai số làm tròn quyết định; bài đã ghi chú.
 
 ## Nhóm bài SQL
 
@@ -80,23 +82,36 @@ Việc đọc bài theo từng mục được so với bản cũ trên cả 50 b
 
 22 lỗi sản phẩm trong báo cáo giao diện, tính năng và cài đặt cũng đã sửa, trong đó có các lỗi làm `npm run verify` không chạy được trên Windows.
 
+## Đợt lấp phần thiếu: lỗi tìm ra lúc hậu kiểm
+
+| Lỗi | Tìm ra bằng | Cách sửa |
+|---|---|---|
+| 8 khối code in ra khác bản ghi khi chạy trong trình duyệt | `npm run check:browser` | Sửa code hoặc cách in, chạy lại khớp |
+| Hai notebook hỏng khi bấm chạy hết từ trên xuống: khối kiểm thử nhặt nhầm test của ô trước (0.21), khối GAN ghi đè biến mà ô sau còn dùng (3.8) | Chạy trọn cả 106 file | Đổi tên biến và cách gom test |
+| Hai link tải dữ liệu trong dự án 4.14 dẫn vào trang trống | Lớp 5 | Trỏ sang file trên GitHub |
+| Phần chú thích của bài 4.2 ghi một con số thay đổi theo số luồng CPU | Chạy lại bằng PyTorch 2.16 | Ghi rõ khoảng dao động |
+| Bài 0.21 nói nhóm quy tắc B của ruff không bật sẵn, đúng với bản cũ mà sai với bản 0.17 | Chạy ruff thật với cấu hình mặc định | Viết lại đoạn đó |
+| Trục số trong 7 hình cũ dùng dấu chấm thập phân | Xem bằng mắt | Vẽ lại bằng dấu phẩy |
+
 ## Kiểm tra thêm, chạy riêng ngoài `npm run verify`
 
-- **Khối cần PyTorch, XGBoost, MLflow, ONNX Runtime:** cả 33 khối `no-run` có output đã chạy bằng PyTorch 2.15.0 (CPU, 4 luồng), XGBoost 3.5.0, MLflow 3.19.0 và ONNX Runtime 1.32.0, khớp output. Khi chạy 1 hoặc 2 luồng thì ba khối huấn luyện của bài 3.3 và 3.4 ra số hơi khác; bài đã ghi chú. Đợt sửa theo review không đổi khối nào trong số này. Kết luận của ví dụ mạng 40 lớp được thử lại với 8 seed.
-- **Khối `no-run` không có output:** `serve.py` của bài 5.3 chạy đúng với mô hình do `export.py` bản này xuất ra, đầu vào sai trả 422; `Dockerfile` của bài không đổi từ lần build thật ở Phase 4. Hai khối còn lại chỉ để minh họa.
-- **Đoạn trích của bài 5.5** được so từng ký tự với file trong `capstone/`. Dịch vụ này đã huấn luyện, chạy test, đóng gói Docker và đo tải thật. Đợt sửa theo review cài mới theo `requirements-dev.txt` trên Python 3.14 và chạy lại: MAE 0,318, đạt 89%, 11 test qua.
-- **Notebook của 50 bài đầu:** cả 50 file đã chạy trọn từ đầu tới cuối trong Jupyter, không ô nào lỗi, trừ 2 ô `input()` cần người ngồi gõ. Đợt sửa theo review đổi code ở 14 file: 13 file đã chạy trọn lại, file của bài 3.4 chỉ đổi một dòng chú thích. Một số ít con số lệch ở chữ số cuối vì Colab và Jupyter dùng phiên bản thư viện mới hơn. Đợt thêm SQL chỉ đổi code ở notebook của bài 0.2, khối đó đã chạy lại trong `npm run check`.
-- **Báo cáo review nội dung:** đối chiếu từng mục với bài hiện tại. Phần cuối cùng được bổ sung là hiệu chuẩn xác suất ở bài 5.1.
-- **Ảnh bìa video:** tải được cả 320 ảnh khác nhau từ máy chủ của YouTube. Mở trang Video trong Chromium thì hiện đủ 278 ảnh của video theo bài và 49 ảnh của khóa học.
-- **Kiểm tra tự động trên GitHub:** mỗi pull request chạy `npm run lint` và lớp 1, 2, 3 bằng `.github/workflows/check.yml`. Đẩy lên `main` cũng phải qua đúng các bước đó rồi mới deploy. Hai workflow không có lỗi nào khi soát bằng `actionlint`.
-- **Xem bằng mắt:** đủ 57 bài và mọi trang khác ở 1280px; các trang chính và một số bài ở 390px, cả nền tối lẫn nền sáng. Sau đợt sửa theo review: xem lại các trang có thay đổi ở 320, 390, 1024 và 1440px. Sau khi thêm SQL: xem các trang có SQL ở 390 và 1280px, cả hai nền.
-- **Loại CPU:** chạy lại mọi khối code khi giả lập CPU AMD Zen và Intel Cooper Lake, vì máy của GitHub thay đổi giữa các lần chạy. Chỉ một khối của bài 2.7 in ra khác, ở chữ số thập phân thứ ba của K-means. Khối đó nay in hai chữ số, và khớp trên cả bốn loại CPU đã thử.
-- **Đường dẫn có dấu cách và chữ có dấu:** build, test, kiểm tra nội dung và lớp 5 chạy được trong một thư mục như vậy, trên Linux.
+- **Khối cần thư viện mà trình duyệt không có:** cả 97 khối `no-run` có output đã chạy thật trên CPU, với PyTorch 2.16.0, transformers 5.27.1, XGBoost 3.5.0, MLflow 3.19.0, ONNX Runtime 1.32.0, PySpark 4.3.0 và DuckDB 2.0.1. Output trong bài khớp với lần chạy đó. Vài khối huấn luyện của bài 3.3, 3.4 và 4.2 ra số hơi khác khi đổi số luồng CPU; bài đã ghi chú.
+- **Khối `no-run` không có output:** 29 khối. File của ba dự án (3.13, 4.14, 5.5) và của ứng dụng Streamlit ở bài 0.23 trùng từng ký tự với bản đã chạy thật. `serve.py` và `khoa.py` của bài 5.3 đã gọi thử: đầu vào sai trả 422, thiếu khóa hoặc sai khóa trả 401. Hai khối gọi Claude bằng thư viện chính thức chỉ chạy với máy chủ giả, vì máy kiểm tra không có khóa API. Các khối còn lại chỉ để minh họa.
+- **Dịch vụ của bài 5.5** đã huấn luyện, chạy test, đóng gói Docker và đo tải thật từ đợt trước: MAE 0,318, đạt 89%, 11 test qua.
+- **Notebook:** cả 106 file chạy trọn từ đầu tới cuối trong một tiến trình, 537 ô Python, 0 ô lệch output. Ba ô `%pip install` là lệnh của Jupyter nên cách chạy này bỏ qua. Ô SQL và ô `no-run` được kiểm tra bằng các đường ở trên.
+- **Loại CPU:** 582 khối Python và 124 khối SQL chạy lại khi giả lập AMD Zen, Intel Cooper Lake và Intel Haswell, 0 lỗi. 223 khối của 38 bài sửa sau đó cũng chạy lại ở cả ba loại, 0 lỗi.
+- **Video:** 550 video đều đúng kênh ghi trong bài, 603 ảnh bìa tải được. Các video thêm sau đó đều qua oEmbed, và lớp 4 kiểm tra lại toàn bộ địa chỉ.
+- **Xem bằng mắt:** các mục mới trong 38 bài sửa cuối cùng được xem ở 1280 và 390px; bốn bài toán 1.1, 1.4, 1.11, 1.16 cũng vậy. Ngoài ra xem một số bài, bộ đề, bài tập và chương công thức ở một trong hai cỡ. Lớp 5 mở mọi trang ở cả hai cỡ để bắt lỗi tràn ngang, link hỏng và lỗi console.
+- **Câu chữ:** mọi bài mới được soát bằng máy để tìm âm tiết lạ và con số trong câu văn không có trong output, rồi đọc lại những chỗ bị nêu.
+- **Kiểm tra tự động trên GitHub:** mỗi pull request chạy `npm run lint` và lớp 1, 2, 3 bằng `.github/workflows/check.yml`. Đẩy lên `main` cũng phải qua đúng các bước đó rồi mới deploy.
+- **Đường dẫn có dấu cách và chữ có dấu:** build, test, kiểm tra nội dung và lớp 5 từng chạy được trong một thư mục như vậy, trên Linux.
 
 ## Chưa kiểm tra được
 
-- Link mở bằng Google Colab: máy kiểm tra không vào được Colab. Agent review đã mở thử 2 notebook trên Windows, đều hiện đúng.
-- 61 link ở trang Nguồn học thêm: mạng của máy kiểm tra không cho mở thẳng các trang này. Trong 52 link cũ, agent review mở được 51. Chín link SQL mới đã đọc qua một dịch vụ khác, cả chín đều đúng trang. Lớp 4 sẽ thử lại khi chạy ở máy có mạng bình thường.
-- Safari và điện thoại thật. Đầu mũi tên của mô phỏng Backpropagation từng thành màu đen trên WebKit; cách tô đã đổi sang kiểu mà WebKit hiểu, nhưng chưa chụp lại được trên WebKit.
-- Quy trình deploy có thêm bước kiểm tra: chỉ chạy thật khi có thay đổi vào `main`.
-- Workflow CI mẫu trong bài 5.2 và trong `capstone/` chưa chạy trên GitHub.
+- **Nội dung video:** lời giới thiệu viết theo tiêu đề, kênh và thời lượng. Chưa ai xem hết từng video.
+- **Số đo trên GPU:** mọi thí nghiệm chạy trên CPU. Những câu nói về GPU lấy từ tài liệu của hãng hoặc tính bằng công thức trong bài.
+- **Link mở bằng Google Colab:** máy kiểm tra không vào được Colab. Đợt review trước đã mở thử 2 notebook trên Windows, đều hiện đúng.
+- **71 link ở trang Nguồn học thêm:** mạng của máy kiểm tra không cho mở thẳng các trang này. Lớp 4 sẽ thử lại khi chạy ở máy có mạng bình thường.
+- **Safari và điện thoại thật.** Đầu mũi tên của mô phỏng Backpropagation từng thành màu đen trên WebKit; cách tô đã đổi sang kiểu mà WebKit hiểu, nhưng chưa chụp lại được trên WebKit.
+- **PostgreSQL, MySQL, BigQuery:** những câu nói về các hệ này được đối chiếu với tài liệu, chưa chạy trên máy chủ thật.
+- **Workflow CI mẫu** trong bài 5.2 và trong `capstone/` chưa chạy trên GitHub.

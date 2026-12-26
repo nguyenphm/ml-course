@@ -1,5 +1,6 @@
 import { ChevronRight, Database, KeyRound, Link2 } from 'lucide-react'
 import rawTables from '../../data/database.json'
+import { exact } from '../../lib/number'
 import type { TableInfo } from '../../lib/sql/database'
 import { DataTable } from '../code/DataTable'
 
@@ -28,7 +29,7 @@ export function SchemaPanel({ names }: { names: readonly string[] }) {
               <code className="mr-2.5 font-mono text-[0.875rem] font-medium">{table.name}</code>
               <span className="text-sm text-muted">{table.about}</span>
             </span>
-            <span className="mt-0.5 shrink-0 text-sm text-muted tabular-nums">{table.count.toLocaleString('vi-VN')} hàng</span>
+            <span className="mt-0.5 shrink-0 text-sm text-muted tabular-nums">{exact(table.count)} hàng</span>
           </summary>
           <div className="space-y-4 px-4 pt-1 pb-4">
             <dl className="grid gap-y-2 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-5">

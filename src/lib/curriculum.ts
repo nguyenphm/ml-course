@@ -42,6 +42,26 @@ const bySlug = new Map(lessonEntries.map((entry) => [entry.lesson.slug, entry]))
 export const findLesson = (slug: string | undefined): LessonEntry | undefined =>
   slug === undefined ? undefined : bySlug.get(slug)
 
+const mainSlugs = new Set<string>()
+
+function addToMainPath(lesson: Lesson) {
+  if (mainSlugs.has(lesson.slug)) return
+  mainSlugs.add(lesson.slug)
+  for (const { lesson: before } of lesson.prerequisites.map(findLesson).filter((entry) => entry !== undefined)) addToMainPath(before)
+}
+
+for (const { lesson } of lessonEntries) {
+  if (!lesson.group?.startsWith('Chuyên đề')) addToMainPath(lesson)
+}
+
+/**
+ * Bài đào sâu: nằm trong một chặng "Chuyên đề" và không bài nào của lộ trình chính đòi học trước nó.
+ * Bỏ qua các bài này thì vẫn học tiếp và làm đủ các dự án được.
+ */
+export const isExtra = (lesson: Lesson): boolean => !mainSlugs.has(lesson.slug)
+
+export const mainEntries = lessonEntries.filter(({ lesson }) => !isExtra(lesson))
+
 export interface LessonGroup {
   title: string | undefined
   lessons: Lesson[]
@@ -58,7 +78,10 @@ export function lessonGroups(module: Module): LessonGroup[] {
   return groups
 }
 
-export const totalMinutes = lessonEntries.reduce((sum, { lesson }) => sum + lesson.estimatedMinutes, 0)
+const minutesOf = (entries: LessonEntry[]) => entries.reduce((sum, { lesson }) => sum + lesson.estimatedMinutes, 0)
+
+export const totalMinutes = minutesOf(lessonEntries)
+export const mainMinutes = minutesOf(mainEntries)
 
 /** Tách "Tên tiếng Việt (English term)" để hiển thị hai phần với độ nhấn khác nhau. */
 export function splitTitle(title: string): { main: string; term?: string } {

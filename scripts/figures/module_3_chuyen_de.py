@@ -1,6 +1,7 @@
 """Vẽ hình cho các bài chuyên đề của Module 3 vào public/images/.
 
 - phat-hien-vat-the.svg (bài phat-hien-vat-the-va-phan-vung): khung mà YOLO thu nhỏ đưa ra, đường precision-recall của một loại, mặt nạ của U-Net có và không có đường tắt.
+- hoc-bieu-dien.svg: tỉ lệ nhận ra chữ lạ theo số bước học, lực đẩy ở bốn mức nhiệt độ, độ chính xác theo số nhãn. Số chép từ output của code trong bài.
 - autoencoder-vae-gan.svg: bản đồ ẩn khi có và không có phần KL, ảnh vẽ ra trên cả bản đồ, ảnh của một GAN khỏe và một GAN bị mode collapse.
 - hoc-tang-cuong.svg: số lượt bấm đánh mất của năm chiến lược chọn ảnh bìa, đường đi mà Q-learning và SARSA học được bên hồ.
 - policy-gradient.svg: xác suất chọn đúng khi có và không có mốc, hàm mục tiêu bị cắt của PPO, điểm CartPole khi có và không có clip.
@@ -85,6 +86,40 @@ def tile(images, columns, gap=2):
         y, x = (i // columns) * (side + gap), (i % columns) * (side + gap)
         board[y:y + side, x:x + side] = image
     return board
+
+
+def representation():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.4, 4.9))
+
+    steps, scores = [0, 25, 50, 100, 200, 400], [0.302, 0.600, 0.711, 0.759, 0.776, 0.779]
+    left.axhline(0.287, color=MUTED, lw=2.2, ls="--", label="so từng điểm ảnh")
+    left.plot(steps, scores, color=GREEN, lw=2.8, marker="o", ms=7, label="mạng học kéo và đẩy")
+    left.text(392, 0.70, "78%", color=TEXT, fontsize=12.5, ha="center")
+    left.set(title="Nhận ra chữ chưa từng gặp", xlabel="số bước học", ylim=(0, 1), xticks=[0, 100, 200, 300, 400])
+    legend_below(left)
+
+    similarity = np.array([0.6, 0.4, 0.1, -0.3])
+    spots = np.arange(4)
+    for k, (tau, color) in enumerate(((1.0, MUTED), (0.5, BLUE), (0.1, ORANGE), (0.05, PINK))):
+        push = np.exp(similarity / tau)
+        middle.bar(spots + (k - 1.5) * 0.2, push / push.sum(), width=0.19, color=color, label=f"nhiệt độ {tau:g}".replace(".", ","))
+    middle.set(title="Lực đẩy lên từng người lạ", xlabel="người lạ, từ giống nhất tới khác nhất", ylim=(0, 1))
+    middle.set_xticks(spots, ["0,6", "0,4", "0,1", "−0,3"])
+    legend_below(middle, columns=2)
+
+    labels = [10, 30, 100, 1000]
+    for values, color, name in (((0.476, 0.632, 0.767, 0.872), MUTED, "một lớp trên điểm ảnh"), ((0.453, 0.724, 0.865, 0.905), BLUE, "học từ đầu"), ((0.439, 0.698, 0.889, 0.963), GREEN, "SimCLR + một lớp")):
+        right.plot(labels, values, color=color, lw=2.6, marker="o", ms=6.5, label=name)
+    right.set_xscale("log")
+    right.set_xticks(labels, ["10", "30", "100", "1.000"])
+    right.minorticks_off()
+    right.set(title="Đọc đúng chữ số viết tay", xlabel="số ảnh có nhãn", ylim=(0, 1))
+    legend_below(right)
+    for ax in (left, middle, right):
+        ax.yaxis.set_major_formatter(PERCENT)
+
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "hoc-bieu-dien")
 
 
 def generative():
@@ -401,6 +436,7 @@ def graph_network():
 
 if __name__ == "__main__":
     detection()
+    representation()
     generative()
     diffusion()
     bandit_and_lake()

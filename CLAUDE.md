@@ -2,7 +2,7 @@
 
 # Machine Learning Engineering from Zero to Production
 
-Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên GitHub Pages. 6 module, 50 bài học, 7 visualizer tương tác, kèm bài tập tự chấm, notebook, sổ tay công thức và thư viện video. File này ghi các quy ước cố định; quy trình làm việc theo phase nằm trong `AGENTS.md`.
+Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên GitHub Pages. 6 module, 57 bài học, 7 visualizer tương tác, kèm bài tập Python và SQL tự chấm, notebook, sổ tay công thức và thư viện video. File này ghi các quy ước cố định; quy trình làm việc theo phase nằm trong `AGENTS.md`.
 
 ## Tech stack
 
@@ -17,6 +17,7 @@ Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên Git
 | Tô màu code | `shiki` | Đóng gói sẵn 6 ngôn ngữ trong `src/lib/highlight.ts`, tải khi có khối code đầu tiên |
 | Soạn code | CodeMirror 6 | Tải khi mở khung soạn code đầu tiên; trong lúc chờ dùng ô nhập chữ thường |
 | Chạy Python | Pyodide | Chạy trong Web Worker, chỉ tải khi người học bấm Chạy hoặc bắt đầu sửa code lần đầu, có hiện số MB đã tải; offline thì hiện `expectedOutput`. Bài tập được chấm bằng `src/lib/python/harness.py`, script kiểm tra dùng chung file này |
+| Chạy SQL | SQLite (`sql.js`) | Chạy trong Web Worker riêng, trên cơ sở dữ liệu mẫu `public/data/quan-ca-phe.db`. Cũng chỉ tải khi bấm Chạy hoặc sửa code lần đầu, khoảng 1,4 MB. Bài tập được chấm bằng `src/lib/sql/judge.ts`, script kiểm tra dùng chung file này |
 | Lưu trữ | `localStorage` | Theme, tiến độ, điểm quiz, câu cần ôn, bài làm, notebook, ghi chú; có Export/Import JSON |
 | Deploy | GitHub Actions, `.github/workflows/deploy.yml` | Đặt `VITE_BASE_PATH=/<tên-repo>/` khi build |
 
@@ -26,9 +27,10 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 
 - `src/data/curriculum.json`: nguồn duy nhất cho module, bài học, slug, prerequisites, `kind`, `visualizerId`.
 - `src/content/`: `lessons/`, `exercises/` (bài tập code), `problem-sets/` (bộ đề toán), `formulas/` (sổ tay công thức). Cú pháp từng loại file và từng khối: `docs/content-format.md`.
-- `src/data/`: `practice.json` (chủ đề và thứ tự bài tập, thứ tự chương công thức), `glossary.json`, `playlists.json`, `resources.json`.
+- `src/data/`: `practice.json` (chủ đề và thứ tự bài tập, thứ tự chương công thức), `glossary.json`, `playlists.json`, `resources.json`, `database.json` (mô tả các bảng của cơ sở dữ liệu mẫu, do script sinh ra).
 - `src/lib/content/`: bộ đọc nội dung, dùng chung cho trang web, plugin lập chỉ mục lúc build và các script.
-- `src/components/lesson/`: `MathBlock`, `CodeBlock`, `VideoEmbed`, `InteractiveQuiz`, `CollapsibleSolution`, `VisualizerSlot`.
+- `src/lib/run/`: phần chung của việc chạy code trong trình duyệt; `src/lib/python/` và `src/lib/sql/` là hai máy chạy.
+- `src/components/lesson/`: `MathBlock`, `CodeBlock`, `SchemaPanel`, `VideoEmbed`, `InteractiveQuiz`, `CollapsibleSolution`, `VisualizerSlot`.
 - `src/components/visualizers/`: 7 visualizer, khai báo trong `registry.ts`; `kit/` là control và biểu đồ dùng chung. Phần tính toán nằm ở `src/lib/viz/`, tách khỏi giao diện để `npm test` kiểm tra được. Mọi con số trang tự tính ra đều qua `src/lib/number.ts` để viết kiểu Việt Nam.
 - `src/styles/index.css`: token màu cho dark và light, font, style thân bài. Màu `--m0`…`--m5` chỉ dùng để chỉ module.
 - `notebooks/`: sinh từ bài học bằng `npm run notebooks`, không sửa tay.
@@ -38,7 +40,7 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 
 | Module | Chủ đề | Số bài |
 |---|---|---|
-| 0 | Nhập môn: ML, Python và công cụ | 12 |
+| 0 | Nhập môn: ML, Python, SQL và công cụ | 19 |
 | 1 | Toán học cốt lõi cho ML từ con số 0 | 16 |
 | 2 | Machine Learning Cổ điển – Code from Scratch | 8 |
 | 3 | Deep Learning & PyTorch | 5 |
@@ -52,6 +54,7 @@ Người học có thể chưa biết ML hay lập trình là gì. Bản đầu 
 - Viết như đang giảng cho một người bạn: xưng "mình", gọi "bạn", câu ngắn, ví dụ đời thường trước, định nghĩa sau.
 - Khái niệm nào cũng phải được giải thích trước khi dùng, hoặc có link tới bài đã dạy nó. Từ mới thì thêm vào `glossary.json`.
 - Đừng để người học chỉ đọc: mỗi ý chính nên có code chạy được, video, mô phỏng hoặc bài tập đi kèm.
+- SQL trong bài viết cho SQLite. Chỗ nào PostgreSQL, MySQL hay BigQuery viết khác hoặc ra kết quả khác thì nói rõ.
 - Không chép câu chữ, đề bài hay hình của trang khác; muốn nhắc tới thì đặt link.
 
 ## Cấu trúc bài học: đủ 6 phần, đúng thứ tự

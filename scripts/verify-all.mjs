@@ -155,7 +155,8 @@ async function layer3(fail) {
   for (const { formula, check, error, ok } of checks) if (!ok) fail(`${formula}: ${check}, sai lệch ${error}`)
   return {
     'khối Python qua kiểm tra cú pháp': snippets.length,
-    'khối đã chạy và khớp output': total.ran,
+    'khối Python đã chạy và khớp output': total.ran,
+    'khối SQL đã chạy': total.sql,
     'khối `no-run` không chạy trong lệnh này': total.skipped,
     'bài tập code có lời giải đạt mọi test': total.exercises,
     'phép đối soát của 6 công thức': `${checks.filter((check) => check.ok).length}/${checks.length}`,
@@ -213,7 +214,7 @@ async function layer5(fail) {
 const LAYERS = [
   ['Build, type safety, GitHub Pages', layer1],
   ['Nội dung, KaTeX và link nội bộ', layer2],
-  ['Python và công thức cốt lõi', layer3],
+  ['Code Python, SQL và công thức cốt lõi', layer3],
   ['Video và link ngoài', layer4],
   ['E2E bằng Playwright', layer5],
 ]

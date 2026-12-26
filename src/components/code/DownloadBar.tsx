@@ -1,7 +1,10 @@
 import { fixed } from '../../lib/number'
-import type { DownloadProgress } from '../../lib/python/protocol'
+import type { DownloadProgress } from '../../lib/run/protocol'
 
-export const LOADING_TEXT = 'Đang tải Python. Chỉ lần đầu phải chờ lâu, các lần sau trình duyệt đã có sẵn.'
+export const LOADING_TEXT = {
+  python: 'Đang tải Python. Chỉ lần đầu phải chờ lâu, các lần sau trình duyệt đã có sẵn.',
+  sql: 'Đang tải SQLite và dữ liệu mẫu…',
+}
 
 const MEGABYTE = 1e6
 

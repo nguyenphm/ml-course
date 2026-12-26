@@ -1,4 +1,4 @@
-import type { DownloadProgress } from './protocol'
+import type { DownloadProgress } from '../run/protocol'
 
 /** CDN nén file .wasm còn khoảng 36% kích thước thật; các gói .whl vốn là file nén sẵn nên không nhỏ đi. */
 const WASM_RATIO = 0.36

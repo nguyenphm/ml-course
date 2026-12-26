@@ -501,4 +501,6 @@ Chia theo `user_id` thay vì theo từng hàng còn tránh một dạng leakage 
 
 Thử thêm bài [chia tập bằng hash](/practice/chia-tap-bang-hash) và [kiểm tra schema](/practice/kiem-tra-schema) nếu muốn máy chấm giúp.
 
-Tới đây bạn đã viết được Python, xử lý được dữ liệu và biết giữ cho mọi thứ làm lại được. Module 1 trả lời câu hỏi còn lại: các mô hình hoạt động nhờ đâu? Bắt đầu nhẹ nhàng với [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml).
+Tới đây bạn đã viết được Python, xử lý được dữ liệu và biết giữ cho mọi thứ làm lại được. Còn một kỹ năng nữa mà dự án nào cũng cần: tự lấy dữ liệu ra khỏi cơ sở dữ liệu của công ty. Bài tiếp theo, [cơ sở dữ liệu và câu SELECT đầu tiên](/lesson/co-so-du-lieu-va-select), mở đầu bảy bài về SQL.
+
+Nếu bạn nóng lòng muốn biết các mô hình hoạt động nhờ đâu thì cứ sang [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml) trước. Nhóm bài SQL đứng riêng được, quay lại học lúc nào cũng được.

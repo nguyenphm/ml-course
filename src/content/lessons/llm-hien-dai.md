@@ -107,6 +107,7 @@ Kiến thức chứa trong *tất cả* tham số, còn tiền tính toán chỉ
 | Mixtral 8x7B | 47 tỉ | 13 tỉ |
 | Qwen3-30B-A3B | 30,5 tỉ | 3,3 tỉ |
 | DeepSeek-V3 | 671 tỉ | 37 tỉ |
+| DeepSeek V4-Pro ([nguồn](https://www.sebastianraschka.com/llm-architecture-gallery/active-parameter-ratio/)) | 1.600 tỉ | 49 tỉ |
 
 Cái giá: vẫn phải có đủ bộ nhớ để chứa *tổng* tham số. Và nếu bộ chia việc cứ gửi hết cho một bác sĩ thì bảy người kia ngồi chơi, chẳng ai học được gì. Vì vậy lúc huấn luyện người ta phạt việc chia lệch, hoặc cộng thêm điểm cho chuyên gia đang rảnh.
 
@@ -128,7 +129,7 @@ $$
 \tag{8}
 $$
 
-- $k$: số token viết nháp. $\alpha$: tỉ lệ được nhận. Kết quả là một con số.
+- $k$: số token viết nháp. $\alpha$: tỉ lệ được nhận, giả định vị trí nào cũng như nhau. Kết quả là một con số.
 
 ````solution title="Vì sao phân phối vẫn đúng là p?"
 Xét một token $x$ bất kỳ. Nó được viết ra theo hai đường.
@@ -522,12 +523,23 @@ for ten, t in (("có KV cache", t_co), ("không có", t_khong)):
 c = mo_hinh.config
 so = sum(x.keys.numel() + x.values.numel() for x in kv.layers)
 T = co.shape[1] - 1  # token cuối vừa viết, chưa được đọc
-print(f"KV cache giữ {so:,} số, công thức (1) nói",
-      f"{2 * c.num_hidden_layers * c.num_key_value_heads * c.head_dim * T:,}")
+theo_ct = (2 * c.num_hidden_layers * c.num_key_value_heads
+           * c.head_dim * T)
+print(f"KV cache giữ {so:,} số, công thức (1) nói {theo_ct:,}")
 print(tok.decode(co[0, dau.shape[1]:dau.shape[1] + 40]))
 ```
 
-@@KVKQ@@
+```output
+hai bài viết giống hệt nhau: True
+có KV cache  token 2-21:   56 ms mỗi token, token 181-200:   57 ms
+không có     token 2-21:  224 ms mỗi token, token 181-200:  552 ms
+KV cache giữ 13,246,464 số, công thức (1) nói 13,246,464
+Chú mèo nhỏ nhí, tên là Bé, sống ở quán cà phê nhỏ. Bé thường đi dạo, ăn uống, và chơi với những chú mèo khác
+```
+
+Hai bài viết giống nhau từng chữ, chỉ khác thời gian. Có sổ thì token thứ 200 vẫn mất đúng bằng token thứ 2. Không có sổ thì mỗi token một chậm hơn, tới cuối bài đã chậm gấp 10 lần, và bài càng dài càng tệ. Đó là lý do mọi phần mềm chạy LLM đều bật KV cache mà không cần hỏi bạn.
+
+(Bài văn thì hơi ngô nghê. Mô hình 0,6 tỉ tham số chỉ viết được tới thế.)
 
 ## Bẫy thường gặp trong production
 

@@ -2,12 +2,14 @@
 
 - dong-lenh-va-git.svg (bài dong-lenh-va-git): dây chuyền năm lệnh đếm lỗi, và lịch sử git với hai nhánh.
 - go-loi-va-kiem-thu.svg (bài go-loi-va-kiem-thu): máy tự thu nhỏ dữ liệu gây lỗi, và chỗ hổng trong luật giảm giá.
+- lay-du-lieu-tu-web-va-api.svg (bài lay-du-lieu-tu-web-va-api): khách dồn cục và khách tới rải rác, tin mới đẩy tin cũ sang trang sau.
 
 Các con số trong hình là output của những lệnh và khối code trong bài.
 Chạy từ thư mục gốc: python scripts/figures/module_0_cong_cu.py
 """
 
 import random
+from collections import defaultdict
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -105,6 +107,55 @@ def debugging():
     save(fig, "go-loi-va-kiem-thu")
 
 
+def retry_load(rng, wait, clients=500, capacity=40, down=5, horizon=300):
+    """Số lượt gọi tới mỗi giây, cùng luật và cùng thứ tự rút số ngẫu nhiên với khối "Cơn bão thử lại"."""
+    arrivals, load, done = defaultdict(list, {0: [0] * clients}), [], 0
+    for t in range(horizon):
+        calls = arrivals.pop(t, [])
+        load.append(len(calls))
+        spare = max(0, int((capacity - 0.1 * len(calls)) / 0.9))
+        served = 0 if t < down else min(len(calls), spare)
+        rng.shuffle(calls)
+        done += served
+        for failed in calls[served:]:
+            arrivals[t + 1 + int(wait(failed))].append(failed + 1)
+        if done == clients:
+            break
+    return load
+
+
+def web():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(12.6, 4.9), width_ratios=[1.15, 1])
+    rng = np.random.default_rng(0)
+    retry_load(rng, lambda n: 0)
+    together = retry_load(rng, lambda n: 2 ** min(n, 5) - 1)[:70]
+    spread = retry_load(rng, lambda n: rng.uniform(0, 2 ** min(n, 5)))
+    assert len(spread) == 39 and sum(spread) == 2679, "khác số đã in trong bài"
+    left.bar(range(len(together)), together, 0.9, color=ORANGE, label="chờ gấp đôi, ai cũng như ai")
+    left.bar(range(len(spread)), spread, 0.9, color=GREEN, alpha=0.9, label="chờ gấp đôi, có xê dịch")
+    left.set(title="Số lượt gọi tới máy chủ mỗi giây", xlabel="giây kể từ lúc máy chủ sập", xlim=(-1, 69), ylim=(0, 540), yticks=[0, 100, 300, 500])
+    left.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncols=2, frameon=False, labelcolor=TEXT, fontsize=12)
+
+    # Mười tin đầu danh sách ở hai thời điểm, mỗi trang năm tin
+    columns = ((0.2, "lúc hỏi trang 1", list(range(100, 90, -1))), (2.6, "lúc hỏi trang 2", list(range(102, 92, -1))))
+    for x, title, ads in columns:
+        right.text(x + 0.6, 10.45, title, ha="center", color=TEXT, fontsize=13)
+        for i, ad in enumerate(ads):
+            fresh, seen = ad > 100, x > 1 and 96 <= ad <= 97 and i >= 5
+            box(right, x, 9.1 - i - (0.35 if i >= 5 else 0), 1.2, 0.8, f"tin {ad}", PINK if fresh else ORANGE if seen else BLUE if i < 5 or x > 1 else LINE, fontsize=12)
+    right.text(4.0, 8.98, "hai tin vừa đăng", color=TEXT, fontsize=12.5, va="center")
+    right.text(4.0, 3.65, "đã thấy ở trang 1,\ngiờ gặp lại", color=TEXT, fontsize=12.5, va="center")
+    for y, name in ((7.5, "trang 1"), (2.15, "trang 2")):
+        right.text(0.05, y, name, color=MUTED, fontsize=12.5, ha="right", va="center")
+    right.plot([0.1, 3.9], [4.88, 4.88], color=MUTED, lw=1.4, ls="--")
+    right.set(xlim=(-0.75, 5.6), ylim=(-0.5, 10.9), title="Tin mới đẩy tin cũ sang trang sau")
+    right.axis("off")
+
+    fig.tight_layout(w_pad=1.5)
+    save(fig, "lay-du-lieu-tu-web-va-api")
+
+
 if __name__ == "__main__":
     shell_and_git()
     debugging()
+    web()

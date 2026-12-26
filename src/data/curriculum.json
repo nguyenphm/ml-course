@@ -253,6 +253,18 @@
           "kind": "intro",
           "tags": ["cong-cu", "debugging", "testing"],
           "concepts": ["đọc traceback", "ví dụ tối thiểu", "git bisect", "pdb", "logging", "pytest", "kiểm tra tính chất", "kiểm thử mô hình"]
+        },
+        {
+          "id": "0.22",
+          "slug": "lay-du-lieu-tu-web-va-api",
+          "title": "Lấy dữ liệu từ web và API: hỏi máy chủ cho đúng phép (HTTP, APIs & Scraping)",
+          "description": "HTTP và mã trạng thái, gọi API có thử lại, lật trang không trùng không sót, bóc trang web, và biết chỗ nào không được lấy.",
+          "estimatedMinutes": 70,
+          "prerequisites": ["du-lieu-voi-pandas", "go-loi-va-kiem-thu"],
+          "group": "Công cụ của người làm dữ liệu",
+          "kind": "intro",
+          "tags": ["cong-cu", "du-lieu", "API"],
+          "concepts": ["HTTP", "mã trạng thái", "thử lại có xê dịch", "con trỏ", "bóc HTML", "robots.txt", "cất bản thô"]
         }
       ]
     },

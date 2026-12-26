@@ -1063,6 +1063,18 @@
           "group": "Chuyên đề: trách nhiệm và nghề nghiệp",
           "tags": ["đánh giá", "đạo đức", "bảo mật"],
           "concepts": ["demographic parity", "equal opportunity", "predictive parity", "label bias", "differential privacy", "k-anonymity", "FGSM", "adversarial training", "model card"]
+        },
+        {
+          "id": "5.12",
+          "slug": "phong-van-va-xin-viec",
+          "title": "Phỏng vấn và xin việc (Interviewing)",
+          "description": "Hồ sơ có con số, 15 bài thuật toán đáng luyện nhất, 32 câu hỏi ML kèm gợi ý, soi code do AI viết và cách kể chuyện dự án.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["du-an-tong-ket"],
+          "group": "Chuyên đề: trách nhiệm và nghề nghiệp",
+          "kind": "intro",
+          "tags": ["nghề nghiệp", "phỏng vấn"],
+          "concepts": ["CV", "live coding", "backtracking", "knapsack", "STAR", "code review"]
         }
       ]
     }

@@ -46,7 +46,7 @@
       "id": "mle",
       "title": "Kỹ năng ML engineer",
       "description": "Những đoạn code thật sự nằm trong hệ thống production: chia đoạn văn bản, giới hạn tốc độ, đo drift, A/B test.",
-      "exercises": ["cat-van-ban", "cat-theo-muc", "recall-va-mrr", "tron-ket-qua", "gioi-han-toc-do", "gom-lo-dong", "do-lech-psi", "kiem-dinh-hai-ti-le", "so-khach-can-co", "luong-tu-hoa-int8", "vram-cho-llm", "chia-tap-bang-hash", "kiem-tra-schema", "doc-json-tu-llm", "so-do-ham", "chan-vong-lap", "jsonrpc-mcp", "cham-dap-so", "cat-lich-su-chat", "chi-phi-hoi-thoai", "bo-phieu-cau-tra-loi", "thu-lai-khi-loi", "phan-vi-do-tre"]
+      "exercises": ["cat-van-ban", "cat-theo-muc", "recall-va-mrr", "tron-ket-qua", "gioi-han-toc-do", "gom-lo-dong", "do-lech-psi", "kiem-dinh-hai-ti-le", "so-khach-can-co", "luong-tu-hoa-int8", "vram-cho-llm", "chia-tap-bang-hash", "kiem-tra-schema", "doc-json-tu-llm", "so-do-ham", "chan-vong-lap", "jsonrpc-mcp", "cham-dap-so", "cat-lich-su-chat", "chi-phi-hoi-thoai", "bo-phieu-cau-tra-loi", "thu-lai-khi-loi", "phan-vi-do-tre", "cuped", "hieu-cua-hai-hieu", "trong-so-nghich-dao", "cham-chinh-sach-tu-nhat-ky"]
     }
   ],
   "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "transformer-llm", "mle-he-thong", "sql"]

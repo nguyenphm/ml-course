@@ -986,6 +986,17 @@
           "kind": "project",
           "tags": ["du-an", "mlops"],
           "concepts": ["capstone", "FastAPI", "Docker", "CI", "monitoring", "portfolio"]
+        },
+        {
+          "id": "5.6",
+          "slug": "ab-test-va-nhan-qua",
+          "title": "Thí nghiệm nâng cao và suy luận nhân quả (Causal Inference)",
+          "description": "Xem kết quả giữa chừng mà không gian lận, thí nghiệm khi ít khách, và tìm tác dụng thật khi không tung được đồng xu.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["thiet-ke-he-thong-ml", "hoi-quy-logistic-va-cross-entropy", "monte-carlo-va-chuoi-markov"],
+          "group": "Chuyên đề: ra quyết định và thiết kế",
+          "tags": ["system-design", "thong-ke", "ab-test"],
+          "concepts": ["potential outcomes", "selection bias", "sequential testing", "CUPED", "difference in differences", "propensity score", "doubly robust", "off-policy evaluation"]
         }
       ]
     }

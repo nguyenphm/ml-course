@@ -35,6 +35,8 @@ $$
 
 Dự báo tốt nhất cho ngày mai chỉ là "bằng hôm nay". Giá cổ phiếu rất gần với kiểu này. Tệ hơn, hai bước ngẫu nhiên *không liên quan gì nhau* trông vẫn rất giống nhau. Bạn sẽ thấy điều đó ở phần code.
 
+Nhìn hình mà vẫn phân vân chuỗi đã dừng chưa thì dùng **kiểm định ADF** (augmented Dickey–Fuller), hàm `adfuller` trong `statsmodels`. Ý tưởng rất đời thường: hồi quy mức thay đổi $y_t - y_{t-1}$ theo mức cũ $y_{t-1}$. Chuỗi dừng mà đang cao thì có xu hướng đi xuống, nên hệ số âm rõ rệt. Bước ngẫu nhiên thì chẳng nhớ mình đang ở đâu, hệ số quanh 0. Giả thuyết gốc là "chưa dừng", nên p **nhỏ** mới là tin tốt.
+
 ### Sai phân: nhìn mức thay đổi thay vì nhìn mức
 
 $$

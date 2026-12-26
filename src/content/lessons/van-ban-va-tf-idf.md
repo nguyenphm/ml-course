@@ -36,6 +36,8 @@ Bước đầu tiên là cắt câu thành các **token**. Đơn giản nhất l
 
 Đây là **túi từ** (bag of words): đổ hết từ vào túi rồi lắc, mất luôn thứ tự. "Không ngon" và "ngon không" thành một. Muốn giữ lại chút thứ tự, đếm thêm các cặp từ liền nhau, gọi là **bigram**: *giao nhanh*, *nhân viên*, *không ngon*. Với tiếng Việt, bigram còn gom được từ ghép mà không cần bộ tách từ.
 
+Tiếng Anh có thêm một việc mà tiếng Việt không có: *run*, *runs*, *running* là ba token khác nhau. **Stemming** cắt đuôi theo luật, nhanh nhưng đôi khi cắt cụt. **Lemmatization** tra từ điển để đưa về dạng gốc, chậm hơn mà sạch hơn. Tiếng Việt không chia đuôi, bù lại phải lo chỗ khác: *xe đạp* là một từ nhưng viết thành hai tiếng, và một chữ có thể gõ ra nhiều chuỗi ký tự như bạn sẽ thấy ở phần code.
+
 ### TF-IDF: từ hiếm mới đáng nghe
 
 $$

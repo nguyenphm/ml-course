@@ -40,6 +40,8 @@ $$
 
 Dùng $e^{t}$ cho bề rộng thì khung luôn dương, và sai "gấp đôi" hay "một nửa" bị phạt ngang nhau.
 
+Công thức trên chỉ có một cỡ khung $a$. Các mô hình như YOLOv3 hay Faster R-CNN đặt sẵn **vài** khung mẫu ở mỗi ô, khung đứng cho người, khung nằm cho xe. Chúng gọi là **anchor box**, và mỗi khung mẫu có bộ $5 + C$ số riêng. Nhiều bản mới, chẳng hạn YOLOv8, bỏ hẳn khung mẫu mà đoán thẳng khoảng cách từ một điểm tới bốn cạnh. Cách đó gọi là **anchor-free**, đỡ được việc chọn cỡ khung bằng tay.
+
 ### Học từ tấm lưới gần như trống
 
 Ảnh có 2 vật thì chỉ 2 trong 64 ô có việc để làm. Nếu cộng loss của mọi ô như nhau, 62 ô trống sẽ át tiếng 2 ô kia, và mạng học được cách trả lời "không có gì" cho mọi nơi. Hai cách chữa: nhân trọng số lớn hơn cho ô có vật, hoặc dùng **focal loss**, tự giảm trọng số của những ô đã trả lời quá dễ:

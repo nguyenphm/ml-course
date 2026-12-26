@@ -134,6 +134,32 @@ $$
 
 Vì sao đúng? Nếu mẫu mới tới từ cùng một nguồn với các mẫu hiệu chỉnh, thì phần dư của nó có khả năng xếp ở *bất kỳ* hạng nào trong $n + 1$ hạng như nhau. Xác suất nó nằm trong $k$ hạng đầu là $k / (n + 1) \ge 1 - \alpha$. Không cần phân phối chuẩn, không cần mô hình tốt. Mô hình tệ thì khoảng rộng ra, chứ không sai.
 
+### Khi câu chuyện chưa kết thúc: dữ liệu bị cắt
+
+Quán bán thẻ thành viên theo tháng. Khách ở lại được bao lâu? Khó ở chỗ gần nửa số khách **vẫn đang dùng**, nên ta chỉ biết họ ở lại *ít nhất* từng ấy tháng. Bỏ họ ra thì chỉ còn toàn người đã bỏ đi, kết quả thấp hơn sự thật. Coi như hôm nay họ bỏ đi thì cũng thấp hơn sự thật. Dữ liệu kiểu này gọi là **bị cắt** (censored), và ngành chuyên xử lý nó tên là **phân tích sống sót** (survival analysis), vì nó ra đời để theo dõi bệnh nhân.
+
+Cách tính của **Kaplan–Meier** là đi theo từng mốc thời gian, và ở mỗi mốc chỉ hỏi những người *còn theo dõi được tới lúc đó*:
+
+$$
+\hat{S}(t) = \prod_{t_i \le t} \left( 1 - \frac{d_i}{n_i} \right)
+\tag{8}
+$$
+
+- $t_i$: các mốc có người bỏ đi. $d_i$: số người bỏ đi đúng ở mốc đó. $n_i$: số người còn theo dõi được ngay trước mốc đó.
+- $\hat{S}(t)$: phần khách còn ở lại sau thời gian $t$, một con số từ 0 tới 1.
+
+Tính tay với năm khách. Ba người đã bỏ đi ở tháng 2, 3 và 5. Hai người vẫn đang dùng, một người mới dùng 3 tháng, một người đã 6 tháng.
+
+| Mốc | Còn theo dõi | Bỏ đi | Còn lại sau mốc |
+|---|---|---|---|
+| tháng 2 | 5 | 1 | $\tfrac{4}{5} = 0{,}8$ |
+| tháng 3 | 4 | 1 | $0{,}8 \cdot \tfrac{3}{4} = 0{,}6$ |
+| tháng 5 | 2 | 1 | $0{,}6 \cdot \tfrac{1}{2} = 0{,}3$ |
+
+Người mới dùng 3 tháng được đếm ở hai mốc đầu rồi lặng lẽ rời bảng. Không bỏ phí ai, cũng không bịa kết cục cho ai.
+
+Muốn xem tuổi hay kênh đăng ký có làm khách bỏ đi nhanh hơn không thì dùng **hồi quy Cox**: tốc độ bỏ đi của mỗi người bằng một tốc độ nền nhân với $e^{\mathbf{x}^\top \mathbf{w}}$. Hệ số lại đọc theo kiểu nhân, y như Poisson.
+
 ## Trực quan hóa và video
 
 ![Hai hình. Trái: số ly bán mỗi giờ theo nhiệt độ, đường hồi quy tuyến tính xuống dưới 0 khi trời lạnh còn đường Poisson cong và luôn dương. Phải: thời gian giao hàng theo quãng đường, ba đường phân vị 10, 50, 90 phần trăm xòe ra như cánh quạt.](/images/hoi-quy-mo-rong.svg)
@@ -422,6 +448,56 @@ spline 12 khúc  sai trung bình 1.68
 ```
 
 Nhiễu có độ lệch chuẩn 2 nên sai số tuyệt đối trung bình thấp nhất có thể là $2\sqrt{2/\pi} \approx 1{,}60$. Spline gần chạm tới đó. Khi mỗi cột có một spline riêng rồi cộng lại, mô hình có tên là **GAM** (generalized additive model): cong được mà vẫn vẽ ra giấy để giải thích được.
+
+### Khách ở lại bao lâu, khi nhiều người chưa bỏ đi?
+
+Dựng 2.000 khách mà ta **biết trước** sự thật, rồi giả vờ chỉ thấy được phần đã xảy ra tới hôm nay. So ba cách tính.
+
+```python title="Kaplan–Meier theo công thức (8)"
+import numpy as np
+
+rng = np.random.default_rng(0)
+n = 2000
+that = rng.exponential(10, n)  # số tháng ở lại thật, trung bình 10
+theo_doi = rng.uniform(0, 24, n)  # mỗi khách đăng ký cách đây bao lâu
+bo_di = that <= theo_doi  # True: đã thấy họ bỏ đi
+thay = np.minimum(that, theo_doi)  # số tháng ta nhìn thấy được
+
+
+def kaplan_meier(thang: np.ndarray, da_bo: np.ndarray) -> tuple:
+    """Trả về các mốc và phần khách còn ở lại sau mỗi mốc."""
+    moc = np.unique(thang[da_bo])  # chỉ các mốc có người bỏ đi
+    con_lai = 1.0
+    duong = []
+    for t in moc:
+        dang_theo = (thang >= t).sum()  # còn theo dõi được tới t
+        con_lai *= 1 - ((thang == t) & da_bo).sum() / dang_theo
+        duong.append(con_lai)
+    return moc, np.array(duong)
+
+
+moc, S = kaplan_meier(thay, bo_di)
+print(f"còn đang dùng: {1 - bo_di.mean():.0%} số khách")
+print("còn lại sau 6 tháng:")
+print(f"  sự thật                      {(that > 6).mean():.3f}")
+print(f"  chỉ tính người đã bỏ đi      {(thay[bo_di] > 6).mean():.3f}")
+print(f"  coi như ai cũng đã bỏ đi     {(thay > 6).mean():.3f}")
+print(f"  Kaplan-Meier                 {S[moc <= 6][-1]:.3f}")
+print(f"trung vị: sự thật {np.median(that):.1f} tháng, "
+      f"Kaplan-Meier {moc[S <= 0.5][0]:.1f} tháng")
+```
+
+```output
+còn đang dùng: 40% số khách
+còn lại sau 6 tháng:
+  sự thật                      0.557
+  chỉ tính người đã bỏ đi      0.347
+  coi như ai cũng đã bỏ đi     0.412
+  Kaplan-Meier                 0.560
+trung vị: sự thật 7.0 tháng, Kaplan-Meier 7.1 tháng
+```
+
+Hai cách "tự nhiên" nhất đều báo khách bỏ đi nhanh hơn hẳn sự thật. Tin chúng thì bạn sẽ tưởng gói thẻ thất bại và bỏ một thứ đang chạy tốt. Trong công việc, thư viện `lifelines` có sẵn cả Kaplan–Meier lẫn Cox. Tự viết lại từ đầu ở [bài tập khách còn ở lại](/practice/khach-con-o-lai).
 
 ## Bẫy thường gặp trong production
 

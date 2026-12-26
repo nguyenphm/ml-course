@@ -66,6 +66,32 @@ $$
 
 Tung đồng xu làm phần thứ hai bằng 0, vì khi đó hai nhóm giống nhau về mọi mặt, kể cả những mặt ta không đo được. Thứ khiến hai nhóm khác nhau từ trước *và* cũng ảnh hưởng tới kết quả, như "khách quen", gọi là **biến gây nhiễu** (confounder).
 
+### Gộp lại thì đảo ngược: nghịch lý Simpson
+
+Thiên lệch này có lúc mạnh tới mức lật ngược kết luận. Vòng Quay thử nút "Mua ngay" kiểu mới, và bản điện thoại bật nút mới cho nhiều khách hơn bản máy tính:
+
+| Khách vào bằng | Nút cũ | Nút mới |
+|---|---|---|
+| điện thoại | 20 / 200 = 10% | 96 / 800 = 12% |
+| máy tính | 240 / 800 = 30% | 64 / 200 = 32% |
+| gộp lại | 260 / 1.000 = **26%** | 160 / 1.000 = **16%** |
+
+Nút mới hơn ở điện thoại, hơn ở máy tính, mà gộp lại thì thua xa. Lý do: phần lớn người thấy nút mới là khách điện thoại, vốn ít mua hơn. Đây là **nghịch lý Simpson**.
+
+Nên tin hàng nào? Loại thiết bị ảnh hưởng tới cả việc thấy nút nào lẫn chuyện có mua hay không, nên nó là biến gây nhiễu, và phải so **trong từng loại**. Nhưng đừng thấy cột nào cũng chia nhỏ ra. Chia theo một chuyện xảy ra *sau* khi thấy nút, chẳng hạn "đã mở giỏ hàng", thì chính bạn lại tạo ra thiên lệch mới.
+
+```video
+{
+  "title": "Vì Sao Người Giỏi Hơn Vẫn Bị Đánh Giá Thấp? Cái Bẫy Mang Tên Nghịch Lý Simpson",
+  "source": "Lan Man",
+  "youtubeId": "zz5TmO2vOlI",
+  "searchQuery": "Lan Man nghịch lý Simpson",
+  "length": "13:38",
+  "lang": "vi",
+  "note": "Những lần số liệu gộp và số liệu tách nói ngược nhau, kể bằng ví dụ đời thật."
+}
+```
+
 ### Bản đồ của bài
 
 | Tình huống | Cách làm | Điều bạn phải tin |
@@ -75,6 +101,7 @@ Tung đồng xu làm phần thứ hai bằng 0, vì khi đó hai nhóm giống n
 | Tung được, nhưng ít khách quá | **CUPED**, công thức (4) | dữ liệu đem trừ phải có từ trước thí nghiệm |
 | Cả một chi nhánh đổi cùng lúc | **hiệu của hai hiệu**, công thức (5) | không đổi gì thì các chi nhánh đi song song |
 | Chỉ còn dữ liệu cũ | **điểm xu hướng**, công thức (6), (7) | mọi lý do chọn khách đều đã được ghi lại |
+| Tung được, và muốn biết nên làm cho **ai** | **uplift** | người mới giống người trong thí nghiệm |
 | Có nhật ký kèm xác suất chọn | **chấm bằng nhật ký**, công thức (8) | cách cũ đã từng thử mọi lựa chọn |
 
 Càng xuống dưới, điều phải tin càng nặng. Tung được đồng xu thì cứ tung.
@@ -153,6 +180,20 @@ $$
 
 Mô hình đoán chi tiêu làm phần chính, điểm xu hướng sửa phần nó đoán sai. Chỉ cần **một trong hai** mô hình đúng là kết quả đúng.
 
+### Gửi mã cho ai thì đáng tiền? Uplift
+
+Tác dụng trung bình 25 nghìn che mất một chuyện quan trọng. Có người chỉ mua *vì* có mã. Có người đằng nào cũng mua. Có người thấy tin nhắn là bực, bỏ đi luôn. Nếu huấn luyện mô hình đoán "ai sẽ mua" rồi gửi mã cho họ, bạn chọn trúng nhóm thứ hai và đốt tiền vô ích. Thứ cần đoán là **uplift**, tức tác dụng trên từng kiểu khách:
+
+$$
+\tau(\mathbf{x}) = \mathbb{E}\bigl[\,Y(1) - Y(0) \mid \mathbf{x}\,\bigr] \approx m_1(\mathbf{x}) - m_0(\mathbf{x})
+$$
+
+- $\mathbf{x}$: $(d,)$, đặc điểm của khách trước khi gửi. $\tau(\mathbf{x})$: một con số, cùng đơn vị với $Y$.
+
+Cách đơn giản nhất là dùng lại đúng hai mô hình $m_1, m_0$ ở công thức (7), học trên dữ liệu của một lần **có tung đồng xu**. Tên của nó là **T-learner**. Sau đó xếp khách theo $\tau(\mathbf{x})$ và gửi từ trên xuống, cho tới khi uplift không bù nổi tiền mã.
+
+Kiểm tra thế nào, khi chẳng ai có đủ hai kết quả để so? Chia khách của phần để dành thành vài nhóm theo uplift dự đoán, rồi đo tác dụng thật *trong từng nhóm* bằng hiệu hai trung bình. Nhóm đứng đầu không hơn nhóm đứng cuối thì mô hình chưa dùng được. Tự viết phép kiểm tra này ở [bài tập gửi mã cho ai](/practice/gui-ma-cho-ai).
+
 ### Chấm một chính sách mới bằng nhật ký cũ
 
 Trang chủ đang đưa mẫu xe số 0 lên đầu cho 80% khách, 20% còn lại thử mẫu khác. Bạn nghĩ ra cách chọn mới và muốn biết nó hay hơn không, trước khi dám cho chạy. Nếu nhật ký có ghi *xác suất* lúc chọn thì làm được, bằng đúng mẹo [importance sampling ở bài 1.19](/lesson/monte-carlo-va-chuoi-markov):
@@ -164,6 +205,16 @@ $$
 
 - $a_i$: mẫu xe đã đưa ra cho khách $i$. $r_i$: khách có bấm mua thử không, 0 hoặc 1.
 - $\pi_0$: xác suất chọn của cách cũ, đọc từ nhật ký. $\pi$: xác suất chọn của cách mới. Tên trong sách là **off-policy evaluation**.
+
+### Ba cách nữa bạn sẽ gặp
+
+| Cách | Ý tưởng | Ví dụ |
+|---|---|---|
+| **Điểm gãy** (regression discontinuity) | So người vừa đủ với người vừa thiếu một ngưỡng cứng | Từ 8,0 điểm được học bổng: so nhóm 8,0 với nhóm 7,9 |
+| **Biến công cụ** (instrumental variable) | Tìm một thứ đẩy người ta vào nhóm nhận mà không ảnh hưởng tới kết quả bằng đường nào khác | Tung đồng xu gửi *lời mời* học thử, để đo tác dụng của *việc học thử* |
+| **Bản sao ghép** (synthetic control) | Trộn nhiều nơi không đổi thành một bản giả của nơi có đổi | Trộn Huế, Vinh, Đà Lạt cho giống Đà Nẵng trước ngày mở cửa hàng |
+
+Cách nào cũng có một điều phải tin mà dữ liệu không tự chứng minh được. Với điểm gãy, đó là không ai chỉnh được điểm của mình cho vừa đủ. Với biến công cụ, đó là lời mời tự nó không làm ai vui lên mà mua. Đọc báo cáo của người khác, hãy tìm câu này trước tiên.
 
 ## Trực quan hóa và video
 

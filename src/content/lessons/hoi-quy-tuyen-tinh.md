@@ -634,6 +634,14 @@ lần 3: hệ số   0.23 và  -0.09, tổng hợp 0.140, dự đoán 12.75
 
 Hệ số nhảy lung tung, có lần còn đổi dấu, trong khi dự đoán gần như đứng yên. Nếu chỉ cần dự đoán thì chấp nhận được. Còn nếu báo cáo "thêm 1 m² thông thủy làm giảm giá" thì bạn đang đọc nhiễu. Cách xử lý: bỏ bớt một cột, gộp chúng lại, hoặc dùng ridge.
 
+Có nhiều cột thì nhìn từng cặp chưa đủ, vì một cột có thể bằng *tổng* của ba cột khác. Hãy lấy từng cột $j$ làm nhãn, hồi quy nó theo các cột còn lại, được $R_j^2$. **Hệ số phóng đại phương sai** (variance inflation factor, VIF) cho biết phương sai của hệ số $j$ bị thổi lên mấy lần:
+
+$$
+\mathrm{VIF}_j = \frac{1}{1 - R_j^2}
+$$
+
+Ở ví dụ trên, tương quan 0,9997 cho VIF khoảng 1.900, tức là sai số chuẩn rộng ra hơn 40 lần. Người ta thường bắt đầu lo khi VIF vượt 10. Bạn có thể [tự viết hàm này](/practice/cot-nao-thua).
+
 ### Đoán ra ngoài vùng đã thấy
 
 Mô hình học từ căn 30 tới 90 m² vẫn trả lời rất tự tin cho căn 500 m², và cho giá *âm* với một phòng 10 m² cũ kỹ ở xa. Công thức (1) không biết nói "tôi chưa gặp trường hợp này". Hãy lưu khoảng giá trị của từng đặc trưng lúc huấn luyện, rồi cảnh báo khi đầu vào nằm ngoài khoảng đó.

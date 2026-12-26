@@ -45,6 +45,8 @@ $$
 
 Dùng phép nhân khi mùa vụ phình theo quy mô: quán đông gấp đôi thì thứ bảy cũng hơn gấp đôi số ly. Nếu mức chênh cố định thì dùng phép cộng $y_t = T_t + S_t + R_t$. Lấy $\log$ hai vế là phép nhân thành phép cộng.
 
+Cách tách này dễ hiểu nhưng có hai điểm yếu: một ngày bất thường kéo lệch cả tuần quanh nó, và hệ số thứ bảy bị coi là không bao giờ đổi. Khi làm việc thật, người ta hay dùng **STL**, có sẵn trong thư viện `statsmodels`. Nó vẫn tách ra ba phần, nhưng cho mùa vụ đổi từ từ theo năm tháng, và khi bật `robust=True` thì tự giảm trọng số của ngày bất thường.
+
 ### Tự tương quan: chuỗi giống chính nó sau k ngày tới đâu?
 
 $$

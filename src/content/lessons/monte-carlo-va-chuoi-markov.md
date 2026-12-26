@@ -97,6 +97,20 @@ $$
 
 Điều này đúng khi từ nhóm nào cũng có đường đi tới mọi nhóm khác và chuỗi không chạy vòng tròn đều đặn. **PageRank** của Google thuở đầu cũng là (6): coi người lướt web là một chuỗi Markov, trang nào người ấy ghé nhiều về lâu dài thì xếp cao.
 
+### Khi chỉ thấy cái bóng của chuỗi
+
+Bạn ở trong phòng cả ngày, không nhìn thấy trời, chỉ thấy bạn cùng phòng đi về có cầm ô hay không. Nắng mưa là một chuỗi Markov **bị giấu**, còn cái ô là dấu vết của nó. Mô hình này tên là **hidden Markov model** (HMM). Ngoài bảng chuyển $\mathbf{P}$, nó cần thêm bảng dấu vết $\mathbf{E}$: ngày mưa cầm ô 90%, ngày nắng cầm ô 20%.
+
+Thấy *ô, ô, không, ô* thì mấy hôm qua trời **nhiều khả năng nhất** ra sao? Thử mọi cách thì có $m^n$ cách. Quy hoạch động chỉ cần nhớ, cho mỗi trạng thái $j$, xác suất của con đường tốt nhất kết thúc ở đó:
+
+$$
+\delta_t(j) = E_{j,\, o_t} \cdot \max_{i}\; \delta_{t-1}(i)\, P_{ij}
+$$
+
+- $\delta_t$: $(m)$. $P_{ij}$: xác suất đi từ $i$ sang $j$. $o_t$: dấu vết của ngày $t$. $E_{j,\, o_t}$: xác suất thấy dấu vết đó khi trời là $j$.
+
+Nhớ kèm "đường tốt nhất đi từ đâu tới", rồi lần ngược từ ngày cuối là ra cả chuỗi. Đây là **thuật toán Viterbi**, chỉ tốn khoảng $n m^2$ phép tính. Nhận dạng giọng nói chạy bằng nó suốt mấy chục năm, và nhiều hệ [gán nhãn từng từ](/lesson/bert-va-hugging-face) vẫn dùng nó ở bước cuối. Bạn sẽ tự viết nó ở [bài tập đoán thời tiết từ cái ô](/practice/doan-thoi-tiet-tu-cai-o).
+
 ### Đi ngược lại: có đích trước, dựng chuỗi sau
 
 Phố có 10 ngã tư, mỗi ngã tư có một số trẻ con khác nhau. Người bán kem muốn thời gian đứng ở mỗi ngã tư **tỉ lệ** với số trẻ ở đó, nhưng chỉ nhìn thấy ngã tư mình đang đứng và ngã tư ngay bên cạnh. Có một quy tắc đơn giản đến khó tin:

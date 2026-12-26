@@ -132,6 +132,23 @@ $$
 
 Vốn 10 nghìn, bán 25 nghìn thì vế phải là 0,6: hãy đặt số ổ đủ dùng trong 60% số ngày. Bán lời nhiều thì nên làm dư, lời ít thì nên làm thiếu. Con số tốt nhất **không phải** là trung bình, và muốn tìm nó thì phải có cả phân phối.
 
+### Cân hai giả thuyết với nhau
+
+Đồng xu của đứa em họ tung 10 lần ra 8 ngửa. Đồng xu gian, hay chỉ là may? Bayes trả lời bằng một câu hỏi khác: dữ liệu này **dễ xảy ra** dưới giả thuyết nào hơn, và dễ hơn mấy lần?
+
+$$
+\mathrm{BF} = \frac{P(\mathcal{D} \mid H_1)}{P(\mathcal{D} \mid H_0)},
+\qquad
+\frac{P(H_1 \mid \mathcal{D})}{P(H_0 \mid \mathcal{D})} = \mathrm{BF} \cdot \frac{P(H_1)}{P(H_0)}
+$$
+
+- $H_0$: đồng xu công bằng. $H_1$: tỉ lệ ngửa là một số chưa biết, số nào cũng có thể.
+- $\mathrm{BF}$: **Bayes factor**, một con số. Nó nhân vào tỉ lệ cược bạn có trước khi tung.
+
+Với $H_0$, xác suất ra 8 ngửa là $45 / 1024 \approx 0{,}044$. Với $H_1$ thì phải lấy trung bình trên mọi tỉ lệ ngửa có thể, và kết quả gọn đến bất ngờ: $1/11 \approx 0{,}091$. Chia nhau được khoảng 2. Nếu ban đầu bạn ngờ đồng xu gian ở mức 10% thì bây giờ là khoảng 19%. Đáng để ý, chưa đáng để cãi nhau.
+
+Theo thói quen, BF dưới 3 là bằng chứng yếu, trên 10 là mạnh. Khác với [p-value](/lesson/thong-ke-suy-luan), con số này đo được cả bằng chứng **ủng hộ** $H_0$. Điểm yếu của nó là phụ thuộc vào prior của $H_1$: cho phép càng nhiều giá trị vô lý thì $H_1$ càng bị thiệt.
+
 ### Bốn mươi quán, mỗi quán vài đánh giá
 
 Prior lấy ở đâu ra nếu chẳng có ai để hỏi? Khi có nhiều nhóm giống nhau, ta học luôn prior từ các nhóm. Giả sử quán thứ $j$ có tỉ lệ hài lòng $\theta_j$, và các $\theta_j$ cùng rút từ một $\mathrm{Beta}(a, b)$ chưa biết. Chọn $a, b$ sao cho dữ liệu của **tất cả** các quán dễ xảy ra nhất:

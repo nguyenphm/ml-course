@@ -4,7 +4,7 @@
     {
       "id": 0,
       "title": "Nhập môn: ML, Python, SQL và công cụ",
-      "description": "Bắt đầu từ số 0: ML là gì, người làm ML làm gì, máy tính chạy code ra sao, rồi học Python và SQL tới khi tự lấy và tự xử lý được dữ liệu.",
+      "description": "Bắt đầu từ số 0: ML là gì, người làm ML làm gì, máy tính chạy code ra sao, rồi học Python, SQL và những công cụ hằng ngày tới khi tự lấy và tự xử lý được dữ liệu.",
       "lessons": [
         {
           "id": "0.1",
@@ -538,7 +538,7 @@
     {
       "id": 2,
       "title": "Machine Learning Cổ điển – Code from Scratch",
-      "description": "Tự cài đặt từng thuật toán bằng NumPy, đối chiếu với scikit-learn và học cách đánh giá cho đúng.",
+      "description": "Tự cài đặt từng thuật toán bằng NumPy, đối chiếu với scikit-learn và học cách đánh giá cho đúng. Phần chuyên đề có dự báo doanh số, đọc bình luận, tìm gian lận và hệ gợi ý.",
       "lessons": [
         {
           "id": "2.1",
@@ -756,7 +756,7 @@
     {
       "id": 3,
       "title": "Deep Learning & PyTorch",
-      "description": "Mở từng lớp của mạng nơ-ron, tự viết backpropagation rồi chuyển sang PyTorch.",
+      "description": "Mở từng lớp của mạng nơ-ron, tự viết backpropagation rồi chuyển sang PyTorch. Phần chuyên đề có tìm vật trong ảnh, mô hình vẽ ảnh, học tăng cường và đồ thị.",
       "lessons": [
         {
           "id": "3.1",
@@ -903,7 +903,7 @@
     {
       "id": 4,
       "title": "Modern AI & Transformers",
-      "description": "Đi từ self-attention tới LLM, fine-tuning và các ứng dụng RAG, agent.",
+      "description": "Đi từ self-attention tới LLM, fine-tuning, RAG và agent, rồi tới mô hình biết nhìn và biết nghe.",
       "lessons": [
         {
           "id": "4.1",
@@ -1062,7 +1062,7 @@
     {
       "id": 5,
       "title": "ML Engineering, MLOps & System Design",
-      "description": "Đưa mô hình vào sản phẩm: thiết kế hệ thống, pipeline, serving và theo dõi sau khi triển khai.",
+      "description": "Đưa mô hình vào sản phẩm: thiết kế hệ thống, pipeline, serving và theo dõi sau khi triển khai, tới lúc chạy ở quy mô lớn và đi phỏng vấn.",
       "lessons": [
         {
           "id": "5.1",

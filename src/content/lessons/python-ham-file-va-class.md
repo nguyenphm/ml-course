@@ -410,4 +410,4 @@ None
 Cách này chỉ giữ tổng và số lượng, không giữ lại từng số. Thêm một tỉ số cũng chỉ tốn hai ô nhớ. Đây là ý tưởng của **xử lý theo dòng** (streaming), và bạn sẽ gặp lại ở bài [Python cho ML](/lesson/python-cho-ml).
 ````
 
-Bài cuối của phần nhập môn: [tư duy thuật toán](/lesson/tu-duy-thuat-toan), hay là cách viết code vừa đúng vừa nhanh.
+Bài cuối của chặng Python từ con số 0: [tư duy thuật toán](/lesson/tu-duy-thuat-toan), hay là cách viết code vừa đúng vừa nhanh.

@@ -659,3 +659,5 @@ Hàm cũng là một món đồ, nên gắn thuộc tính lên nó được. Ch�
 ````
 
 Luyện thêm có chấm tự động: [Trí nhớ có hạn dùng](/practice/tri-nho-co-han), [Đổi tạm rồi trả lại](/practice/doi-tam-cau-hinh) và [Tối đa k việc cùng lúc](/practice/toi-da-k-viec).
+
+Vậy là hết module 0. Module 1 trả lời câu hỏi còn lại: các mô hình hoạt động nhờ đâu? Bắt đầu nhẹ nhàng với [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml).

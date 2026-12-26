@@ -1,4 +1,4 @@
-Đây là bài cuối của khóa học, và cũng là bài duy nhất không thể học xong trong một buổi. Bạn sẽ làm ra một sản phẩm ML chạy thật: có dữ liệu, có mô hình, có địa chỉ để người khác gọi vào, có kiểm tra tự động, và có một trang giới thiệu mà bạn tự tin gửi cho nhà tuyển dụng.
+Đây là bài cuối của lộ trình chính, và là dự án dài nhất của khóa học. Bạn sẽ làm ra một sản phẩm ML chạy thật: có dữ liệu, có mô hình, có địa chỉ để người khác gọi vào, có kiểm tra tự động, và có một trang giới thiệu mà bạn tự tin gửi cho nhà tuyển dụng.
 
 Để bạn không phải bắt đầu từ thư mục trống, khóa học có sẵn một **khung code chạy được ngay**: dịch vụ gợi ý giá thuê nhà, làm tiếp từ [dự án ở Module 2](/lesson/du-an-du-lieu-bang). Hãy chạy thử nó trước, hiểu từng phần, rồi thay dần bằng đề tài của bạn.
 
@@ -445,18 +445,24 @@ Người phỏng vấn sẽ hỏi xoáy vào chính những con số đó. Tập
 
 ## Học gì tiếp theo?
 
-Khóa này dạy kỹ phần lõi, nên có vài mảng lớn chỉ mới nhắc tên. Làm xong dự án rồi thì chọn **một** mảng gần với việc bạn muốn làm, đừng ôm hết:
+Làm xong dự án này là bạn đã đi hết lộ trình chính. Những bài **Đào sâu** mà bạn bỏ qua dọc đường, giờ là lúc mở ra. Chọn **một** hướng gần với việc bạn muốn làm, đừng ôm hết:
 
-| Bạn muốn làm | Học tiếp | Bắt đầu từ |
+| Bạn muốn làm | Học trong khóa này | Rồi đi xa hơn |
 |---|---|---|
-| Gợi ý sản phẩm, phim, bài hát | Hệ thống gợi ý | [Chương hệ thống gợi ý](https://machinelearningcoban.com/tabml_book/ch_recommendation_system/introduction.html) của Machine Learning cho dữ liệu dạng bảng, tiếng Việt. Sau đó tới [khóa của Google](https://developers.google.com/machine-learning/recommendation) |
-| Dự báo doanh số, lượng khách từng ngày | Chuỗi thời gian | [Forecasting: Principles and Practice](https://otexts.com/fpppy/), bản dùng Python |
-| Camera soi lỗi sản phẩm, xe tự lái, ảnh y tế | Phát hiện và phân vùng vật thể | Khóa CS231n ở [trang Video](/videos) |
-| Robot, trò chơi, chuỗi quyết định nối tiếp nhau | Reinforcement learning | [Deep RL Course](https://huggingface.co/learn/deep-rl-course/en/unit0/introduction) của Hugging Face |
-| Tự huấn luyện mô hình ngôn ngữ | Chia việc cho nhiều GPU | Khóa CS336 ở [trang Video](/videos) |
-| Vận hành dịch vụ đông người dùng | Kubernetes và một nền tảng cloud | [Kubernetes là gì](https://kubernetes.io/vi/docs/concepts/overview/what-is-kubernetes/), tiếng Việt |
+| Gợi ý sản phẩm, phim, bài hát | [Hệ gợi ý](/lesson/he-goi-y), [mạng cho đồ thị](/lesson/mang-do-thi) | [Khóa hệ gợi ý của Google](https://developers.google.com/machine-learning/recommendation) |
+| Dự báo doanh số, lượng khách từng ngày | [Chuỗi thời gian](/lesson/chuoi-thoi-gian), [ARIMA và máy học](/lesson/arima-va-du-bao-bang-ml) | [Forecasting: Principles and Practice](https://otexts.com/fpppy/), bản dùng Python |
+| Phân tích, thử nghiệm, khuyên sếp nên làm gì | [Thí nghiệm và nhân quả](/lesson/ab-test-va-nhan-qua), [suy luận Bayes](/lesson/suy-luan-bayes) | Khóa Statistical Rethinking ở [trang Video](/videos) |
+| Bắt gian lận, đoán máy sắp hỏng | [Phát hiện bất thường](/lesson/phat-hien-bat-thuong), [giải thích mô hình](/lesson/giai-thich-mo-hinh) | Đề chống gian lận ở bài [thiết kế theo tình huống](/lesson/thiet-ke-he-thong-tinh-huong) |
+| Camera soi lỗi sản phẩm, ảnh y tế | [Phát hiện vật thể và phân vùng](/lesson/phat-hien-vat-the-va-phan-vung), [ViT và CLIP](/lesson/vit-clip-da-phuong-thuc) | Khóa CS231N ở [trang Video](/videos) |
+| Máy nghe, máy nói, tổng đài tự động | [Âm thanh và giọng nói](/lesson/am-thanh-va-giong-noi) | [Khóa audio của Hugging Face](https://huggingface.co/learn/audio-course) |
+| Robot, trò chơi, chuỗi quyết định nối tiếp nhau | [Học tăng cường](/lesson/hoc-tang-cuong), [policy gradient](/lesson/policy-gradient) | [Deep RL Course](https://huggingface.co/learn/deep-rl-course/en/unit0/introduction) của Hugging Face |
+| Trợ lý tự làm việc bằng công cụ | [Agent và công cụ](/lesson/agent-va-cong-cu) | Khóa Agentic AI của UC Berkeley ở [trang Video](/videos) |
+| Tự huấn luyện mô hình ngôn ngữ | [Bên trong LLM hiện đại](/lesson/llm-hien-dai), [căn chỉnh và suy luận](/lesson/can-chinh-va-suy-luan), [nhiều GPU](/lesson/huan-luyen-phan-tan) | Khóa CS336 ở [trang Video](/videos) |
+| Vận hành dịch vụ đông người dùng | [Dữ liệu lớn](/lesson/du-lieu-lon), [Docker và Kubernetes](/lesson/docker-cloud-kubernetes), [nén mô hình](/lesson/nen-mo-hinh) | [Kubernetes là gì](https://kubernetes.io/vi/docs/concepts/overview/what-is-kubernetes/), tiếng Việt |
 
 Phân vân thì mở mười tin tuyển dụng mà bạn thích, gạch chân những thứ lặp lại nhiều nhất, rồi học cái đứng đầu. Và cứ mỗi mảng mới, hãy làm lại đúng điều bạn vừa làm ở bài này: một dự án nhỏ, chạy được từ đầu tới cuối.
+
+Dù chọn hướng nào, trước khi gửi hồ sơ hãy đọc bài [phỏng vấn và xin việc](/lesson/phong-van-va-xin-viec).
 
 ## Kiểm tra hiểu bài
 
@@ -507,4 +513,4 @@ Phân vân thì mở mười tin tuyển dụng mà bạn thích, gạch chân n
 
 Muốn luyện riêng từng kỹ năng trong dự án, làm các bài tập nhỏ có chấm tự động: [đo độ lệch PSI](/practice/do-lech-psi), [phân vị độ trễ](/practice/phan-vi-do-tre), [kiểm tra schema](/practice/kiem-tra-schema), [thử lại khi lỗi](/practice/thu-lai-khi-loi), [chia tập bằng hash](/practice/chia-tap-bang-hash).
 
-Bạn đã đi từ câu hỏi "ML là gì" tới một dịch vụ chạy thật. Từ đây trở đi, thứ dạy bạn nhiều nhất là người dùng của chính dự án này. Khi cần đọc sâu thêm một mảng, trang [nguồn học](/resources) có sách, khóa học và kho bài tập đã chọn sẵn.
+Bạn đã đi từ câu hỏi "ML là gì" tới một dịch vụ chạy thật. Từ đây trở đi, thứ dạy bạn nhiều nhất là người dùng của chính dự án này. Khi cần đi sâu thêm một mảng, quay lại bảng [Học gì tiếp theo?](#hoc-gi-tiep-theo) ở trên, hoặc mở trang [nguồn học](/resources), nơi có sách, khóa học và kho bài tập đã chọn sẵn.

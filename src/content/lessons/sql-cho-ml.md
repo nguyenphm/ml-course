@@ -512,4 +512,4 @@ Cả hai con số lấy từ cùng một bảng, nên đếm có điều kiện 
 
 Hết bảy bài SQL. Giờ bạn tự hỏi được dữ liệu, ghép được các bảng, và dựng được một bảng huấn luyện không nhìn trộm tương lai. Muốn quen tay thì làm tiếp nhóm SQL ở trang [Luyện tập](/practice), quên cú pháp thì mở [sổ tay mẫu câu SQL](/formulas?chuong=sql).
 
-Module 1 trả lời câu hỏi còn lại: các mô hình hoạt động nhờ đâu? Bắt đầu nhẹ nhàng với [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml).
+Chặng cuối của module 0 là sáu bài về những công cụ dùng hằng ngày, mở đầu bằng [dòng lệnh và Git](/lesson/dong-lenh-va-git). Nếu bạn muốn biết ngay các mô hình hoạt động nhờ đâu thì sang [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml) trước, rồi quay lại sau.

@@ -41,7 +41,7 @@ KY_NANG = {
     "rag|vector": "4.4 và 4.9", "llm|gpt|tinh chỉnh": "4.3, 4.6, 4.7",
     "mlflow|airflow|pipeline": "5.2", "computer vision|ảnh": "3.4, 3.6",
     "chuỗi thời gian|dự báo": "2.17 và 2.18", "nlp|văn bản": "2.16, 4.5",
-    "java|scala": "khóa học không dạy",
+    "giọng nói|speech": "4.13", "java|scala": "khóa học không dạy",
 }
 for mau, bai in KY_NANG.items():
     thay = re.search(rf"(?i)(?<!\w)({mau})", TIN)

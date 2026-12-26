@@ -6,13 +6,13 @@ Khóa học machine learning bằng tiếng Việt, bắt đầu từ câu "mach
 
 | Có gì | Số lượng |
 |---|---|
-| Bài học, chia 6 module | 57 bài: khoảng 71 giờ đọc và chạy code, 180 giờ nếu làm hết bài tập và hai dự án |
-| Video trong bài, tiếng Việt và tiếng Anh | 288, thêm 49 khóa học trọn bộ |
-| Khối code sửa và chạy được trong bài | 299 khối Python, 86 khối SQL |
-| Bài tập code tự chấm (Python, thuật toán, NumPy, SQL, toán, ML, deep learning) | 180, trong đó 43 bài SQL |
-| Bài toán tự chấm, có lời giải từng bước | 232 bài trong 20 bộ đề |
-| Sổ tay công thức và mẫu câu SQL | 330 thẻ, 12 chương |
-| Từ điển thuật ngữ | 422 từ |
+| Bài học, chia 6 module | 104 bài. Lộ trình chính 71 bài: khoảng 92 giờ đọc và chạy code, 260 giờ nếu làm hết bài tập và bốn dự án. Thêm 33 bài đào sâu, bỏ qua được |
+| Video trong bài, tiếng Việt và tiếng Anh | 532, thêm 65 khóa học trọn bộ |
+| Khối code sửa và chạy được trong bài | 559 khối Python, 86 khối SQL |
+| Bài tập code tự chấm (Python, thuật toán, NumPy, SQL, toán, ML, deep learning) | 372, trong đó 43 bài SQL |
+| Bài toán tự chấm, có lời giải từng bước | 334 bài trong 32 bộ đề |
+| Sổ tay công thức và mẫu câu SQL | 468 thẻ, 14 chương |
+| Từ điển thuật ngữ | 863 từ |
 | Mô phỏng tương tác | 7 |
 | Khung code dự án tổng kết | [`capstone/`](capstone/README.md) |
 
@@ -94,7 +94,7 @@ Fork sang tài khoản khác thì đổi `REPO` và `SITE_URL` trong `src/lib/si
 | `src/lib/content/` | Bộ đọc nội dung, dùng chung cho trang web và các script |
 | `src/lib/python/`, `sql/`, `run/` | Chạy Python và SQL trong Web Worker, bộ chấm bài, phần chung của hai máy chạy |
 | `src/lib/viz/`, `src/lib/math/` | Phần tính toán của mô phỏng và bộ chấm đáp án toán, kèm test |
-| `public/` | Hình minh họa và dữ liệu mô phỏng |
+| `public/` | Hình minh họa và dữ liệu cho các khối code ([nguồn và giấy phép](docs/content-format.md#dữ-liệu-trong-publicdata)) |
 | `scripts/` | Kiểm tra nội dung, hậu kiểm, tạo notebook, vẽ hình, sinh cơ sở dữ liệu mẫu |
 | `capstone/` | Khung code của dự án tổng kết: huấn luyện, API, test, Docker |
 

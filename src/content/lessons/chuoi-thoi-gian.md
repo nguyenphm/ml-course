@@ -497,7 +497,7 @@ phân vị 75% của số thật / dự báo: 1.07
 180 ngày cuối: ủ đúng dự báo mất 213 nghìn/ngày, ủ dư mất 207 nghìn/ngày
 ```
 
-Thiếu đau gấp ba lần thừa, nên ủ dư là đúng. Mức tối ưu là phân vị $15 / (15 + 5) = 75\%$ của nhu cầu, chính là [pinball loss](/practice/pinball-loss) ở bài trước. Tính trên trọn năm cuối, ủ dư đỡ được khoảng 1,3 triệu đồng mỗi tháng. Dự báo "ở giữa" hiếm khi là con số nên dùng để quyết định.
+Thiếu đau gấp ba lần thừa, nên ủ dư là đúng. Mức tối ưu là phân vị $15 / (15 + 5) = 75\%$ của nhu cầu, chính là thứ mà [pinball loss](/lesson/hoi-quy-mo-rong) tìm ra. Tính trên trọn năm cuối, ủ dư đỡ được khoảng 1,3 triệu đồng mỗi tháng. Dự báo "ở giữa" hiếm khi là con số nên dùng để quyết định.
 
 Hàng cuối là lời nhắc: chấm riêng nửa cuối năm, lúc quán đang vào mùa vắng, thì khoản lợi gần như biến mất. Muốn kết luận về cả năm thì phải chấm trên trọn một chu kỳ.
 ````

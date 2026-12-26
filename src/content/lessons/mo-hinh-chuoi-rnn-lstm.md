@@ -702,4 +702,6 @@ Luyện thêm:
 - Viết code có máy chấm: [một ô RNN](/practice/o-rnn), [cosine từng cặp](/practice/cosine-tung-cap), [TF-IDF](/practice/tf-idf).
 - [Bộ đề mạng nơ-ron](/problems/mang-neural): đếm tham số của RNN và LSTM.
 
-RNN còn một nhược điểm: phải đọc lần lượt từng từ, nên GPU phần lớn thời gian ngồi chơi. Bài [self-attention](/lesson/self-attention) có ý tưởng táo bạo hơn: để mỗi từ nhìn thẳng vào mọi từ khác, cùng một lúc.
+RNN còn một nhược điểm: phải đọc lần lượt từng từ, nên GPU phần lớn thời gian ngồi chơi. Bài [self-attention](/lesson/self-attention) mở đầu Module 4 có ý tưởng táo bạo hơn: để mỗi từ nhìn thẳng vào mọi từ khác, cùng một lúc.
+
+Trước đó, Module 3 còn vài chuyên đề về ảnh, mô hình sinh, học tăng cường, đồ thị, rồi một dự án. Học lần lượt thì bài kế là [phát hiện vật thể](/lesson/phat-hien-vat-the-va-phan-vung). Đi theo lộ trình chính thì sang [học biểu diễn](/lesson/hoc-bieu-dien).

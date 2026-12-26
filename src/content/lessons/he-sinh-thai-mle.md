@@ -503,4 +503,4 @@ Thử thêm bài [chia tập bằng hash](/practice/chia-tap-bang-hash) và [ki�
 
 Tới đây bạn đã viết được Python, xử lý được dữ liệu và biết giữ cho mọi thứ làm lại được. Còn một kỹ năng nữa mà dự án nào cũng cần: tự lấy dữ liệu ra khỏi cơ sở dữ liệu của công ty. Bài tiếp theo, [cơ sở dữ liệu và câu SELECT đầu tiên](/lesson/co-so-du-lieu-va-select), mở đầu bảy bài về SQL.
 
-Nếu bạn nóng lòng muốn biết các mô hình hoạt động nhờ đâu thì cứ sang [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml) trước. Nhóm bài SQL đứng riêng được, quay lại học lúc nào cũng được.
+Nếu bạn nóng lòng muốn biết các mô hình hoạt động nhờ đâu thì cứ sang [ôn toán phổ thông](/lesson/toan-pho-thong-cho-ml) trước. Bảy bài SQL và sáu bài công cụ theo sau nó đứng riêng được, quay lại học lúc nào cũng được.

@@ -53,5 +53,5 @@ def tram_dau(xang: list[int], ton: list[int]) -> int:
 
 Mấu chốt là bước nhảy. Xe đi từ `a` tới mọi trạm ở giữa đều còn xăng, tức là *có lợi hơn hoặc bằng* so với bắt đầu tại đó với bình rỗng. Vậy mà nó vẫn chết máy ở `b`, nên các trạm ở giữa cũng thế. Nhờ vậy chỉ cần đi một lượt, $O(n)$.
 
-Đây là ví dụ hiếm hoi mà **tham lam** cho đáp án đúng và chứng minh được. Khi chưa chứng minh được, hãy thử so nó với cách vét cạn trên vài nghìn đề nhỏ sinh ngẫu nhiên, như trong bài [Gỡ lỗi và kiểm thử](/lesson/go-loi-va-kiem-thu).
+Cách làm này là **tham lam**: gặp đâu quyết ngay ở đó, không quay lại. Ở đây nó đúng, vì ta vừa giải thích được tại sao bỏ qua các trạm ở giữa mà không hối hận. Khi chưa giải thích được như vậy, hãy thử so nó với cách vét cạn trên vài nghìn đề nhỏ sinh ngẫu nhiên, như trong bài [Gỡ lỗi và kiểm thử](/lesson/go-loi-va-kiem-thu).
 ````

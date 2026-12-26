@@ -123,7 +123,7 @@ print(hai_so([4, 9, 3, 7], 10))
 
 ### Chiêu 2: sắp xếp trước đã
 
-Nhiều bài rối trở nên dễ khi dữ liệu có thứ tự: tìm hai số gần nhau nhất, gộp các khoảng thời gian trùng nhau, tìm trung vị. Sắp xếp tốn $O(n \log n)$, thường rẻ hơn nhiều so với so sánh mọi cặp.
+Nhiều bài rối trở nên dễ khi dữ liệu có thứ tự: tìm hai số gần nhau nhất, [gộp các khoảng thời gian](/practice/gop-khoang-thoi-gian) trùng nhau, tìm trung vị. Sắp xếp tốn $O(n \log n)$, thường rẻ hơn nhiều so với so sánh mọi cặp.
 
 ### Chiêu 3: chia nhỏ rồi gọi lại chính mình
 
@@ -200,6 +200,10 @@ Các bài tập còn lại cần thêm vài kỹ thuật nữa. Đọc lướt m
 - **Hàng đợi** (queue). Dấu hiệu: làm lần lượt từng lớp, hoặc việc này xong thì mở khóa việc kia. Vào trước thì ra trước, như xếp hàng mua vé. Thử với [Duyệt cây theo từng tầng](/practice/duyet-cay-theo-tang) và [Xếp thứ tự môn học](/practice/thu-tu-mon-hoc).
 - **Loang** (duyệt đồ thị). Dấu hiệu: lưới ô vuông, bản đồ, mạng quan hệ. Từ một ô, ghi các ô kề chưa thăm vào danh sách chờ, rồi lấy từng ô ra làm tiếp cho tới khi hết. Lấy từ cuối danh sách là đi sâu trước (DFS), lấy từ đầu là đi rộng trước (BFS). Thử với [Đếm số hòn đảo](/practice/dem-hon-dao).
 - **Heap** (đống). Dấu hiệu: "k phần tử lớn nhất", hoặc lúc nào cũng cần lấy cái nhỏ nhất. Lấy ra và thêm vào đều chỉ tốn $O(\log n)$, khỏi phải sắp xếp lại. Thử với [Số lớn thứ k](/practice/lon-thu-k) và [Tin nhắn lan tới mọi máy](/practice/duong-di-ngan-nhat).
+- **Tổng dồn** (prefix sum). Dấu hiệu: phải hỏi tổng của rất nhiều đoạn liên tiếp. Ghi sẵn tổng từ đầu tới từng vị trí, rồi tổng một đoạn chỉ còn là một phép trừ. Thử với [Đoạn ngày đúng chỉ tiêu](/practice/doan-dung-chi-tieu).
+- **Tìm nhị phân trên đáp án.** Dấu hiệu: hỏi "nhỏ nhất bao nhiêu thì đủ", và đưa một con số ra thì kiểm tra được ngay nó đủ hay chưa. Đoán số ở giữa, đủ rồi thì thử nhỏ hơn, chưa đủ thì thử lớn hơn. Thử với [Xe nhỏ nhất chở kịp](/practice/xe-nho-nhat).
+- **Quay lui** (backtracking). Dấu hiệu: phải thử mọi cách chọn. Chọn một thứ rồi đi tiếp, thấy đường cụt thì bỏ lựa chọn đó ra và thử thứ khác. Thử với [Liệt kê mọi tập con](/practice/moi-tap-con) và [Xếp quân hậu](/practice/xep-hau).
+- **Tham lam** (greedy). Dấu hiệu: mỗi bước lấy ngay thứ tốt nhất trước mắt mà về sau không phải hối hận. Nhanh và gọn, nhưng chỉ đúng khi bạn giải thích được *vì sao* không hối hận. Thử với [Khởi hành từ trạm xăng nào?](/practice/vong-deo-tram-xang), rồi xem nó sai ở [Đổi tiền ít tờ nhất](/practice/doi-tien-it-to-nhat).
 - **Dict nhớ thứ tự.** Dấu hiệu: bộ nhớ có hạn, phải bỏ bớt thứ lâu không dùng. `OrderedDict` vừa tra nhanh như dict, vừa đẩy được một mục về cuối hàng. Thử với [Bộ nhớ đệm LRU](/practice/bo-nho-dem-lru).
 
 Stack, queue và heap nghe to tát, nhưng Python có sẵn cả ba. Chúng chỉ khác nhau ở chỗ **ai được lấy ra trước**:
@@ -224,6 +228,8 @@ stack lấy ra 8
 queue lấy ra 5
 heap lấy ra 2
 ```
+
+Bên trong mấy cái hộp này có gì, và vì sao chúng nhanh như vậy? Cuối module 0 có riêng một bài [mở nắp từng cái hộp](/lesson/cau-truc-du-lieu): tự làm bảng băm, heap, cây tìm kiếm, rồi đi khắp một đồ thị.
 
 Còn đây là cửa sổ trượt ở dạng đơn giản nhất: tìm ba ngày liền nhau bán được nhiều nhất. Cách ngây thơ cộng lại ba số ở mọi vị trí. Cửa sổ trượt chỉ cộng ngày mới vào và trừ ngày cũ đi, nên cửa sổ dài bao nhiêu cũng vẫn là $O(n)$.
 
@@ -386,6 +392,6 @@ for gia in ([7, 1, 5, 3, 6, 4], [9, 7, 4, 1]):
 Danh sách thứ hai giảm liên tục nên kết quả là số âm, nghĩa là lỗ ít nhất. Trường hợp biên kiểu này rất hay bị quên. Còn danh sách chỉ có một số thì không có cặp nào để mua rồi bán, `nhanh([5])` sẽ báo `IndexError`. Vì vậy đề phải nói rõ là có ít nhất hai số. Gặp đề không nói, hãy hỏi lại người ra đề, hoặc kiểm tra trước rồi trả về `None`. Viết cả hai cách rồi so kết quả trên dữ liệu ngẫu nhiên là cách tự kiểm tra tốt nhất.
 ````
 
-Dưới đây có 27 bài tập, và bạn **không cần làm hết mới được học tiếp**. Năm bài mức dễ là đủ để sang bài sau, ví dụ [Hai số có tổng cho trước](/practice/hai-so-co-tong-cho-truoc), [Có phần tử trùng không?](/practice/co-phan-tu-trung), [Hai từ có cùng bộ chữ cái](/practice/dao-chu), [Tìm kiếm nhị phân](/practice/tim-nhi-phan) và [Leo cầu thang](/practice/leo-cau-thang). Các bài còn lại để dành, mỗi tuần làm vài bài trong lúc học các module khác.
+Dưới đây có 34 bài tập, và bạn **không cần làm hết mới được học tiếp**. Năm bài mức dễ là đủ để sang bài sau, ví dụ [Hai số có tổng cho trước](/practice/hai-so-co-tong-cho-truoc), [Có phần tử trùng không?](/practice/co-phan-tu-trung), [Hai từ có cùng bộ chữ cái](/practice/dao-chu), [Tìm kiếm nhị phân](/practice/tim-nhi-phan) và [Leo cầu thang](/practice/leo-cau-thang). Các bài còn lại để dành, mỗi tuần làm vài bài trong lúc học các module khác.
 
 Bạn đã xong phần Python từ con số 0. Từ đây khóa học chuyển sang Python theo cách dân ML dùng: [Python cho ML](/lesson/python-cho-ml).

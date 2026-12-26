@@ -24,7 +24,7 @@ Xem mọi khối hoạt động thế nào: chạy `npm run dev` rồi mở `htt
 
 **Link nội bộ.** `[tên](/lesson/<slug>)`, `[tên](/practice/<id>)`, `[tên](/problems/<id>)`, `[tên](/playground?id=<id>)`, `[tên](/formulas?chuong=<id>)`. Link tới một mục trong cùng bài là `[tên](#id-muc)`, sang mục của bài khác là `/lesson/<slug>?muc=<id-muc>`. Id là tiêu đề bỏ dấu, viết thường, nối bằng gạch ngang: `## Câu hỏi kiểm tra` có id `cau-hoi-kiem-tra`.
 
-**Ảnh.** Đặt trong `public/images/`, viết `![mô tả](/images/ten-anh.svg)`. Base path của GitHub Pages được thêm tự động. Hình minh họa vẽ bằng `scripts/figures/*.py`, muốn sửa thì sửa script rồi chạy lại, đừng sửa thẳng file ảnh. Bấm vào hình thì hình mở toàn màn hình ở cỡ thật, nên chữ trong hình không cần phóng to cho điện thoại.
+**Ảnh.** Đặt trong `public/images/`, viết `![mô tả](/images/ten-anh.svg)`. Base path của GitHub Pages được thêm tự động. Hình minh họa vẽ bằng `scripts/figures/*.py`, muốn sửa thì sửa script rồi chạy lại, đừng sửa thẳng file ảnh. Hình nào cần kết quả của một mô hình học lâu thì đọc từ `scripts/figures/du_lieu/`, nên vẽ lại không phải học lại. Bấm vào hình thì hình mở toàn màn hình ở cỡ thật, nên chữ trong hình không cần phóng to cho điện thoại.
 
 **Công thức.** Quy chuẩn đầy đủ nằm trong `CLAUDE.md`.
 
@@ -37,6 +37,8 @@ Mỗi bài có một mục trong `src/data/curriculum.json`. Trường `kind` qu
 | không có | bài lý thuyết | đúng 6 phần theo thứ tự: `Trực giác`, `Nền tảng toán học`, `Trực quan hóa và video`, `Code thực hành`, `Bẫy thường gặp trong production`, `Kiểm tra hiểu bài` |
 | `intro` | bài nhập môn, chưa cần công thức | tự đặt tên, ít nhất 3 phần, phần cuối là `Kiểm tra hiểu bài` |
 | `project` | bài làm dự án | như `intro` |
+
+Trường `group` là tên chặng, ghi giống nhau ở mọi bài cùng chặng. Chặng có tên bắt đầu bằng "Chuyên đề" chứa các bài mở rộng: bài nào ở đó mà không bài nào của lộ trình chính cần học trước (kể cả qua vài bậc `prerequisites`) thì được coi là bài **đào sâu**. Trang chủ đếm riêng loại này, cuối bài có lối đi tắt, và nút học tiếp ưu tiên lộ trình chính. Vì vậy thêm một bài đào sâu vào `prerequisites` của bài thường là kéo nó vào lộ trình chính.
 
 Loại nào cũng phải có ít nhất 1.000 từ, một khối `video`, một `quiz` từ 3 câu trở lên và một khối code chạy được (`python` hoặc `sql`). Bài lý thuyết cần thêm một khối `solution`. Bài có `visualizerId` thì phải có khối `visualizer`, và ngược lại.
 
@@ -380,6 +382,29 @@ Mỗi chương một file, có `title` và `description` ở đầu. `##` là nh
 | `database.json` | mô tả các bảng của cơ sở dữ liệu mẫu. Script tạo dữ liệu ghi ra, không sửa tay |
 
 ID playlist và ảnh bìa cũng phải được oEmbed xác nhận như với video.
+
+### Dữ liệu trong `public/data`
+
+Khối code đọc file bằng đường dẫn `data/<tên>`, trang tự tải đúng file mà code nhắc tới. Dữ liệu mô phỏng phải nói rõ là mô phỏng, dữ liệu thật phải ghi nguồn và giấy phép ngay trong bài.
+
+| File | Bài dùng | Từ đâu ra |
+|---|---|---|
+| `quan-ca-phe.db` | nhóm bài SQL | mô phỏng, `scripts/data/make_quan_ca_phe.py` |
+| `nha-tro.csv`, `nha-tro-sach.csv` | 0.23, 2.4, 2.6, 2.8, 2.10, 5.2, 5.5 | mô phỏng, `scripts/data/make_nha_tro.py` |
+| `ca-phe-theo-ngay.csv` | 0.11, 0.23, 2.17, 2.18 | mô phỏng, `scripts/data/make_ca_phe_theo_ngay.py` |
+| `quan-an.csv`, `danh-gia.csv` | 0.23, 2.19 | mô phỏng, `scripts/data/make_danh_gia.py` |
+| `binh-luan-quan-an.csv` | 2.16, 4.5, 4.6 | 360 bình luận tự soạn cho khóa học, sửa thẳng trong file |
+| `chu-la.json` | 3.7 | vector của các chữ trong [Omniglot](https://github.com/brendenlake/omniglot) (MIT), do khối `no-run` trong bài tạo ra |
+| `du-doan-thu-cung.json` | 3.13 | dự đoán của mô hình trên tập thi [Oxford-IIIT Pet](https://www.robots.ox.ac.uk/~vgg/data/pets/), do khối `no-run` trong bài tạo ra. Không kèm ảnh, vì ảnh có bản quyền riêng |
+| `toan-do.csv`, `toan-do-tra-loi.csv` | 4.8 | đề tự soạn ở `scripts/data/toan_do.py`; câu trả lời của Qwen3 lấy bằng `scripts/data/tra_loi_toan_do.py` |
+| `so-tay-vong-quay.json`, `cau-hoi-vong-quay.json` | 4.9, 4.14, 5.11 | sổ tay cửa hàng giả tưởng, `scripts/data/so_tay_vong_quay.py` |
+| `so-tay-vecto.json` | 4.9 | vector của sổ tay trên, do khối `no-run` trong bài tạo ra |
+| `tra-loi-vong-quay.json` | 4.11 | câu trả lời của Qwen3, `scripts/data/tra_loi_vong_quay.py` |
+| `nhan-vong-quay.csv` | 4.11 | nhãn đúng sai ghi tay khi đọc từng câu trả lời |
+| `cham-vong-quay.csv`, `cap-vong-quay.csv` | 4.11 | điểm của giám khảo LLM, do khối `no-run` trong bài tạo ra |
+| `lenh-giong-noi.json` | 4.13 | giọng người thật, trích từ [Speech Commands](https://www.tensorflow.org/datasets/catalog/speech_commands) của Google, CC BY 4.0: bảng log-mel của 1.200 đoạn và 8 đoạn sóng âm, `scripts/data/make_lenh_giong_noi.py` |
+
+Đổi một file thì phải chạy lại `npm run check -- --write` cho mọi bài dùng nó, rồi đọc lại những con số nhắc trong câu văn.
 
 ## Kiểm tra
 

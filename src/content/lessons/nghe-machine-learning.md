@@ -45,7 +45,7 @@ Công ty lớn chia nhỏ các bước cho nhiều người, công ty nhỏ thì
 | AI Engineer | Dùng mô hình có sẵn để làm ứng dụng gì? | chatbot, trợ lý, tìm kiếm thông minh | API của LLM, RAG, đánh giá |
 | Research Scientist | Có cách nào tốt hơn mọi cách đang có không? | bài báo khoa học, phương pháp mới | toán, PyTorch, rất nhiều GPU |
 
-Khóa học này nhắm tới **ML Engineer**, vị trí đứng giữa: đủ toán để hiểu mô hình, đủ kỹ năng phần mềm để đưa nó tới người dùng. Bạn cũng có nền tốt nếu muốn sang Data Scientist hay AI Engineer. Riêng với AI Engineer, khóa học dạy các ứng dụng LLM hoạt động thế nào và cho bạn tự xây từng bộ phận bằng mô hình thu nhỏ chạy ngay trong trình duyệt. Còn gọi API của một LLM thật hay tinh chỉnh một mô hình có sẵn thì bạn cần tự làm thêm sau module 4.
+Khóa học này nhắm tới **ML Engineer**, vị trí đứng giữa: đủ toán để hiểu mô hình, đủ kỹ năng phần mềm để đưa nó tới người dùng. Bạn cũng có nền tốt nếu muốn sang Data Scientist hay AI Engineer. Với AI Engineer, module 4 đi từ trong ruột ra ngoài: tự xây từng bộ phận của LLM bằng mô hình thu nhỏ, rồi [gọi một LLM thật bằng code](/lesson/prompt-va-llm-api), [đo xem nó trả lời đúng tới đâu](/lesson/danh-gia-llm), và làm [một trợ lý trả lời theo tài liệu](/lesson/du-an-tro-ly-tai-lieu). Với Data Scientist, đừng bỏ qua bài [thí nghiệm và nhân quả](/lesson/ab-test-va-nhan-qua) ở module 5.
 
 ```video
 {
@@ -80,10 +80,11 @@ Bạn không cần giỏi mọi thứ. Bảng này ghi mức **đủ dùng** cho
 | Python | tự viết được chương trình vài trăm dòng, đọc hiểu code người khác | module 0 |
 | Dữ liệu | làm sạch một bảng lộn xộn, vẽ biểu đồ, đặt được câu hỏi đúng | module 0, module 2 |
 | SQL | tự lấy được dữ liệu từ nhiều bảng, gom nhóm, không lấy lẫn dữ liệu của tương lai | module 0, từ [bài 0.13](/lesson/co-so-du-lieu-va-select) |
+| Công cụ | gõ được dòng lệnh, lưu code bằng Git, viết test, lần ra được lỗi | module 0, từ [bài 0.20](/lesson/dong-lenh-va-git) |
 | Toán | đọc được công thức, hiểu gradient, ma trận, xác suất có điều kiện | module 1 |
 | ML cổ điển | chọn mô hình hợp bài toán, đánh giá mà không tự lừa mình | module 2 |
 | Deep learning | huấn luyện được mạng nơ-ron bằng PyTorch, biết tìm lỗi khi nó không học | module 3 |
-| LLM | hiểu Transformer, biết RAG và fine-tuning hoạt động ra sao, biết đo chất lượng | module 4 |
+| LLM | hiểu Transformer, gọi được LLM bằng code, biết RAG và fine-tuning hoạt động ra sao, biết đo chất lượng | module 4 |
 | Vận hành | gói mô hình thành dịch vụ, theo dõi nó, thiết kế được cả hệ thống | module 5 |
 | Thuật toán | giải được bài mức dễ và vừa trên LeetCode | trang [Luyện tập](/practice) |
 
@@ -95,7 +96,14 @@ Hai câu hỏi hay gặp:
 
 ## Lên lịch học cho riêng bạn
 
-Khóa học có 57 bài, đọc và chạy code mất khoảng 71 giờ. Cộng thêm bài tập và hai dự án thì tổng cỡ 180 giờ. Điền số giờ bạn rảnh mỗi tuần rồi bấm **Chạy**:
+Khóa học có 104 bài, nhưng bạn không phải học hết. Các bài chia làm hai loại:
+
+- **Lộ trình chính**, 71 bài. Đi hết là đủ đồ nghề cho một ML Engineer mới vào nghề. Đọc và chạy code mất khoảng 92 giờ, cộng thêm bài tập và bốn dự án thì cỡ 260 giờ.
+- **Đào sâu**, 33 bài. Mỗi bài mở rộng một mảng riêng, như dự báo doanh số, học tăng cường hay nhận giọng nói. Bỏ qua chúng thì bạn vẫn học tiếp và làm đủ các dự án được. Khi nào công việc cần tới, hoặc khi nào bạn tò mò, thì quay lại.
+
+Trang chủ ghi chữ **Đào sâu** ngay cạnh những bài loại hai. Khi bài kế tiếp là bài đào sâu, cuối trang có thêm đường đi tắt tới bài sau nó của lộ trình chính.
+
+Điền số giờ bạn rảnh mỗi tuần rồi bấm **Chạy**. Số giờ của mỗi chặng tính theo lộ trình chính, đã gồm bài tập và dự án:
 
 ```python title="Bao lâu thì học xong?"
 import math
@@ -103,31 +111,33 @@ import math
 gio_moi_tuan = 8          # sửa số này thành số giờ của bạn
 
 cac_chang = [
-    ("Nhập môn và Python", 35),
-    ("SQL", 20),
-    ("Toán", 45),
-    ("ML cổ điển", 25),
-    ("Deep learning", 20),
-    ("Transformer và LLM", 15),
-    ("Vận hành và dự án", 20),
+    ("Nhập môn, Python, công cụ", 51),
+    ("SQL", 17),
+    ("Toán", 62),
+    ("ML cổ điển", 38),
+    ("Deep learning", 32),
+    ("Transformer và LLM", 36),
+    ("Vận hành", 26),
 ]
 
 da_hoc = 0
 for ten, so_gio in cac_chang:
     da_hoc = da_hoc + so_gio
     tuan = math.ceil(da_hoc / gio_moi_tuan)    # làm tròn lên cho đủ giờ
-    print(f"{ten:<22} xong vào cuối tuần {tuan:4}")
+    print(f"{ten:<26} xong vào cuối tuần {tuan:4}")
 ```
 
 ```output
-Nhập môn và Python     xong vào cuối tuần    5
-SQL                    xong vào cuối tuần    7
-Toán                   xong vào cuối tuần   13
-ML cổ điển             xong vào cuối tuần   16
-Deep learning          xong vào cuối tuần   19
-Transformer và LLM     xong vào cuối tuần   20
-Vận hành và dự án      xong vào cuối tuần   23
+Nhập môn, Python, công cụ  xong vào cuối tuần    7
+SQL                        xong vào cuối tuần    9
+Toán                       xong vào cuối tuần   17
+ML cổ điển                 xong vào cuối tuần   21
+Deep learning              xong vào cuối tuần   25
+Transformer và LLM         xong vào cuối tuần   30
+Vận hành                   xong vào cuối tuần   33
 ```
+
+Thấy dài quá cũng đừng nản. Nhiều bài tập luyện cùng một kỹ năng, nên làm chừng một nửa cũng được, và khi đó lộ trình còn khoảng 200 giờ. Bạn cũng không cần đợi tới tuần cuối mới có thứ để khoe: hết chặng ML cổ điển là đã có dự án đầu tiên.
 
 Vài lời khuyên rút ra từ những người học được tới cuối:
 
@@ -146,9 +156,9 @@ Hồ sơ của người mới cần chứng minh một điều: bạn làm đư�
 3. **Phần nói thật.** Mô hình sai nhiều nhất ở đâu, vì sao, nếu có thêm thời gian thì làm gì.
 4. **Chạy được.** Người khác tải về, gõ hai ba lệnh là ra kết quả. Có đường link bấm vào dùng thử thì càng tốt.
 
-Khóa học có sẵn hai dự án theo khuôn này: [dự đoán giá thuê nhà](/lesson/du-an-du-lieu-bang) và [dự án tổng kết](/lesson/du-an-tong-ket).
+Khóa học có sẵn bốn dự án theo khuôn này: [dự đoán giá thuê nhà](/lesson/du-an-du-lieu-bang), [đoán giống chó mèo từ một tấm ảnh](/lesson/du-an-anh), [trợ lý trả lời theo tài liệu](/lesson/du-an-tro-ly-tai-lieu) và [dự án tổng kết](/lesson/du-an-tong-ket).
 
-Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toán, hỏi kiến thức ML, thiết kế một hệ thống ML, và hỏi về dự án bạn đã làm. Nhiều nơi thêm một vòng viết SQL. Phần nào cũng có chỗ luyện trong khóa học.
+Phỏng vấn ML Engineer thường gồm bốn phần: viết code thuật toán, hỏi kiến thức ML, thiết kế một hệ thống ML, và hỏi về dự án bạn đã làm. Nhiều nơi thêm một vòng viết SQL. Phần nào cũng có chỗ luyện trong khóa học, và bài [phỏng vấn và xin việc](/lesson/phong-van-va-xin-viec) ở cuối khóa đi qua từng vòng một.
 
 ## Xem thêm bằng video
 

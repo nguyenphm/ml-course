@@ -485,4 +485,6 @@ Xong thì đưa lên GitHub: một notebook sạch, một file `README.md` có �
 ]
 ```
 
-Làm xong dự án này là bạn đã đi hết một vòng đầy đủ của Machine Learning cổ điển. Luyện thêm bằng nhóm bài [ML từ đầu](/practice), hoặc sang module tiếp theo với [mạng nơ-ron và backpropagation](/lesson/mang-neural-va-backpropagation).
+Làm xong dự án này là bạn đã đi hết một vòng đầy đủ của Machine Learning cổ điển. Luyện thêm bằng nhóm bài [ML từ đầu](/practice).
+
+Phần còn lại của Module 2 là 11 bài chuyên đề, mở đầu bằng [dò siêu tham số](/lesson/chon-mo-hinh-va-do-sieu-tham-so). Chọn bài nào giống việc của bạn thì học: dự báo doanh số, đọc bình luận, tìm gian lận, gom nhóm khách. Riêng [hệ gợi ý](/lesson/he-goi-y) thì nên học, vì Module 3 có một bài dựng tiếp lên nó. Muốn sang deep learning ngay thì đi tới [mạng nơ-ron và backpropagation](/lesson/mang-neural-va-backpropagation).

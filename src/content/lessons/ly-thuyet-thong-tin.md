@@ -345,4 +345,6 @@ True
 Phép thử hay là phép thử có các kết quả khó đoán ngang nhau. Cân 4 đồng với 4 đồng thì hiếm khi thăng bằng, nên lãng phí thông tin.
 ````
 
-Luyện thêm ở [bộ đề lý thuyết thông tin](/problems/ly-thuyet-thong-tin). Vậy là xong phần toán. Từ đây bạn dùng tất cả để xây mô hình thật, bắt đầu với [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).
+Luyện thêm ở [bộ đề lý thuyết thông tin](/problems/ly-thuyet-thong-tin). Vậy là xong phần toán cốt lõi.
+
+Module 1 còn bốn bài chuyên đề. Ba bài đầu, từ [số thực trong máy](/lesson/so-thuc-va-on-dinh-so), là bài đào sâu, để dành cũng được. Bài thứ tư, [chọn đúng kiểm định](/lesson/chon-kiem-dinh-thong-ke), thì nên học trước khi bạn phải so sánh hai mô hình. Nóng lòng xây mô hình thật thì đi thẳng tới [hồi quy tuyến tính](/lesson/hoi-quy-tuyen-tinh).

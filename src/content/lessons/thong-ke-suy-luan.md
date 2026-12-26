@@ -439,4 +439,4 @@ trung bình: 242, khoảng [208, 281]
 Khoảng của trung bình rộng hơn vì vài đơn hàng rất lớn lúc được rút trúng, lúc không. Hạn chế của bootstrap: mẫu quá nhỏ (dưới vài chục) hoặc thống kê phụ thuộc giá trị cực đại thì khoảng tính ra không đáng tin.
 ````
 
-Bài tập thêm: [bộ đề thống kê suy luận](/problems/thong-ke). Bài cuối của module toán: [lý thuyết thông tin](/lesson/ly-thuyet-thong-tin), nơi sinh ra hàm loss được dùng nhiều nhất thế giới.
+Bài tập thêm: [bộ đề thống kê suy luận](/problems/thong-ke). Bài tiếp theo: [lý thuyết thông tin](/lesson/ly-thuyet-thong-tin), nơi sinh ra hàm loss được dùng nhiều nhất thế giới.

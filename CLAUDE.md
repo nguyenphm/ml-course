@@ -2,7 +2,7 @@
 
 # Machine Learning Engineering from Zero to Production
 
-Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên GitHub Pages. 6 module, 57 bài học, 7 visualizer tương tác, kèm bài tập Python và SQL tự chấm, notebook, sổ tay công thức và thư viện video. File này ghi các quy ước cố định; quy trình làm việc theo phase nằm trong `AGENTS.md`.
+Web khóa học ML bằng tiếng Việt, chạy local và deploy tĩnh lên GitHub Pages. 6 module, 104 bài học (71 bài lộ trình chính, 33 bài đào sâu), 7 visualizer tương tác, kèm bài tập Python và SQL tự chấm, notebook, sổ tay công thức và thư viện video. File này ghi các quy ước cố định; quy trình làm việc theo phase nằm trong `AGENTS.md`.
 
 ## Tech stack
 
@@ -25,7 +25,7 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 
 ## Cấu trúc chính
 
-- `src/data/curriculum.json`: nguồn duy nhất cho module, bài học, slug, prerequisites, `kind`, `visualizerId`.
+- `src/data/curriculum.json`: nguồn duy nhất cho module, bài học, slug, prerequisites, `kind`, `group`, `visualizerId`. Bài nằm trong chặng (`group`) tên bắt đầu bằng "Chuyên đề" mà không bài nào của lộ trình chính cần học trước thì là bài **đào sâu**, `src/lib/curriculum.ts` tự tính ra.
 - `src/content/`: `lessons/`, `exercises/` (bài tập code), `problem-sets/` (bộ đề toán), `formulas/` (sổ tay công thức). Cú pháp từng loại file và từng khối: `docs/content-format.md`.
 - `src/data/`: `practice.json` (chủ đề và thứ tự bài tập, thứ tự chương công thức), `glossary.json`, `playlists.json`, `resources.json`, `database.json` (mô tả các bảng của cơ sở dữ liệu mẫu, do script sinh ra).
 - `src/lib/content/`: bộ đọc nội dung, dùng chung cho trang web, plugin lập chỉ mục lúc build và các script.
@@ -40,12 +40,12 @@ Không có backend. Asset tĩnh phải đi qua `import` hoặc `import.meta.env.
 
 | Module | Chủ đề | Số bài |
 |---|---|---|
-| 0 | Nhập môn: ML, Python, SQL và công cụ | 19 |
-| 1 | Toán học cốt lõi cho ML từ con số 0 | 16 |
-| 2 | Machine Learning Cổ điển – Code from Scratch | 8 |
-| 3 | Deep Learning & PyTorch | 5 |
-| 4 | Modern AI & Transformers | 4 |
-| 5 | ML Engineering, MLOps & System Design | 5 |
+| 0 | Nhập môn: ML, Python, SQL và công cụ | 25 |
+| 1 | Toán học cốt lõi cho ML từ con số 0 | 20 |
+| 2 | Machine Learning Cổ điển – Code from Scratch | 19 |
+| 3 | Deep Learning & PyTorch | 13 |
+| 4 | Modern AI & Transformers | 14 |
+| 5 | ML Engineering, MLOps & System Design | 13 |
 
 ## Viết cho người mới bắt đầu
 

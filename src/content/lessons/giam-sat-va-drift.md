@@ -616,4 +616,4 @@ Luyện thêm:
 - Viết code có máy chấm: [PSI](/practice/do-lech-psi), [phân vị độ trễ](/practice/phan-vi-do-tre), [kiểm định hai tỉ lệ](/practice/kiem-dinh-hai-ti-le), [kiểm định hoán vị](/practice/kiem-dinh-hoan-vi).
 - [Bộ đề thống kê](/problems/thong-ke): khoảng tin cậy và cỡ mẫu.
 
-Giờ bạn đã có đủ mảnh ghép của một hệ thống ML thật. Bài cuối cùng là [dự án tổng kết](/lesson/du-an-tong-ket): tự tay dựng trọn một dịch vụ, từ dữ liệu thô tới API có test, đóng gói và giám sát.
+Giờ bạn đã có đủ mảnh ghép của một hệ thống ML thật. Bài cuối của lộ trình chính là [dự án tổng kết](/lesson/du-an-tong-ket): tự tay dựng trọn một dịch vụ, từ dữ liệu thô tới API có test, đóng gói và giám sát.

@@ -688,4 +688,4 @@ Luyện thêm:
 - Viết code có máy chấm: [cắt văn bản](/practice/cat-van-ban), [Recall và MRR](/practice/recall-va-mrr), [trộn hai bảng xếp hạng](/practice/tron-ket-qua), [đọc JSON từ LLM](/practice/doc-json-tu-llm).
 - [Bootstrap khoảng tin cậy](/practice/bootstrap-ci) nếu bài tập trên còn khó.
 
-Hết Module 4, bạn đã đi từ một phép attention tới một ứng dụng dùng được. Module 5 lo phần còn lại: thiết kế, đóng gói, phục vụ và trông nom hệ thống khi có người dùng thật. Bắt đầu với [thiết kế hệ thống ML](/lesson/thiet-ke-he-thong-ml).
+Bạn đã đi từ một phép attention tới một ứng dụng dùng được. Phần còn lại của Module 4 đi sâu vào từng mảnh, rồi ghép chúng lại trong một dự án. Học lần lượt thì bài kế là [BERT và Hugging Face](/lesson/bert-va-hugging-face). Đi theo lộ trình chính thì sang [viết prompt và gọi LLM bằng code](/lesson/prompt-va-llm-api).

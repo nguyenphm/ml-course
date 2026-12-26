@@ -277,6 +277,18 @@
           "tags": ["matplotlib", "seaborn", "streamlit", "trực quan hóa"],
           "concepts": ["histogram", "box plot", "ECDF", "overplotting", "small multiples", "thang log", "colormap", "Streamlit"],
           "kind": "intro"
+        },
+        {
+          "id": "0.24",
+          "slug": "cau-truc-du-lieu",
+          "title": "Cấu trúc dữ liệu: mở nắp những cái hộp",
+          "description": "Vì sao tìm trong set nhanh hơn trong list hàng chục nghìn lần? Tự làm bảng băm, bộ đệm LRU, cây tìm kiếm, heap, trie, đi khắp đồ thị và gom nhóm bằng union-find, rồi biết gặp việc nào thì chọn hộp nào.",
+          "estimatedMinutes": 120,
+          "prerequisites": ["tu-duy-thuat-toan"],
+          "group": "Công cụ của người làm dữ liệu",
+          "tags": ["cấu trúc dữ liệu", "thuật toán", "phỏng vấn"],
+          "concepts": ["bảng băm", "LRU", "ngăn xếp đơn điệu", "cây tìm kiếm", "heap", "trie", "BFS", "DFS", "Dijkstra", "union-find"],
+          "kind": "intro"
         }
       ]
     },

@@ -4,6 +4,7 @@
 - go-loi-va-kiem-thu.svg (bài go-loi-va-kiem-thu): máy tự thu nhỏ dữ liệu gây lỗi, và chỗ hổng trong luật giảm giá.
 - lay-du-lieu-tu-web-va-api.svg (bài lay-du-lieu-tu-web-va-api): khách dồn cục và khách tới rải rác, tin mới đẩy tin cũ sang trang sau.
 - truc-quan-hoa-du-lieu.svg (bài truc-quan-hoa-du-lieu): tám loại hình, mỗi loại trả lời một câu hỏi.
+- cau-truc-du-lieu.svg (bài cau-truc-du-lieu): ngày bán chạy hơn đầu tiên, hai cây cùng bảy khóa, ba đường đi trên một bản đồ.
 
 Các con số trong hình là output của những lệnh và khối code trong bài, hoặc tính thẳng từ public/data/.
 Chạy từ thư mục gốc: python scripts/figures/module_0_cong_cu.py
@@ -209,8 +210,62 @@ def charts():
     save(fig, "truc-quan-hoa-du-lieu")
 
 
+def structures():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(14, 5.2), width_ratios=[1, 1.08, 1.2])
+
+    # Ngày bán nhiều hơn đầu tiên, cùng dãy số với khối "Mỗi ngày vào chồng một lần, ra một lần"
+    sold = [210, 180, 160, 190, 175, 240, 200]
+    for day, cups in enumerate(sold):
+        after = next((k for k in range(day + 1, len(sold)) if sold[k] > cups), None)
+        left.bar(day, cups, 0.62, color=LINE if after is None else BLUE)
+        left.text(day, 12, str(cups), color=TEXT, ha="center", fontsize=12)
+        if after is not None:
+            arrow(left, (day, cups + 3), (after - 0.3, min(sold[after] - 6, cups + 18)), ORANGE, 1.8, connectionstyle="arc3,rad=-0.25")
+    left.set(title="Bao giờ có ngày bán chạy hơn?", xlabel="ngày", xticks=range(7), ylim=(0, 275), yticks=[])
+    left.spines["left"].set_visible(False)
+
+    # Hai cây tìm kiếm cùng bảy khóa
+    balanced = {4: (1.35, 4), 2: (0.6, 3), 6: (2.1, 3), 1: (0.2, 2), 3: (1.0, 2), 5: (1.7, 2), 7: (2.5, 2)}
+    chain = {k: (3.0 + 0.42 * k, 5.05 - 0.72 * k) for k in range(1, 8)}
+    for nodes, edges, color in ((balanced, ((4, 2), (4, 6), (2, 1), (2, 3), (6, 5), (6, 7)), GREEN), (chain, tuple((k, k + 1) for k in range(1, 7)), ORANGE)):
+        for a, b in edges:
+            middle.plot(*zip(nodes[a], nodes[b]), color=MUTED, lw=1.8, zorder=1)
+        for key, (x, y) in nodes.items():
+            middle.add_patch(Circle((x, y), 0.24, fc=color, ec="none", zorder=2))
+            middle.text(x, y, str(key), color=TEXT, ha="center", va="center", fontsize=13, zorder=3)
+    middle.text(1.35, 1.0, "xáo trộn:\nnhiều nhất 3 bước", color=TEXT, ha="center", va="center", fontsize=12.5)
+    middle.text(3.6, 0.55, "tăng dần:\ntới 7 bước", color=TEXT, ha="center", va="center", fontsize=12.5)
+    middle.set(title="Cùng bảy khóa, hai thứ tự thêm vào", xlim=(-0.2, 6.4), ylim=(-0.35, 4.75), aspect="equal")
+    middle.axis("off")
+
+    # Bản đồ kho, cùng số phút với khối "Đổi hộp là đổi thuật toán"
+    places = {"Bến Đá": (0, 1.6), "Gò Sen": (1.5, 0.3), "Hàng Me": (2.9, 1.35), "Lò Gốm": (3.5, -0.9), "Chợ Cũ": (3.1, 3.2), "Nhà Ga": (5.2, 1.5)}
+    minutes = {("Bến Đá", "Chợ Cũ"): 25, ("Bến Đá", "Gò Sen"): 6, ("Gò Sen", "Hàng Me"): 5, ("Gò Sen", "Lò Gốm"): 9, ("Hàng Me", "Chợ Cũ"): 4, ("Hàng Me", "Lò Gốm"): 8, ("Lò Gốm", "Nhà Ga"): 15, ("Chợ Cũ", "Nhà Ga"): 9}
+    routes = (("Bến Đá Chợ Cũ Nhà Ga", BLUE, 0.09, "queue: 2 chặng, 34 phút"), ("Bến Đá Gò Sen Lò Gốm Nhà Ga", ORANGE, -0.09, "stack: 3 chặng, 30 phút"), ("Bến Đá Gò Sen Hàng Me Chợ Cũ Nhà Ga", GREEN, -0.0, "heap: 4 chặng, 24 phút"))
+    for a, b in minutes:
+        right.plot(*zip(places[a], places[b]), color=LINE, lw=9, zorder=1, solid_capstyle="round")
+    for words, color, shift, name in routes:
+        parts = words.split()
+        stops = np.array([places[" ".join(parts[i : i + 2])] for i in range(0, len(parts), 2)])
+        right.plot(stops[:, 0], stops[:, 1] + shift, color=color, lw=2.8, zorder=2, label=name)
+    for (a, b), cost in minutes.items():
+        x, y = np.mean([places[a], places[b]], axis=0)
+        right.text(x, y, str(cost), color=TEXT, ha="center", va="center", fontsize=11.5, zorder=4, bbox={"boxstyle": "round,pad=0.18", "fc": SURFACE, "ec": "none"})
+    for name, (x, y) in places.items():
+        right.plot(x, y, "o", color=TEXT, ms=11, zorder=5)
+        dx, dy, ha, va = {"Hàng Me": (0.25, 0.05, "left", "center"), "Lò Gốm": (0, -0.35, "center", "top")}.get(name, (0, 0.32, "center", "bottom"))
+        right.text(x + dx, y + dy, name, color=TEXT, ha=ha, va=va, fontsize=12.5, zorder=6)
+    right.set(title="Đổi hộp, đổi đường đi", xlim=(-0.7, 5.8), ylim=(-1.7, 4.0))
+    right.axis("off")
+    right.legend(loc="upper center", bbox_to_anchor=(0.5, 0.02), ncols=1, frameon=False, labelcolor=TEXT, fontsize=12)
+
+    fig.tight_layout(w_pad=1.6)
+    save(fig, "cau-truc-du-lieu")
+
+
 if __name__ == "__main__":
     shell_and_git()
     debugging()
     web()
     charts()
+    structures()

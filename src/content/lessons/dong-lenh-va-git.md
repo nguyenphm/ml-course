@@ -541,7 +541,7 @@ print(di_lai("/home/an", ["/var//log/", "nginx"]))
 /var/log/nginx
 ```
 
-Đây là bài toán ngăn xếp: chỉ thêm và bớt ở một đầu. Bài [cấu trúc dữ liệu](/lesson/cau-truc-du-lieu) sẽ dùng lại đúng ý này để kiểm tra dấu ngoặc.
+Đây là bài toán ngăn xếp: chỉ thêm và bớt ở một đầu. Bài tập [Dấu ngoặc có khớp không?](/practice/ngoac-hop-le) dùng lại đúng ý này, còn bài [cấu trúc dữ liệu](/lesson/cau-truc-du-lieu) sẽ đẩy nó đi xa hơn.
 ````
 
 Luyện thêm có chấm tự động: [Gộp ba bản](/practice/gop-ba-ban), [Tổ tiên chung của hai commit](/practice/to-tien-chung) và [Đếm lỗi trong nhật ký](/practice/dem-loi-nhat-ky). Tiếp theo là kỹ năng quyết định bạn mất mười phút hay mất cả đêm: [gỡ lỗi và kiểm thử](/lesson/go-loi-va-kiem-thu).

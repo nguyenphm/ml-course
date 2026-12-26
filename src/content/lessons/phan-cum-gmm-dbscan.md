@@ -114,6 +114,25 @@ $$
 
 Kiểu **single** (hai người gần nhau nhất) bám được hình rắn nhưng dễ bị một cây cầu mỏng nối hai nhóm thành một. Kiểu **complete** (hai người xa nhau nhất) cho nhóm gọn và tròn. **Ward** chọn cặp nào gộp lại làm tổng bình phương khoảng cách tăng ít nhất, gần tinh thần K-Means, và là lựa chọn mặc định tốt.
 
+### Phân cụm phổ: cắt mạng bạn bè ở chỗ mỏng nhất
+
+Hình dung mỗi điểm là một người, và mỗi người chơi thân với 10 người đứng gần nhất. Vẽ hết các dây bạn bè ra, bạn được một mạng lưới. Hai hội bạn khác nhau thì giữa hai hội rất ít dây. **Phân cụm phổ** (spectral clustering) tìm chỗ cắt sao cho đứt ít dây nhất, mà hai nửa không quá lệch nhau.
+
+Phát cho mỗi người một con số $f_i$, và phạt khi hai người bạn cầm hai số khác nhau:
+
+$$
+\mathbf{f}^\top \mathbf{L}\, \mathbf{f} = \frac{1}{2} \sum_{i=1}^{n} \sum_{j=1}^{n} W_{ij} (f_i - f_j)^2, \qquad \mathbf{L} = \mathbf{D} - \mathbf{W}
+$$
+
+- $\mathbf{W}$: $(n \times n)$, bằng 1 nếu hai người là bạn, bằng 0 nếu không. $\mathbf{D}$: $(n \times n)$, đường chéo là số bạn của từng người.
+- $\mathbf{L}$: $(n \times n)$, gọi là **ma trận Laplace** của mạng. $\mathbf{f}$: $(n)$.
+
+Phát cho mọi người cùng một số thì không ai bị phạt, nhưng cũng chẳng chia được nhóm nào. Cách ít bị phạt *thứ nhì* chính là [vector riêng](/lesson/bien-doi-tuyen-tinh-va-eigenvector) ứng với trị riêng nhỏ thứ hai của $\mathbf{L}$. Trong một hội, các con số gần như bằng nhau. Đi qua chỗ ít dây, chúng nhảy sang một giá trị khác. Cắt ở chỗ đổi dấu là ra hai nhóm. Cần $k$ nhóm thì lấy $k$ vector riêng đầu làm tọa độ mới, rồi chạy K-Means trên đó.
+
+Ưu điểm là bám được mọi hình thù, kể cả hai vòng tròn lồng nhau. Nhược điểm là phải lưu một mạng $n$ người và tính vector riêng, nên quá vài chục nghìn điểm thì chậm, và bạn vẫn phải cho biết $k$.
+
+Nếu muốn khỏi chọn cả $k$ thì còn **mean shift**: thả mỗi điểm một viên bi, viên bi nào cũng leo dần về phía đông người hơn, những viên dừng ở cùng một đỉnh là một nhóm. Nó chính là đi ngược dốc trên [đường mật độ](/lesson/truc-quan-hoa-du-lieu), và cái phải chọn bây giờ là bề rộng của chuông.
+
 ## Trực quan hóa và video
 
 ![Ba hình. Trái: ba nhóm hình bầu dục nằm chéo, GMM vẽ ba elip ôm đúng từng nhóm. Giữa: hai vầng trăng lồng nhau được DBSCAN tách đúng, các điểm nhiễu tô xám. Phải: cây phân cấp của mười điểm với một đường cắt ngang cho ra ba nhóm.](/images/phan-cum-nang-cao.svg)
@@ -177,6 +196,18 @@ Hình phải gọi là **dendrogram**. Trục dọc là khoảng cách lúc gộ
   "length": "11:19",
   "lang": "en",
   "note": "Phân cụm phân cấp và cách đọc dendrogram."
+}
+```
+
+```video
+{
+  "title": "Spectral Clustering - Explained",
+  "source": "DataMListic",
+  "youtubeId": "KanQwD8h89w",
+  "searchQuery": "DataMListic Spectral Clustering - Explained",
+  "length": "3:36",
+  "lang": "en",
+  "note": "Phân cụm phổ trong vài phút: từ mạng bạn bè tới vector riêng."
 }
 ```
 
@@ -373,6 +404,52 @@ nhóm 1: phở, bún bò, hủ tiếu
 nhóm 2: gỏi cuốn, salad
 nhóm 3: chè, bánh flan, kem, trà sữa, sinh tố
 ```
+
+### Phân cụm phổ trong ba mươi dòng
+
+Hai vòng tròn lồng nhau, có nhiễu, và đúng hai sợi dây nối vòng trong với vòng ngoài:
+
+```python title="Cắt mạng bạn bè bằng vector riêng thứ hai"
+import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_circles
+
+X, that = make_circles(400, noise=0.08, factor=0.45, random_state=0)
+n, SO_BAN = len(X), 10
+
+# Mạng bạn bè: mỗi điểm nối với 10 điểm gần nhất
+d2 = ((X[:, None] - X[None]) ** 2).sum(axis=2)       # (n, n)
+gan = np.argsort(d2, axis=1, kind="stable")[:, 1:SO_BAN + 1]
+W = np.zeros((n, n))
+W[np.arange(n)[:, None], gan] = 1
+W = np.maximum(W, W.T)                               # bạn bè hai chiều
+
+so_ban = W.sum(axis=1)
+L = np.diag(so_ban) - W
+# Chia cho căn số bạn, để người đông bạn không lấn át
+can = np.sqrt(so_ban)
+tri_rieng, vec = np.linalg.eigh(L / np.outer(can, can))
+f = vec[:, 1] / can                                  # vector riêng thứ hai
+
+
+def dung(nhom: np.ndarray) -> float:
+    khop = (nhom == that).mean()
+    return max(khop, 1 - khop)       # tên nhóm 0 và 1 có thể đổi chỗ
+
+
+km = KMeans(2, n_init=10, random_state=0).fit_predict(X)
+print("dây nối hai vòng:", int(W[that == 0][:, that == 1].sum()))
+print("bốn trị riêng nhỏ nhất:", np.abs(tri_rieng[:4]).round(4))
+print(f"K-Means đúng {dung(km):.0%}, theo dấu của f đúng {dung(f > 0):.0%}")
+```
+
+```output
+dây nối hai vòng: 2
+bốn trị riêng nhỏ nhất: [0.     0.0012 0.0063 0.0071]
+K-Means đúng 52%, theo dấu của f đúng 100%
+```
+
+Trị riêng đầu tiên luôn bằng 0. Cái thứ hai nhỏ hơn hẳn các cái sau: đó là dấu hiệu mạng sắp rời thành hai mảnh. Nếu không có sợi dây nào nối hai vòng, trị riêng thứ hai cũng bằng 0. Đếm số trị riêng sát 0 là một cách đoán số nhóm. Trong scikit-learn, lớp này tên là `SpectralClustering`.
 
 ### Khi mật độ mỗi nơi một khác
 

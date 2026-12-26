@@ -92,6 +92,37 @@ $$
 
 Gần 1 nghĩa là "chỗ tôi đông như chỗ hàng xóm". Bằng 5 nghĩa là hàng xóm sống ở nơi dày gấp 5 lần chỗ tôi: tôi đứng lẻ.
 
+### One-class SVM: dựng hàng rào quanh đám đông
+
+[SVM](/lesson/knn-naive-bayes-svm) tìm đường chia hai lớp. Ở đây chỉ có một lớp, là những thứ bình thường. **One-class SVM** dùng cùng mẹo kernel để dựng một hàng rào ôm sát đám đông, và cho phép một phần nhỏ đứng ngoài. Phần nhỏ đó do núm $\nu$ (đọc "nu") quyết định: $\nu = 0{,}05$ nghĩa là không quá khoảng 5% dữ liệu huấn luyện nằm ngoài rào.
+
+```python title="Núm nu là tỉ lệ bị để ngoài hàng rào"
+import numpy as np
+from sklearn.svm import OneClassSVM
+
+rng = np.random.default_rng(0)
+# Dữ liệu quen nằm trên một cái vành khăn bán kính 3
+goc = rng.uniform(0, 2 * np.pi, 1000)
+quen = 3 * np.c_[np.cos(goc), np.sin(goc)]
+quen += rng.normal(0, 0.25, (1000, 2))
+# Ba điểm thử: giữa lỗ, ngoài xa, ngay trên vành
+la = np.array([[0.0, 0.0], [5.0, 0.0], [3.0, 0.1]])
+
+for nu in (0.01, 0.05, 0.2):
+    rao = OneClassSVM(nu=nu, gamma=0.5).fit(quen)
+    ngoai = (rao.predict(quen) == -1).mean()
+    print(f"nu = {nu:.2f}: {ngoai:5.1%} nằm ngoài rào, "
+          f"ba điểm thử: {rao.predict(la)}")
+```
+
+```output
+nu = 0.01:  1.6% nằm ngoài rào, ba điểm thử: [-1 -1  1]
+nu = 0.05:  5.1% nằm ngoài rào, ba điểm thử: [-1 -1  1]
+nu = 0.20: 20.1% nằm ngoài rào, ba điểm thử: [-1 -1  1]
+```
+
+Số −1 là "ngoài rào". Điểm $(0, 0)$ nằm đúng tâm của dữ liệu, mọi cách đo khoảng cách tới trung bình đều coi nó là bình thường nhất, còn hàng rào thì biết ở giữa có cái lỗ. Đổi lại, one-class SVM chậm khi có quá vài chục nghìn dòng, bắt buộc phải chuẩn hóa các cột, và rất nhạy với `gamma`. Với dữ liệu bảng nhiều dòng, hãy thử isolation forest trước.
+
 ### Sai số khôi phục: thứ mô hình chưa từng thấy
 
 Huấn luyện một mô hình nén rồi khôi phục, chỉ trên dữ liệu bình thường, ví dụ [PCA](/lesson/kmeans-va-pca) hay autoencoder. Gặp dữ liệu quen thì nó vẽ lại giống. Gặp thứ lạ thì vẽ lại sai bét:
@@ -166,6 +197,18 @@ Hình trái là "tổ hợp lạ": chiếu hai điểm cam xuống trục nào c
   "length": "14:40",
   "lang": "en",
   "note": "Chạy isolation forest trên dữ liệu đo giếng dầu thật, có phần chọn tỉ lệ bất thường."
+}
+```
+
+```video
+{
+  "title": "One-Class SVM for Outlier Detection",
+  "source": "MachineLearningInterview",
+  "youtubeId": "vmE9ScCb2KY",
+  "searchQuery": "MachineLearningInterview One-Class SVM for Outlier Detection",
+  "length": "6:05",
+  "lang": "en",
+  "note": "One-class SVM dựng hàng rào quanh dữ liệu bình thường như thế nào và chỉnh tham số ra sao."
 }
 ```
 

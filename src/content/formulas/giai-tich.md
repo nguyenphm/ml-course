@@ -74,6 +74,14 @@ $$
 
 Sai số tỉ lệ với $h$ và $h^2$. Dùng công thức trung tâm với $h \approx 10^{-5}$ để kiểm tra gradient tự viết.
 
+### Đạo hàm hàm ẩn
+
+$$
+F(x, y) = 0 \quad\Longrightarrow\quad \frac{dy}{dx} = -\frac{\partial F / \partial x}{\partial F / \partial y}
+$$
+
+Dùng khi không tách được $y$ ra một mình, với điều kiện mẫu số khác 0. Đường tròn $x^2 + y^2 = 25$ tại $(3, 4)$ có độ dốc $-\frac{3}{4}$. [Bài học](/lesson/gioi-han-dao-ham-tich-phan).
+
 ## Khai triển Taylor
 
 ### Taylor một biến

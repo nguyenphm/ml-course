@@ -90,6 +90,16 @@ $f$ tính bằng Hz, $m$ tính bằng mel. Thử với hai ví dụ trên: từ 
 
 Người ta chia thang mel thành $M$ dải đều nhau, thường 80 dải, cộng năng lượng các nốt rơi vào cùng một dải, rồi lấy log vì tai nghe độ to theo tỉ lệ chứ không theo hiệu. Kết quả là bảng **log-mel** gọn gàng, shape $(T \times M)$. Whisper và rất nhiều mô hình tiếng nói nhận đúng bảng này làm đầu vào. Vài mô hình khác, như wav2vec 2.0 ở cuối phần code, nhận thẳng sóng âm rồi tự học lấy bước này bằng mấy lớp [tích chập](/lesson/mang-tich-chap-cnn).
 
+Tài liệu cũ hay nhắc tới **MFCC**. Đó là bảng log-mel được nén thêm một lần. Với mỗi khung thời gian, đem $M$ con số so với các sóng cos ngày càng nhanh, đúng tinh thần Fourier, rồi chỉ giữ chừng 13 con số đầu:
+
+$$
+c_k = \sum_{j=1}^{M} s_j \cos\left( \frac{\pi k \left( j - \frac{1}{2} \right)}{M} \right)
+$$
+
+- $s_j$: giá trị log-mel ở dải thứ $j$ của một khung. $c_k$: hệ số MFCC thứ $k$, với $k = 0, 1, \dots, 12$.
+
+Vài hệ số đầu mô tả *dáng chung* của phổ, tức là miệng đang mở kiểu gì. Phần bị bỏ mô tả các gợn mau do cao độ của giọng, nên cùng một người đọc chữ "a" ở nốt cao hay nốt thấp thì MFCC gần như không đổi. Với tiếng Việt, chính chỗ này lại là cái bẫy: *ma, má, mà* khác nhau ở cao độ, nên hệ thống cũ phải thêm riêng một cột cao độ. 13 con số gần như không dính tới nhau rất hợp với các mô hình trước thời deep learning, như [HMM](/lesson/monte-carlo-va-chuoi-markov). Mạng nơ-ron không ngại các cột dính nhau, nên ngày nay người ta đưa thẳng log-mel. Còn với tập dữ liệu nhỏ và mô hình nhỏ thì MFCC cộng với một bộ phân loại đơn giản vẫn là mốc so sánh tốt.
+
 ### CTC: dạy mà không cần chỉ chữ nào nằm ở đâu
 
 Nhận ra bốn lệnh chỉ là phân loại ảnh. Chép lại cả câu thì khó hơn một bậc. Câu nói trong hình ở phần sau dài 3,4 giây, mô hình cắt nó thành 169 khung, còn câu chữ chỉ có 45 ký tự kể cả dấu cách. Dạy theo cách thường thì phải có người ngồi chỉ từng khung thuộc chữ nào, cho hàng nghìn giờ ghi âm. Không ai làm nổi.
@@ -203,6 +213,18 @@ Ba mảng sáng trên cao nằm ở khoảng 1,6 giây, 2 giây và 2,7 giây, �
   "length": "20:23",
   "lang": "en",
   "note": "Bảng quy hoạch động của CTC, đi từng ô một."
+}
+```
+
+```video
+{
+  "title": "Mel Frequency Cepstral Coefficients (MFCC) Explained",
+  "source": "DataMListic",
+  "youtubeId": "SJo7vPgRlBQ",
+  "searchQuery": "DataMListic Mel Frequency Cepstral Coefficients MFCC Explained",
+  "length": "5:58",
+  "lang": "en",
+  "note": "MFCC được tính qua những bước nào, từ sóng âm tới vài con số cho mỗi khung."
 }
 ```
 

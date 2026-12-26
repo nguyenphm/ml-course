@@ -396,3 +396,11 @@ $$
 $$
 
 Số từ bị thay, bị bỏ sót và bị chèn thêm, chia cho số từ $M$ của câu đúng. Có thể vượt 100%. [Luyện tập](/practice/ti-le-loi-tu).
+
+### Hệ số MFCC
+
+$$
+c_k = \sum_{j=1}^{M} s_j \cos\left( \frac{\pi k \left( j - \frac{1}{2} \right)}{M} \right)
+$$
+
+$s_j$ là log-mel ở dải $j$ của một khung. Giữ chừng 13 hệ số đầu là đủ mô tả dáng chung của phổ. [Bài học](/lesson/am-thanh-va-giong-noi).

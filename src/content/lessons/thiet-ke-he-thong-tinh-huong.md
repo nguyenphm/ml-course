@@ -199,6 +199,18 @@ Xem người khác giải trọn một đề là cách học nhanh nhất. Bấm
 }
 ```
 
+```video
+{
+  "title": "Circuit Breaker Pattern in Microservices",
+  "source": "ByteMonk",
+  "youtubeId": "dJI2saoM5_k",
+  "searchQuery": "ByteMonk Circuit Breaker Pattern in Microservices",
+  "length": "9:54",
+  "lang": "en",
+  "note": "Cầu dao có ba trạng thái, đóng, ngắt và thử lại, qua ví dụ các dịch vụ gọi nhau."
+}
+```
+
 ## Code thực hành
 
 ### Tính nhẩm trước khi vẽ sơ đồ
@@ -396,6 +408,63 @@ Nhật ký chỉ ghi những món mà hệ thống *cũ* đã chọn để hiệ
 
 Dịch vụ gợi ý ngừng trả lời lúc 12 giờ trưa, và cả trang chủ trắng xóa theo. Mỗi mũi tên trên sơ đồ cần hai thứ ghi bên cạnh: **chờ tối đa bao lâu** và **không có thì dùng gì thay**. Ở đây là: quá 100 mili giây thì hiện danh sách bán chạy tính sẵn từ tối qua. Khách gần như không nhận ra, còn bạn thì có thời gian sửa.
 
+Phản xạ tự nhiên là "hỏng thì gọi lại". Làm không khéo, chính các lượt gọi lại sẽ giữ cho dịch vụ chết luôn. Thử với 1.000 máy khách và một dịch vụ vừa sống lại sau 10 giây:
+
+```python title="Gọi lại kiểu nào thì dịch vụ đứng dậy được?"
+import numpy as np
+
+KHACH, SUC = 1000, 100         # dịch vụ trả lời được 100 lượt mỗi giây
+CHET = 10                      # 10 giây đầu dịch vụ chết hẳn
+
+
+def mo_phong(cach_cho, rng: np.random.Generator) -> str:
+    goi_luc = np.zeros(KHACH, dtype=int)    # giây sẽ gọi của từng khách
+    lan = np.zeros(KHACH, dtype=int)        # đã hỏng mấy lần
+    xong = np.zeros(KHACH, dtype=bool)
+    tong = 0
+    for giay in range(600):
+        goi = rng.permutation(np.flatnonzero((goi_luc == giay) & ~xong))
+        tong += len(goi)
+        # Từ chối một lượt cũng tốn một phần mười công trả lời
+        duoc = max(0, int((SUC - 0.1 * len(goi)) / 0.9))
+        if giay < CHET:
+            duoc = 0
+        xong[goi[:duoc]] = True
+        hong = goi[duoc:]
+        lan[hong] += 1
+        cho = np.maximum(1, cach_cho(lan[hong], rng)).astype(int)
+        goi_luc[hong] = giay + cho
+        if xong.all():
+            return f"giây {giay} thì ai cũng xong, {tong} lượt gọi"
+    return f"sau 10 phút vẫn kẹt {(~xong).sum()} khách, {tong} lượt gọi"
+
+
+def gap_doi(lan: np.ndarray) -> np.ndarray:
+    return np.minimum(60, 2.0**lan)         # 2, 4, 8, 16, 32, 60, 60...
+
+
+cach = {
+    "mỗi giây gọi lại": lambda lan, rng: np.ones(len(lan)),
+    "chờ gấp đôi": lambda lan, rng: gap_doi(lan),
+    "gấp đôi, xê dịch":
+        lambda lan, rng: rng.random(len(lan)) * gap_doi(lan),
+}
+for ten, cach_cho in cach.items():
+    print(f"{ten:17s}", mo_phong(cach_cho, np.random.default_rng(0)))
+```
+
+```output
+mỗi giây gọi lại  sau 10 phút vẫn kẹt 1000 khách, 600000 lượt gọi
+chờ gấp đôi       sau 10 phút vẫn kẹt 1000 khách, 14000 lượt gọi
+gấp đôi, xê dịch  giây 68 thì ai cũng xong, 5198 lượt gọi
+```
+
+Chờ gấp đôi mà *không* xê dịch thì cả nghìn máy vẫn gọi đúng cùng một giây, chỉ là thưa hơn. Nhân thời gian chờ với một số ngẫu nhiên (jitter) mới làm đám đông tản ra. Ba thứ nên có cho mọi lời gọi sang dịch vụ khác:
+
+- **Thời gian chờ tối đa** (timeout), ngắn hơn mức kiên nhẫn của người dùng.
+- **Gọi lại có giới hạn:** tối đa vài lần, chờ gấp đôi, có xê dịch, như trong [bài tập thử lại khi lỗi](/practice/thu-lai-khi-loi). Chỉ gọi lại những việc làm hai lần cũng không sao, như *đọc*. Đừng tự động gọi lại lệnh *trừ tiền*, trừ khi có mã chống trùng.
+- **Cầu dao** (circuit breaker): hỏng liên tiếp quá số lần cho phép thì ngắt, trả ngay phương án thay thế mà không gọi nữa. Một lúc sau cho *một* lượt đi thử, được thì đóng cầu dao lại. Bạn sẽ tự viết cái này ở [bài tập cầu dao](/practice/cau-dao).
+
 ### Tính cho ngày thường, chết vào ngày hội
 
 Đợt giảm giá 12 giờ đêm làm số lượt gọi gấp 20 lần chỉ trong vài giây. [Tự tăng số bản sao](/lesson/docker-cloud-kubernetes) thì có, nhưng một bản sao mới cần cả phút để tải mô hình. Với những đợt biết trước, hãy bật thêm máy *từ trước* và chạy thử tải. Với những đợt không biết trước, chuẩn bị sẵn chế độ giản lược: giảm 500 ứng viên còn 100, tắt bớt đặc trưng đắt.
@@ -446,6 +515,16 @@ Dịch vụ gợi ý ngừng trả lời lúc 12 giờ trưa, và cả trang ch�
       { "text": "Học cả dữ liệu mới, rồi chỉnh xác suất theo phần nhãn đã về", "explanation": "Đúng. Thiếu nhãn đều tay thì thứ hạng vẫn dùng được, chỉ con số xác suất bị thấp đi.", "correct": true },
       { "text": "Bỏ hết giao dịch chưa có khiếu nại ra khỏi dữ liệu học", "explanation": "Như vậy chỉ còn toàn vụ gian, mô hình không biết giao dịch bình thường ra sao." },
       { "text": "Gán tay nhãn gian cho mọi giao dịch lớn bất thường", "explanation": "Mô hình sẽ học lại đúng cái luật của bạn, chứ không học được gian lận thật." }
+    ]
+  },
+  {
+    "id": "goi-lai-dong-loat",
+    "prompt": "Dịch vụ xếp hạng vừa sống lại được vài giây lại chết tiếp, cứ thế lặp đi lặp lại. Nhật ký cho thấy hàng nghìn lượt gọi dồn vào đúng một giây. Nên sửa gì trước?",
+    "options": [
+      { "text": "Cho các máy khách chờ gấp đôi sau mỗi lần hỏng, có nhân thêm số ngẫu nhiên", "explanation": "Đúng. Số ngẫu nhiên làm các lượt gọi tản ra, dịch vụ có khoảng thở để trả lời hết từng phần.", "correct": true },
+      { "text": "Cho các máy khách gọi lại ngay lập tức để đỡ mất thời gian của khách", "explanation": "Đó chính là thứ đang giữ cho dịch vụ chết: mỗi lượt từ chối cũng tốn công xử lý." },
+      { "text": "Tăng thời gian chờ tối đa lên một phút để lượt nào rồi cũng được trả lời", "explanation": "Khách không đợi nổi một phút, và các lượt đang treo lại chiếm thêm bộ nhớ, kết nối của cả hai bên." },
+      { "text": "Bỏ hẳn phương án thay thế, vì nó che mất lỗi của dịch vụ xếp hạng", "explanation": "Phương án thay thế giữ cho khách vẫn dùng được. Muốn thấy lỗi thì theo dõi tỉ lệ rơi vào phương án đó." }
     ]
   }
 ]

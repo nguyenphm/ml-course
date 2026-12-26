@@ -45,6 +45,22 @@ $$
 
 $\mathbf{X}_c$: $(n \times d)$ đã trừ trung bình từng cột, $\mathbf{S}$: $(d \times d)$. Đầu vào của PCA.
 
+### Tương quan Spearman
+
+$$
+\rho = 1 - \frac{6 \sum_{i=1}^{n} d_i^2}{n (n^2 - 1)}
+$$
+
+$d_i$ là hiệu hai thứ hạng của dòng $i$, dùng khi không có đồng hạng. Đo việc cùng tăng cùng giảm, không cần thẳng hàng. [Luyện tập](/practice/tuong-quan-thu-hang).
+
+### Tương quan Kendall
+
+$$
+\tau = \frac{C - D}{n (n - 1) / 2}
+$$
+
+$C$ và $D$ là số cặp dòng được hai cột xếp cùng chiều và ngược chiều. [Bài học](/lesson/chon-kiem-dinh-thong-ke).
+
 ## Vẽ dữ liệu
 
 ### Độ rộng ô của histogram
@@ -62,6 +78,22 @@ L = \frac{(h_2 - h_1) / h_1}{(x_2 - x_1) / x_1}
 $$
 
 Mức thay đổi nhìn thấy trên hình ($h$ là chiều cao cột) chia cho mức thay đổi thật trong số liệu $x$. Bằng 1 là trung thực. Cột không bắt đầu từ 0 thì hệ số này vọt lên. [Luyện tập](/practice/he-so-noi-doi).
+
+### Đường mật độ (KDE)
+
+$$
+\hat{p}(x) = \frac{1}{n} \sum_{i=1}^{n} \frac{1}{h\sqrt{2\pi}} \exp\left( -\frac{(x - x_i)^2}{2h^2} \right)
+$$
+
+Đặt lên mỗi điểm một hình chuông rộng $h$ rồi lấy trung bình. $h$ đóng vai số cột của histogram. [Luyện tập](/practice/duong-mat-do).
+
+### Bề rộng Silverman
+
+$$
+h = 0{,}9 \, \min\left( s,\; \frac{\mathrm{IQR}}{1{,}34} \right) n^{-1/5}
+$$
+
+Điểm xuất phát hợp lý cho bề rộng của đường mật độ. $s$ là độ lệch chuẩn, IQR là khoảng tứ phân vị. Dữ liệu nhiều bướu thì nên thử $h$ nhỏ hơn.
 
 ## Ước lượng
 

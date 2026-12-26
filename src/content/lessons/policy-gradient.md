@@ -118,6 +118,26 @@ Khi dạy LLM, trạng thái là đề bài và phần đã viết, hành độn
 
 Trước khi chọn nhánh nào, hãy hỏi *có cách nào đơn giản hơn không*. Quyết định hôm nay không ảnh hưởng tới ngày mai thì [bandit](/lesson/hoc-tang-cuong) là đủ. Có người làm mẫu thì thử bắt chước trước.
 
+### Nghĩ trước vài nước: cây tìm kiếm Monte Carlo
+
+Khi biết luật chơi, bạn không cần đi ngay. Bạn thử trong đầu: nếu mình đi đây, họ đi kia, thì sao? Cờ vây có trung bình khoảng 250 nước đi hợp lệ mỗi lượt, nên không thể thử hết. **MCTS** (Monte Carlo tree search) dồn thời gian nghĩ cho những nhánh hứa hẹn, bằng cách lặp lại bốn việc:
+
+1. **Chọn:** từ thế cờ hiện tại, đi dần xuống theo nhánh có điểm cao nhất ở công thức bên dưới.
+2. **Mở:** tới một thế cờ còn nước chưa thử thì thêm một nhánh mới.
+3. **Chơi thử:** từ đó chơi bừa tới hết ván, xem ai thắng.
+4. **Ghi lại:** mang kết quả đi ngược lên, cập nhật số lần ghé và điểm của mọi thế cờ vừa đi qua.
+
+Điểm để chọn nhánh chính là [UCB](/lesson/hoc-tang-cuong) mà bạn đã gặp ở bài toán máy đánh bạc:
+
+$$
+\mathrm{UCT}(a) = \frac{W_a}{N_a} + c \sqrt{\frac{\log N}{N_a}}
+$$
+
+- $N$: số lần ghé thế cờ hiện tại. $N_a$: số lần đã thử nước $a$. $W_a$: tổng điểm thu được khi thử nước đó.
+- $c$: mức tò mò, thường quanh 1,4. Mọi đại lượng đều là một con số.
+
+Nghĩ xong thì đi nước được *ghé nhiều nhất*. AlphaGo thay bước chơi bừa bằng hai mạng nơ-ron: mạng chính sách gợi ý nước nào đáng thử, mạng giá trị nhìn thế cờ rồi đoán khả năng thắng. Nhờ vậy tháng 3 năm 2016 nó thắng Lee Sedol 4–1. AlphaZero đi thêm một bước: tự chơi với chính mình, lấy *số lần ghé* làm đáp án để dạy mạng chính sách, lấy *kết quả ván cờ* để dạy mạng giá trị. Nghĩ lâu dạy cho phản xạ, phản xạ tốt lại giúp nghĩ sâu hơn.
+
 ## Trực quan hóa và video
 
 ![Bốn hình. Trên trái: chín lần học không có mốc, xác suất chọn kiểu tốt nhất nhảy lên 100% hoặc rơi xuống 0% gần như ngẫu nhiên. Trên phải: chín lần học có mốc, đều tăng êm từ 33% lên hơn 90%. Dưới trái: hàm mục tiêu của PPO theo tỉ số xác suất mới chia cũ, với việc tốt thì đi ngang sau 1,2, với việc dở thì đi ngang dưới 0,8. Dưới phải: điểm CartPole của ba hạt giống, có clip thì cả ba kết thúc ở 500, bỏ clip thì kết thúc ở 404, 261 và 172.](images/policy-gradient.svg)
@@ -173,6 +193,30 @@ Kiểm tra lại dòng cuối: tổng thưởng thật từ đầu ván là 3, n
   "length": "22:03",
   "lang": "en",
   "note": "PPO khi dùng để dạy mô hình ngôn ngữ."
+}
+```
+
+```video
+{
+  "title": "Monte Carlo Tree Search",
+  "source": "John Levine",
+  "youtubeId": "UXW2yZndl7U",
+  "searchQuery": "John Levine Monte Carlo Tree Search",
+  "length": "15:50",
+  "lang": "en",
+  "note": "Bốn bước của MCTS được làm bằng tay trên một cây nhỏ, có tính UCT từng lần."
+}
+```
+
+```video
+{
+  "title": "AlphaGo: Nước cờ khiến thế giới phải nhìn lại AI",
+  "source": "Giữa Người Và Máy",
+  "youtubeId": "wPL8nb4TAsM",
+  "searchQuery": "Giữa Người Và Máy AlphaGo Nước cờ khiến thế giới phải nhìn lại AI",
+  "length": "13:52",
+  "lang": "vi",
+  "note": "Câu chuyện AlphaGo và nước cờ làm cả thế giới phải nhìn lại AI."
 }
 ```
 
@@ -403,6 +447,114 @@ bỏ clip, hạt giống 2: [454, 105, 425, 170, 245, 261]
 Có `clip`, cả ba hạt giống kết thúc ở điểm tối đa. Bỏ `clip`, không hạt giống nào giữ được: có lúc lên 500 rồi lại rơi. So với DQN ở bài trước, PPO cũng nhảy ở nửa đầu, nhưng về cuối thì êm hơn hẳn.
 
 Sợi dây còn quan trọng hơn khi bạn vắt dữ liệu kỹ hơn. Mình đổi 6 lượt học thành 20 lượt trên cùng dữ liệu rồi chạy hai hạt giống. Có `clip`, cả hai lên 500 từ vòng 20 và đứng yên ở đó. Bỏ `clip`, một hạt giống rơi xuống **9 bước** ở vòng 20 và không bao giờ gượng dậy. Khi chính sách đã hỏng thì dữ liệu nó tự thu về cũng hỏng, nên không có gì để học mà sửa. Học có giám sát không có cái vòng luẩn quẩn này, vì dữ liệu ở đó không do mô hình tạo ra.
+
+### MCTS cho cờ ba ô
+
+Bàn cờ $3 \times 3$ đủ nhỏ để xem máy nghĩ gì. X sắp đi, còn O đang dọa thắng ở ô 6:
+
+```python title="Bốn bước của MCTS, không dùng mạng nơ-ron nào"
+import math
+
+import numpy as np
+
+HANG = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6),
+        (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+
+
+def ket_qua(ban: tuple) -> int | None:
+    """1 hoặc -1: bên đó thắng. 0: hòa. None: chưa xong."""
+    for a, b, c in HANG:
+        if ban[a] and ban[a] == ban[b] == ban[c]:
+            return ban[a]
+    return None if 0 in ban else 0
+
+
+def trong(ban: tuple) -> list[int]:
+    return [o for o in range(9) if ban[o] == 0]
+
+
+def di(ban: tuple, o: int, ben: int) -> tuple:
+    return ban[:o] + (ben,) + ban[o + 1:]
+
+
+class Nut:
+    def __init__(self, ban: tuple, ben: int) -> None:
+        self.ban, self.ben = ban, ben      # ben: bên sắp đi
+        self.con: dict[int, "Nut"] = {}
+        self.n, self.w = 0, 0.0            # w: điểm của bên VỪA đi
+
+    def uct(self, n_cha: int) -> float:
+        return self.w / self.n + 1.4 * math.sqrt(math.log(n_cha) / self.n)
+
+
+def nghi(ban: tuple, ben: int, so_lan: int, rng) -> Nut:
+    goc = Nut(ban, ben)
+    for _ in range(so_lan):
+        nut, duong = goc, [goc]
+        # 1. Chọn: mọi nước ở đây đều thử rồi thì đi theo UCT
+        while nut.con and len(nut.con) == len(trong(nut.ban)):
+            cha = nut
+            nut = max(cha.con.values(), key=lambda c: c.uct(cha.n))
+            duong.append(nut)
+        # 2. Mở một nhánh mới, trừ khi ván đã xong
+        if ket_qua(nut.ban) is None:
+            chua = [o for o in trong(nut.ban) if o not in nut.con]
+            o = int(rng.choice(chua))
+            nut.con[o] = Nut(di(nut.ban, o, nut.ben), -nut.ben)
+            nut = nut.con[o]
+            duong.append(nut)
+        # 3. Chơi bừa tới hết ván
+        thu, luot = nut.ban, nut.ben
+        while (kq := ket_qua(thu)) is None:
+            thu = di(thu, int(rng.choice(trong(thu))), luot)
+            luot = -luot
+        # 4. Ghi kết quả ngược lên trên
+        for x in duong:
+            x.n += 1
+            x.w -= kq * x.ben              # bên vừa đi là -x.ben
+    return goc
+
+
+rng = np.random.default_rng(0)
+ban = (1, 0, -1,
+       0, -1, 0,
+       0, 0, 0)
+for so_lan in (30, 300, 3000):
+    goc = nghi(ban, 1, so_lan, rng)
+    ghe = {o: c.n for o, c in sorted(goc.con.items())}
+    print(f"nghĩ {so_lan:4d} lần, số lần ghé từng ô: {ghe}")
+
+
+def van(nghi_x: int, nghi_o: int) -> int:
+    ban, luot = (0,) * 9, 1
+    while (kq := ket_qua(ban)) is None:
+        so_lan = nghi_x if luot == 1 else nghi_o
+        if so_lan:
+            con = nghi(ban, luot, so_lan, rng).con
+            o = max(con, key=lambda k: con[k].n)
+        else:
+            o = int(rng.choice(trong(ban)))
+        ban, luot = di(ban, o, luot), -luot
+    return kq
+
+
+for ten, x, o in (("cả hai đi bừa", 0, 0), ("O nghĩ 200 lần", 0, 200),
+                  ("cả hai nghĩ 200 lần", 200, 200)):
+    kq = [van(x, o) for _ in range(20)]
+    print(f"{ten:20s} X thắng {kq.count(1):2d}, hòa {kq.count(0):2d}, "
+          f"O thắng {kq.count(-1):2d}")
+```
+
+```output
+nghĩ   30 lần, số lần ghé từng ô: {1: 3, 3: 2, 5: 4, 6: 15, 7: 3, 8: 3}
+nghĩ  300 lần, số lần ghé từng ô: {1: 15, 3: 20, 5: 16, 6: 222, 7: 15, 8: 12}
+nghĩ 3000 lần, số lần ghé từng ô: {1: 19, 3: 33, 5: 28, 6: 2868, 7: 31, 8: 21}
+cả hai đi bừa        X thắng 12, hòa  3, O thắng  5
+O nghĩ 200 lần       X thắng  0, hòa  3, O thắng 17
+cả hai nghĩ 200 lần  X thắng  4, hòa 16, O thắng  0
+```
+
+Càng nghĩ lâu, số lần ghé càng dồn vào ô 6, nước chặn duy nhất, dù không ai dạy máy khái niệm "chặn". Đi bừa thì ván nào cũng có thể thua, còn khi cả hai cùng nghĩ thì 16 trong 20 ván hòa. Tăng số lần nghĩ lên, tỉ lệ hòa còn cao hơn nữa: chơi khéo thì trò này không ai thắng ai, đúng như mọi đứa trẻ rồi cũng nhận ra.
 
 ## Bẫy thường gặp trong production
 

@@ -578,7 +578,38 @@ $ curl -s -o loi.json -w '%{http_code}\n' localhost:8000/predict \
 422
 ```
 
-Trong đó `digit.json` chứa ảnh đầu tiên của tập digits. **Docker** đóng gói code, thư viện và hệ điều hành thành một khối chạy giống nhau ở mọi máy:
+Trong đó `digit.json` chứa ảnh đầu tiên của tập digits.
+
+Dịch vụ này đang mở cho cả thế giới. Trước khi cho nó ra khỏi máy bạn, phải biết **ai đang gọi**. Cách đơn giản nhất là phát cho mỗi khách một chuỗi bí mật dài, gọi là API key, và khách gửi kèm trong mỗi yêu cầu:
+
+```python no-run title="khoa.py: không có khóa đúng thì không cho vào"
+import hashlib
+import hmac
+import os
+from typing import Annotated
+
+from fastapi import Depends, HTTPException
+from fastapi.security import APIKeyHeader
+
+# Máy chủ chỉ giữ bản băm. Lộ biến này thì khóa thật vẫn chưa lộ
+BAN_BAM = os.environ["API_KEY_SHA256"]
+doc_khoa = APIKeyHeader(name="X-API-Key")
+
+
+def kiem_khoa(khoa: Annotated[str, Depends(doc_khoa)]) -> None:
+    bam = hashlib.sha256(khoa.encode()).hexdigest()
+    # compare_digest: thời gian so không lộ ra đã đúng mấy ký tự
+    if not hmac.compare_digest(bam, BAN_BAM):
+        raise HTTPException(status_code=401, detail="Khóa không đúng")
+
+
+# Trong serve.py, đổi dòng khai báo của /predict thành:
+# @app.post("/predict", dependencies=[Depends(kiem_khoa)])
+```
+
+Thiếu khóa hay sai khóa đều nhận mã 401. Tạo khóa bằng `secrets.token_urlsafe(32)`, đừng tự nghĩ ra. Khóa không được nằm trong code, trong git, hay trong JavaScript gửi xuống trình duyệt, vì ai cũng đọc được những chỗ đó. Mỗi khách một khóa thì mới khóa riêng được một người và [giới hạn số lượt gọi](/practice/gioi-han-toc-do) của từng người. Khi ứng dụng có người dùng đăng nhập, người ta dùng **JWT**: một mẩu JSON ghi "đây là ai, hết hạn lúc nào", có chữ ký của máy chủ. Ai cũng đọc được nội dung nên đừng để bí mật trong đó, nhưng sửa một ký tự là chữ ký sai ngay. Cả hai cách chỉ an toàn khi đi qua HTTPS.
+
+**Docker** đóng gói code, thư viện và hệ điều hành thành một khối chạy giống nhau ở mọi máy:
 
 ```docker
 FROM python:3.13-slim

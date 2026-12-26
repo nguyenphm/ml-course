@@ -119,6 +119,14 @@ $$
 
 Giới hạn tốc độ: mỗi yêu cầu lấy một token, hết thì từ chối. Cho phép dồn dập ngắn nhưng chặn quá tải kéo dài.
 
+### Chờ gấp đôi, có xê dịch
+
+$$
+t_k = u \cdot \min\left( t_{\mathrm{max}},\; t_0 \, 2^{k} \right), \qquad u \sim \mathcal{U}(0, 1)
+$$
+
+Thời gian chờ trước lần gọi lại thứ $k$. Số ngẫu nhiên $u$ làm cả nghìn máy khách không gọi lại cùng một giây. [Luyện tập](/practice/thu-lai-khi-loi).
+
 ## Bộ nhớ và chi phí
 
 ### Bộ nhớ trọng số

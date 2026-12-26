@@ -183,6 +183,23 @@ Có $\hat{a}, \hat{b}$ rồi thì mỗi quán lại dùng công thức (2). Quá
 
 Chỉ một số ít cặp là liên hợp. Hồi quy logistic đã không có công thức cho posterior. Chia lưới thì chỉ hợp với một, hai tham số: mười tham số, mỗi tham số 100 ô, là $10^{20}$ ô. [Bài sau](/lesson/monte-carlo-va-chuoi-markov) chỉ cách *rút mẫu* từ posterior mà không cần tính mẫu số của công thức (1).
 
+### Đường thứ hai: ôm sát posterior bằng một hình dễ tính
+
+Rút mẫu thì đúng nhưng chậm. Khi có hàng triệu dòng hay hàng nghìn tham số, người ta thường đi đường khác, tên là **suy luận biến phân** (variational inference). Chọn sẵn một họ phân phối dễ tính, thường là hình chuông, rồi xoay hai núm trung bình và độ lệch chuẩn cho tới khi nó ôm sát posterior nhất. Bài toán *tính tích phân* biến thành bài toán *tối ưu*, thứ mà gradient descent làm rất giỏi.
+
+Muốn nói "ôm sát" thì phải đo. Thước đo là [khoảng cách KL](/lesson/ly-thuyet-thong-tin) giữa hình chuông $q$ và posterior. Nhưng posterior có cái mẫu số ta không tính nổi, vậy đo kiểu gì? Có một đẳng thức cứu nguy:
+
+$$
+\log P(D) = \underbrace{\mathbb{E}_{q}\bigl[ \log P(D, \theta) - \log q(\theta) \bigr]}_{\mathrm{ELBO}} + \mathrm{KL}\bigl( q(\theta) \,\|\, P(\theta \mid D) \bigr)
+$$
+
+- $\theta$: tham số cần đoán. $D$: dữ liệu. $P(D, \theta)$: likelihood nhân prior, tính được dễ dàng.
+- $q(\theta)$: hình chuông mà ta xoay núm. Mọi số hạng đều là một con số.
+
+Vế trái không phụ thuộc $q$. Vậy đẩy **ELBO** lên cao bao nhiêu thì KL tụt xuống bấy nhiêu, mà ELBO thì không đụng gì tới cái mẫu số khó. KL không bao giờ âm, nên ELBO luôn nằm dưới $\log P(D)$, đúng như tên của nó: cận dưới của evidence. Bạn sẽ gặp lại đúng đại lượng này khi học [VAE](/lesson/autoencoder-vae-gan).
+
+Cái giá phải trả: hình chuông không thể có hai đỉnh, và cách đo KL theo chiều này phạt rất nặng khi $q$ đặt xác suất vào chỗ posterior gần bằng 0. Vì vậy $q$ thường co lại và **tự tin hơn mức nên có**. Dùng nó để có đáp án nhanh, còn khi khoảng tin cậy quyết định chuyện lớn thì nên rút mẫu để kiểm tra lại.
+
 ## Trực quan hóa và video
 
 ![Bên trái: bốn đường cong niềm tin về tỉ lệ khách khen. Lúc chưa có đánh giá, đường cong thấp và rộng, từ khoảng 0,5 tới 1. Sau 3 khen trên 3, nó dịch sang phải. Sau 18 trên 20, nó nhọn quanh 0,87. Sau 180 trên 200, nó rất nhọn quanh 0,9. Bên phải: xác suất bán được từng số ổ bánh ngày mai. Cột màu cam là khi tin chắc vào con số 15, cột màu xanh là khi giữ cả phân phối, thấp hơn ở giữa và dày hơn ở hai đuôi.](/images/suy-luan-bayes.svg)
@@ -248,6 +265,18 @@ Hình trái dùng prior $\mathrm{Beta}(8, 2)$, tức "hàng ở đây thường 
   "length": "17:38",
   "lang": "en",
   "note": "Vì sao có những cặp phân phối \"liên hợp\" và chúng tiện ở chỗ nào."
+}
+```
+
+```video
+{
+  "title": "Variational Inference | Evidence Lower Bound (ELBO) | Intuition & Visualization",
+  "source": "Machine Learning & Simulation",
+  "youtubeId": "HxQ94L8n0vU",
+  "searchQuery": "Machine Learning Simulation Variational Inference Evidence Lower Bound ELBO Intuition Visualization",
+  "length": "25:06",
+  "lang": "en",
+  "note": "ELBO từ đâu ra: tách log của evidence thành hai phần, có hình cho từng phần."
 }
 ```
 
@@ -442,6 +471,60 @@ một số chung sai số 0.072
 ```
 
 Bảng xếp hạng theo tỉ lệ thô bị các quán có 4, 5 đánh giá chiếm gần hết chỗ. Sau khi co lại, đứng đầu là các quán đã được nhiều người thử. Và nhìn vào sai số: tin riêng từng quán thì nhiễu, gộp hết làm một thì mất khác biệt, co lại nằm giữa và đúng nhất.
+
+### Suy luận biến phân trong ba mươi dòng
+
+14 trong 20 khách thích món mới. Đổi tỉ lệ thích $p$ thành $t = \log\frac{p}{1 - p}$ để $t$ chạy được trên cả trục số, rồi tìm hình chuông ôm sát posterior của $t$. Bài này chỉ có một tham số nên ta chia lưới được, và biết đáp án thật để đối chiếu:
+
+```python title="Leo dốc trên ELBO, rồi so với đáp án chia lưới"
+import numpy as np
+from scipy import stats
+
+THICH, TONG = 14, 20                 # 14 trong 20 khách thích món mới
+
+
+def log_chung(t: np.ndarray) -> np.ndarray:
+    """log của likelihood nhân prior N(0; 1,5 bình phương)."""
+    prior = stats.norm.logpdf(t, 0, 1.5)
+    return THICH * t - TONG * np.log1p(np.exp(t)) + prior
+
+
+def doc(t: np.ndarray) -> np.ndarray:
+    """Đạo hàm của log_chung theo t."""
+    return THICH - TONG / (1 + np.exp(-t)) - t / 1.5**2
+
+
+eps = stats.norm.ppf((np.arange(400) + 0.5) / 400)    # 400 điểm chuẩn
+m, log_s = 0.0, 0.0                                   # hai cái núm
+for buoc in range(301):
+    s = np.exp(log_s)
+    t = m + s * eps                                   # mẫu lấy từ q
+    if buoc in (0, 10, 50, 300):
+        elbo = np.mean(log_chung(t) - stats.norm.logpdf(t, m, s))
+        print(f"bước {buoc:3d}: trung bình {m:.2f}, độ lệch chuẩn "
+              f"{s:.2f}, ELBO {elbo:.4f}")
+    m += 0.05 * np.mean(doc(t))
+    log_s += 0.05 * (np.mean(doc(t) * s * eps) + 1)
+
+luoi = np.linspace(-6, 8, 20001)
+p = np.exp(log_chung(luoi))
+mau_so = p.sum() * (luoi[1] - luoi[0])                # P(D)
+p /= p.sum()
+tb = (p * luoi).sum()
+do_lech = np.sqrt((p * (luoi - tb) ** 2).sum())
+print(f"chia lưới: trung bình {tb:.2f}, độ lệch chuẩn {do_lech:.2f}, "
+      f"log P(D) {np.log(mau_so):.4f}")
+```
+
+```output
+bước   0: trung bình 0.00, độ lệch chuẩn 1.00, ELBO -16.2454
+bước  10: trung bình 0.76, độ lệch chuẩn 0.54, ELBO -13.5642
+bước  50: trung bình 0.80, độ lệch chuẩn 0.47, ELBO -13.5391
+bước 300: trung bình 0.80, độ lệch chuẩn 0.47, ELBO -13.5391
+chia lưới: trung bình 0.80, độ lệch chuẩn 0.47, log P(D) -13.5371
+```
+
+ELBO leo lên rồi dừng ở ngay dưới $\log P(D)$. Khoảng hở 0,002 còn lại chính là KL: posterior hơi lệch một chút nên hình chuông không khớp tuyệt đối. Mẹo viết mẫu thành $m + s\,\varepsilon$ để lấy được đạo hàm theo $m$ và $s$ có tên là **reparameterization trick**, cũng là thứ làm cho VAE học được.
 
 ## Bẫy thường gặp trong production
 

@@ -159,6 +159,20 @@ $$
 
 Với mô hình có hàng trăm tham số, đi lang thang mò mẫm thì quá chậm. Các thư viện như PyMC, Stan hay NumPyro dùng thêm gradient để biết nên đi hướng nào, giống thả viên bi lăn trong lòng chảo. Cách đó có tên **Hamiltonian Monte Carlo**, và cũng vẫn kiểm tra bằng đúng hai con số ở (9).
 
+### Cùng bước đi đó, nhưng để tìm chỗ tốt nhất: tôi luyện mô phỏng
+
+Người giao hàng phải ghé 40 địa chỉ rồi về kho. Số lộ trình khác nhau là một con số có 47 chữ số, không thể thử hết. Đi từng bước nhỏ, chỉ nhận bước nào làm đường ngắn hơn, thì mau chóng kẹt ở một lộ trình tàm tạm.
+
+Metropolis cho ta một lối thoát: thỉnh thoảng nhận cả bước *xấu hơn*. Coi độ dài lộ trình $E$ là độ cao, và lấy mẫu từ phân phối tỉ lệ với $e^{-E/T}$. Khi đó một bước làm đường dài thêm $\Delta E$ được nhận với xác suất:
+
+$$
+P(\mathrm{accept}) = \min\left( 1,\; e^{-\Delta E / T} \right)
+$$
+
+- $\Delta E$: độ dài mới trừ độ dài cũ. Âm thì luôn nhận. $T > 0$: **nhiệt độ**, một con số.
+
+$T$ lớn thì gần như bước nào cũng nhận, ta đi lang thang khắp nơi. $T$ sát 0 thì chỉ nhận bước tốt. **Tôi luyện mô phỏng** (simulated annealing) bắt đầu nóng rồi nguội dần, giống người thợ rèn: nguội từ từ thì tinh thể kịp xếp ngay ngắn. Đây cũng là chữ [temperature](/lesson/llm-va-fine-tuning) mà bạn chỉnh khi gọi LLM: nóng thì viết phóng túng, nguội thì chọn từ chắc ăn nhất.
+
 ## Trực quan hóa và video
 
 ![Bên trái, sai số theo số điểm phải tính, trên thang log. Với 1 chiều, chia lưới rơi rất nhanh, bỏ xa Monte Carlo. Với 8 chiều, đường chia lưới gần như nằm ngang ở trên cùng, còn Monte Carlo dốc xuống y như lúc 1 chiều. Bên phải, ba đường đi của Metropolis trong 1.000 bước: bước 0,05 bò chậm từ dưới lên, bước 1 rung đều trong dải 95% của posterior, bước 12 đứng yên từng đoạn dài như bậc thang.](/images/monte-carlo-va-chuoi-markov.svg)
@@ -222,6 +236,18 @@ Với mô hình có hàng trăm tham số, đi lang thang mò mẫm thì quá ch
   "length": "18:15",
   "lang": "en",
   "note": "Metropolis–Hastings: từng bước của thuật toán và vì sao nó đúng."
+}
+```
+
+```video
+{
+  "title": "Simulated Annealing Visualization: Solving Travelling Salesman Problem",
+  "source": "ComputationalScientist",
+  "youtubeId": "NPE3zncXA5s",
+  "searchQuery": "ComputationalScientist Simulated Annealing Visualization Solving Travelling Salesman Problem",
+  "length": "3:00",
+  "lang": "en",
+  "note": "Xem tận mắt một lộ trình rối như tơ vò gỡ dần ra khi nhiệt độ hạ xuống."
 }
 ```
 
@@ -439,6 +465,66 @@ trời 33 độ, khả năng bán hết: trung bình 82%, 95% trong [45%, 99%]
 Bước quá nhỏ: hầu như lần nào cũng được nhận, nghe tưởng tốt, nhưng 16.000 bước chỉ đáng giá vài chục mẫu và bốn chuỗi chưa gặp được nhau. Bước quá lớn: cứ nhảy ra chỗ vô lý rồi bị từ chối. Bước vừa phải nhận khoảng một nửa số lần. Với vài tham số thì tỉ lệ nhận 25% tới 50% là vùng dễ chịu.
 
 Dòng cuối là thứ mô hình thường không cho bạn: trời 33 độ thì *có lẽ* bán hết, nhưng với 12 ngày dữ liệu, khả năng ấy còn nằm trong một khoảng rất rộng.
+
+### Bốn mươi địa chỉ, một người giao hàng
+
+Mỗi bước, lật ngược một đoạn của lộ trình. Chỉ hai chặng ở hai đầu đoạn đó thay đổi, nên tính $\Delta E$ rất rẻ:
+
+```python title="Tôi luyện mô phỏng cho lộ trình giao hàng"
+import math
+
+import numpy as np
+
+rng = np.random.default_rng(1)
+SO_CHO = 40
+cho = 10 * rng.random((SO_CHO, 2))                 # tọa độ, tính bằng km
+D = np.linalg.norm(cho[:, None] - cho[None], axis=2).tolist()
+
+
+def dai(duong: list[int]) -> float:
+    return sum(D[a][b] for a, b in zip(duong, duong[1:] + duong[:1]))
+
+
+def toi(nong: float, nguoi: float, seed: int) -> float:
+    rng, so_buoc = np.random.default_rng(seed), 30_000
+    duong = rng.permutation(SO_CHO).tolist()
+    cap = np.sort(rng.integers(0, SO_CHO, (so_buoc, 2)), axis=1).tolist()
+    may_rui = rng.random(so_buoc).tolist()
+    for b, (i, j) in enumerate(cap):
+        if j - i in (0, SO_CHO - 1):
+            continue                       # lật như vậy không đổi gì
+        T = nong * (nguoi / nong) ** (b / so_buoc)
+        truoc, dau = duong[i - 1], duong[i]
+        cuoi, sau = duong[j], duong[(j + 1) % SO_CHO]
+        them = (D[truoc][cuoi] + D[dau][sau]
+                - D[truoc][dau] - D[cuoi][sau])
+        if them < 0 or may_rui[b] < math.exp(-them / T):
+            duong[i:j + 1] = duong[i:j + 1][::-1]
+    return dai(duong)
+
+
+con, tham = set(range(1, SO_CHO)), [0]
+while con:                                         # luôn tới chỗ gần nhất
+    tham.append(min(con, key=lambda c: D[tham[-1]][c]))
+    con.remove(tham[-1])
+print(f"đi theo thứ tự đơn: {dai(list(range(SO_CHO))):.1f} km")
+print(f"luôn tới chỗ gần nhất: {dai(tham):.1f} km")
+for ten, nong, nguoi in (("lạnh từ đầu", 0.001, 0.001),
+                         ("nóng mãi", 1.0, 1.0),
+                         ("nguội dần", 3.0, 0.01)):
+    km = [toi(nong, nguoi, seed) for seed in range(5)]
+    print(f"{ten:12s} năm lần chạy: từ {min(km):.1f} tới {max(km):.1f} km")
+```
+
+```output
+đi theo thứ tự đơn: 224.8 km
+luôn tới chỗ gần nhất: 58.4 km
+lạnh từ đầu  năm lần chạy: từ 46.5 tới 53.3 km
+nóng mãi     năm lần chạy: từ 72.5 tới 75.2 km
+nguội dần    năm lần chạy: từ 46.5 tới 47.3 km
+```
+
+Lạnh từ đầu thì có lần may, có lần kẹt ở lộ trình dài hơn gần 7 km. Nóng mãi thì không bao giờ chịu ổn định. Nguội dần thì lần nào cũng ra gần như cùng một đáp số. Bài toán thật có hàng nghìn địa chỉ, giờ giao và tải trọng xe, lúc đó hãy dùng thư viện như OR-Tools, nhưng ý tưởng "chấp nhận xấu đi một chút để thoát ra" vẫn còn nguyên trong đó.
 
 ## Bẫy thường gặp trong production
 

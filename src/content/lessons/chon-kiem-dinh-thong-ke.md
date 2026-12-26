@@ -113,6 +113,30 @@ $$
 
 **Kruskal–Wallis** là cùng ý tưởng cho ba nhóm trở lên: xếp hạng tất cả rồi làm ANOVA trên thứ hạng.
 
+### Hai cột cùng tăng mà không thẳng hàng: Spearman và Kendall
+
+[Tương quan Pearson](/lesson/phan-phoi-xac-suat) chỉ đo *đường thẳng*, và một con số khổng lồ đủ làm nó lệch hẳn. Năm quán có 10, 20, 30, 40 và 1.000 nghìn người theo dõi, điểm đánh giá lần lượt là 3,5; 3,8; 4,0; 4,4; 4,5. Quán nào đông người theo dõi hơn thì điểm cao hơn, không có ngoại lệ. Vậy mà Pearson chỉ cho 0,64.
+
+**Spearman** đổi mỗi cột thành thứ hạng rồi mới tính Pearson. Năm quán trên có thứ hạng trùng khít nhau, nên được đúng 1. Khi trong cột không có hai giá trị nào bằng nhau, công thức gọn lại thành:
+
+$$
+\rho = 1 - \frac{6 \sum_{i=1}^{n} d_i^2}{n (n^2 - 1)}
+$$
+
+- $d_i$: thứ hạng ở cột này trừ thứ hạng ở cột kia, của dòng thứ $i$. $n$: số dòng.
+
+**Kendall** hỏi kiểu khác: bốc hai dòng bất kỳ, hai cột có xếp chúng *cùng chiều* không?
+
+$$
+\tau = \frac{C - D}{n (n - 1) / 2}
+$$
+
+- $C, D$: số cặp cùng chiều và số cặp ngược chiều. Mẫu số là tổng số cặp.
+
+**Ví dụ.** Hai giám khảo xếp năm món: người thứ nhất xếp 1, 2, 3, 4, 5, người thứ hai xếp 2, 1, 4, 3, 5. Tổng bình phương của hiệu là 4, nên $\rho = 1 - \frac{24}{120} = 0{,}8$. Trong 10 cặp món có 2 cặp ngược chiều, nên $\tau = \frac{8 - 2}{10} = 0{,}6$. Hai con số đo hai thứ khác nhau, đừng đem so với nhau.
+
+Nên dùng chúng khi cột là số sao, khi có đuôi dài, hoặc khi hai cột cùng tăng nhưng theo đường cong. Người làm ML hay dùng Spearman để hỏi "máy chấm và người chấm có xếp giống nhau không". Cả hai vẫn **mù trước hình chữ U**: nhiệt độ quá thấp hay quá cao đều vắng khách thì tương quan vẫn quanh 0.
+
 ### Hai mô hình trên cùng một bộ đề: McNemar
 
 Câu hỏi 4 dễ sập bẫy nhất. Hai mô hình cùng làm 500 câu, nên phần lớn các câu hai bên *cùng đúng* hoặc *cùng sai*, chẳng nói lên ai hơn. Chỉ những câu hai bên khác nhau mới đáng xem:
@@ -211,6 +235,30 @@ Hai hình đầu có **cùng ba trung bình**. Khác nhau ở độ ồn bên tr
   "length": "12:50",
   "lang": "en",
   "note": "Nhìn lại toàn cảnh: t, khi bình phương, p-value trong một video."
+}
+```
+
+```video
+{
+  "title": "Phân tích tương quan Spearman | Phân Tích Thống Kê 37 | Learn to do SCIENCE",
+  "source": "Learn to do SCIENCE",
+  "youtubeId": "syhslfV2qf8",
+  "searchQuery": "Learn to do SCIENCE Phân tích tương quan Spearman Phân Tích Thống Kê 37 Learn to do SCIENCE",
+  "length": "10:46",
+  "lang": "vi",
+  "note": "Tương quan Spearman là gì và khi nào dùng nó thay cho Pearson."
+}
+```
+
+```video
+{
+  "title": "Quantile-Quantile Plots (QQ plots), Clearly Explained!!!",
+  "source": "StatQuest with Josh Starmer",
+  "youtubeId": "okjYjClSjOg",
+  "searchQuery": "StatQuest with Josh Starmer Quantile-Quantile Plots QQ plots Clearly Explained",
+  "length": "6:56",
+  "lang": "en",
+  "note": "Đồ thị Q–Q được dựng lên từ từng điểm một, đúng cách làm trong bẫy số một ở cuối bài."
 }
 ```
 
@@ -394,6 +442,42 @@ Dòng cuối là bản chính xác của McNemar, không cần xấp xỉ, nên 
 
 Nhiều sách bảo chạy kiểm định Shapiro trước, p-value dưới 0,05 thì chuyển sang Mann–Whitney. Cách này hỏng cả hai đầu. Mẫu nhỏ thì Shapiro không đủ sức thấy điều gì. Mẫu lớn thì nó luôn kêu "không chuẩn", đúng lúc kiểm định t đã rất ổn nhờ [định lý giới hạn trung tâm](/lesson/phan-phoi-xac-suat). Hãy vẽ dữ liệu ra xem, và chọn theo **câu hỏi**: quan tâm tổng tiền thì so trung bình, quan tâm người dùng điển hình thì dùng thứ hạng.
 
+Hình hợp nhất cho việc này là **đồ thị Q–Q**. Xếp dữ liệu từ nhỏ tới lớn, rồi đặt từng giá trị cạnh con số mà một hình chuông cùng cỡ mẫu sẽ cho ở đúng vị trí ấy. Giống hình chuông thì các chấm nằm dọc một đường thẳng:
+
+```python title="Đồ thị Q–Q: nhìn hai đầu là biết đuôi dày hay không"
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(4)
+mau = {
+    "hình chuông": rng.normal(12, 3, 300),
+    "lệch phải": rng.lognormal(2.3, 0.6, 300),
+    "đuôi dày": 12 + 2 * rng.standard_t(3, 300),
+}
+muc = (np.arange(1, 301) - 0.5) / 300
+chuong = stats.norm.ppf(muc)             # hình chuông sẽ cho số mấy?
+
+fig, cac_o = plt.subplots(1, 3, figsize=(8, 2.9), layout="constrained")
+for ax, (ten, x) in zip(cac_o, mau.items()):
+    z = np.sort((x - x.mean()) / x.std())
+    ax.plot(chuong, z, ".", ms=4)
+    ax.plot([-3, 3], [-3, 3], color="gray", lw=1)
+    ax.set(title=ten, xlabel="hình chuông cho", ylim=(-4.5, 7))
+    print(f"{ten:12s} hai đầu {z[0]:5.1f} và {z[-1]:4.1f}, "
+          f"hình chuông cho {chuong[0]:.1f} và {chuong[-1]:.1f}")
+cac_o[0].set_ylabel("dữ liệu có")
+plt.show()
+```
+
+```output
+hình chuông  hai đầu  -3.1 và  2.7, hình chuông cho -2.9 và 2.9
+lệch phải    hai đầu  -1.4 và  4.4, hình chuông cho -2.9 và 2.9
+đuôi dày     hai đầu  -4.3 và  5.1, hình chuông cho -2.9 và 2.9
+```
+
+Lệch phải thì cả hai đầu đều nằm *trên* đường thẳng. Đuôi dày thì đầu trái chúc xuống, đầu phải vểnh lên. Còn các chấm hơi rung rinh quanh đường thẳng là chuyện bình thường, nhất là ở hai đầu.
+
 ### Một nghìn dòng của hai mươi người
 
 Bảng dữ liệu có 1.000 lượt mua, nhưng chỉ từ 20 khách. Các lượt của cùng một người rất giống nhau, nên thật ra bạn có 20 mẫu chứ không phải 1.000. Mọi kiểm định ở trên đều giả định các dòng **độc lập**. Hãy gộp về một con số cho mỗi khách trước, hoặc khi xáo nhãn thì xáo cả khách, không xáo từng lượt.
@@ -452,6 +536,16 @@ Hai nhóm có thể có cùng trung vị mà Mann–Whitney vẫn báo khác, v�
       { "text": "Nên bỏ bớt dữ liệu cho tới khi còn 50 dòng ngẫu nhiên", "explanation": "Vứt dữ liệu đi không sửa được chuyện các dòng dính nhau, chỉ làm kết quả nhiễu hơn." },
       { "text": "Chưa tin được, phải gộp về một số cho mỗi người rồi so 25 với 25", "explanation": "Đúng. Đơn vị được chia ngẫu nhiên là người, nên số mẫu là số người.", "correct": true },
       { "text": "Nên đổi sang khi bình phương vì số dòng quá lớn", "explanation": "Số dòng lớn không quyết định loại kiểm định, loại dữ liệu mới quyết định." }
+    ]
+  },
+  {
+    "id": "pearson-thap-spearman-cao",
+    "prompt": "Giữa số người theo dõi và số đơn hàng, Pearson bằng 0,35 còn Spearman bằng 0,95. Điều này gợi ý chuyện gì?",
+    "options": [
+      { "text": "Hai cột gần như luôn cùng tăng, nhưng theo đường cong hoặc có vài giá trị rất lớn", "explanation": "Đúng. Spearman chỉ nhìn thứ hạng nên không sợ đường cong hay con số khổng lồ, còn Pearson thì sợ cả hai.", "correct": true },
+      { "text": "Hai cột gần như không liên quan, vì Pearson mới là con số đáng tin", "explanation": "Pearson chỉ đo mức thẳng hàng. Thứ hạng khớp 0,95 là liên quan rất chặt." },
+      { "text": "Quan hệ có hình chữ U, giảm ở khúc đầu rồi tăng ở khúc sau", "explanation": "Với hình chữ U thì Spearman cũng gần 0, vì thứ hạng của hai cột không đi cùng nhau." },
+      { "text": "Có lỗi khi tính, vì hai loại tương quan phải ra gần bằng nhau", "explanation": "Chúng đo hai thứ khác nhau. Lệch nhiều như vậy là một manh mối, không phải lỗi." }
     ]
   }
 ]

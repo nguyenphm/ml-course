@@ -215,6 +215,73 @@ Hình cuối là **đường tích lũy** (ECDF). Ở mỗi mức giá, nó cho 
 
 **Box plot** gọn hơn nữa. Cái hộp chứa một nửa số dòng nằm giữa, vạch trong hộp là trung vị, hai râu kéo tới dòng xa nhất còn trong tầm 1,5 lần chiều dài hộp, ai xa hơn thì vẽ thành chấm. Nó hợp để xếp hai chục nhóm cạnh nhau. Đổi lại, nó giấu số bướu: một đám và hai đám có thể cho ra cùng một cái hộp.
 
+**Đường mật độ** (KDE, viết tắt của kernel density estimation) là histogram không còn các cạnh. Đặt lên mỗi phòng một cái chuông nhỏ, rồi cộng hết các chuông lại. Chỗ nào nhiều phòng thì các chuông chồng lên nhau thành bướu cao:
+
+$$
+\hat{p}(x) = \frac{1}{n} \sum_{i=1}^{n} \frac{1}{h\sqrt{2\pi}} \exp\left( -\frac{(x - x_i)^2}{2h^2} \right)
+$$
+
+- $x_i$: giá của phòng thứ $i$, $n$: số phòng. $h$: **bề rộng** của mỗi chuông (bandwidth), do bạn chọn.
+
+$h$ đóng đúng vai của số cột. Chuông hẹp quá thì đường lởm chởm, mỗi phòng một đỉnh. Chuông rộng quá thì ba cái chợ nhòe thành một:
+
+```python title="Đường mật độ tự viết: cộng các chuông nhỏ"
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+gia = pd.read_csv("data/nha-tro-sach.csv")["gia"].to_numpy()
+luoi = np.linspace(-3, 18, 500)
+
+
+def mat_do(x: np.ndarray, du_lieu: np.ndarray, h: float) -> np.ndarray:
+    z = (x[:, None] - du_lieu[None, :]) / h      # (500, n)
+    chuong = np.exp(-z**2 / 2) / np.sqrt(2 * np.pi)
+    return chuong.mean(axis=1) / h               # (500,)
+
+
+def so_dinh(y: np.ndarray) -> int:
+    return int(((y[1:-1] > y[:-2]) & (y[1:-1] > y[2:])).sum())
+
+
+# Quy tắc Silverman: một điểm xuất phát hợp lý cho h
+q1, q3 = np.percentile(gia, [25, 75])
+do_rong = min(gia.std(ddof=1), (q3 - q1) / 1.34)
+silverman = 0.9 * do_rong * len(gia) ** -0.2
+
+fig, ax = plt.subplots(figsize=(7, 3.4), layout="constrained")
+ax.hist(gia, bins=40, density=True, color="lightgray")
+for h in (0.05, silverman, 1.5):
+    y = mat_do(luoi, gia, h)
+    ax.plot(luoi, y, label=f"h = {h:.2f}")
+    am = y[luoi < 0].sum() / y.sum()
+    print(f"h = {h:.2f}: {so_dinh(y):2d} đỉnh, "
+          f"{am:.1%} diện tích nằm ở giá âm")
+ax.set(xlabel="giá (triệu/tháng)", ylabel="mật độ")
+ax.legend()
+plt.show()
+```
+
+```output
+h = 0.05: 40 đỉnh, 0.0% diện tích nằm ở giá âm
+h = 0.47:  2 đỉnh, 0.0% diện tích nằm ở giá âm
+h = 1.50:  1 đỉnh, 3.7% diện tích nằm ở giá âm
+```
+
+Để ý cột cuối: chuông không biết rằng giá phòng không thể âm, nên nó tràn sang bên trái số 0. Gặp dữ liệu có biên như giá tiền, tỉ lệ hay thời gian chờ, hãy cắt trục ở biên, hoặc vẽ mật độ của $\log$ giá. Trong pandas, `tro["gia"].plot.kde()` làm việc này bằng một dòng, còn seaborn có `kdeplot`.
+
+```video
+{
+  "title": "What is kernel density estimation? And how to build a KDE plot in Python? | Seaborn KDEplot",
+  "source": "Kimberly Fessel",
+  "youtubeId": "DCgPRaIDYXA",
+  "searchQuery": "Kimberly Fessel What is kernel density estimation And how to build a KDE plot in Python Seaborn KDEplot",
+  "length": "9:13",
+  "lang": "en",
+  "note": "Đường mật độ là gì và cách vẽ nó trong Python bằng seaborn."
+}
+```
+
 ### Khi các chấm đè lên nhau
 
 ```python title="10.382 lượt đánh giá trông như năm vạch kẻ"

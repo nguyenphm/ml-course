@@ -311,6 +311,22 @@ $$
 
 Số lần trượt trước khi trúng lần thứ $r$. Hay dùng thay Poisson khi số đếm có phương sai lớn hơn trung bình.
 
+### Siêu bội
+
+$$
+P(X = k) = \frac{\binom{K}{k} \binom{N - K}{n - k}}{\binom{N}{n}}
+$$
+
+Bốc $n$ món không trả lại từ hộp $N$ món có $K$ món hỏng, được đúng $k$ món hỏng. Hộp rất lớn thì gần với nhị thức. [Bài học](/lesson/phan-phoi-xac-suat).
+
+### Quá trình Poisson
+
+$$
+P(N_t = k) = \frac{(\lambda t)^k e^{-\lambda t}}{k!}, \qquad P(X > t) = e^{-\lambda t}
+$$
+
+$N_t$ là số khách trong $t$ giờ, $X$ là thời gian chờ khách kế tiếp, $\lambda$ là số khách trung bình mỗi giờ. Gộp hai dòng độc lập thì cộng $\lambda$. [Luyện tập](/practice/cho-den-luot).
+
 ## Phân phối liên tục
 
 ### Phân phối đều
@@ -454,6 +470,14 @@ $$
 
 Giữ niềm tin $\mathcal{N}(m, v)$ về vị trí thật. Mỗi nhịp bớt chắc đi một khoảng $q$, rồi kéo về phía số đo $z$ có phương sai nhiễu $r$. Mất tín hiệu thì chỉ làm bước đầu. [Luyện tập](/practice/loc-kalman).
 
+### Cận dưới của evidence (ELBO)
+
+$$
+\log P(D) = \mathbb{E}_{q}\bigl[ \log P(D, \theta) - \log q(\theta) \bigr] + \mathrm{KL}\bigl( q(\theta) \,\|\, P(\theta \mid D) \bigr)
+$$
+
+Số hạng đầu là ELBO. Đẩy nó lên thì $q$ tiến lại gần posterior mà không cần tính $P(D)$. [Bài học](/lesson/suy-luan-bayes).
+
 ## Mô phỏng và chuỗi Markov
 
 ### Ước lượng Monte Carlo
@@ -495,6 +519,14 @@ $$
 $$
 
 Xác suất của chuỗi trạng thái tốt nhất kết thúc ở $j$, khi chỉ thấy dấu vết $o_1, \dots, o_t$. Nhớ kèm nó đi từ đâu tới rồi lần ngược lại. Chuỗi dài thì tính bằng log. [Luyện tập](/practice/doan-thoi-tiet-tu-cai-o).
+
+### Tôi luyện mô phỏng
+
+$$
+P(\mathrm{accept}) = \min\left( 1,\; e^{-\Delta E / T} \right), \qquad T_b = T_0 \left( \frac{T_1}{T_0} \right)^{b / B}
+$$
+
+$\Delta E$ là phần xấu đi, $T_b$ là nhiệt độ ở bước $b$ trong tổng số $B$ bước, hạ dần từ $T_0$ xuống $T_1$. Dùng khi không có đạo hàm. [Bài học](/lesson/monte-carlo-va-chuoi-markov).
 
 ## Bất đẳng thức và giới hạn
 

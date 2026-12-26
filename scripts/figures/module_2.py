@@ -3,6 +3,7 @@
 - hoi-quy-phan-du.svg (bài hoi-quy-tuyen-tinh): đường hồi quy, phần dư và biểu đồ phần dư.
 - sigmoid-va-cross-entropy.svg (bài hoi-quy-logistic-va-cross-entropy): sigmoid và loss theo logit.
 - roc-va-precision-recall.svg (bài overfitting-va-danh-gia-mo-hinh): cùng mô hình, hai tỉ lệ mẫu dương.
+- so-chieu-vc.svg (bài overfitting-va-danh-gia-mo-hinh): đường thẳng tô được mọi kiểu của 3 điểm, bó tay với 4 điểm chéo nhau.
 - dac-trung-tung-buoc.svg (bài dac-trung-va-du-lieu-bang): sai số giảm khi thêm đặc trưng; số tầng ảnh hưởng ngược chiều theo loại nhà.
 - ba-bo-phan-loai.svg (bài knn-naive-bayes-svm): ranh giới của KNN, naive Bayes và SVM trên cùng dữ liệu.
 - svm-le-va-kernel.svg (bài knn-naive-bayes-svm): lề rộng nhất, và cách thêm chiều để tách được bằng đường thẳng.
@@ -107,6 +108,39 @@ def roc_and_pr():
         legend_below(ax, 2)
     fig.tight_layout()
     save(fig, "roc-va-precision-recall")
+
+
+def vc_dimension():
+    fig = plt.figure(figsize=(9.6, 4.3))
+    grid = fig.add_gridspec(2, 6, width_ratios=(1, 1, 1, 1, 0.18, 2.1), wspace=0.12, hspace=0.16)
+    points = np.array([[-1.0, -0.7], [1.0, -0.7], [0.0, 0.95]])
+    for index in range(8):
+        ax = fig.add_subplot(grid[index // 4, index % 4])
+        label = np.array([(index >> k) & 1 for k in range(3)])
+        # Đường tách: SVM lề cứng khi có cả hai màu, đường nằm ngoài cả ba điểm khi chỉ có một màu
+        if 0 < label.sum() < 3:
+            model = SVC(kernel="linear", C=1e6).fit(points, label)
+            (a, b), c = model.coef_[0], model.intercept_[0]
+        else:
+            a, b, c = 0.35, 1.0, -1.65
+        if abs(b) > 1e-6:
+            x = np.array([-2.0, 2.0])
+            ax.plot(x, -(c + a * x) / b, color=GREEN, lw=2.4)
+        else:
+            ax.axvline(-c / a, color=GREEN, lw=2.4)
+        for value, color, marker in ((0, BLUE, "o"), (1, ORANGE, "s")):
+            ax.plot(*points[label == value].T, marker, color=color, ms=10, mec=SURFACE, mew=0.8)
+        ax.set(xlim=(-1.7, 1.7), ylim=(-1.5, 1.9), xticks=[], yticks=[])
+    ax = fig.add_subplot(grid[:, 5])
+    ax.plot([-1, 1], [1, -1], "o", color=BLUE, ms=13, mec=SURFACE, mew=0.8)
+    ax.plot([-1, 1], [-1, 1], "s", color=ORANGE, ms=13, mec=SURFACE, mew=0.8)
+    x = np.array([-2.0, 2.0])
+    for slope, offset in ((1.0, 0.75), (-0.9, 0.55), (0.12, -0.2)):
+        ax.plot(x, slope * x + offset, color=MUTED, lw=1.6, ls=(0, (5, 3)))
+    ax.set(xlim=(-1.7, 1.7), ylim=(-1.7, 1.7), xticks=[], yticks=[], aspect="equal")
+    ax.set_title("4 điểm chéo nhau: bó tay")
+    fig.text(0.37, 0.93, "3 điểm: tô kiểu nào cũng tách được", ha="center", color=TEXT, fontsize=14)
+    save(fig, "so-chieu-vc")
 
 
 def features():
@@ -304,6 +338,7 @@ if __name__ == "__main__":
     classifiers()
     margin_and_kernel()
     roc_and_pr()
+    vc_dimension()
     ensembles()
     kmeans_steps()
     pca()

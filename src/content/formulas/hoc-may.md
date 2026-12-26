@@ -425,6 +425,14 @@ $$
 
 Số hàng xóm hiệu dụng của mỗi điểm. $\sigma_i$ được chỉnh để mọi điểm có cùng perplexity. [Luyện tập](/practice/perplexity-hang-xom).
 
+### Ma trận Laplace của mạng
+
+$$
+\mathbf{L} = \mathbf{D} - \mathbf{W}, \qquad \mathbf{f}^\top \mathbf{L}\, \mathbf{f} = \frac{1}{2} \sum_{i, j} W_{ij} (f_i - f_j)^2
+$$
+
+$\mathbf{W}$ cho biết ai là bạn của ai, $\mathbf{D}$ là đường chéo chứa số bạn. Vector riêng thứ hai chỉ ra chỗ mỏng nhất của mạng, là lõi của phân cụm phổ. [Luyện tập](/practice/cat-mang-lam-doi).
+
 ## Phát hiện bất thường
 
 ### Khoảng cách Mahalanobis
@@ -503,6 +511,14 @@ $$
 
 $n_{AB}$ là số hóa đơn có cả hai món. Lift bằng 1 nghĩa là hai món không liên quan, lớn hơn 1 là hay đi cùng nhau. [Luyện tập](/practice/mua-gi-kem-gi).
 
+### Loss RankNet
+
+$$
+\mathcal{L} = \sum_{(i, j)\,:\, y_i > y_j} \log\left( 1 + e^{-(s_i - s_j)} \right)
+$$
+
+Phạt khi món được thích hơn ($y_i > y_j$) lại có điểm $s_i$ thấp hơn. LambdaRank nhân mỗi cặp với mức NDCG thay đổi khi đổi chỗ hai món. [Luyện tập](/practice/loss-ranknet).
+
 ## Chuẩn bị dữ liệu và chọn mô hình
 
 ### Chuẩn hóa
@@ -544,3 +560,27 @@ $$
 $$
 
 Mỗi phần dữ liệu lần lượt làm tập kiểm tra. Báo cáo cả trung bình lẫn độ lệch chuẩn giữa các lần.
+
+### Box–Cox
+
+$$
+x^{(\lambda)} = \begin{cases} \dfrac{x^{\lambda} - 1}{\lambda} & \lambda \ne 0 \\[0.9em] \log x & \lambda = 0 \end{cases}
+$$
+
+Một cái núm nối liền từ giữ nguyên, căn bậc hai, log tới nghịch đảo. Chỉ nhận số dương, có số âm thì dùng Yeo–Johnson. [Bài học](/lesson/dac-trung-va-du-lieu-bang).
+
+### Sai số khi chọn trong M mô hình
+
+$$
+\lvert \hat{R} - R \rvert \le \sqrt{\frac{\log(2M / \delta)}{2n}}
+$$
+
+Đúng cho mọi mô hình cùng lúc, với xác suất ít nhất $1 - \delta$. $n$ là số mẫu test. 1.000 mẫu và 20 mô hình thì lệch được tới 5,8 điểm phần trăm. [Bài học](/lesson/overfitting-va-danh-gia-mo-hinh).
+
+### Chặn theo số chiều VC
+
+$$
+R \le \hat{R}_{\mathrm{train}} + \sqrt{\frac{h \left( \log\frac{2n}{h} + 1 \right) + \log\frac{4}{\delta}}{n}}
+$$
+
+$h$ là số điểm nhiều nhất mà họ mô hình tô được theo mọi kiểu. Bộ phân loại tuyến tính với $d$ đặc trưng có $h = d + 1$. [Luyện tập](/practice/dem-kieu-to).

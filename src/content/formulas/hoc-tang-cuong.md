@@ -99,3 +99,11 @@ $$
 $$
 
 Đi quá xa cách chọn cũ, thường là quá 20%, thì thôi không được thưởng thêm. Nhờ vậy dùng lại được một mẻ dữ liệu cho nhiều bước học. [Luyện tập](/practice/loss-ppo).
+
+### UCT: MCTS chọn nhánh
+
+$$
+\mathrm{UCT}(a) = \frac{W_a}{N_a} + c \sqrt{\frac{\log N}{N_a}}
+$$
+
+$N$ và $N_a$ là số lần ghé thế cờ và số lần thử nước $a$, $W_a$ là tổng điểm của nước đó. Nghĩ xong thì đi nước được thử nhiều nhất. [Luyện tập](/practice/chon-nhanh-uct).

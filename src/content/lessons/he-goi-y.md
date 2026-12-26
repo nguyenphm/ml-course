@@ -112,6 +112,23 @@ $$
 
 Recall hỏi "có trúng không", còn NDCG hỏi thêm "có trúng ở đầu danh sách không". Chia cho $\log_2(j + 1)$ để vị trí 1 đáng giá hơn vị trí 10.
 
+### Dạy máy xếp hạng: chấm từng món, so từng cặp, hay nhìn cả danh sách?
+
+NDCG chỉ quan tâm *thứ tự*, và nó nhảy bậc khi hai món đổi chỗ, nên không lấy đạo hàm được. Vậy tối ưu cái gì? Có ba nhóm cách, gọi chung là **học xếp hạng** (learning to rank):
+
+- **Từng món** (pointwise): đoán số sao của từng món rồi sắp xếp. Đơn giản, nhưng tốn sức cho những thứ chẳng ảnh hưởng tới thứ tự, như chuyện khách này chấm dễ hơn khách kia.
+- **Từng cặp** (pairwise): bốc hai món của *cùng một khách*, đoán xem khách thích món nào hơn. RankNet cho mỗi món một điểm $s$, rồi phạt khi món được thích hơn lại có điểm thấp hơn:
+
+$$
+\mathcal{L} = \sum_{(i, j)\,:\, y_i > y_j} \log\left( 1 + e^{-(s_i - s_j)} \right)
+$$
+
+- **Cả danh sách** (listwise): coi điểm của mọi món là một phân phối softmax rồi so với đáp án, như ListNet.
+
+Ở đây $y_i > y_j$ nghĩa là khách thích món $i$ hơn món $j$, còn $s_i, s_j$ là hai con số do mô hình chấm. Biểu thức này chính là [cross-entropy](/lesson/hoi-quy-logistic-va-cross-entropy) cho câu hỏi "món $i$ có hơn món $j$ không".
+
+Mọi cặp đáng giá như nhau thì chưa đúng ý: xếp nhầm ở vị trí 1 và 2 tệ hơn nhiều so với ở vị trí 51 và 52. **LambdaRank** nhân mỗi cặp với mức NDCG thay đổi nếu đổi chỗ hai món đó. Đem ý này ghép với [gradient boosting](/lesson/cay-quyet-dinh-va-ensemble) thì ra **LambdaMART**, lựa chọn đầu tiên nên thử cho tìm kiếm và gợi ý trên dữ liệu bảng. Trong LightGBM, nó là `LGBMRanker` với `objective="lambdarank"`.
+
 ## Trực quan hóa và video
 
 ![Ba hình. Trái: bảng khách và quán, đa số ô trống. Giữa: bản đồ các quán theo vector mà mô hình tự học, quán cùng loại nằm gần nhau dù mô hình chưa từng thấy tên loại. Phải: hai bảng xếp hạng, cách đoán sao giỏi nhất không phải là cách gợi ý giỏi nhất.](/images/he-goi-y.svg)
@@ -175,6 +192,18 @@ Hình giữa là phần thú vị nhất. Mô hình chỉ biết *ai chấm quá
   "length": "7:03",
   "lang": "en",
   "note": "Mô hình two-tower, bước tiếp theo của phân rã ma trận trong hệ thống lớn."
+}
+```
+
+```video
+{
+  "title": "Learning to Rank - The ML Problem You've Probably Never Heard Of",
+  "source": "ritvikmath",
+  "youtubeId": "YroewVVp7SM",
+  "searchQuery": "ritvikmath Learning to Rank - The ML Problem You ve Probably Never Heard Of",
+  "length": "6:29",
+  "lang": "en",
+  "note": "Học xếp hạng là bài toán gì, và nó khác phân loại hay hồi quy ở chỗ nào."
 }
 ```
 
@@ -368,6 +397,64 @@ Bảng này có ba bài học lớn:
 - **Phổ biến** là mốc rất khó thắng. Mọi báo cáo về hệ gợi ý phải có nó.
 - ALS ngầm vừa trúng nhất vừa cho nhiều quán được thấy mặt hơn hẳn. Nhưng tăng $k$ lên 16 là hỏng, vì mỗi khách chỉ có chừng 14 lượt để học.
 
+### Chấm từng món có thể học ngược
+
+Khách khá giả hay vào quán đắt và cũng chấm điểm dễ tính. Nhưng đứng giữa hai quán, khách nào cũng thích quán rẻ hơn, gần hơn. Hai mô hình cùng chỉ có hai trọng số, học trên cùng dữ liệu:
+
+```python title="Từng món và từng cặp trên cùng dữ liệu"
+import numpy as np
+
+rng = np.random.default_rng(5)
+KHACH, QUAN = 400, 20
+
+# Cột 0: giá, cột 1: khoảng cách. Khách khá giả xem toàn quán đắt
+kha_gia = rng.normal(0, 1, (KHACH, 1))
+X = np.stack([kha_gia + 0.5 * rng.normal(size=(KHACH, QUAN)),
+              rng.normal(size=(KHACH, QUAN))], axis=2)     # (400, 20, 2)
+y = (3 + 3 * kha_gia - X[:, :, 0] - 0.5 * X[:, :, 1]
+     + 0.5 * rng.normal(size=(KHACH, QUAN)))
+sao = np.clip(np.round(y), 1, 5)                           # (400, 20)
+hoc, thi = slice(0, 300), slice(300, None)
+
+
+def ndcg(diem: np.ndarray, sao: np.ndarray, k: int = 5) -> float:
+    loi = 2.0**sao - 1
+    giam = 1 / np.log2(np.arange(2, k + 2))
+    thu_tu = np.argsort(-diem, axis=1, kind="stable")[:, :k]
+    duoc = (np.take_along_axis(loi, thu_tu, axis=1) * giam).sum(axis=1)
+    tot_nhat = (-np.sort(-loi, axis=1)[:, :k] * giam).sum(axis=1)
+    return float(np.mean(duoc / tot_nhat))
+
+
+# Từng món: hồi quy số sao
+A = np.c_[X[hoc].reshape(-1, 2), np.ones(300 * QUAN)]
+w_mon = np.linalg.lstsq(A, sao[hoc].ravel(), rcond=None)[0][:2]
+
+# Từng cặp: RankNet, chỉ so hai quán của cùng một khách
+hieu = X[hoc][:, :, None] - X[hoc][:, None]          # (300, 20, 20, 2)
+hon = sao[hoc][:, :, None] > sao[hoc][:, None]       # (300, 20, 20)
+w_cap = np.zeros(2)
+for _ in range(200):
+    p_sai = 1 / (1 + np.exp(hieu @ w_cap))           # khả năng xếp ngược
+    day = (hieu * (p_sai * hon)[..., None]).sum(axis=(0, 1, 2))
+    w_cap += 0.5 * day / hon.sum()
+
+print("trọng số (giá, khoảng cách)")
+print("  từng món:", w_mon.round(2), "  từng cặp:", w_cap.round(2))
+may_rui = ndcg(rng.random((100, QUAN)), sao[thi])
+print(f"NDCG@5: xếp bừa {may_rui:.2f}, "
+      f"từng món {ndcg(X[thi] @ w_mon, sao[thi]):.2f}, "
+      f"từng cặp {ndcg(X[thi] @ w_cap, sao[thi]):.2f}")
+```
+
+```output
+trọng số (giá, khoảng cách)
+  từng món: [ 0.91 -0.31]   từng cặp: [-3.11 -1.61]
+NDCG@5: xếp bừa 0.60, từng món 0.56, từng cặp 0.92
+```
+
+Hồi quy số sao thấy quán đắt đi kèm nhiều sao, nên cho giá trọng số *dương*, và xếp hạng tệ hơn cả xếp bừa. So từng cặp thì mức dễ tính của khách tự triệt tiêu, vì hai món cùng một người chấm. Đây lại là [nghịch lý Simpson](/lesson/ab-test-va-nhan-qua): xu hướng chung và xu hướng trong từng nhóm chạy ngược nhau.
+
 ## Bẫy thường gặp trong production
 
 ### Vòng lặp tự khen mình
@@ -432,6 +519,16 @@ Hệ thống lớn chia hai chặng. **Lấy ứng viên**: vector của khách 
       { "text": "Để tập thi có nhiều lượt chấm 5 sao hơn", "explanation": "Lượt cuối không có lý do gì được chấm cao hơn." },
       { "text": "Để mô hình không được nhìn tương lai khi đoán quá khứ", "explanation": "Đúng. Lúc chạy thật, bạn luôn đoán lượt tiếp theo từ những lượt trước đó.", "correct": true },
       { "text": "Để ma trận bớt trống và ALS hội tụ nhanh hơn", "explanation": "Giữ lượt nào để thi cũng bớt đi chừng đó ô." }
+    ]
+  },
+  {
+    "id": "hoi-quy-sao-xep-nguoc",
+    "prompt": "Mô hình đoán số sao có sai số rất thấp, nhưng danh sách gợi ý tệ hơn cả xếp bừa. Trong dữ liệu, khách hay vào quán đắt thì chấm dễ tính. Nguyên nhân hợp lý nhất là gì?",
+    "options": [
+      { "text": "Mô hình học chuyện khách này dễ tính hơn khách kia, thay vì quán nào hơn quán nào", "explanation": "Đúng. Nó gán công của khách dễ tính cho cột giá. So từng cặp trong cùng một khách thì mức dễ tính tự triệt tiêu.", "correct": true },
+      { "text": "Sai số thấp nghĩa là mô hình đã học thuộc, nên chỉ cần thêm regularization", "explanation": "Phạt trọng số không sửa được dấu của trọng số giá. Mô hình đang học đúng thứ ta bảo nó học, chỉ là ta hỏi sai câu." },
+      { "text": "NDCG chỉ dùng được khi số sao có hai mức, còn ở đây có tới năm mức", "explanation": "NDCG nhận mọi mức độ phù hợp, và phần tử số lấy đúng số sao đó để tính điểm." },
+      { "text": "Danh sách quá ngắn nên may rủi quyết định gần hết kết quả", "explanation": "May rủi làm kết quả dao động quanh mức xếp bừa, không làm nó tệ hơn một cách đều đặn trên trăm khách." }
     ]
   }
 ]

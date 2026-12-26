@@ -101,6 +101,19 @@ Dice chính là [điểm F1](/lesson/overfitting-va-danh-gia-mo-hinh) tính trê
 
 Ba kiểu phân vùng hay gặp: **ngữ nghĩa** (mọi con bò cùng một màu), **từng cá thể** (mỗi con bò một màu), và **toàn cảnh** (gộp cả hai). Gần đây còn có mô hình phân vùng theo gợi ý như SAM: bạn bấm vào một điểm, nó tô trọn vật ở điểm đó, dù chưa từng học tên của vật ấy.
 
+### Mask R-CNN: tìm khung trước, rồi tô trong khung
+
+U-Net tô theo *loại*, nên hai con bò đứng sát nhau dính thành một mảng. Muốn đếm bò thì phải tách từng con. **Mask R-CNN** làm chuyện đó rất tự nhiên: lấy Faster R-CNN, vốn đã tìm được khung cho từng con, rồi gắn thêm một nhánh nhỏ. Nhánh này nhận phần đặc trưng nằm trong mỗi khung và tô ra một tấm mặt nạ $28 \times 28$, sau đó phóng to lên cho vừa khung. Mỗi khung có ba thứ đầu ra: tên lớp, bốn cạnh, và tấm mặt nạ.
+
+Có một chi tiết nhỏ mà quyết định chất lượng. Bản đồ đặc trưng nhỏ hơn ảnh 16 hay 32 lần, nên cạnh khung ở pixel 130 rơi vào ô thứ $130 / 32 = 4{,}06$. Cách cũ làm tròn thành 4. Làm tròn nửa ô trên bản đồ là lệch 16 pixel trên ảnh thật: với việc *tìm khung* thì không sao, với việc *tô mép* thì hỏng. **RoIAlign** không làm tròn, mà lấy giá trị tại đúng vị trí lẻ bằng cách pha trộn bốn ô xung quanh theo khoảng cách. Chỉ sửa một bước đó, độ chính xác của mặt nạ đã tăng lên rõ rệt.
+
+| Cần gì | Dùng gì |
+|---|---|
+| Diện tích đường, ruộng, khối u, không cần đếm | phân vùng ngữ nghĩa: U-Net, DeepLab |
+| Đếm và đo từng vật | phân vùng từng cá thể: Mask R-CNN, YOLO bản có mặt nạ |
+| Xe tự lái: vừa cần từng người, vừa cần đường và trời | phân vùng toàn cảnh: Mask2Former |
+| Cắt nhanh một vật bất kỳ khi chưa có nhãn | SAM, rồi người sửa lại |
+
 ## Trực quan hóa và video
 
 ![Trái: ảnh nhiễu có ba chữ số, mô hình vẽ ba khung và đọc là số 4 với điểm 0,99, số 3 với điểm 0,98 và số 8 với điểm 0,41. Giữa: đường precision theo recall khi tìm số 8 trong 400 ảnh, giữ ở 100% tới khi recall khoảng 70%, sau đó tụt dần, diện tích dưới đường là 96%. Phải: một ảnh nhiễu có số chẵn và số lẻ dính nhau, đáp án tô hai màu, mặt nạ của mạng không có đường tắt bị dày và mất chi tiết, mặt nạ của mạng có đường tắt sát đáp án hơn.](images/phat-hien-vat-the.svg)
@@ -178,6 +191,30 @@ Trái và giữa là kết quả của mô hình YOLO thu nhỏ bạn sẽ huấ
   "length": "19:17",
   "lang": "vi",
   "note": "Làm một ứng dụng đếm vật thể với thư viện của Ultralytics."
+}
+```
+
+```video
+{
+  "title": "[CV] Bài 9: Mask R-CNN - RoIAlign & Phân đoạn Thực thể (Instance Segmentation)",
+  "source": "Học AI Cùng Tài!",
+  "youtubeId": "mHY4R35yLqo",
+  "searchQuery": "Học AI Cùng Tài CV Bài 9 Mask R-CNN - RoIAlign Phân đoạn Thực thể Instance Segmentation",
+  "length": "9:23",
+  "lang": "vi",
+  "note": "Mask R-CNN và RoIAlign: vì sao bỏ bước làm tròn lại quan trọng với việc tô mép."
+}
+```
+
+```video
+{
+  "title": "Mask Region based Convolution Neural Networks - EXPLAINED!",
+  "source": "CodeEmporium",
+  "youtubeId": "4tkgOzQ9yyo",
+  "searchQuery": "CodeEmporium Mask Region based Convolution Neural Networks - EXPLAINED",
+  "length": "9:35",
+  "lang": "en",
+  "note": "Đi từ Faster R-CNN tới Mask R-CNN, xem nhánh mặt nạ được gắn vào đâu."
 }
 ```
 

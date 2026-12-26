@@ -120,6 +120,28 @@ $$
 Lấy dòng dưới trừ bình phương của dòng trên: $\frac{2}{\lambda^2} - \frac{1}{\lambda^2} = \frac{1}{\lambda^2}$.
 ````
 
+### Đếm khách và chờ khách là một chuyện: quá trình Poisson
+
+Poisson trả lời *bao nhiêu khách trong một giờ*. Phân phối mũ trả lời *phải chờ bao lâu tới khách kế tiếp*. Thật ra cả hai cùng kể về một dòng khách, gọi là **quá trình Poisson** (Poisson process): khách tới lắt nhắt, người này không liên quan người kia, tốc độ trung bình $\lambda$ khách mỗi giờ giữ nguyên.
+
+- Trong một khoảng dài $t$ giờ, số khách $N_t$ theo phân phối Poisson với trung bình $\lambda t$.
+- Khoảng cách giữa hai khách liền nhau theo phân phối mũ với tốc độ $\lambda$.
+
+Nối hai câu đó chỉ cần một nhận xét: "chờ quá $t$ giờ mà chưa thấy ai" cũng chính là "trong $t$ giờ có 0 khách".
+
+$$
+P(X > t) = P(N_t = 0) = \frac{(\lambda t)^0 e^{-\lambda t}}{0!} = e^{-\lambda t}
+$$
+
+**Ví dụ.** Quán có 20 khách mỗi giờ, pha một ly mất 3 phút. Nghe thì vừa khít: trung bình cứ 3 phút một người. Nhưng xác suất có ít nhất một người mới bước vào *trong lúc bạn đang pha* là $1 - e^{-1} \approx 63\%$. Vì khách tới lắt nhắt nên hàng vẫn dài ra, dù tính trung bình thì bạn làm vừa kịp.
+
+Hai tính chất rất tiện khi tính toán cho một dịch vụ:
+
+- **Gộp lại vẫn là Poisson.** Mỗi giờ có 12 đơn qua ứng dụng và 8 khách vào tận nơi, thì cả quán có một dòng Poisson 20 lượt mỗi giờ.
+- **Tách ra vẫn là Poisson.** Mỗi khách có 30% khả năng gọi trà sữa, không ai nhìn ai, thì riêng dòng trà sữa là Poisson 6 ly mỗi giờ.
+
+Giả định gãy khi khách rủ nhau tới, như giờ ra chơi cả lớp cùng ùa vào, hoặc khi tốc độ thay đổi theo giờ trong ngày. Lúc đó số đếm dao động mạnh hơn Poisson nói nhiều.
+
 ### Chuẩn hóa: đưa về cùng một thước
 
 $$
@@ -226,6 +248,7 @@ Vì sao ML quan tâm tới kỳ vọng có điều kiện? Vì nếu đã biết
 |---|---|---|---|
 | **Hình học** $(p)$ | Thử mấy lần mới có lần đầu | $\frac{1}{p}$ | $\frac{1-p}{p^2}$ |
 | **Nhị thức âm** $(\mu, r)$ | Đếm, nhưng tốc độ mỗi ngày mỗi khác | $\mu$ | $\mu + \frac{\mu^2}{r}$ |
+| **Siêu bội** $(N, K, n)$ | Bốc $n$ món từ hộp $N$ món có $K$ món hỏng, không trả lại | $n\frac{K}{N}$ | $n\frac{K}{N}\left(1 - \frac{K}{N}\right)\frac{N - n}{N - 1}$ |
 | **Đa thức** $(n, \mathbf{p})$ | $n$ lượt chọn trong $K$ món, món $k$ được mấy lượt | $n p_k$ | $n p_k (1 - p_k)$ |
 | **Gamma** $(a, b)$ | Chờ đủ $a$ khách, mỗi giờ trung bình $b$ khách | $\frac{a}{b}$ | $\frac{a}{b^2}$ |
 | **Log-chuẩn** $(\mu, \sigma^2)$ | Nhân rất nhiều thay đổi nhỏ với nhau | $e^{\mu + \sigma^2/2}$ | $(e^{\sigma^2} - 1)\,e^{2\mu + \sigma^2}$ |
@@ -233,7 +256,9 @@ Vì sao ML quan tâm tới kỳ vọng có điều kiện? Vì nếu đã biết
 | **t** $(\nu)$ | Như chuẩn, nhưng độ lệch chuẩn chỉ là ước lượng từ ít mẫu | $0$ | $\frac{\nu}{\nu - 2}$ |
 | **Beta** $(a, b)$ | Một tỉ lệ chưa biết, nằm giữa 0 và 1 | $\frac{a}{a+b}$ | $\frac{ab}{(a+b)^2(a+b+1)}$ |
 
-Ba cái đáng dừng lại một chút.
+Bốn cái đáng dừng lại một chút.
+
+**Siêu bội** (hypergeometric) là nhị thức khi bốc xong *không bỏ lại*. Hộp 10 ly có 3 ly nứt, lấy ra 4 ly. Số cách lấy toàn ly lành là $\binom{7}{4} = 35$ trên tổng số $\binom{10}{4} = 210$ cách, nên xác suất là $\frac{1}{6}$. Nhị thức thì nói $0{,}7^4 = 0{,}24$, vì nó tưởng mỗi lần bốc hộp vẫn còn nguyên 10 ly. Hộp càng lớn so với số món lấy ra thì hai con số càng sát nhau. Đây cũng là phân phối nằm sau [kiểm định chính xác của Fisher](/lesson/chon-kiem-dinh-thong-ke).
 
 **Log-chuẩn** giải thích vì sao thu nhập, giá nhà, độ trễ của máy chủ đều có đuôi dài. Lương không *cộng thêm* 500 nghìn mỗi năm mà *nhân* với 1,05 hay 1,1. Lấy log thì phép nhân thành phép cộng, cộng nhiều thứ nhỏ lại thì ra hình chuông. Vì vậy với loại dữ liệu này, lấy log trước là bước rất tự nhiên. Trung vị của nó là $e^\mu$, còn trung bình $e^{\mu + \sigma^2/2}$ luôn lớn hơn, do vài giá trị khổng lồ kéo lên.
 
@@ -314,6 +339,18 @@ Nhìn hình rồi tự gán câu chuyện cho từng ô: số bánh bán đượ
   "length": "7:08",
   "lang": "en",
   "note": "Phân phối chuẩn nhiều chiều và ý nghĩa của ma trận hiệp phương sai."
+}
+```
+
+```video
+{
+  "title": "The Connection Between the Exponential Distribution and the Poisson Process",
+  "source": "Steve Brunton",
+  "youtubeId": "OWYGlwy0lkI",
+  "searchQuery": "Steve Brunton The Connection Between the Exponential Distribution and the Poisson Process",
+  "length": "10:13",
+  "lang": "en",
+  "note": "Vì sao thời gian chờ theo phân phối mũ và số khách theo Poisson là hai mặt của cùng một dòng khách."
 }
 ```
 
@@ -400,6 +437,45 @@ Nhị thức âm        12.03   12.00   48.33   48.00   21.00   21.00
 ```
 
 Dòng cuối đáng nhớ nhất. Trung bình vẫn là 12 khách như quán ở đầu bài, nhưng phương sai là 48 chứ không phải 12. Chỉ cần tốc độ đông khách thay đổi từ ngày này sang ngày khác là số khách "vón cục" lên gấp bốn lần Poisson. Khi dữ liệu đếm của bạn có phương sai lớn hơn trung bình nhiều, nhị thức âm thường hợp hơn.
+
+### Một dòng khách, hai cách nhìn
+
+Đoạn này chỉ sinh ra *khoảng cách* giữa các khách bằng phân phối mũ, rồi đếm xem mỗi giờ có bao nhiêu người:
+
+```python title="Quá trình Poisson: chờ là mũ, đếm là Poisson"
+import numpy as np
+
+rng = np.random.default_rng(3)
+TOC_DO = 20                     # khách mỗi giờ
+GIO = 20_000                    # mô phỏng bấy nhiêu giờ
+
+cho = rng.exponential(1 / TOC_DO, size=int(TOC_DO * GIO * 1.05))
+luc_toi = np.cumsum(cho)        # giờ mà từng khách bước vào
+luc_toi = luc_toi[luc_toi < GIO]
+
+moi_gio = np.bincount(luc_toi.astype(int), minlength=GIO)
+print(f"khách mỗi giờ:   trung bình {moi_gio.mean():.2f}, "
+      f"phương sai {moi_gio.var():.2f}")
+
+# Tách: mỗi khách có 30% khả năng gọi trà sữa
+tra_sua = luc_toi[rng.random(len(luc_toi)) < 0.3]
+dem = np.bincount(tra_sua.astype(int), minlength=GIO)
+print(f"trà sữa mỗi giờ: trung bình {dem.mean():.2f}, "
+      f"phương sai {dem.var():.2f}")
+
+# Pha một ly mất 3 phút: có ai tới trong lúc đó không?
+co_nguoi = (np.diff(luc_toi) < 3 / 60).mean()
+print(f"có người tới trong 3 phút: {co_nguoi:.1%}, "
+      f"công thức {1 - np.exp(-TOC_DO * 3 / 60):.1%}")
+```
+
+```output
+khách mỗi giờ:   trung bình 19.95, phương sai 20.04
+trà sữa mỗi giờ: trung bình 5.99, phương sai 6.00
+có người tới trong 3 phút: 63.1%, công thức 63.2%
+```
+
+Trung bình và phương sai gần như bằng nhau, đúng dấu hiệu của Poisson, dù trong code không có dòng nào nhắc tới Poisson.
 
 ### Tách dao động theo nhóm
 

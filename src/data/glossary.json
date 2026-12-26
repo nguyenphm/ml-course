@@ -435,7 +435,7 @@
   {"term": "Query rewriting", "vi": "viết lại câu hỏi", "meaning": "Nhờ một mô hình viết lại câu khách vừa gõ thành câu đầy đủ, dựa vào các lượt trò chuyện trước, rồi mới đem đi tìm.", "lesson": "rag-nang-cao"},
   {"term": "query, key, value", "meaning": "Ba vector của mỗi từ trong attention. Query là điều từ đó đang tìm, key là bảng tên để từ khác tìm thấy nó, value là nội dung nó đưa ra.", "lesson": "self-attention"},
   {"term": "queue", "vi": "hàng đợi", "meaning": "Cách cất dữ liệu mà cái vào trước được lấy ra trước, như xếp hàng mua vé. Trong Python, deque làm việc này rất nhanh.", "lesson": "tu-duy-thuat-toan"},
-  {"term": "quy tắc số ba", "meaning": "Thử n lần không hỏng lần nào thì tỉ lệ hỏng thật vẫn có thể lên tới khoảng 3 chia n, với độ tin cậy 95%.", "lesson": "agent-va-cong-cu"},
+  {"term": "quy tắc số 3", "meaning": "Thử n lần không hỏng lần nào thì tỉ lệ hỏng thật vẫn có thể lên tới khoảng 3 chia n, với độ tin cậy 95%.", "lesson": "agent-va-cong-cu"},
   {"term": "R squared (R²)", "vi": "hệ số xác định", "meaning": "Mô hình bớt được bao nhiêu phần sai số so với việc lúc nào cũng đoán trung bình. Bằng 1 là hoàn hảo, bằng 0 là chỉ ngang đoán trung bình, âm là còn tệ hơn.", "lesson": "hoi-quy-tuyen-tinh"},
   {"term": "R-hat", "meaning": "Con số so độ lệch giữa các chuỗi MCMC với dao động bên trong từng chuỗi, sát 1 nghĩa là các chuỗi đã hòa vào nhau.", "lesson": "monte-carlo-va-chuoi-markov"},
   {"term": "radian", "meaning": "Đơn vị đo góc bằng quãng đường đi trên vòng tròn bán kính 1. Nửa vòng là 180 độ, bằng π radian, khoảng 3,14. Các hàm np.sin và np.cos nhận radian, không nhận độ.", "lesson": "toan-pho-thong-cho-ml"},

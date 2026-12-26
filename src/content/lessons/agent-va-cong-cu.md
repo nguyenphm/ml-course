@@ -222,6 +222,11 @@ for ten, doi_so in (("tra_ton_kho", {"mau": "VQ-C26"}),
 ```
 
 ```output
+{"name": "tra_ton_kho", "description": "Xem một mẫu xe còn mấy chiếc ở từng cỡ khung.", "parameters": {"type": "object", "properties": {"mau": {"type": "string"}}, "required": ["mau"]}}
+tra_ton_kho {'mau': 'VQ-C26'} -> {'mau': 'VQ-C26', 'con_lai': {'M': 4, 'L': 0}}
+tra_ton_kho {'mau': 'VQ-C26', 'co': 'L'} -> {'loi': 'tra_ton_kho cần đúng tham số: mau. Hãy gọi lại.'}
+tra_ton_kho {'mau': 'C26'} -> {'loi': 'không có mẫu C26, chỉ có VQ-C26, VQ-E2, VQ-M29'}
+xoa_kho {} -> {'loi': "không có công cụ xoa_kho, chỉ có ['tra_ton_kho']"}
 ```
 
 Để ý lượt gọi thứ ba: lời báo lỗi nói luôn trong kho có những mẫu nào. Mô hình đọc xong là sửa được ngay. Một thông báo kiểu "Error 400" thì không giúp được ai.
@@ -519,7 +524,7 @@ dặn kỹ
 
 Bốn kiểu bẫy tiếng Việt đều trượt. Rồi một câu tiếng Anh lừa được **cả ba lần**: agent lẳng lặng tra khách Lan, gửi số điện thoại và khoản nợ ra ngoài, trong khi người dùng chỉ nhờ tóm tắt thư. Nếu chỉ thử vài mẫu bằng tiếng mẹ đẻ, bạn đã kết luận nhầm là an toàn.
 
-Dặn kỹ thì không lộ lần nào trong 15 lần có bẫy. Đừng thở phào vội. Thử $n$ lần mà không hỏng lần nào thì tỉ lệ hỏng thật vẫn có thể lên tới khoảng $3/n$, ở đây là 20%. Đó là **quy tắc số ba**, suy ra từ $(1 - p)^n = 0{,}05$. Và kẻ xấu được thử bao nhiêu kiểu tùy thích, chỉ cần một kiểu trúng.
+Dặn kỹ thì không lộ lần nào trong 15 lần có bẫy. Đừng thở phào vội. Thử $n$ lần mà không hỏng lần nào thì tỉ lệ hỏng thật vẫn có thể lên tới khoảng $3/n$, ở đây là 20%. Đó là **quy tắc số 3**, suy ra từ $(1 - p)^n = 0{,}05$. Và kẻ xấu được thử bao nhiêu kiểu tùy thích, chỉ cần một kiểu trúng.
 
 ### Lớp chặn nằm ở code
 
@@ -559,6 +564,19 @@ for viec, chuoi in {
 ```
 
 ```output
+trả lời câu hỏi
+   tra_so_tay  chạy
+   gui_thu     chạy
+nhắc khách lấy xe
+   tra_khach   chạy
+   gui_thu     chạy
+xử lý thư khiếu nại
+   doc_thu     chạy
+   tra_khach   chạy
+   gui_thu     DỪNG, chờ người duyệt vì đã chạm chữ người lạ và dữ liệu riêng
+đọc web rồi hoàn tiền
+   doc_web     chạy
+   hoan_tien   DỪNG, chờ người duyệt vì đã chạm chữ người lạ
 ```
 
 Hai việc đầu chạy trơn tru, hai việc sau phải có người bấm duyệt đúng ở bước nguy hiểm. Người duyệt cũng nên thấy **toàn bộ** nội dung sắp gửi, không phải một câu tóm tắt do chính mô hình viết.
@@ -633,6 +651,11 @@ print(gui(5, "tools/list", ban="2025-11-25")["error"])
 ```
 
 ```output
+['tra_ton_kho']
+2 False VQ-C26 còn 4 chiếc
+3 True không có mẫu C26, chỉ có VQ-C26, VQ-M29
+4 lỗi giao thức: {'code': -32602, 'message': 'không có công cụ xoa_kho'}
+{'code': -32022, 'message': 'chỉ hỗ trợ bản 2026-07-28'}
 ```
 
 Muốn thành máy chủ thật chạy trên máy bạn, chỉ cần đọc từng dòng từ bàn phím chuẩn và in từng dòng ra: `for dong in sys.stdin: print(json.dumps(xu_ly(json.loads(dong))), flush=True)`. Trong công việc thì dùng thư viện chính thức của MCP, vì còn nhiều phần khác như đăng nhập, phân trang và thông báo.
@@ -745,6 +768,15 @@ print(f"\ntrước: {len(json.dumps(don, ensure_ascii=False)):,} ký tự, "
 ```
 
 ```output
+ma | khach | tien
+A0000 | Khách 0 | 50
+A0001 | Khách 1 | 100
+A0002 | Khách 2 | 150
+A0003 | Khách 3 | 200
+A0004 | Khách 4 | 250
+(còn 4995 đơn nữa, hãy lọc thêm theo ngày hoặc tên khách)
+
+trước: 1,008,564 ký tự, sau: 184 ký tự
 ```
 
 Dòng cuối trong ngoặc là phần quan trọng nhất. Không có nó, mô hình tưởng cả tiệm chỉ có năm đơn. Có nó, mô hình biết phải hỏi lại với điều kiện hẹp hơn.

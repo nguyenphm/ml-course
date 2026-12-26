@@ -118,7 +118,7 @@ Cần nhiều bước thì nối tiếp bằng dấu phẩy, bước sau dùng �
 
 ```video
 {
-  "title": "SQL WITH CTE Xử Lý Phức Tạp",
+  "title": "SQL WITH CTE Xử Lý Phức Tạp - Tự Học SQL cùng Vịt Khóa Cơ Bản Phần 4",
   "source": "Vịt làm Data",
   "youtubeId": "yXtOdRDl8GQ",
   "searchQuery": "Vịt làm Data SQL WITH CTE Xử Lý Phức Tạp",
@@ -433,13 +433,13 @@ Quên điều kiện dừng thì nó chạy mãi. Trên trang này bạn cứ b�
 
 ```video
 {
-  "title": "SQL WITH Clause | Clearly Explained",
+  "title": "SQL WITH Clause | Clearly Explained | CTEs vs Subqueries vs Temp Tables | Recursive CTEs",
   "source": "Maven Analytics",
   "youtubeId": "LJC8277LONg",
   "searchQuery": "Maven Analytics SQL WITH Clause Clearly Explained",
   "length": "13:15",
   "lang": "en",
-  "note": "Bản tiếng Anh dài hơn về CTE. Xem nếu bạn muốn thêm ví dụ trước khi làm bài tập."
+  "note": "Bản tiếng Anh dài hơn, so CTE với truy vấn con và bảng tạm, có cả CTE đệ quy. Xem nếu bạn muốn thêm ví dụ trước khi làm bài tập."
 }
 ```
 

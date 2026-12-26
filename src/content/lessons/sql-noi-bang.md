@@ -209,7 +209,7 @@ Cầu Gỗ   |      159
 
 ```video
 {
-  "title": "SQL LEFT JOIN Nhiều Bảng",
+  "title": "SQL LEFT JOIN Nhiều Bảng - Tự Học SQL cùng Vịt Khóa Cơ Bản Phần 6",
   "source": "Vịt làm Data",
   "youtubeId": "k7UI0E-n198",
   "searchQuery": "Vịt làm Data SQL LEFT JOIN Nhiều Bảng",

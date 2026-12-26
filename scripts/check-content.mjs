@@ -310,11 +310,12 @@ function checkLesson({ id: slug, path, text }) {
     const chain = chains[node.lang]
     if (continues && (noRun || chain.length === 0)) fail(`khối "${meta}" ghi "tiep" nhưng phía trên không có khối nào để chạy tiếp`)
     const above = continues ? chain : []
-    if (!noRun) chains[node.lang] = [...above, node.value]
+    const broken = hasFlag(meta, 'loi')
+    if (!noRun && !broken) chains[node.lang] = [...above, node.value]
     if (node.lang === 'sql') {
       if (noRun) return
       if (!hasOutput) return fail(`khối SQL "${meta}" thiếu output`)
-      return runSqlBlock({ code: node.value, prelude: above.join('\n;\n'), meta, expected: next.value, broken: hasFlag(meta, 'loi') }, fail, (actual) =>
+      return runSqlBlock({ code: node.value, prelude: above.join('\n;\n'), meta, expected: next.value, broken }, fail, (actual) =>
         outputs.push({ before: withOutput(node, next.value), after: withOutput(node, actual) }),
       )
     }

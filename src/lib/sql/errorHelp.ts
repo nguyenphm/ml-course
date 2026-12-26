@@ -130,6 +130,7 @@ const RULES: [RegExp, (name: string) => string][] = [
   [/^table (\S+) already exists/, (name) => `Đã có bảng tên ${name}. Đặt tên khác, hoặc viết CREATE TABLE IF NOT EXISTS.`],
   [/^table (\S+ has \d+ columns but \d+ values were supplied)/, () => 'Số giá trị không khớp với số cột. Nên ghi rõ tên cột: INSERT INTO bảng (cột 1, cột 2) VALUES (...).'],
   [/^\d+ values for \d+ columns/, () => 'Số giá trị trong VALUES không khớp với số cột đã liệt kê.'],
+  [/^cannot store \w+ value in \w+ column (.*)/, (name) => `Cột ${name} chỉ nhận đúng kiểu đã khai báo, vì bảng được tạo với chữ STRICT.`],
   [/^datatype mismatch/, () => 'Giá trị không đúng kiểu mà cột này bắt buộc, ví dụ đưa chữ vào cột INTEGER PRIMARY KEY.'],
   [/^cannot start a transaction within a transaction/, () => 'Đang có một transaction chưa đóng. COMMIT hoặc ROLLBACK nó trước khi BEGIN lần nữa.'],
   [/^cannot (?:commit|rollback) - no transaction is active/, () => 'Chưa có transaction nào đang mở. Phải BEGIN trước.'],

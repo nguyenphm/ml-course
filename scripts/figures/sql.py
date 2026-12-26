@@ -6,6 +6,7 @@
 - sql-cac-kieu-join.svg: INNER JOIN và LEFT JOIN trên cùng dữ liệu.
 - sql-nhan-hang.svg: nối với bên "nhiều" thì hàng bên "một" bị chép ra.
 - sql-window.svg: GROUP BY gộp hàng lại, window function giữ nguyên từng hàng.
+- sql-chi-muc.svg: đọc cả bảng và đi theo chỉ mục.
 
 Chạy từ thư mục gốc: python scripts/figures/sql.py
 """
@@ -205,7 +206,37 @@ def window():
     save(fig, "sql-window")
 
 
+def index():
+    fig, ax = canvas(12.5, 4.9, (9.6, 3.8))
+    ax.text(0.1, 4.6, "Không có chỉ mục: đọc cả bảng", fontsize=13, fontweight="bold")
+    ax.text(5.0, 4.6, "Có chỉ mục: đi ba bước", fontsize=13, fontweight="bold")
+    rows = [("1", "47"), ("2", "121"), ("3", "72"), ("…", "…"), ("18", "2"), ("…", "…"), ("5946", "335")]
+    middles = table(ax, 0.1, 4.3, (1.2, 1.4), ("ma_don", "ma_khach"), rows, [ORANGE if key == "2" else LINE for _, key in rows])
+    arrow(ax, (3.1, middles[0]), (3.1, middles[-1] - 0.1), MUTED, 2.2)
+    ax.text(3.3, (middles[0] + middles[-1]) / 2, "5.946\nhàng", fontsize=12, color=MUTED, va="center")
+    levels = (
+        (3.35, ((7.3, "nhỏ hơn 200?"),)),
+        (2.1, ((5.6, "nhỏ hơn 100?"), (9.2, "nhỏ hơn 300?"))),
+        (0.85, ((5.0, "1, 2, 3 …"), (6.95, "100, 101 …"), (8.9, "200, 201 …"), (10.85, "300, 301 …"))),
+    )
+    path = {(3.35, 7.3), (2.1, 5.6), (0.85, 5.0)}
+    width, height = 1.55, 0.6
+    for (upper, parents), (lower, children) in zip(levels, levels[1:]):
+        for i, (x, _) in enumerate(children):
+            parent = parents[i // 2][0]
+            hot = (lower, x) in path
+            arrow(ax, (parent + width / 2, upper - 0.04), (x + width / 2, lower + height + 0.04), ORANGE if hot else LINE, 2.8 if hot else 1.4)
+    for y, nodes in levels:
+        for x, label in nodes:
+            hot = (y, x) in path
+            box(ax, x, y, width, height, label, color=ORANGE if hot else LINE, size=11)
+    ax.text(5.0, 0.42, "khách 2 nằm ở các đơn 18, 994, 1448 …", fontsize=12, color=MUTED)
+    fig.tight_layout(pad=0.5)
+    save(fig, "sql-chi-muc")
+
+
 if __name__ == "__main__":
+    index()
     window()
     group_by()
     execution_order()

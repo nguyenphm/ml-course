@@ -96,7 +96,8 @@ export function remarkLessonBlocks({ idPrefix = '' }: { idPrefix?: string } = {}
         if (RUNNABLE.includes(language) && block.kind === 'code' && block.runnable) {
           const above = hasFlag(node.meta, 'tiep') ? (chains.get(language) ?? []) : []
           if (hasFlag(node.meta, 'tiep')) block.prelude = above
-          chains.set(language, [...above, node.value])
+          // Khối cố ý viết sai thì khối sau không chạy tiếp từ nó được.
+          if (!block.broken) chains.set(language, [...above, node.value])
         }
       } else {
         return

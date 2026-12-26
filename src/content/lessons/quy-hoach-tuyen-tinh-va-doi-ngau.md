@@ -212,9 +212,10 @@ Khi nào sàn chạm được đáp số? Với bài toán lồi thì chỉ cầ
 [Bài SVM](/lesson/knn-naive-bayes-svm?muc=svm-tim-lan-ranh-rong-nhat) đi tìm vạch có lề rộng nhất, và nói rằng $\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$. Các $\alpha_i$ ấy chính là biến đối ngẫu, mỗi điểm dữ liệu một ràng buộc nên một cái giá. Thay $\mathbf{w}$ trở lại hàm Lagrange thì được bài đối ngẫu của SVM:
 
 $$
-\text{max}\;\; \sum_{i=1}^{n} \alpha_i - \frac{1}{2} \sum_{i=1}^{n} \sum_{j=1}^{n} \alpha_i \alpha_j\, y_i y_j\, \mathbf{x}_i^\top\mathbf{x}_j
-\qquad \text{s.t.} \qquad
-\alpha_i \ge 0, \;\; \sum_{i=1}^{n} \alpha_i y_i = 0
+\begin{aligned}
+\text{max} \quad & \sum_{i=1}^{n} \alpha_i - \frac{1}{2} \sum_{i=1}^{n} \sum_{j=1}^{n} \alpha_i \alpha_j\, y_i y_j\, \mathbf{x}_i^\top\mathbf{x}_j \\[1.4em]
+\text{s.t.} \quad & \alpha_i \ge 0, \qquad \sum_{i=1}^{n} \alpha_i y_i = 0
+\end{aligned}
 \tag{4}
 $$
 
@@ -250,6 +251,18 @@ Với phạt L2, đạo hàm tại $w = 0$ là $-a$, khác 0 hễ khi nào $a$ k
 ![Ba hình. Trái: vùng khả thi của lò bánh là tứ giác có góc (3, 4), các đường cùng tiền lời đẩy song song ra xa và chạm góc đó ở mức 24. Giữa: hàm đối ngẫu là một cái vòm nằm dưới đáp số 1 và chạm nó tại lambda bằng 2. Phải: đồ thị trị tuyệt đối của x với vài đường thẳng qua góc nhọn nằm dưới đồ thị.](/images/quy-hoach-tuyen-tinh-va-doi-ngau.svg)
 
 Hình trái: thử tưởng tượng xoay các đường cùng tiền lời. Khi bánh mì lời nhiều hơn hẳn, đường dốc hơn và góc cuối cùng chạm được nhảy sang $(5, 0)$. Lời giải của LP không trượt từ từ mà **nhảy** từ góc này sang góc khác. Hình giữa: mỗi điểm trên vòm là một cái sàn hợp lệ, và cái sàn cao nhất chạm đúng đáp số. Hình phải: mọi đường thẳng nằm trong hình quạt đều là dưới đạo hàm hợp lệ tại 0.
+
+**Tự thử:** trả lời trước khi mở đáp án.
+
+1. Bánh ngọt đang được giá, mỗi mẻ lời 500 nghìn thay vì 300. Góc nào thắng?
+2. Ở hình giữa, với $\lambda = 1$ thì cái sàn cao bao nhiêu? Nó có mâu thuẫn với đáp số không?
+3. Hàm $\lvert x - 2 \rvert$ có những dưới đạo hàm nào tại $x = 2$? Còn tại $x = 5$?
+
+````solution title="Đáp án phần Tự thử"
+1. Góc $(3, 4)$ lời $4 \cdot 3 + 5 \cdot 4 = 32$, còn $(0, 7)$ lời 35, nên chuyển hẳn sang bánh ngọt. Đường cùng tiền lời đã thoải tới mức chạm góc trên cùng sau chót.
+2. $q(1) = 1 - \frac{1}{4} = 0{,}75$. Không mâu thuẫn: nó chỉ nói đáp số ít nhất là 0,75, đúng nhưng chưa sát.
+3. Tại 2 là mọi số từ $-1$ tới $1$. Tại 5 đồ thị trơn nên chỉ có một số, là 1.
+````
 
 ```video
 {

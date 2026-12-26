@@ -555,7 +555,7 @@ Bản đầy đủ cộng đúng mọi cặp số chưa từng thấy. Nó học
 
 **Bỏ residual** thì hỏng hẳn. Dòng cuối dùng 4 lớp, vì residual chỉ thật sự cần khi mạng sâu. Mình thử 5 lần khởi tạo khác nhau: không có residual thì lần nào cũng đúng dưới 1%, có residual thì 4 trong 5 lần đúng từ 99,9% trở lên. Với mạng 2 lớp, bỏ residual vẫn thường học được.
 
-**Bỏ vị trí** mới bất ngờ: vẫn đúng 83%. Con số này rất dao động, 5 lần khởi tạo cho từ 25% tới 83%, và phiên bản PyTorch khác lại ra số khác, vì ở 1.000 bước mô hình đang học dở. Cho học 2.000 bước thì cả 5 lần đều đạt 100%.
+**Bỏ vị trí** mới bất ngờ: vẫn đúng 83%. Con số này rất dao động: 5 lần khởi tạo cho từ 25% tới 83%. Giữ nguyên khởi tạo mà đổi phiên bản PyTorch hay số luồng CPU cũng ra số khác, mình từng gặp cả 38% lẫn 90%. Lý do là ở 1.000 bước mô hình đang học dở. Cho học 2.000 bước thì cả 5 lần đều đạt 100%.
 
 Không có vị trí mà sao vẫn học được? Vì **causal mask để lộ vị trí**. Từ đầu tiên chỉ nhìn thấy 1 từ, từ thứ năm nhìn thấy 5 từ, nên mô hình tự suy ra thứ tự. Câu "attention không biết thứ tự" chỉ đúng hẳn khi không có mask, như ở BERT.
 

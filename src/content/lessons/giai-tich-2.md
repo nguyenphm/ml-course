@@ -216,9 +216,11 @@ nên $dx\,dy$ trở thành $r\,dr\,d\theta$. Thừa số $r$ rất dễ hiểu: 
 Nhờ nó, ta tính được diện tích dưới hình chuông $I = \int_{-\infty}^{\infty} e^{-x^2/2}\,dx$, một tích phân mà nguyên hàm không viết được bằng các hàm quen thuộc. Mẹo là tính $I^2$, tức một tích phân kép:
 
 $$
-I^2 = \iint e^{-(x^2 + y^2)/2}\,dx\,dy
-= \int_0^{2\pi} \int_0^{\infty} e^{-r^2/2}\,r\,dr\,d\theta
-= 2\pi \Big[ -e^{-r^2/2} \Big]_0^{\infty} = 2\pi
+\begin{aligned}
+I^2 &= \iint e^{-(x^2 + y^2)/2}\,dx\,dy
+= \int_0^{2\pi} \int_0^{\infty} e^{-r^2/2}\,r\,dr\,d\theta \\[1.2em]
+&= 2\pi \Big[ -e^{-r^2/2} \Big]_0^{\infty} = 2\pi
+\end{aligned}
 $$
 
 Vậy $I = \sqrt{2\pi}$. [Mật độ chuẩn](/lesson/phan-phoi-xac-suat) phải chia cho đúng số đó để tổng diện tích bằng 1. Số $\pi$ chui vào vì hình chuông hai chiều tròn đều quanh tâm.
@@ -327,6 +329,18 @@ Hai chỗ khác trong deep learning cũng là công thức (3):
 ![Ba hình. Trái: tổng riêng của chuỗi hình học và chuỗi 1 trên n bình phương đứng lại, còn chuỗi điều hòa cứ lên mãi. Giữa: hình vuông đơn vị, dải chéo là các cặp giờ tới mà hai người gặp nhau, chiếm 43,75 phần trăm. Phải: nhiệt độ ly cà phê, đường thật và các bước Euler dài 10 phút, 5 phút nằm thấp hơn đường thật.](/images/giai-tich-2.svg)
 
 Ba hình ứng với ba câu hỏi ở đầu bài. Ở hình trái, trục ngang tăng theo từng 10 lần. Đường màu cam vẫn đi lên đều đặn: cứ cộng thêm gấp 10 lần số hạng thì tổng lại tăng khoảng 2,3, mãi mãi như vậy. Ở hình phải, hãy để ý vì sao các bước Euler nằm **dưới** đường thật. Mỗi bước dùng tốc độ nguội ở đầu bước, lúc cà phê còn nóng nhất, nên lần nào cũng nguội quá tay.
+
+**Tự thử:** tính tay trước khi mở đáp án.
+
+1. Vẫn liều 100 mg mỗi sáng, nhưng cơ thể thải 50% mỗi ngày thay vì 30%. Lượng thuốc tiến tới bao nhiêu?
+2. Hai người hẹn cà phê chịu chờ nhau 30 phút thay vì 15. Khả năng gặp được là bao nhiêu?
+3. Dùng đúng **một** bước Euler dài 20 phút cho ly cà phê 90 độ, với $k = 0{,}0486$. Kết quả là bao nhiêu? So với nhiệt độ thật là 49,6 độ thì sao?
+
+````solution title="Đáp án phần Tự thử"
+1. $100 / (1 - 0{,}5) = 200$ mg.
+2. Phần không gặp là hai tam giác vuông cạnh $\frac{1}{2}$, tổng diện tích $\frac{1}{4}$. Vậy khả năng gặp là 75%.
+3. $90 - 20 \cdot 0{,}0486 \cdot 65 \approx 26{,}8$ độ, thấp hơn thật gần 23 độ. Bước dài 20 phút mà coi tốc độ nguội không đổi thì sai xa.
+````
 
 ```video
 {

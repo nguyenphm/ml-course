@@ -8,6 +8,8 @@
 - phat-hien-bat-thuong.svg (bài phat-hien-bat-thuong): elip Mahalanobis, và số lần chia để cô lập một điểm.
 - hoc-khi-it-nhan.svg (bài hoc-khi-it-nhan): active learning, lan truyền nhãn trên hai vầng trăng, tự học khi quá ít nhãn.
 - van-ban-va-tf-idf.svg (bài van-ban-va-tf-idf): bảng TF-IDF của năm bình luận, và đường học của hai bài toán.
+- chuoi-thoi-gian.svg (bài chuoi-thoi-gian): ba năm bán cà phê, tự tương quan, và sơ đồ backtest.
+- arima-va-du-bao-bang-ml.svg (bài arima-va-du-bao-bang-ml): hai bước ngẫu nhiên, một lần dự báo 28 ngày, và bảng sai số.
 
 Chạy từ thư mục gốc: python scripts/figures/module_2_chuyen_de.py
 """
@@ -25,11 +27,12 @@ from sklearn.cluster import DBSCAN
 from sklearn.datasets import load_digits, make_blobs, make_moons
 from sklearn.decomposition import PCA
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.manifold import TSNE
 from sklearn.mixture import GaussianMixture
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 COMMA = FuncFormatter(lambda value, _: f"{value:g}".replace(".", ","))
 PERCENT = FuncFormatter(lambda value, _: f"{value:.0%}")
@@ -370,6 +373,98 @@ def text():
     save(fig, "van-ban-va-tf-idf")
 
 
+def load_cups():
+    cups = pd.read_csv("public/data/quan-ca-phe.csv", parse_dates=["ngay"]).set_index("ngay")["so_ly"].astype(float)
+    cups = cups.where(cups.between(1, 1000))
+    filled = cups.copy()
+    for week in (1, 2, 3):
+        filled = filled.fillna(filled.shift(7 * week))
+    return cups, filled
+
+
+def time_series():
+    fig = plt.figure(figsize=(9.6, 6.4))
+    grid = fig.add_gridspec(2, 2, height_ratios=(1.25, 1), hspace=0.5, wspace=0.22)
+    top, left, right = fig.add_subplot(grid[0, :]), fig.add_subplot(grid[1, 0]), fig.add_subplot(grid[1, 1])
+    cups, filled = load_cups()
+    top.plot(cups.index, cups, color=BLUE, lw=0.9, alpha=0.75, label="số ly mỗi ngày")
+    top.plot(cups.index, cups.rolling(28, center=True, min_periods=14).mean(), color=ORANGE, lw=2.8, label="trung bình trượt 28 ngày")
+    for first in ("2023-01-22", "2024-02-10", "2025-01-29"):
+        first = pd.Timestamp(first)
+        top.axvspan(first - pd.Timedelta(days=4), first + pd.Timedelta(days=5), color=PINK, alpha=0.55, lw=0)
+        top.text(first + pd.Timedelta(days=9), 455, "Tết", color=TEXT, fontsize=12, va="top")
+    top.set(ylim=(60, 470), xlim=(cups.index[0], cups.index[-1]), title="Ba năm bán cà phê")
+    ticks = pd.to_datetime(["2023-01-01", "2023-07-01", "2024-01-01", "2024-07-01", "2025-01-01", "2025-07-01"])
+    top.set_xticks(ticks, [f"{d.month}/{d.year}" for d in ticks])
+    top.legend(loc="lower right", ncols=2, frameon=False, labelcolor=TEXT, fontsize=11.5)
+
+    gap = filled.to_numpy() - filled.mean()
+    lags = np.arange(1, 29)
+    r = np.array([(gap[k:] * gap[:-k]).sum() / (gap**2).sum() for k in lags])
+    left.bar(lags, r, color=[ORANGE if k % 7 == 0 else BLUE for k in lags], width=0.7)
+    left.set(xticks=[1, 7, 14, 21, 28], xlabel="độ trễ (ngày)", ylim=(0, 0.85), title="Tự tương quan: đỉnh mỗi 7 ngày")
+    left.yaxis.set_major_formatter(COMMA)
+
+    for row in range(5):
+        right.barh(4 - row, 5 + row, color=BLUE, height=0.55, label="học" if row == 0 else None)
+        right.barh(4 - row, 1, left=5 + row, color=ORANGE, height=0.55, label="đoán rồi chấm" if row == 0 else None)
+        right.barh(4 - row, 4 - row, left=6 + row, color=LINE, height=0.55, alpha=0.6)
+    right.set(yticks=range(5), yticklabels=[f"lần {k}" for k in range(5, 0, -1)], xticks=[], xlabel="thời gian", title="Backtest")
+    right.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncols=2, frameon=False, labelcolor=TEXT, fontsize=11.5)
+    for side in ("left", "bottom"):
+        right.spines[side].set_visible(False)
+    right.tick_params(length=0)
+    fig.savefig("public/images/chuoi-thoi-gian.svg", metadata={"Date": None}, bbox_inches="tight", pad_inches=0.15)
+    plt.close(fig)
+
+
+def forecasting():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(9.6, 4.1), width_ratios=(0.9, 1.25, 1))
+    walks = np.random.default_rng(12).normal(size=(200, 2, 400)).cumsum(axis=2)
+    r = np.array([np.corrcoef(w)[0, 1] for w in walks])
+    pair = walks[int(np.argmax(r))]
+    for walk, color in zip(pair, (BLUE, ORANGE)):
+        left.plot(walk, color=color, lw=1.8)
+    left.set(xticks=[], yticks=[], xlabel="thời gian", title="Độc lập, mà tương quan " + f"{r.max():.2f}".replace(".", ","))
+
+    cups, filled = load_cups()
+    raw = pd.read_csv("public/data/quan-ca-phe.csv", parse_dates=["ngay"]).set_index("ngay")
+    day, H = cups.index, 28
+    level = filled.shift(H).rolling(28).mean()
+    gap = np.array([(day - t).days for t in pd.to_datetime(["2023-01-22", "2024-02-10", "2025-01-29"])])
+    angle = 2 * np.pi * day.dayofyear.to_numpy() / 365.25
+    X = np.column_stack(
+        [filled.shift(H + 7 * k) / level for k in range(4)] + [day.dayofweek == d for d in range(7)]
+        + [np.sin(angle), np.cos(angle), raw["khuyen_mai"], raw["nghi_le"], ((gap >= -14) & (gap < -2)).any(axis=0), ((gap >= 4) & (gap < 12)).any(axis=0)]
+    ).astype(float)
+    usable = ~np.isnan(X).any(axis=1) & cups.notna().to_numpy() & level.notna().to_numpy()
+    start = len(day) - H * 4  # đoạn này có bốn ngày khuyến mãi
+    train, test = np.flatnonzero(usable[:start]), slice(start, start + H)
+    model = make_pipeline(StandardScaler(), Ridge(1.0)).fit(X[train], np.log(cups / level).iloc[train])
+    guess = np.exp(model.predict(X[test])) * level.iloc[test]
+    x = np.arange(1, H + 1)
+    middle.plot(x, cups.iloc[test], "o-", color=TEXT, lw=1.6, ms=4, label="số thật")
+    middle.plot(x, guess, color=GREEN, lw=2.6, label="Ridge có lịch")
+    middle.plot(x, np.tile(filled.iloc[start - 7 : start], 4), color=ORANGE, lw=1.8, ls=(0, (4, 2)), label="chép tuần trước")
+    promo = np.flatnonzero(raw["khuyen_mai"].to_numpy()[test]) + 1
+    middle.plot(promo, np.full(len(promo), 178), "^", color=PINK, ms=9, label="khuyến mãi")
+    middle.set(xlabel="ngày thứ mấy", xticks=[1, 7, 14, 21, 28], ylim=(165, None), title="Đoán trước 28 ngày")
+    middle.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncols=2, handlelength=1.4, frameon=False, labelcolor=TEXT, fontsize=10.5)
+
+    # Số lấy từ phần code của bài arima-va-du-bao-bang-ml và bài chuoi-thoi-gian
+    bars = [("như hôm qua", 45.3), ("chép tuần trước", 35.8), ("TB 4 tuần cùng thứ", 31.1), ("AR(28)", 30.5), ("Holt-Winters", 29.6), ("Boosting có lịch", 25.6), ("Ridge có lịch", 22.4)]
+    for k, (name, value) in enumerate(bars):
+        right.barh(len(bars) - k, value, color=GREEN if "lịch" in name else BLUE if k > 1 else MUTED, height=0.68)
+        right.text(1.2, len(bars) - k, name, color=SURFACE if k < 2 else "#ffffff", va="center", fontsize=10.5)
+        right.text(value + 0.8, len(bars) - k, f"{value:.1f}".replace(".", ","), color=TEXT, va="center", fontsize=11)
+    right.set(yticks=[], xticks=[], xlim=(0, 53), xlabel="sai trung bình (ly/ngày)", title="12 lần backtest")
+    right.spines["bottom"].set_visible(False)
+    for ax in (left, middle, right):
+        ax.title.set_fontsize(12.5)
+    fig.tight_layout()
+    save(fig, "arima-va-du-bao-bang-ml")
+
+
 if __name__ == "__main__":
     tuning()
     explain()
@@ -379,3 +474,5 @@ if __name__ == "__main__":
     anomaly()
     few_labels()
     text()
+    time_series()
+    forecasting()

@@ -517,6 +517,28 @@
           "group": "Chuyên đề: bài toán hay gặp ở công ty",
           "tags": ["nlp", "van-ban"],
           "concepts": ["tokenization", "Unicode normalization", "n-gram", "TF-IDF", "sparse matrix", "cosine search", "NMF topic modeling"]
+        },
+        {
+          "id": "2.17",
+          "slug": "chuoi-thoi-gian",
+          "title": "Chuỗi thời gian: từ sổ bán hàng tới dự báo (Time Series Basics)",
+          "description": "Tách xu hướng và mùa vụ, tự tương quan, san bằng mũ, Holt-Winters tự viết, backtest đúng cách và khoảng dự báo, trên ba năm bán cà phê.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "du-lieu-voi-pandas"],
+          "group": "Chuyên đề: bài toán hay gặp ở công ty",
+          "tags": ["time-series", "du-bao"],
+          "concepts": ["trend and seasonality", "autocorrelation", "exponential smoothing", "Holt-Winters", "backtesting", "MASE", "prediction interval"]
+        },
+        {
+          "id": "2.18",
+          "slug": "arima-va-du-bao-bang-ml",
+          "title": "ARIMA và dự báo bằng máy học (ARIMA & ML Forecasting)",
+          "description": "Chuỗi dừng, sai phân, AR tự viết, SARIMAX với lịch lễ, biến chuỗi thành bảng cho Ridge và boosting, và bẫy rò rỉ khi dự báo xa.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["chuoi-thoi-gian", "hoi-quy-tuyen-tinh", "cay-quyet-dinh-va-ensemble"],
+          "group": "Chuyên đề: bài toán hay gặp ở công ty",
+          "tags": ["time-series", "du-bao"],
+          "concepts": ["stationarity", "differencing", "autoregression", "ARIMA", "SARIMAX", "lag features", "extrapolation", "ablation"]
         }
       ]
     },

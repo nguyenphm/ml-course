@@ -747,6 +747,39 @@
           "group": "Chuyên đề: mô hình cho ảnh",
           "tags": ["computer-vision", "deep-learning"],
           "concepts": ["object detection", "YOLO", "mAP", "focal loss", "U-Net", "Dice"]
+        },
+        {
+          "id": "3.7",
+          "slug": "hoc-bieu-dien",
+          "title": "Học biểu diễn: Siamese, contrastive và two-tower (Representation Learning)",
+          "description": "Dạy mạng một thước đo thay vì một danh sách tên: kéo thứ giống nhau lại gần, đẩy thứ khác nhau ra xa, kể cả khi không có nhãn.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["mang-tich-chap-cnn", "he-goi-y"],
+          "group": "Chuyên đề: học biểu diễn và mô hình sinh",
+          "tags": ["representation learning", "contrastive", "siamese", "two-tower", "SimCLR"],
+          "concepts": ["mạng Siamese", "triplet loss", "người lạ khó", "InfoNCE và nhiệt độ", "sụp đổ", "đầu dò tuyến tính", "sửa lệch do món bán chạy"]
+        },
+        {
+          "id": "3.8",
+          "slug": "autoencoder-vae-gan",
+          "title": "Mô hình sinh: autoencoder, VAE và GAN (Generative Models)",
+          "description": "Nén ảnh còn vài con số rồi dựng lại, dọn không gian ẩn để vẽ được ảnh mới, và cho một kẻ làm giả thi đấu với một người soi.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["huan-luyen-mang-sau", "ly-thuyet-thong-tin", "kmeans-va-pca"],
+          "group": "Chuyên đề: học biểu diễn và mô hình sinh",
+          "tags": ["autoencoder", "VAE", "GAN", "ELBO", "FID", "mô hình sinh"],
+          "concepts": ["autoencoder", "không gian ẩn", "reparameterization trick", "ELBO và bất đẳng thức Jensen", "GAN", "mode collapse", "FID"]
+        },
+        {
+          "id": "3.9",
+          "slug": "diffusion",
+          "title": "Diffusion: vẽ ảnh bằng cách khử nhiễu (Diffusion Models)",
+          "description": "Rắc nhiễu lên ảnh thì dễ, dạy mạng phủi nhiễu ra thì vẽ được ảnh mới. Từ DDPM, DDIM, flow matching tới guidance và latent diffusion.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["autoencoder-vae-gan", "phan-phoi-xac-suat"],
+          "group": "Chuyên đề: học biểu diễn và mô hình sinh",
+          "tags": ["diffusion", "DDPM", "DDIM", "flow matching", "guidance", "Stable Diffusion"],
+          "concepts": ["rắc nhiễu và khử nhiễu", "dự đoán nhiễu", "DDPM và DDIM", "flow matching", "classifier-free guidance", "latent diffusion", "chép lại dữ liệu huấn luyện"]
         }
       ]
     },

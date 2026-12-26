@@ -435,6 +435,26 @@ function checkProblemSet({ id, text }) {
   }
 }
 
+/** Code trong sổ tay không kèm output, nhưng người học bấm Chạy được nên phải chạy không lỗi. */
+function checkCardCode(name, node, fail) {
+  if (node.lang !== 'python' && node.lang !== 'sql') return
+  checkCodeWidth(node.value, fail)
+  if (node.lang === 'sql') {
+    total.sql += 1
+    const { error, problems } = runLessonBlock(node.value, '')
+    if (error) fail(`"${name}": SQL lỗi: ${error.text} (dòng ${error.line})`)
+    for (const problem of problems) fail(`"${name}": ${problem}`)
+  } else if (runsPython) {
+    jobs.push(async () => {
+      const file = join(workDir, `card-${(snippetNumber += 1)}.py`)
+      writeFileSync(file, node.value)
+      const { ok, stderr } = await python('run_snippet.py', [file, ''])
+      total.ran += 1
+      if (!ok || stderr) fail(`"${name}": code Python lỗi hoặc in cảnh báo:\n${stderr}`)
+    })
+  }
+}
+
 function checkFormulas({ id }) {
   const fail = failer(id)
   const topic = topics.get(id)
@@ -445,8 +465,8 @@ function checkFormulas({ id }) {
   for (const { cards } of topic.groups) {
     for (const { name, body } of cards) {
       total.cards += 1
-      if (countWords(body) < 6) fail(`công thức "${name}" thiếu lời giải thích`)
-      checkText(body, fail)
+      if (countWords(body.replace(/^```[\s\S]*?^```$/gm, '')) < 6) fail(`công thức "${name}" thiếu lời giải thích`)
+      checkMarkdown(body, fail, (node) => checkCardCode(name, node, fail))
     }
   }
 }

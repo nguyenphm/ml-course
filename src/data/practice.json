@@ -49,5 +49,5 @@
       "exercises": ["cat-van-ban", "recall-va-mrr", "tron-ket-qua", "gioi-han-toc-do", "gom-lo-dong", "do-lech-psi", "kiem-dinh-hai-ti-le", "so-khach-can-co", "luong-tu-hoa-int8", "vram-cho-llm", "chia-tap-bang-hash", "kiem-tra-schema", "doc-json-tu-llm", "thu-lai-khi-loi", "phan-vi-do-tre"]
     }
   ],
-  "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "transformer-llm", "mle-he-thong"]
+  "formulas": ["dai-so-co-ban", "dai-so-tuyen-tinh", "giai-tich", "xac-suat", "thong-ke", "ly-thuyet-thong-tin", "toi-uu", "hoc-may", "deep-learning", "transformer-llm", "mle-he-thong", "sql"]
 }

@@ -447,5 +447,93 @@
     "hours": 5,
     "cover": "NgWujOrCZFo",
     "description": "Andrew Ng nói về vòng đời dự án ML: lấy dữ liệu, gán nhãn, triển khai, theo dõi."
+  },
+  {
+    "id": "PL01fPqVNMdrmtcb_Yui_Oh23X_3laoZoO",
+    "topic": "sql",
+    "title": "Tự học SQL cùng Vịt, khóa cơ bản",
+    "source": "Vịt làm Data",
+    "lang": "vi",
+    "videos": 94,
+    "hours": 10,
+    "cover": "Hf3IJiSlQ5o",
+    "description": "Hơn chín mươi video ngắn, mỗi video một câu lệnh hoặc một bài tập được chữa tại chỗ, từ SELECT tới LEFT JOIN nhiều bảng. Hợp nhất để xem kèm nhóm bài SQL của Module 0."
+  },
+  {
+    "id": "PL01fPqVNMdrlUiW8U0iXZg3r3qbqlPv_7",
+    "topic": "sql",
+    "title": "Tự học SQL nâng cao",
+    "source": "Vịt làm Data",
+    "lang": "vi",
+    "videos": 6,
+    "hours": 1,
+    "cover": "LllrDN7p1bU",
+    "description": "Sáu video đúng những chỗ hay vấp: NULL, window function, các kiểu JOIN và lỗi khi nối bảng. Xem khi làm nhóm bài tập khó."
+  },
+  {
+    "id": "PLyxSzL3F7487f2BrlHKg87WlUEennWOKu",
+    "topic": "sql",
+    "title": "Học SQL với MySQL",
+    "source": "TITV",
+    "lang": "vi",
+    "videos": 25,
+    "hours": 7,
+    "cover": "IIKOHBi3SU8",
+    "description": "Cài MySQL trên máy mình, thiết kế và tạo bảng trước, rồi mới viết truy vấn. Chọn khóa này nếu bạn muốn có một cơ sở dữ liệu thật để nghịch."
+  },
+  {
+    "id": "PLyxSzL3F7484deka_j1czssCiHygV6oF-",
+    "topic": "sql",
+    "title": "SQL Server cho người mới",
+    "source": "TITV",
+    "lang": "vi",
+    "videos": 47,
+    "hours": 18,
+    "cover": "kQRpe1HkALE",
+    "description": "Đầy đủ nhất trong các khóa tiếng Việt: có bài tập, truy vấn con, CTE, truy vấn đệ quy, window function, index. SQL Server hay gặp ở những công ty dùng nhiều phần mềm của Microsoft."
+  },
+  {
+    "id": "PLhQjrBD2T382v1MBjNOhPu9SiJ1fsD4C0",
+    "topic": "sql",
+    "title": "CS50's Introduction to Databases with SQL",
+    "source": "CS50",
+    "lang": "en",
+    "videos": 8,
+    "hours": 11,
+    "cover": "wdzA1Z8tKek",
+    "description": "Khóa SQL của Harvard, phần lớn dùng SQLite giống khóa học này. Mỗi buổi một chủ đề: hỏi dữ liệu, nối bảng, thiết kế, ghi, tối ưu."
+  },
+  {
+    "id": "PLUaB-1hjhk8Fq6RBY-3MQ5MCXB5qxb8VA",
+    "topic": "sql",
+    "title": "MySQL Basics Tutorial Series",
+    "source": "Alex The Analyst",
+    "lang": "en",
+    "videos": 6,
+    "hours": 1,
+    "cover": "wgRwITQHszU",
+    "description": "Chưa tới một giờ cho phần căn bản: SELECT, WHERE, GROUP BY, HAVING. Tiếng Anh nói rõ, hợp để ôn nhanh."
+  },
+  {
+    "id": "PLi01XoE8jYojRqM4qGBF1U90Ee1Ecb5tt",
+    "topic": "sql",
+    "title": "Introduction to SQL",
+    "source": "Socratica",
+    "lang": "en",
+    "videos": 13,
+    "hours": 2,
+    "cover": "nWyyDHhTxYU",
+    "description": "Mười ba video ngắn trên PostgreSQL, mỗi video một câu lệnh, có hai video riêng về JOIN và một video về index."
+  },
+  {
+    "id": "PLSE8ODhjZXjYMAgsGH-GtY5rJYZ6zjsd5",
+    "topic": "sql",
+    "title": "CMU Intro to Database Systems, Fall 2025",
+    "source": "CMU Database Group",
+    "lang": "en",
+    "videos": 25,
+    "hours": 34,
+    "cover": "7NPIENPr-zk",
+    "description": "Bên trong một cơ sở dữ liệu có gì: cây B+, cách nối bảng, bộ tối ưu truy vấn, transaction. Nặng, dành cho người muốn làm hệ thống."
   }
 ]

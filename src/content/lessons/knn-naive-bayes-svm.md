@@ -86,7 +86,7 @@ $$
 
 Hai lớp có nhãn $y_i \in \{-1, +1\}$. Ta tìm siêu phẳng $\mathbf{w}^\top\mathbf{x} + b = 0$ tách chúng ra. Nếu tách được thì có vô số cách. Nên chọn cái nào?
 
-Từ bài [vector và ma trận](/lesson/vector-va-ma-tran), khoảng cách từ $\mathbf{x}_i$ tới siêu phẳng là $\lvert \mathbf{w}^\top\mathbf{x}_i + b \rvert / \lVert \mathbf{w} \rVert$. Nhân cả $\mathbf{w}$ và $b$ với cùng một số thì siêu phẳng không đổi, nên ta được quyền chọn thang sao cho điểm gần nhất có $\lvert \mathbf{w}^\top\mathbf{x}_i + b \rvert = 1$. Khi đó dải trống giữa hai lớp, gọi là **lề** (margin), rộng:
+Từ [mục khoảng cách tới một mặt phẳng](/lesson/truc-giao-va-hinh-chieu?muc=khoang-cach-tu-mot-diem-toi-mat-phang), khoảng cách từ $\mathbf{x}_i$ tới siêu phẳng là $\lvert \mathbf{w}^\top\mathbf{x}_i + b \rvert / \lVert \mathbf{w} \rVert$. Nhân cả $\mathbf{w}$ và $b$ với cùng một số thì siêu phẳng không đổi, nên ta được quyền chọn thang sao cho điểm gần nhất có $\lvert \mathbf{w}^\top\mathbf{x}_i + b \rvert = 1$. Khi đó dải trống giữa hai lớp, gọi là **lề** (margin), rộng:
 
 $$
 \text{margin} = \frac{2}{\lVert \mathbf{w} \rVert} \tag{5}

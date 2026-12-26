@@ -3,15 +3,15 @@
 Bảng dưới do `npm run verify` tự ghi. Các phần sau bảng viết tay.
 
 <!-- verify:start -->
-Chạy lúc 2026-12-26 03:49 UTC bằng `npm run verify`.
+Chạy lúc 2026-12-26 15:25 UTC bằng `npm run verify`.
 
 | Lớp | Kết quả | Số liệu |
 |---|---|---|
 | 1. Build, type safety, GitHub Pages | **PASS** | lỗi TypeScript: 0<br>bản build thành công: 2/2<br>địa chỉ file tĩnh trong HTML và CSS: 198 |
-| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 57/57<br>từ trong bài học: 103051<br>công thức KaTeX: 6507<br>câu quiz: 229<br>bài tập code: 180<br>bài toán có lời giải: 232<br>thẻ công thức: 330<br>thuật ngữ: 422<br>link nội bộ: 441<br>notebook cho Colab khớp với bài học: đạt |
-| 3. Code Python, SQL và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 341<br>khối Python đã chạy và khớp output: 300<br>khối SQL đã chạy: 124<br>khối `no-run` không chạy trong lệnh này: 42<br>bài tập code có lời giải đạt mọi test: 180<br>phép đối soát của 6 công thức: 29/29<br>unit test: 58 |
-| 4. Video và link ngoài | **PASS** | video trong bài học: 288<br>khóa học trọn bộ: 49<br>địa chỉ YouTube đã xác nhận nhúng được: 327/327<br>nguồn học thêm mở được từ máy này: 0/61 |
-| 5. E2E bằng Playwright | **PASS** | lượt mở trang: 870<br>link kiểm tra trên trang: 90908<br>lượt trả lời quiz: 687<br>ảnh đã tải: 159<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 24<br>chức năng cần Python thật: 7 |
+| 2. Nội dung, KaTeX và link nội bộ | **PASS** | bài học: 106/106<br>từ trong bài học: 215576<br>công thức KaTeX: 11977<br>câu quiz: 428<br>bài tập code: 380<br>bài toán có lời giải: 368<br>thẻ công thức: 492<br>thuật ngữ: 907<br>link nội bộ: 1185<br>notebook cho Colab khớp với bài học: đạt |
+| 3. Code Python, SQL và công thức cốt lõi | **PASS** | khối Python qua kiểm tra cú pháp: 705<br>khối Python đã chạy và khớp output: 582<br>khối SQL đã chạy: 124<br>khối `no-run` không chạy trong lệnh này: 124<br>bài tập code có lời giải đạt mọi test: 380<br>phép đối soát của 6 công thức: 29/29<br>unit test: 60 |
+| 4. Video và link ngoài | **PASS** | video trong bài học: 562<br>khóa học trọn bộ: 65<br>địa chỉ YouTube đã xác nhận nhúng được: 615/615<br>nguồn học thêm mở được từ máy này: 0/71 |
+| 5. E2E bằng Playwright | **FAIL** (6 lỗi) | lượt mở trang: 1665<br>link kiểm tra trên trang: 272793<br>lượt trả lời quiz: 1284<br>ảnh đã tải: 294<br>mô phỏng: 14<br>thao tác trên mô phỏng: 290<br>chức năng dùng thử: 24<br>chức năng cần Python thật: 7 |
 <!-- verify:end -->
 
 ## Đối soát 6 công thức trọng yếu

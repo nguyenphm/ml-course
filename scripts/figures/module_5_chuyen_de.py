@@ -1,10 +1,17 @@
 """Vẽ hình cho các bài chuyên đề của Module 5 vào public/images/.
 
 - ab-test-va-nhan-qua.svg (bài ab-test-va-nhan-qua): tỉ lệ báo nhầm khi ngó mỗi ngày, hiệu của hai hiệu, và vì sao trừ thẳng hai nhóm thì sai.
+- du-lieu-lon.svg (bài du-lieu-lon): xếp theo dòng và theo cột, sáu máy chia việc lệch và đều, đếm lượt đặt xe theo giờ tới và theo giờ xảy ra.
+- docker-cloud-kubernetes.svg (bài docker-cloud-kubernetes): lên bản mới có và không có readinessProbe, tự co giãn theo lượng khách.
 
-Dữ liệu của hình này là mô phỏng, cùng công thức với code trong bài.
+Dữ liệu của các hình này là mô phỏng, cùng công thức với code trong bài. Riêng hai hình "lên bản mới" vẽ lại số đo thật
+trên một cụm Kubernetes nhỏ, lưu trong du_lieu/len_ban_moi.json.
 Chạy từ thư mục gốc: python scripts/figures/module_5_chuyen_de.py
 """
+
+import json
+import math
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -12,6 +19,7 @@ from matplotlib.ticker import FuncFormatter
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
 
 PERCENT = FuncFormatter(lambda value, _: f"{value:.0%}")
+DATA = Path(__file__).parent / "du_lieu"
 
 
 def legend_below(ax, columns=1, drop=-0.2):
@@ -75,5 +83,100 @@ def causal():
     save(fig, "ab-test-va-nhan-qua")
 
 
+def big_data():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.4, 4.9), width_ratios=(1.15, 1, 1.15))
+
+    # Một file chỉ là một dải byte: ô nào thuộc cột cần đọc thì tô cam
+    columns, rows, width = 6, 8, 12
+    needed = {2, 5}
+    for top, title, order in ((3.4, "xếp theo dòng (CSV)", lambda r, c: r * columns + c), (-2.2, "xếp theo cột (Parquet)", lambda r, c: c * rows + r)):
+        left.text(0, top + 0.75, title, color=TEXT, fontsize=13, va="bottom")
+        for r in range(rows):
+            for c in range(columns):
+                place = order(r, c)
+                x, y = place % width, top - place // width
+                left.add_patch(plt.Rectangle((x + 0.05, y - 0.45), 0.9, 0.86, color=ORANGE if c in needed else LINE, lw=0))
+    left.set(xlim=(-0.2, width + 0.2), ylim=(-6.2, 5.2), title="Chỉ cần đọc các ô cam")
+    left.axis("off")
+
+    rng = np.random.default_rng(0)
+    n, workers = 300_000, 6
+    share = 1 / np.arange(1, 201) ** 1.3
+    district = rng.choice(200, n, p=share / share.sum())
+    customer = rng.integers(0, 40_000, n)
+    place = rng.integers(0, workers, n)
+    bucket = lambda k: k * 2_654_435_761 % 2**32 // 1009 % workers
+    pairs = np.unique(np.column_stack([place, district, customer]), axis=0)
+    by_district = np.bincount(bucket(pairs[:, 1]), minlength=workers)
+    by_both = np.bincount((bucket(pairs[:, 1]) + bucket(pairs[:, 2])) % workers, minlength=workers)
+    at = np.arange(workers)
+    middle.bar(at - 0.2, np.sort(by_district)[::-1] / 1000, 0.38, color=ORANGE, label="chia theo quận")
+    middle.bar(at + 0.2, by_both / 1000, 0.38, color=GREEN, label="chia theo quận và khách")
+    middle.axhline(len(pairs) / workers / 1000, color=MUTED, lw=1.4, ls="--", label="nếu chia thật đều")
+    middle.set(title="Nghìn dòng mỗi máy phải gộp", xlabel="sáu máy", xticks=at, xticklabels=at + 1)
+    legend_below(middle)
+
+    rng = np.random.default_rng(0)
+    n = 20_000
+    happened = np.sort(rng.uniform(0, 60, n))
+    arrived = happened + rng.exponential(0.1, n)
+    cut = (happened > 21) & (happened < 27)
+    arrived[cut] = 27 + rng.uniform(0, 1, cut.sum())
+    edges = np.arange(0, 65, 5)
+    right.axvspan(21, 27, color=LINE, alpha=0.75, lw=0, label="đứt mạng")
+    for minutes, color, label in ((arrived, ORANGE, "đếm theo giờ tin tới"), (happened, GREEN, "đếm theo giờ xảy ra")):
+        right.stairs(np.histogram(minutes, edges)[0], edges, baseline=None, color=color, lw=2.6, label=label)
+    right.set(title="Lượt đặt xe mỗi 5 phút", xlabel="phút", ylim=(0, 3500), xlim=(0, 60), xticks=range(0, 61, 15), yticks=[0, 1000, 2000, 3000], yticklabels=["0", "1.000", "2.000", "3.000"])
+    legend_below(right)
+
+    fig.tight_layout(w_pad=2.2)
+    save(fig, "du-lieu-lon")
+
+
+def containers():
+    fig, axes = plt.subplots(1, 3, figsize=(13.4, 4.9))
+    measured = json.loads((DATA / "len_ban_moi.json").read_text(encoding="utf-8"))
+    panels = (("không hỏi 'sẵn sàng chưa'", "Không hỏi 'sẵn sàng chưa?'", 10, 3), ("có thêm 3 giây chào khách", "Có hỏi, và chào khách 3 giây", 31, 10))
+    for ax, (key, title, last, step) in zip(axes, panels, strict=False):
+        seconds, bottom = np.arange(-2, last), 0
+        for kind, color, label in (("bản 1", BLUE, "bản 1 trả lời"), ("bản 2", GREEN, "bản 2 trả lời"), ("lỗi", ORANGE, "khách gặp lỗi")):
+            count = np.array([measured[key][kind].get(str(s), 0) if kind in measured[key] else 0 for s in seconds])
+            ax.bar(seconds, count, 0.92, bottom=bottom, color=color, label=label)
+            bottom = bottom + count
+        ax.axvline(-0.5, color=TEXT, lw=1.4, ls="--")
+        ax.set(title=title, xlabel="giây kể từ lúc đổi bản", ylim=(0, 122), xticks=range(0, last, step), yticks=[0, 50, 100], xlim=(-2.6, last - 0.4))
+        ax.text(-0.5 + (last + 2) * 0.02, 112, "đổi bản", color=TEXT, fontsize=12, va="center")
+        legend_below(ax)
+    axes[0].set_ylabel("lượt mỗi giây")
+
+    # Tự co giãn, cùng số với khối code trong bài
+    right, minutes, per_copy, warm_up = axes[2], 240, 50, 2
+    rng = np.random.default_rng(0)
+    t = np.arange(minutes)
+    traffic = 80 + 60 * np.sin(t / 40) + 380 * np.exp(-(((t - 135) / 12) ** 2))
+    traffic = np.maximum(traffic + rng.normal(0, 6, minutes), 5)
+    wanted, asked, running = [3], [], []
+    for i in range(minutes):
+        running.append(min(wanted[-1], wanted[max(0, i - warm_up)]))
+        busy = min(traffic[i] / (running[i] * per_copy), 2.0)
+        need = running[i]
+        if abs(busy / 0.7 - 1) > 0.1:
+            need = min(20, math.ceil(running[i] * busy / 0.7))
+        asked.append(need)
+        wanted.append(max(asked[-5:]) if need < wanted[-1] else need)
+    capacity = np.array(running) * per_copy
+    right.fill_between(t, 150, traffic, where=traffic > 150, color=ORANGE, alpha=0.25, lw=0)
+    right.plot(t, traffic, color=ORANGE, lw=2.2, label="khách tới")
+    right.step(t, capacity, color=GREEN, lw=2.4, where="post", label="tự co giãn, nhắm bận 70%")
+    right.axhline(150, color=BLUE, lw=2.2, ls="--", label="cố định ba bản sao")
+    right.set(title="Sức phục vụ, lượt mỗi giây", xlabel="phút", xlim=(0, 239), ylim=(0, 720), xticks=range(0, 241, 60), yticks=[0, 200, 400, 600])
+    legend_below(right)
+
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "docker-cloud-kubernetes")
+
+
 if __name__ == "__main__":
     causal()
+    big_data()
+    containers()

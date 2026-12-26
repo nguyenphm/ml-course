@@ -1052,6 +1052,17 @@
           "group": "Chuyên đề: chạy ở quy mô lớn",
           "tags": ["deep learning", "serving", "llm"],
           "concepts": ["pruning", "structured pruning", "GPTQ", "knowledge distillation", "soft label", "temperature", "quantization-aware training", "sparse matrix"]
+        },
+        {
+          "id": "5.11",
+          "slug": "ai-co-trach-nhiem",
+          "title": "AI có trách nhiệm: công bằng, riêng tư, an toàn (Responsible AI)",
+          "description": "Đo xem phần sai của mô hình đang dồn vào ai, công bố con số mà không lộ người, và xem một chút nhiễu cố ý đánh lừa mô hình thế nào.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["overfitting-va-danh-gia-mo-hinh", "giai-thich-mo-hinh"],
+          "group": "Chuyên đề: trách nhiệm và nghề nghiệp",
+          "tags": ["đánh giá", "đạo đức", "bảo mật"],
+          "concepts": ["demographic parity", "equal opportunity", "predictive parity", "label bias", "differential privacy", "k-anonymity", "FGSM", "adversarial training", "model card"]
         }
       ]
     }

@@ -3,12 +3,13 @@
 - ab-test-va-nhan-qua.svg (bài ab-test-va-nhan-qua): tỉ lệ báo nhầm khi ngó mỗi ngày, hiệu của hai hiệu, và vì sao trừ thẳng hai nhóm thì sai.
 - du-lieu-lon.svg (bài du-lieu-lon): xếp theo dòng và theo cột, sáu máy chia việc lệch và đều, đếm lượt đặt xe theo giờ tới và theo giờ xảy ra.
 - docker-cloud-kubernetes.svg (bài docker-cloud-kubernetes): lên bản mới có và không có readinessProbe, tự co giãn theo lượng khách.
+- ai-co-trach-nhiem.svg (bài ai-co-trach-nhiem): ai bị từ chối oan, nhiễu che được một người tới đâu, ảnh bị phá có chủ ý.
 - nen-mo-hinh.svg (bài nen-mo-hinh): xóa dần trọng số, làm tròn có bù và không bù, học trò chưa từng thấy số 3.
 - huan-luyen-phan-tan.svg (bài huan-luyen-phan-tan): họp qua một máy và họp vòng tròn, tốc độ DDP đo thật, bộ nhớ cho mô hình 7 tỉ trọng số.
 
 Dữ liệu của các hình này là mô phỏng, cùng công thức với code trong bài. Riêng hai hình "lên bản mới" vẽ lại số đo thật
 trên một cụm Kubernetes nhỏ, lưu trong du_lieu/len_ban_moi.json. Hình tốc độ DDP cũng là số đo thật trên một máy bốn lõi.
-Ba hình của bài nen-mo-hinh chép số từ output của code trong bài.
+Các hình của bài nen-mo-hinh và ai-co-trach-nhiem chép số từ output của code trong bài.
 Chạy từ thư mục gốc: python scripts/figures/module_5_chuyen_de.py
 """
 
@@ -247,9 +248,43 @@ def compression():
     save(fig, "nen-mo-hinh")
 
 
+def responsible():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.4, 4.9))
+
+    spots = np.arange(2)
+    for shift, values, color, label in ((-0.2, (79, 57), ORANGE, "đủ bốn cột"), (0.2, (73, 72), GREEN, "chỉ lương và thâm niên")):
+        left.bar(spots + shift, values, width=0.38, color=color, label=label)
+        for x, value in zip(spots + shift, values):
+            left.text(x, value + 2, f"{value}%", color=TEXT, fontsize=12.5, ha="center")
+    left.set(title="Người trả đủ được duyệt", ylim=(0, 104))
+    left.set_xticks(spots, ["thành phố", "huyện xa"])
+    legend_below(left)
+
+    x = np.linspace(4, 21, 1200)
+    for eps, style in ((0.5, "-"), (2, ":")):
+        for center, color, who in ((12, BLUE, "không có An"), (13, PINK, "có An")):
+            middle.plot(x, eps / 2 * np.exp(-eps * np.abs(x - center)), color=color, lw=2.4, ls=style, label=f"{who}, ε = {eps:g}".replace(".", ","))
+    middle.set(title="Con số công bố có thể là bao nhiêu", xlabel="số người trả góp sau khi cộng nhiễu", ylabel="mật độ", xlim=(4, 21), ylim=(0, 1.08), yticks=[0, 0.5, 1])
+    middle.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}".replace(".", ",")))
+    legend_below(middle, columns=2)
+
+    change = [0, 0.05, 0.1, 0.15, 0.2]
+    for values, color, label in (((98, 98, 97, 94, 92), MUTED, "đổi ngẫu nhiên"), ((97, 92, 86, 67, 47), GREEN, "cố ý phá, mạng đã tập chống đỡ"), ((98, 82, 46, 14, 1), ORANGE, "cố ý phá, mạng thường")):
+        right.plot(change, values, color=color, lw=2.6, marker="o", ms=6, label=label)
+    right.set(title="Đọc đúng bao nhiêu chữ số", xlabel="mỗi điểm ảnh đổi tối đa", ylim=(-3, 104), xticks=change)
+    right.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}".replace(".", ",")))
+    legend_below(right)
+    for ax in (left, right):
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.0f}%"))
+
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "ai-co-trach-nhiem")
+
+
 if __name__ == "__main__":
     causal()
     big_data()
     containers()
     distributed()
     compression()
+    responsible()

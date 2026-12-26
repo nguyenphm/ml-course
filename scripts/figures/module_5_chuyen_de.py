@@ -3,9 +3,10 @@
 - ab-test-va-nhan-qua.svg (bài ab-test-va-nhan-qua): tỉ lệ báo nhầm khi ngó mỗi ngày, hiệu của hai hiệu, và vì sao trừ thẳng hai nhóm thì sai.
 - du-lieu-lon.svg (bài du-lieu-lon): xếp theo dòng và theo cột, sáu máy chia việc lệch và đều, đếm lượt đặt xe theo giờ tới và theo giờ xảy ra.
 - docker-cloud-kubernetes.svg (bài docker-cloud-kubernetes): lên bản mới có và không có readinessProbe, tự co giãn theo lượng khách.
+- huan-luyen-phan-tan.svg (bài huan-luyen-phan-tan): họp qua một máy và họp vòng tròn, tốc độ DDP đo thật, bộ nhớ cho mô hình 7 tỉ trọng số.
 
 Dữ liệu của các hình này là mô phỏng, cùng công thức với code trong bài. Riêng hai hình "lên bản mới" vẽ lại số đo thật
-trên một cụm Kubernetes nhỏ, lưu trong du_lieu/len_ban_moi.json.
+trên một cụm Kubernetes nhỏ, lưu trong du_lieu/len_ban_moi.json. Hình tốc độ DDP cũng là số đo thật trên một máy bốn lõi.
 Chạy từ thư mục gốc: python scripts/figures/module_5_chuyen_de.py
 """
 
@@ -176,7 +177,44 @@ def containers():
     save(fig, "docker-cloud-kubernetes")
 
 
+def distributed():
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(13.4, 4.9))
+
+    # Máy bận nhất phải gửi bao nhiêu lần cỡ gradient
+    p = np.arange(2, 17)
+    left.plot(p, p - 1, color=ORANGE, lw=2.6, label="một máy đứng giữa")
+    left.plot(p, 2 * (p - 1) / p, color=GREEN, lw=2.6, label="ngồi vòng tròn")
+    left.set(title="Máy bận nhất phải gửi", xlabel="số máy", ylabel="lần cỡ gradient", xlim=(2, 16), ylim=(0, 16), xticks=[2, 4, 8, 12, 16], yticks=[0, 5, 10, 15])
+    legend_below(left)
+
+    # Đo thật: ms mỗi bước với 1, 2, 4 tiến trình (khối DDP của bài)
+    workers = np.array([1, 2, 4])
+    middle.plot(workers, workers, color=MUTED, lw=1.6, ls="--", label="lý tưởng")
+    for ms, color, label in (([1320, 671, 348], GREEN, "10 nghìn trọng số, nhiều phép tính"), ([142, 120, 121], ORANGE, "10 triệu trọng số, ít phép tính")):
+        middle.plot(workers, ms[0] / np.array(ms), color=color, lw=2.6, marker="o", ms=7, label=label)
+    middle.set(title="Nhanh gấp mấy lần, đo thật", xlabel="số tiến trình", xlim=(0.85, 4.15), ylim=(0.8, 4.3), xticks=workers, yticks=[1, 2, 3, 4])
+    legend_below(middle)
+
+    # Mô hình 7 tỉ trọng số, 32 lớp, lô 2 đoạn x 2048 token, mỗi vị trí 4096 chiều x 2 byte
+    layer = 32 * 2 * 2048 * 4096 * 2 / 1e9
+    rows = [("một GPU", 112, 17 * layer), ("chia cho\n8 GPU", 14, 17 * layer), ("8 GPU, tính\nlại khi cần", 14, layer)]
+    for i, (_, static, passing) in enumerate(rows):
+        right.bar(i, static, color=BLUE, width=0.62, label="trọng số, gradient, Adam" if i == 0 else None)
+        right.bar(i, passing, bottom=static, color=PINK, width=0.62, label="kết quả trung gian" if i == 0 else None)
+        right.text(i, static + passing + 3, f"{static + passing:.0f} GB", color=TEXT, fontsize=13, ha="center")
+    right.axhline(80, color=MUTED, lw=1.6, ls="--")
+    right.text(2.42, 83, "GPU 80 GB", color=TEXT, fontsize=12, ha="right")
+    right.set(title="Bộ nhớ mỗi GPU, mô hình 7 tỉ", ylim=(0, 148), xlim=(-0.5, 2.5))
+    right.set_xticks(range(3), [r[0] for r in rows])
+    right.set_yticks([0, 40, 80, 120])
+    legend_below(right, drop=-0.24)
+
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "huan-luyen-phan-tan")
+
+
 if __name__ == "__main__":
     causal()
     big_data()
     containers()
+    distributed()

@@ -1030,6 +1030,17 @@
           "group": "Chuyên đề: chạy ở quy mô lớn",
           "tags": ["mlops", "serving", "docker"],
           "concepts": ["Docker", "image layer", "reconcile loop", "rolling update", "readiness probe", "autoscaling", "serverless", "infrastructure as code"]
+        },
+        {
+          "id": "5.9",
+          "slug": "huan-luyen-phan-tan",
+          "title": "Huấn luyện trên nhiều GPU (Distributed Training)",
+          "description": "Chia dữ liệu, chia trọng số và tiết kiệm bộ nhớ: khi nào thêm GPU thì nhanh hơn, khi nào chỉ thêm người ngồi chờ.",
+          "estimatedMinutes": 95,
+          "prerequisites": ["pytorch-va-training-loop", "huan-luyen-mang-sau"],
+          "group": "Chuyên đề: chạy ở quy mô lớn",
+          "tags": ["pytorch", "deep learning", "hệ thống"],
+          "concepts": ["data parallelism", "DDP", "all-reduce", "linear scaling rule", "gradient accumulation", "gradient checkpointing", "FSDP", "tensor parallelism", "pipeline parallelism"]
         }
       ]
     }

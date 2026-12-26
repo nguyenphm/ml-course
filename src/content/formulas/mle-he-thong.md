@@ -293,6 +293,14 @@ $$
 
 mSPRT: $d_n$ là chênh lệch khi mỗi nhóm có $n$ người, $V_n$ là phương sai của $d_n$, $s$ là cỡ chênh lệch trông đợi, chọn trước khi chạy. Dừng lúc nào thì tỉ lệ báo nhầm vẫn không quá $\alpha$.
 
+### Uplift và T-learner
+
+$$
+\tau(\mathbf{x}) = \mathbb{E}\left[Y(1) - Y(0) \mid \mathbf{x}\right] \approx m_1(\mathbf{x}) - m_0(\mathbf{x})
+$$
+
+Gửi mã thì khách kiểu $\mathbf{x}$ mua thêm bao nhiêu. $m_1$ và $m_0$ là hai mô hình học riêng trên nhóm được gửi và nhóm không, lấy từ một thí nghiệm có chia ngẫu nhiên. [Luyện tập](/practice/gui-ma-cho-ai).
+
 ## An toàn và công bằng
 
 ### Ba kiểu công bằng theo nhóm

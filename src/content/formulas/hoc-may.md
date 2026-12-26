@@ -93,6 +93,30 @@ $$
 
 Cho dữ liệu đếm. Hệ số $w_j = 0{,}1$ nghĩa là tăng $x_j$ thêm 1 thì số đếm trung bình nhân với $e^{0{,}1} \approx 1{,}105$. [Luyện tập](/practice/hoi-quy-poisson).
 
+### Hệ số phóng đại phương sai (VIF)
+
+$$
+\text{VIF}_j = \frac{1}{1 - R_j^2}
+$$
+
+$R_j^2$ là hệ số xác định khi đoán cột $j$ từ các cột còn lại. Cho biết phương sai của hệ số $j$ bị thổi lên mấy lần vì các cột trùng ý nhau. Trên 10 là đáng lo. [Luyện tập](/practice/cot-nao-thua).
+
+### Đường sống sót Kaplan–Meier
+
+$$
+\hat{S}(t) = \prod_{t_i \le t} \left(1 - \frac{d_i}{n_i}\right)
+$$
+
+Phần khách còn ở lại sau thời gian $t$. $d_i$: số người bỏ đi ở mốc $t_i$, $n_i$: số người còn theo dõi được ngay trước mốc đó. Dùng được cả khi nhiều người chưa bỏ đi. [Luyện tập](/practice/khach-con-o-lai).
+
+### Hồi quy Cox
+
+$$
+\lambda(t \mid \mathbf{x}) = \lambda_0(t)\, e^{\mathbf{x}^\top \mathbf{w}}
+$$
+
+Tốc độ bỏ đi của mỗi người bằng tốc độ nền $\lambda_0(t)$ nhân với một hệ số riêng. $e^{w_j}$ đọc là: tăng đặc trưng $j$ thêm 1 thì tốc độ gấp bấy nhiêu lần. [Bài học](/lesson/hoi-quy-mo-rong).
+
 ## Phân loại
 
 ### Hồi quy logistic
@@ -343,6 +367,14 @@ $$
 
 Độ giống nhau giảm theo khoảng cách. $\gamma$ lớn thì mỗi điểm chỉ ảnh hưởng ngay quanh nó.
 
+### LDA và QDA
+
+$$
+\delta_c(\mathbf{x}) = \mathbf{x}^\top \boldsymbol{\Sigma}^{-1} \boldsymbol{\mu}_c - \frac{1}{2} \boldsymbol{\mu}_c^\top \boldsymbol{\Sigma}^{-1} \boldsymbol{\mu}_c + \log \pi_c
+$$
+
+Chọn lớp có $\delta_c$ cao nhất. $\boldsymbol{\mu}_c$ và $\pi_c$ là trung bình và tỉ lệ của lớp $c$, $\boldsymbol{\Sigma}$ là ma trận hiệp phương sai dùng chung nên ranh giới thẳng. Mỗi lớp một $\boldsymbol{\Sigma}_c$ riêng thì thành QDA, ranh giới cong.
+
 ## Phân cụm và giảm chiều
 
 ### Mục tiêu của k-means
@@ -454,6 +486,14 @@ $$
 $$
 
 Chọn dần từng món, món nào giống những món đã chọn thì bị trừ điểm. Dùng được cả cho đoạn văn bản trong RAG. [Luyện tập](/practice/mmr-da-dang).
+
+### Luật kết hợp: support, confidence, lift
+
+$$
+\text{supp}(A) = \frac{n_A}{n}, \qquad \text{conf}(A \to B) = \frac{n_{AB}}{n_A}, \qquad \text{lift}(A \to B) = \frac{\text{conf}(A \to B)}{\text{supp}(B)}
+$$
+
+$n_{AB}$ là số hóa đơn có cả hai món. Lift bằng 1 nghĩa là hai món không liên quan, lớn hơn 1 là hay đi cùng nhau. [Luyện tập](/practice/mua-gi-kem-gi).
 
 ## Chuẩn bị dữ liệu và chọn mô hình
 

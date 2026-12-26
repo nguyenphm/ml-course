@@ -161,6 +161,14 @@ $$
 
 $r_{(k)}$ là phần dư lớn thứ $k$ tính từ nhỏ lên, trên $n$ mẫu mà mô hình chưa học. Bảo đảm chứa giá trị thật với tỉ lệ ít nhất $1 - \alpha$, không cần giả định về mô hình. [Luyện tập](/practice/khoang-conformal).
 
+### Thông tin Fisher và chặn Cramér–Rao
+
+$$
+I(\theta) = -\mathbb{E}\left[\frac{d^2 \ell}{d \theta^2}\right], \qquad \operatorname{Var}(\hat{\theta}) \ge \frac{1}{I(\theta)}
+$$
+
+Đỉnh của log-likelihood $\ell$ càng nhọn thì $I$ càng lớn và ước lượng càng chắc. Chặn này đúng cho mọi cách ước lượng không lệch. Nhiều dữ liệu thì MLE chạm tới nó. [Bài học](/lesson/uoc-luong-mle-va-map).
+
 ## Kiểm định
 
 ### p-value

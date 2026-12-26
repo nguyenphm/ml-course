@@ -90,6 +90,23 @@ $$
 
 Người thuê sạp trước bạn bảo "chừng 16 ổ, có tháng 8 có tháng 24". Mình dịch câu đó thành $\mathrm{Gamma}(4;\, 0{,}25)$: trung bình 16, độ lệch chuẩn 8. Sau ba ngày bán được 45 ổ, niềm tin thành $\mathrm{Gamma}(49;\, 3{,}25)$: trung bình 15,1, độ lệch chuẩn 2,2.
 
+### Đo đi đo lại: phân phối chuẩn
+
+Cô bán dưa nhấc quả dưa lên, đoán 3 kg, tự nhận hay lệch chừng 0,5 kg. Đặt lên cái cân cũ được 3,6 kg, mà cái cân cũng hay lệch chừng 0,25 kg. Nên tin ai? Khi cả niềm tin ban đầu lẫn sai số của phép đo đều có hình chuông thì posterior cũng hình chuông, và nó nằm **giữa** hai bên:
+
+$$
+\mu_n = \frac{\mu_0 / \tau^2 + n \bar{x} / \sigma^2}{1 / \tau^2 + n / \sigma^2},
+\qquad
+\frac{1}{\tau_n^2} = \frac{1}{\tau^2} + \frac{n}{\sigma^2}
+$$
+
+- $\mu_0, \tau^2$: trung bình và phương sai của niềm tin ban đầu. $\bar{x}$: trung bình của $n$ lần đo, mỗi lần có phương sai $\sigma^2$.
+- $\mu_n, \tau_n^2$: niềm tin sau khi đo. Mọi đại lượng ở đây đều là một con số.
+
+Một chia cho phương sai gọi là **độ chắc** (precision). Cô bán dưa có độ chắc $1 / 0{,}5^2 = 4$, cái cân có $1 / 0{,}25^2 = 16$. Công thức bên trái là trung bình có trọng số: $(3 \times 4 + 3{,}6 \times 16) / 20 = 3{,}48$ kg. Công thức bên phải nói độ chắc cộng dồn lại: $4 + 16 = 20$, tức là giờ chỉ còn lệch chừng 0,22 kg, chắc hơn cả hai bên.
+
+Làm lại phép này mỗi giây, xen giữa là bước "xe có thể đã nhúc nhích nên bớt chắc đi một chút", bạn được **bộ lọc Kalman** (Kalman filter). Nhờ nó mà bản đồ vẽ đường đi mượt mà dù GPS báo vị trí nhảy lung tung. Tự viết nó ở [bài tập bộ lọc Kalman](/practice/loc-kalman).
+
 ### Đoán ngày mai
 
 Ta không quan tâm $\lambda$ cho lắm, ta quan tâm **số khách ngày mai**. Hãy để từng $\lambda$ còn có thể đưa ra dự đoán của nó, rồi lấy trung bình theo độ tin:

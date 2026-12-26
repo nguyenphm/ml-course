@@ -378,6 +378,22 @@ $$
 
 Niềm tin ban đầu $\mathcal{N}(\mu_0, \tau^2)$, dữ liệu có phương sai $\sigma^2$. Kết quả là trung bình có trọng số, bên nào chắc hơn thì nặng hơn.
 
+### Bayes factor
+
+$$
+\text{BF} = \frac{P(\mathcal{D} \mid H_1)}{P(\mathcal{D} \mid H_0)}, \qquad \frac{P(H_1 \mid \mathcal{D})}{P(H_0 \mid \mathcal{D})} = \text{BF} \cdot \frac{P(H_1)}{P(H_0)}
+$$
+
+Dữ liệu dễ xảy ra dưới $H_1$ gấp mấy lần dưới $H_0$. Nhân nó vào tỉ lệ cược ban đầu là ra tỉ lệ cược mới. Dưới 3 là yếu, trên 10 là mạnh.
+
+### Bộ lọc Kalman một chiều
+
+$$
+v \leftarrow v + q, \qquad k = \frac{v}{v + r}, \qquad m \leftarrow m + k (z - m), \qquad v \leftarrow (1 - k)\, v
+$$
+
+Giữ niềm tin $\mathcal{N}(m, v)$ về vị trí thật. Mỗi nhịp bớt chắc đi một khoảng $q$, rồi kéo về phía số đo $z$ có phương sai nhiễu $r$. Mất tín hiệu thì chỉ làm bước đầu. [Luyện tập](/practice/loc-kalman).
+
 ## Mô phỏng và chuỗi Markov
 
 ### Ước lượng Monte Carlo
@@ -411,6 +427,14 @@ A = \min\!\left(1,\ \frac{\tilde{p}(x')\, q(x \mid x')}{\tilde{p}(x)\, q(x' \mid
 $$
 
 Đề nghị nhảy từ $x$ sang $x'$, chấp nhận với xác suất $A$, không thì đứng yên thêm một lượt. Chỉ cần biết $\tilde{p}$, tức là mật độ chưa chuẩn hóa.
+
+### Viterbi
+
+$$
+\delta_t(j) = E_{j, o_t} \cdot \max_i\; \delta_{t-1}(i)\, P_{ij}
+$$
+
+Xác suất của chuỗi trạng thái tốt nhất kết thúc ở $j$, khi chỉ thấy dấu vết $o_1, \dots, o_t$. Nhớ kèm nó đi từ đâu tới rồi lần ngược lại. Chuỗi dài thì tính bằng log. [Luyện tập](/practice/doan-thoi-tiet-tu-cai-o).
 
 ## Bất đẳng thức và giới hạn
 

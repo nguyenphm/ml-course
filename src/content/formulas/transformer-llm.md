@@ -37,6 +37,14 @@ $$
 
 Câu dài gấp đôi thì tốn gấp bốn. FlashAttention tránh lưu ma trận $T \times T$ nhưng vẫn phải tính.
 
+### Mô hình không gian trạng thái
+
+$$
+\mathbf{h}_t = \mathbf{A}\, \mathbf{h}_{t-1} + \mathbf{B}\, \mathbf{x}_t, \qquad \mathbf{y}_t = \mathbf{C}\, \mathbf{h}_t
+$$
+
+Trí nhớ $\mathbf{h}_t$ cập nhật tuyến tính nên lúc học tính song song được, lúc viết không cần KV cache. Mamba cho các ma trận đổi theo từ đang đọc để biết nhớ gì, quên gì. [Bài học](/lesson/llm-hien-dai).
+
 ## Vị trí và khối Transformer
 
 ### Mã hóa vị trí sin–cos
@@ -260,6 +268,14 @@ $$
 $$
 
 Dùng khi mức liên quan có nhiều bậc. Kết quả tốt nằm càng thấp càng bị trừ điểm.
+
+### Điểm MaxSim của ColBERT
+
+$$
+s(q, d) = \sum_{i} \max_{j}\; \mathbf{q}_i^\top \mathbf{d}_j
+$$
+
+Mỗi token của câu hỏi tìm token giống nó nhất trong đoạn văn, rồi cộng các điểm lại. $\mathbf{q}_i$ và $\mathbf{d}_j$ là vector của từng token, đã chia cho độ dài. [Bài học](/lesson/rag-nang-cao).
 
 ## Đánh giá LLM
 

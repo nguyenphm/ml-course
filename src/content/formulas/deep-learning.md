@@ -346,3 +346,53 @@ $$
 $$
 
 Classifier-free guidance: đoán nhiễu hai lần, có và không có câu mô tả $c$, rồi đẩy mạnh theo phần khác nhau. $w$ quá lớn thì ảnh gắt và kém đa dạng.
+
+## Âm thanh và giọng nói
+
+### Lấy mẫu và mốc Nyquist
+
+$$
+f_{\mathrm{max}} = \frac{f_s}{2}, \qquad f_{\mathrm{alias}} = \bigl\lvert f - f_s \cdot \operatorname{round}(f / f_s) \bigr\rvert
+$$
+
+Đo $f_s$ lần mỗi giây thì chỉ ghi đúng được các tần số dưới $f_s / 2$. Tiếng $f$ cao hơn mốc bị ghi nhầm thành $f_{\mathrm{alias}}$. [Bài học](/lesson/am-thanh-va-giong-noi).
+
+### Biến đổi Fourier rời rạc
+
+$$
+X_k = \sum_{t=0}^{n-1} x_t\, e^{-2 \pi i k t / n}, \qquad f_k = \frac{k f_s}{n}
+$$
+
+Sóng $\mathbf{x}$ giống nốt thứ $k$ bao nhiêu. $\lvert X_k \rvert$ là độ to, $f_k$ là tần số tính bằng Hz. FFT cho đúng kết quả này với cỡ $n \log_2 n$ phép tính. [Luyện tập](/practice/not-nhac-nao).
+
+### Số khung và độ mịn của phổ
+
+$$
+T = 1 + \left\lfloor \frac{n - w}{h} \right\rfloor, \qquad \Delta f = \frac{f_s}{w}, \qquad \Delta t = \frac{w}{f_s}
+$$
+
+Khung dài $w$ lần đo, bước nhảy $h$. $\Delta f \cdot \Delta t = 1$ nên khung dài thì rõ tần số mà mờ thời gian, khung ngắn thì ngược lại.
+
+### Thang mel
+
+$$
+m = 2595 \log_{10}\left(1 + \frac{f}{700}\right), \qquad f = 700 \left(10^{m / 2595} - 1\right)
+$$
+
+Đổi hertz sang độ cao theo cảm nhận của tai: mịn ở phần trầm, thô ở phần bổng. Mốc dễ nhớ là 1.000 Hz bằng 1.000 mel.
+
+### CTC
+
+$$
+P(\mathbf{y} \mid \mathbf{X}) = \sum_{\mathbf{a} \in \mathcal{A}(\mathbf{y})} \prod_{t=1}^{T} P_{t, a_t}, \qquad \mathcal{L} = -\log P(\mathbf{y} \mid \mathbf{X})
+$$
+
+Cộng xác suất của mọi dãy $T$ ký hiệu mà gộp ký hiệu liền nhau rồi bỏ ô trống thì ra $\mathbf{y}$. Tính bằng quy hoạch động. [Luyện tập](/practice/gop-ctc).
+
+### Tỉ lệ lỗi từ (WER)
+
+$$
+\text{WER} = \frac{S + D + I}{M}
+$$
+
+Số từ bị thay, bị bỏ sót và bị chèn thêm, chia cho số từ $M$ của câu đúng. Có thể vượt 100%. [Luyện tập](/practice/ti-le-loi-tu).

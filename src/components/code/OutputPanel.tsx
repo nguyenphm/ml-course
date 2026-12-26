@@ -1,48 +1,73 @@
 import { Lightbulb } from 'lucide-react'
 import { explainError } from '../../lib/python/errorHelp'
-import type { CellOutput } from '../../lib/python/output'
-import type { DownloadProgress, TableData } from '../../lib/python/protocol'
+import type { CellOutput } from '../../lib/run/output'
+import type { DownloadProgress } from '../../lib/run/protocol'
 import { ScrollArea } from '../ScrollArea'
+import { DataTable } from './DataTable'
 import { DownloadBar, LOADING_TEXT } from './DownloadBar'
 import type { RunStatus } from './useRun'
 
-const STATUS_TEXT: Record<Exclude<RunStatus, 'idle'>, string> = {
+export type Language = 'python' | 'sql'
+
+const STATUS_TEXT: Record<Exclude<RunStatus, 'idle' | 'loading' | 'error' | 'unavailable'>, string> = {
   queued: 'Đang chờ khối khác chạy xong…',
-  loading: LOADING_TEXT,
   running: 'Đang chạy…',
   done: 'Kết quả',
-  'python-error': 'Python báo lỗi',
   stopped: 'Đã dừng',
   timeout: 'Chạy quá lâu nên đã bị dừng',
-  unavailable: 'Không tải được Python hoặc gói cần thiết. Kiểm tra kết nối mạng rồi bấm Chạy lại.',
+}
+const LANGUAGE_TEXT: Record<Language, { error: string; unavailable: string; silent: string }> = {
+  python: {
+    error: 'Python báo lỗi',
+    unavailable: 'Không tải được Python hoặc gói cần thiết. Kiểm tra kết nối mạng rồi bấm Chạy lại.',
+    silent: 'Đã chạy xong, đoạn code này không in gì ra.',
+  },
+  sql: {
+    error: 'SQLite báo lỗi',
+    unavailable: 'Không tải được SQLite hoặc dữ liệu mẫu. Kiểm tra kết nối mạng rồi bấm Chạy lại.',
+    silent: 'Đã chạy xong, nhưng chưa có câu lệnh nào.',
+  },
+}
+
+function statusText(status: Exclude<RunStatus, 'idle'>, language: Language, silent: boolean): string {
+  if (status === 'loading') return LOADING_TEXT[language]
+  if (status === 'error' || status === 'unavailable') return LANGUAGE_TEXT[language][status]
+  return silent ? LANGUAGE_TEXT[language].silent : STATUS_TEXT[status]
 }
 
 interface OutputPanelProps {
   status: RunStatus
   progress?: DownloadProgress
   outputs: readonly CellOutput[]
+  language?: Language
   /** Đang ở trang bài tập, nơi vài lỗi cần lời khuyên khác. */
   inExercise?: boolean
 }
 
 /** Dòng trạng thái và mọi kết quả của một lần chạy: chữ, bảng, hình, lỗi kèm lời giải thích. */
-export function OutputPanel({ status, progress, outputs, inExercise = false }: OutputPanelProps) {
+export function OutputPanel({ status, progress, outputs, language = 'python', inExercise = false }: OutputPanelProps) {
   if (status === 'idle' && outputs.length === 0) return null
-  const failed = status === 'python-error' || status === 'unavailable' || status === 'timeout'
+  const failed = status === 'error' || status === 'unavailable' || status === 'timeout'
   const silent = status === 'done' && outputs.length === 0
   return (
     <div className="border-t border-line">
       {status !== 'idle' && (
         <p aria-live="polite" className={`px-4 pt-3 text-sm ${failed ? 'text-bad' : 'text-muted'}`}>
-          {silent ? 'Đã chạy xong, đoạn code này không in gì ra.' : STATUS_TEXT[status]}
+          {statusText(status, language, silent)}
         </p>
       )}
       {status === 'loading' && progress && <DownloadBar {...progress} />}
-      <div className="space-y-3 pt-2 pb-4">
-        {outputs.map((output, index) => (
-          <Output key={index} output={output} inExercise={inExercise} />
-        ))}
-      </div>
+      <Outputs outputs={outputs} inExercise={inExercise} />
+    </div>
+  )
+}
+
+export function Outputs({ outputs, inExercise = false }: Pick<OutputPanelProps, 'outputs' | 'inExercise'>) {
+  return (
+    <div className="space-y-3 pt-2 pb-4">
+      {outputs.map((output, index) => (
+        <Output key={index} output={output} inExercise={inExercise} />
+      ))}
     </div>
   )
 }
@@ -66,14 +91,19 @@ function Output({ output, inExercise }: { output: CellOutput; inExercise: boolea
         </div>
       )
     case 'table':
-      return <DataTable table={output.table} />
+      return (
+        <div className="px-4">
+          <DataTable table={output.table} />
+        </div>
+      )
     case 'error':
-      return <ErrorOutput text={output.text} inExercise={inExercise} />
+      return <ErrorOutput error={output} inExercise={inExercise} />
   }
 }
 
-function ErrorOutput({ text, inExercise }: { text: string; inExercise: boolean }) {
-  const explained = explainError(text, inExercise)
+function ErrorOutput({ error: { text, line, help }, inExercise }: { error: Extract<CellOutput, { type: 'error' }>; inExercise: boolean }) {
+  // Lỗi SQL có sẵn số dòng và lời giải thích; lỗi Python thì đọc từ traceback.
+  const explained = help ? { type: 'Lỗi', line: line ?? null, help } : explainError(text, inExercise)
   return (
     <>
       <ScrollArea label="Thông báo lỗi" className="code max-h-96 overflow-auto px-4">
@@ -92,44 +122,5 @@ function ErrorOutput({ text, inExercise }: { text: string; inExercise: boolean }
         </p>
       )}
     </>
-  )
-}
-
-function DataTable({ table: { columns, index, rows, shape } }: { table: TableData }) {
-  const hidden = shape[0] - rows.length
-  return (
-    <div className="px-4">
-      <ScrollArea label="Bảng dữ liệu" className="max-h-96 overflow-auto rounded border border-line">
-        <table className="w-max min-w-full text-right text-sm tabular-nums">
-          <thead className="sticky top-0 bg-raised">
-            <tr>
-              <td />
-              {columns.map((name, i) => (
-                <th key={i} scope="col" className="px-3 py-1.5 font-medium">
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, r) => (
-              <tr key={r} className="border-t border-line">
-                <th scope="row" className="px-3 py-1 font-normal text-muted">
-                  {index[r]}
-                </th>
-                {row.map((cell, c) => (
-                  <td key={c} className="px-3 py-1">
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </ScrollArea>
-      <p className="mt-1.5 text-xs text-muted">
-        {shape[0]} hàng × {shape[1]} cột{hidden > 0 && `, đang hiện ${rows.length} hàng đầu`}
-      </p>
-    </div>
   )
 }

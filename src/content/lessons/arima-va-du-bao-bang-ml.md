@@ -182,7 +182,7 @@ Hơn 40% số cặp "liên quan chặt với nhau" dù chẳng dính dáng gì. 
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"])
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"])
 that = df["so_ly"].astype(float)
 that = that.where(that.between(1, 1000))
 day = that.copy()
@@ -242,7 +242,7 @@ import numpy as np
 import pandas as pd
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"],
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"],
                  index_col="ngay").asfreq("D")
 y = df["so_ly"].astype(float)
 y = np.log(y.where(y.between(1, 1000)))         # ô trống cứ để trống
@@ -286,7 +286,7 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"],
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"],
                  index_col="ngay")
 that = df["so_ly"].astype(float)
 that = that.where(that.between(1, 1000))
@@ -450,7 +450,7 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"],
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"],
                  index_col="ngay")
 that = df["so_ly"].astype(float)
 that = that.where(that.between(1, 1000))

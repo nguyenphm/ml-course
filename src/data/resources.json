@@ -268,7 +268,7 @@
   {
     "id": "khoa-hoc",
     "title": "Khóa học có bài tập chấm điểm",
-    "description": "Trang Thư viện video có 41 khóa để xem. Những khóa dưới đây thì phải làm bài.",
+    "description": "Trang Thư viện video có 49 khóa để xem. Những khóa dưới đây thì phải làm bài.",
     "items": [
       {
         "title": "Machine Learning Crash Course",
@@ -409,6 +409,76 @@
         "by": "Chip Huyen",
         "lang": "en",
         "use": "Quy trình phỏng vấn và ngân hàng câu hỏi ML. Mở khi bắt đầu nộp hồ sơ."
+      }
+    ]
+  },
+  {
+    "id": "sql",
+    "title": "Luyện và tra cứu SQL",
+    "description": "Làm xong 43 bài SQL ở trang Luyện tập rồi sang đây. Phỏng vấn các vị trí đụng tới dữ liệu rất hay có một vòng SQL.",
+    "items": [
+      {
+        "title": "LeetCode SQL 50",
+        "url": "https://leetcode.com/studyplan/top-sql-50/",
+        "by": "LeetCode",
+        "lang": "en",
+        "use": "50 bài chia theo chủ đề, từ SELECT, nối bảng, gom nhóm tới truy vấn con. Cách chấm giống trang Luyện tập."
+      },
+      {
+        "title": "SQLBolt",
+        "url": "https://sqlbolt.com/",
+        "by": "SQLBolt",
+        "lang": "en",
+        "use": "18 bài ngắn, đọc xong là gõ câu SQL ngay bên dưới. Hợp để ôn lại phần căn bản trong một buổi."
+      },
+      {
+        "title": "PostgreSQL Exercises",
+        "url": "https://pgexercises.com/",
+        "by": "pgexercises.com",
+        "lang": "en",
+        "use": "Một bộ dữ liệu, nhiều bài tập từ SELECT tới window function và truy vấn đệ quy. Bài nào cũng có lời giải kèm giải thích."
+      },
+      {
+        "title": "SQL Murder Mystery",
+        "url": "https://mystery.knightlab.com",
+        "by": "Knight Lab",
+        "lang": "en",
+        "use": "Trò chơi phá án: hỏi cơ sở dữ liệu của cảnh sát để tìm ra hung thủ. Chơi được ngay sau bài nối bảng."
+      },
+      {
+        "title": "Intro to SQL",
+        "url": "https://www.kaggle.com/learn/intro-to-sql",
+        "by": "Kaggle Learn",
+        "lang": "en",
+        "use": "Viết SQL trên Google BigQuery, một kho dữ liệu thật mà các công ty đang dùng. Cần tài khoản Kaggle."
+      },
+      {
+        "title": "Học SQL trên VietJack",
+        "url": "https://vietjack.com/sql/",
+        "by": "VietJack",
+        "lang": "vi",
+        "use": "Mỗi lệnh một trang ngắn, có ví dụ và bảng kết quả. Ít giải thích, nên hợp để tra khi quên cú pháp."
+      },
+      {
+        "title": "The SQL Language",
+        "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+        "by": "PostgreSQL",
+        "lang": "en",
+        "use": "Hướng dẫn chính thức của PostgreSQL. Đọc khi bạn chuyển từ SQLite sang một cơ sở dữ liệu chạy trên máy chủ."
+      },
+      {
+        "title": "Use The Index, Luke",
+        "url": "https://use-the-index-luke.com/",
+        "by": "Markus Winand",
+        "lang": "en",
+        "use": "Sách về chỉ mục, đọc miễn phí trên web. Mở ra khi câu truy vấn của bạn bắt đầu chạy chậm."
+      },
+      {
+        "title": "DuckDB cho Python",
+        "url": "https://duckdb.org/docs/2.0/clients/python/overview",
+        "by": "DuckDB",
+        "lang": "en",
+        "use": "Chạy SQL thẳng trên file CSV, Parquet và DataFrame của pandas, không cần máy chủ."
       }
     ]
   }

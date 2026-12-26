@@ -169,7 +169,7 @@ Bốn biểu đồ này vẽ từ 400 căn hộ mô phỏng, bằng đoạn code
 
 ### Nhìn trước khi tin
 
-File thật thì đọc bằng `pd.read_csv("ten-file.csv")`. Ở đây ta để sẵn nội dung trong code cho bạn thấy dữ liệu gốc bẩn thế nào.
+File thật thì đọc bằng `pd.read_csv("ten-file.csv")`. Ở công ty, dữ liệu thường nằm trong cơ sở dữ liệu, và cách lấy ra có ở [nhóm bài SQL](/lesson/co-so-du-lieu-va-select). Ở đây ta để sẵn nội dung trong code cho bạn thấy dữ liệu gốc bẩn thế nào.
 
 ```python title="Bốn câu hỏi đầu tiên cho một cái bảng lạ"
 import io
@@ -414,7 +414,7 @@ Bị chặn: MergeError
 sau khi sửa: 3 hàng
 ```
 
-`merge` ghép hai bảng theo một cột chung. Bảng tra cứu có hai dòng Q1, nên mỗi căn ở Q1 bị ghép hai lần, và 3 hàng thành 5. Thêm `validate="many_to_one"` là nói với pandas: "bảng bên phải mỗi quận chỉ được có một dòng, không đúng thì báo lỗi".
+`merge` ghép hai bảng theo một cột chung. Bảng tra cứu có hai dòng Q1, nên mỗi căn ở Q1 bị ghép hai lần, và 3 hàng thành 5. Thêm `validate="many_to_one"` là nói với pandas: "bảng bên phải mỗi quận chỉ được có một dòng, không đúng thì báo lỗi". SQL cũng mắc đúng lỗi này khi [nối bảng](/lesson/sql-noi-bang), mà không có ai báo giúp.
 
 ### Bốn biểu đồ nên vẽ đầu tiên
 

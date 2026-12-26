@@ -38,7 +38,7 @@ Mỗi bài có một mục trong `src/data/curriculum.json`. Trường `kind` qu
 | `intro` | bài nhập môn, chưa cần công thức | tự đặt tên, ít nhất 3 phần, phần cuối là `Kiểm tra hiểu bài` |
 | `project` | bài làm dự án | như `intro` |
 
-Loại nào cũng phải có ít nhất 1.000 từ, một khối `video`, một `quiz` từ 3 câu trở lên và một khối `python`. Bài lý thuyết cần thêm một khối `solution`. Bài có `visualizerId` thì phải có khối `visualizer`, và ngược lại.
+Loại nào cũng phải có ít nhất 1.000 từ, một khối `video`, một `quiz` từ 3 câu trở lên và một khối code chạy được (`python` hoặc `sql`). Bài lý thuyết cần thêm một khối `solution`. Bài có `visualizerId` thì phải có khối `visualizer`, và ngược lại.
 
 ## Các khối trong bài
 
@@ -76,9 +76,45 @@ Khối `python` nào cũng có nút Chạy và sửa được ngay trên trang. 
 
 - Khối không có `tiep` chạy trong namespace riêng, nên phải tự `import` và tự định nghĩa thứ nó dùng.
 - Hình vẽ bằng matplotlib hiện ngay dưới khối, không cần gì thêm ngoài `plt.show()`. `display(df)` hiện bảng của pandas.
-- Đọc dữ liệu của khóa học bằng `pd.read_csv("data/nha-tro.csv")`. File nằm trong `public/data/`, trang tự nạp trước khi chạy.
+- Đọc dữ liệu của khóa học bằng `pd.read_csv("data/nha-tro.csv")` hoặc `sqlite3.connect("data/quan-ca-phe.db")`. File nằm trong `public/data/`, trang tự nạp trước khi chạy.
 - Ngôn ngữ được tô màu: `python`, `bash`, `json`, `yaml`, `sql`, `docker`. Thêm ngôn ngữ khác trong `src/lib/highlight.ts`.
 - Dòng code dài quá 76 ký tự bị báo lỗi, vì phải cuộn ngang mới đọc được.
+
+### SQL (`CodeBlock`) và mô tả bảng (`SchemaPanel`)
+
+````md
+```schema
+mon, don_hang
+```
+
+```sql title="Ba món đắt nhất"
+SELECT ten, gia
+FROM mon
+ORDER BY gia DESC, ten
+LIMIT 3;
+```
+
+```output
+ten             |   gia
+----------------+------
+Matcha đá xay   | 59000
+Sô cô la đá xay | 59000
+Cold brew cam   | 49000
+(3 hàng)
+```
+````
+
+Khối `sql` chạy bằng SQLite ngay trên trang, với cơ sở dữ liệu mẫu `public/data/quan-ca-phe.db`: một chuỗi quán cà phê, 6 bảng, dữ liệu mô phỏng. Mỗi lần bấm Chạy là một bản sao mới, nên xóa hay sửa gì cũng không ảnh hưởng tới khối khác. Khối `schema` hiện các cột và vài hàng đầu của những bảng nêu tên.
+
+| Thêm | Tác dụng |
+|---|---|
+| `title="…"`, `no-run`, `tiep` | Như khối `python` |
+| `loi` | Khối cố ý viết sai để người học đọc thông báo lỗi. Các khối `tiep` phía dưới bỏ qua nó, và trong notebook nó chỉ là chữ |
+
+- Khối `output` cũng điền bằng `npm run check -- --write <slug>`, và không cần Python. Bảng dài quá 20 hàng bị báo lỗi, hãy thêm `LIMIT`.
+- Viết cho SQLite. Chỗ nào PostgreSQL, MySQL hay BigQuery ra kết quả khác hoặc báo lỗi thì nói rõ trong bài.
+- Dữ liệu dừng ở ngày 31/12/2025, nên "hôm nay" trong bài là 1/1/2026. Đừng dùng `date('now')`, kết quả sẽ đổi theo ngày chạy.
+- Muốn đổi dữ liệu thì sửa `scripts/data/make_quan_ca_phe.py` rồi chạy lại. Script ghi ra file `.db` và `src/data/database.json`, là phần mô tả bảng mà khối `schema` đọc. Sau đó phải ghi lại output của mọi bài SQL.
 
 ### Visualizer (`VisualizerSlot`)
 
@@ -225,6 +261,72 @@ Giải thích cách làm.
 | `label="…"` | Tên của test, thay cho dòng gọi hàm |
 | `hidden=True` | Khi đạt, danh sách test chỉ ghi “test ẩn”. Khi trượt thì vẫn hiện đủ dữ liệu, để người học biết mình sai ở đâu |
 
+### Bài tập SQL
+
+`````md
+---
+title: Món nào chưa ai gọi?
+level: vừa
+track: sql
+language: sql
+tables: mon, chi_tiet_don
+lesson: sql-noi-bang
+minutes: 10
+---
+
+Đề bài: cần những cột nào, tên gì, xếp theo gì.
+
+```output
+```
+
+```starter
+SELECT ten
+FROM mon;
+```
+
+```tests
+-- test: dữ liệu của quán
+-- test: thêm một món mới
+INSERT INTO mon (ma_mon, ten, loai, gia) VALUES (99, 'Trà thử', 'trà', 30000);
+-- test ẩn: chưa bán được gì
+DELETE FROM chi_tiet_don;
+```
+
+```mistake note="JOIN chỉ giữ món đã bán được, tức là ngược với đề."
+SELECT DISTINCT m.ten
+FROM mon AS m
+JOIN chi_tiet_don AS c ON c.ma_mon = m.ma_mon
+ORDER BY m.ten;
+```
+
+```hint
+Gợi ý, có thể có nhiều khối.
+```
+
+````solution
+```sql
+SELECT ten
+FROM mon AS m
+WHERE NOT EXISTS (SELECT 1 FROM chi_tiet_don AS c WHERE c.ma_mon = m.ma_mon)
+ORDER BY ten;
+```
+
+Giải thích cách làm.
+````
+`````
+
+Mỗi dòng `-- test: mô tả` hoặc `-- test ẩn: mô tả` mở đầu một bộ dữ liệu. Các lệnh bên dưới nó đổi dữ liệu mẫu, rồi máy chạy cả bài làm lẫn khối `sql` đầu tiên của lời giải và so hai bảng kết quả. Câu tham khảo có `ORDER BY` ngoài cùng thì thứ tự hàng cũng phải đúng. Bộ chấm nằm ở `src/lib/sql/judge.ts`, trang web và `npm run check` dùng chung.
+
+| Khối hoặc trường | Nghĩa |
+|---|---|
+| `tables` | Các bảng mẫu mà lời giải dùng tới, hiện cạnh đề bài. Bỏ trống khi bài tự tạo bảng riêng |
+| `output` | 8 hàng đầu của kết quả đúng. Để trống rồi chạy `npm run check -- --write <id>` |
+| `setup` | Lệnh chạy trước mọi test, ví dụ tạo một bảng riêng cho bài |
+| `check` | Dành cho bài sửa dữ liệu hoặc tạo bảng: câu này chạy sau bài làm, và kết quả của nó mới được đem so |
+| `mistake note="…"` | Một cách làm sai hay gặp. Bài làm ra đúng kết quả sai đó thì trang hiện `note` |
+
+`npm run check` đòi hỏi: ít nhất hai bộ dữ liệu và chúng cho kết quả khác nhau, khung `starter` phải trượt, cách làm sai nào cũng chạy được nhưng phải trượt, mọi cột có tên gọn đặt bằng `AS`, và đề phải nói đủ rõ để chỉ có một kết quả đúng.
+
 ## Bộ đề toán
 
 `````md
@@ -265,7 +367,7 @@ Lựa chọn trắc nghiệm phải có chữ, không chỉ có công thức, đ
 
 ## Sổ tay công thức
 
-Mỗi chương một file, có `title` và `description` ở đầu. `##` là nhóm, `###` là một công thức: đặt công thức trước, rồi vài câu nói nó dùng để làm gì và từng ký hiệu là gì. Tên công thức không được trùng trong cùng chương. Thứ tự chương nằm ở `formulas` trong `practice.json`.
+Mỗi chương một file, có `title` và `description` ở đầu. `##` là nhóm, `###` là một công thức: đặt công thức trước, rồi vài câu nói nó dùng để làm gì và từng ký hiệu là gì. Tên công thức không được trùng trong cùng chương. Thẻ chứa được khối `sql` và `python` có nút Chạy; khối trong sổ tay không cần `output`, nhưng `npm run check` vẫn chạy thử từng khối. Thứ tự chương nằm ở `formulas` trong `practice.json`.
 
 ## Các file dữ liệu
 
@@ -275,6 +377,7 @@ Mỗi chương một file, có `title` và `description` ở đầu. `##` là nh
 | `playlists.json` | `id` của playlist, `topic`, `title`, `source`, `lang`, `videos` (số video), `hours`, `cover` (ID video làm ảnh bìa), `description` |
 | `resources.json` | nhóm có `id`, `title`, `description` và `items`: `title`, `url` dạng https, `by`, `lang`, `use` (dùng để làm gì) |
 | `notebook-templates.json` | các notebook mẫu ở trang Notebook |
+| `database.json` | mô tả các bảng của cơ sở dữ liệu mẫu. Script tạo dữ liệu ghi ra, không sửa tay |
 
 ID playlist và ảnh bìa cũng phải được oEmbed xác nhận như với video.
 
@@ -301,19 +404,26 @@ $env:PYTHON = "$PWD\.venv\Scripts\python.exe"
 
 | Lệnh | Việc |
 |---|---|
-| `npm run check` | Kiểm tra mọi nội dung: cấu trúc, công thức, link, đáp án toán; chạy thật code trong bài và chấm lời giải của bài tập |
+| `npm run check` | Kiểm tra mọi nội dung: cấu trúc, công thức, link, đáp án toán; chạy thật code Python và SQL, chấm lời giải của bài tập |
 | `npm run check -- <id> <id>` | Chỉ các file nêu tên |
-| `npm run check -- --static` | Bỏ phần chạy Python, xong trong vài giây |
+| `npm run check -- --static` | Bỏ phần chạy Python, phần SQL vẫn chạy. Xong trong chưa đầy nửa phút |
 | `npm run check -- --write <slug>` | Ghi output thật vào các khối `output` của bài |
 | `npm run check -- --all-python` | Chạy cả các khối `no-run` có output, cần PyTorch, XGBoost, MLflow, ONNX Runtime |
-| `npm run check:browser -- <id>` | Bấm Chạy từng khối bằng Pyodide trong Chromium, cần `npm run build` trước |
+| `npm run check:browser -- <id>` | Bấm Chạy từng khối Python và SQL trong Chromium, cần `npm run build` trước |
 | `npm run notebooks` | Ghi lại `notebooks/*.ipynb` sau khi sửa bài học, để nút mở bằng Google Colab có bản mới |
 
 ## Trình duyệt khác máy của bạn ở đâu
 
-Code trong bài chạy bằng Pyodide 314.0.8: Python 3.14, NumPy 2.4.6, pandas 3.0.2, scikit-learn 1.8.0, SciPy 1.18.0, matplotlib 3.10.8.
+Code Python trong bài chạy bằng Pyodide 314.0.8: Python 3.14, NumPy 2.4.6, pandas 3.0.2, scikit-learn 1.8.0, SciPy 1.18.0, matplotlib 3.10.8.
 
 - Pyodide là bản 32 bit, nên số nguyên mặc định của NumPy là `int32` và tràn sớm hơn. Bài nào in `dtype` hoặc nhân số lớn thì ghi rõ `dtype=np.int64`.
 - NumPy trong trình duyệt không in `RuntimeWarning` khi chia cho 0 hay tràn số. Đừng viết bài dựa vào cảnh báo đó.
 - `np.linalg.inv`, `solve` và `cholesky` vẫn báo `LinAlgError` như trên máy, nhờ đoạn vá trong `src/lib/python/worker.ts`.
 - Hai cách làm hòa nhau thì sai số làm tròn quyết định, nên cây quyết định có thể chia khác đi ở vài nhánh. Gặp trường hợp này hãy ghi chú trong bài và thêm tên khối vào `MAY_DIFFER` của `scripts/verify/pyodide.mjs`.
+- Máy của GitHub có lúc dùng CPU khác máy bạn, và loại CPU cũng làm lệch chữ số cuối của những thuật toán dừng ở lời giải gần đúng như K-means. Chỉ in hai chữ số thập phân ở những chỗ đó. Thử trước bằng `OPENBLAS_CORETYPE=Haswell npm run check -- <id>`.
+
+SQL trên trang chạy bằng SQLite 3.54.1, do `sql.js` biên dịch sang WebAssembly.
+
+- `sql.js` tự thêm vài hàm mà SQLite không có (`MEDIAN`, `STDEV`) và đổi `LOG` sang cơ số e. Trang đã tắt chúng bằng `SQLJS_OPTIONS` trong `src/lib/sql/engine.ts`, để câu chạy được ở đây cũng chạy được ở nơi khác.
+- Khóa ngoại luôn được kiểm tra (`PRAGMA foreign_keys = ON`), giống PostgreSQL và MySQL. SQLite mở bằng công cụ khác thì mặc định không kiểm tra.
+- Bài SQL mở thành notebook thì chạy qua module `sqlite3` của Python. Pyodide kèm SQLite 3.39, nên bài học chưa dùng được các hàm mới hơn như `CONCAT` hay `STRING_AGG`.

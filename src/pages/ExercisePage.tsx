@@ -2,8 +2,10 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, ExternalLink } from 'luc
 import { Link, useParams } from 'react-router-dom'
 import { ContentBoundary } from '../components/ContentBoundary'
 import { LevelTag } from '../components/Tag'
+import { Outputs } from '../components/code/OutputPanel'
 import { CodeBlock } from '../components/lesson/CodeBlock'
 import { LessonMarkdown } from '../components/lesson/LessonMarkdown'
+import { SchemaPanel } from '../components/lesson/SchemaPanel'
 import { ExerciseWorkspace } from '../components/practice/ExerciseWorkspace'
 import { useContent } from '../hooks/useContent'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -11,6 +13,7 @@ import { exercises, findExercise, tracks } from '../lib/catalog'
 import { parseExercise, type ExerciseMeta } from '../lib/content/exercise'
 import { findLesson, splitTitle } from '../lib/curriculum'
 import { useProgress } from '../lib/progress'
+import { readOutputs } from '../lib/sql/text'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ExercisePage() {
@@ -67,7 +70,16 @@ function ExerciseBody({ id }: { id: string }) {
     <div className="mt-7 grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="min-w-0 space-y-6 [&_.prose]:text-[1.0625rem]">
         <LessonMarkdown slug={`exercise-${id}`} markdown={exercise.statement} />
-        {exercise.example !== '' && <CodeBlock title="Ví dụ" code={exercise.example} runnable={false} />}
+        {exercise.language === 'python' && exercise.example !== '' && <CodeBlock title="Ví dụ" code={exercise.example} runnable={false} />}
+        {exercise.language === 'sql' && (
+          <>
+            <section aria-label="Kết quả cần ra" className="widget rounded-md border border-line bg-surface font-sans">
+              <p className="flex min-h-11 items-center border-b border-line px-4 text-sm text-muted">Kết quả cần ra</p>
+              <Outputs outputs={readOutputs(exercise.expected)} />
+            </section>
+            {exercise.tables.length > 0 && <SchemaPanel names={exercise.tables} />}
+          </>
+        )}
       </div>
       <div className="min-w-0 [&_.prose]:text-[1.0625rem]">
         <ExerciseWorkspace exercise={exercise} />

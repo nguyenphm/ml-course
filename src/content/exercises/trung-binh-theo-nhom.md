@@ -45,5 +45,5 @@ def tb_theo_nhom(hang: list[dict], nhom: str, gia_tri: str) -> dict:
     return {ten: sum(ds) / len(ds) for ten, ds in gom.items()}
 ```
 
-Đây là phép `GROUP BY` của SQL và `groupby` của pandas. Dữ liệu hàng trăm triệu dòng thì không giữ cả list mà chỉ giữ tổng và số lượng, như vậy mỗi nhóm chỉ tốn hai ô nhớ.
+Đây là phép [`GROUP BY` của SQL](/lesson/sql-gom-nhom) và `groupby` của pandas. Dữ liệu hàng trăm triệu dòng thì không giữ cả list mà chỉ giữ tổng và số lượng, như vậy mỗi nhóm chỉ tốn hai ô nhớ.
 ````

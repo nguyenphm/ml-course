@@ -168,7 +168,7 @@ Quan trọng nhất: đừng chia train/test ngẫu nhiên. Hãy **đứng ở n
 ```python title="Ngày trống, ngày gõ nhầm, ngày nghỉ Tết"
 import pandas as pd
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"])
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"])
 df = df.set_index("ngay")
 print(df.head(3))
 
@@ -218,7 +218,7 @@ Chú ý ba loại "không có số" khác nhau. *Quên ghi* thì cần lấp. *G
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"])
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"])
 y = df.set_index("ngay")["so_ly"].astype(float)
 y = y.where(y.between(1, 1000))
 for tuan in (1, 2, 3):
@@ -270,7 +270,7 @@ tự tương quan: 1:0.66 2:0.44 3:0.32 4:0.31 5:0.40 6:0.59 7:0.73 8:0.58 9:0.3
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"])
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"])
 that = df["so_ly"].astype(float)
 that = that.where(that.between(1, 1000))
 day = that.copy()
@@ -340,7 +340,7 @@ Ba điều nên nhớ từ bảng này:
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"])
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"])
 that = df["so_ly"].astype(float)
 that = that.where(that.between(1, 1000))
 day = that.copy()
@@ -453,7 +453,7 @@ Thiếu một ly thì mất lời 15 nghìn. Thừa một ly thì phí 5 nghìn 
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("data/quan-ca-phe.csv", parse_dates=["ngay"])
+df = pd.read_csv("data/ca-phe-theo-ngay.csv", parse_dates=["ngay"])
 that = df["so_ly"].astype(float)
 that = that.where(that.between(1, 1000))
 day = that.copy()

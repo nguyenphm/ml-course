@@ -23,8 +23,8 @@ Bốn phase đầu đã xong, Phase 5 nâng cấp khóa học theo nhận xét c
 - `npx tsc --noEmit` và `npm run lint`: 0 lỗi.
 - `npm run build`: thành công.
 - `npm test`: khi sửa code trong `src/lib/`.
-- Sửa nội dung: `npm run check -- <slug hoặc id>` để kiểm tra KaTeX, link và chạy thật code Python (cách cài Python: `docs/content-format.md`), rồi `npm run notebooks` nếu có sửa bài học.
-- Sửa code chạy Python, thêm khối code hoặc bài tập: thêm `npm run check:browser -- <slug hoặc id>` để thử bằng Pyodide thật.
+- Sửa nội dung: `npm run check -- <slug hoặc id>` để kiểm tra KaTeX, link và chạy thật code Python, SQL (cách cài Python: `docs/content-format.md`), rồi `npm run notebooks` nếu có sửa bài học.
+- Sửa code chạy Python hoặc SQL, thêm khối code hoặc bài tập: thêm `npm run check:browser -- <slug hoặc id>` để thử trong trình duyệt thật.
 - Thay đổi lớn: `npm run verify` đạt cả 5 lớp.
 - Lệnh nào chưa chạy được thì nói rõ, không ghi là đã đạt.
 

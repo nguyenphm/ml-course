@@ -375,7 +375,7 @@ def text():
 
 
 def load_cups():
-    cups = pd.read_csv("public/data/quan-ca-phe.csv", parse_dates=["ngay"]).set_index("ngay")["so_ly"].astype(float)
+    cups = pd.read_csv("public/data/ca-phe-theo-ngay.csv", parse_dates=["ngay"]).set_index("ngay")["so_ly"].astype(float)
     cups = cups.where(cups.between(1, 1000))
     filled = cups.copy()
     for week in (1, 2, 3):
@@ -429,7 +429,7 @@ def forecasting():
     left.set(xticks=[], yticks=[], xlabel="thời gian", title="Độc lập, mà tương quan " + f"{r.max():.2f}".replace(".", ","))
 
     cups, filled = load_cups()
-    raw = pd.read_csv("public/data/quan-ca-phe.csv", parse_dates=["ngay"]).set_index("ngay")
+    raw = pd.read_csv("public/data/ca-phe-theo-ngay.csv", parse_dates=["ngay"]).set_index("ngay")
     day, H = cups.index, 28
     level = filled.shift(H).rolling(28).mean()
     gap = np.array([(day - t).days for t in pd.to_datetime(["2023-01-22", "2024-02-10", "2025-01-29"])])

@@ -136,7 +136,7 @@ Giống như có xe tải, xe máy và xe đạp. Mỗi ngôn ngữ hợp với 
 | Java, C#, Go | chạy ổn định cho hệ thống lớn, nhiều người cùng viết | ngân hàng, máy chủ |
 | SQL | hỏi dữ liệu trong kho | báo cáo, lấy dữ liệu huấn luyện |
 
-Khóa học này dùng Python. Học được một ngôn ngữ rồi thì ngôn ngữ thứ hai chỉ mất vài tuần, vì ý tưởng bên dưới giống nhau.
+Khóa học này dùng Python, và cuối module có nhóm bài về [SQL](/lesson/co-so-du-lieu-va-select). Học được một ngôn ngữ rồi thì ngôn ngữ thứ hai chỉ mất vài tuần, vì ý tưởng bên dưới giống nhau.
 
 ## Từ lúc bấm Chạy tới lúc ra kết quả
 

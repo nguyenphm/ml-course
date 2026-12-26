@@ -343,6 +343,39 @@
           "group": "Chuyên đề: khi toán chạy trên máy",
           "tags": ["toán", "numerics", "python"],
           "concepts": ["Số dấu phẩy động", "Epsilon máy", "Triệt tiêu thảm họa", "Log-sum-exp", "Cộng Kahan", "Phương sai Welford"]
+        },
+        {
+          "id": "1.18",
+          "slug": "suy-luan-bayes",
+          "title": "Suy luận Bayes: giữ cả phân phối (Bayesian Inference)",
+          "description": "Đặt lò bao nhiêu ổ bánh sau ba ngày bán hàng: giữ lại mọi khả năng, dự báo ngày mai, rồi chọn việc ít tiếc nhất.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["uoc-luong-mle-va-map", "thong-ke-suy-luan"],
+          "group": "Chuyên đề: xác suất và thống kê nâng cao",
+          "tags": ["xac-suat", "thong-ke", "toan"],
+          "concepts": ["posterior", "conjugate prior", "credible interval", "posterior predictive", "Bayesian decision", "empirical Bayes", "shrinkage"]
+        },
+        {
+          "id": "1.19",
+          "slug": "monte-carlo-va-chuoi-markov",
+          "title": "Monte Carlo và chuỗi Markov (Monte Carlo & MCMC)",
+          "description": "Không tính được thì mô phỏng rồi đếm: sai số, chuyện hiếm, khách hàng trôi về đâu, và rút mẫu từ posterior không có công thức.",
+          "estimatedMinutes": 90,
+          "prerequisites": ["suy-luan-bayes", "bien-doi-tuyen-tinh-va-eigenvector"],
+          "group": "Chuyên đề: xác suất và thống kê nâng cao",
+          "tags": ["xac-suat", "thong-ke", "toan"],
+          "concepts": ["Monte Carlo", "importance sampling", "Markov chain", "stationary distribution", "Metropolis", "effective sample size", "R-hat"]
+        },
+        {
+          "id": "1.20",
+          "slug": "chon-kiem-dinh-thong-ke",
+          "title": "Chọn đúng kiểm định: khi bình phương, ANOVA, Mann–Whitney (Choosing a Test)",
+          "description": "Bốn câu hỏi thật của một cửa hàng, một bảng để chọn kiểm định, và một hàm xáo nhãn dùng được khi quên hết công thức.",
+          "estimatedMinutes": 80,
+          "prerequisites": ["thong-ke-suy-luan"],
+          "group": "Chuyên đề: xác suất và thống kê nâng cao",
+          "tags": ["thong-ke", "toan"],
+          "concepts": ["chi-square test", "ANOVA", "Mann–Whitney", "Kruskal–Wallis", "McNemar", "permutation test", "effect size"]
         }
       ]
     },
@@ -733,6 +766,17 @@
           "group": "Chuyên đề: ứng dụng với LLM",
           "tags": ["llm", "rag", "search", "embedding"],
           "concepts": ["HNSW", "Product quantization", "Bi-encoder và cross-encoder", "Reranking", "Viết lại câu hỏi", "Đo theo loại câu hỏi"]
+        },
+        {
+          "id": "4.10",
+          "slug": "vit-clip-da-phuong-thuc",
+          "title": "Mô hình nhìn, đọc và nghe: ViT, CLIP, VLM (Multimodal Models)",
+          "description": "Cắt ảnh thành token, dạy ảnh và chữ nói chung một thứ tiếng, rồi cho LLM đọc hóa đơn và kiểm tra bằng phép cộng.",
+          "estimatedMinutes": 85,
+          "prerequisites": ["kien-truc-transformer", "mang-tich-chap-cnn", "prompt-va-llm-api"],
+          "group": "Chuyên đề: không chỉ có chữ",
+          "tags": ["llm", "multimodal", "computer-vision", "clip"],
+          "concepts": ["Vision Transformer", "CLIP", "Zero-shot classification", "Vision-language model", "Whisper và WER"]
         }
       ]
     },

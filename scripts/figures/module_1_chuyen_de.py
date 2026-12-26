@@ -1,6 +1,9 @@
 """Vẽ hình cho các bài chuyên đề của Module 1 vào public/images/.
 
 - so-thuc-va-on-dinh-so.svg (bài so-thuc-va-on-dinh-so): vạch chia của số dấu phẩy động, sai số đạo hàm theo bước h, phương sai bằng FP32.
+- suy-luan-bayes.svg (bài suy-luan-bayes): posterior nhọn dần theo số đánh giá, dự báo ngày mai khi tin một con số và khi giữ cả phân phối.
+- monte-carlo-va-chuoi-markov.svg (bài monte-carlo-va-chuoi-markov): sai số của chia lưới và Monte Carlo ở 1 và 8 chiều, đường đi của Metropolis với ba cỡ bước.
+- chon-kiem-dinh-thong-ke.svg (bài chon-kiem-dinh-thong-ke): cùng ba trung bình nhưng độ ồn khác nhau, và phân phối của F khi xáo nhãn.
 
 Chạy từ thư mục gốc: python scripts/figures/module_1_chuyen_de.py
 """
@@ -9,6 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import FuncFormatter
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
+from scipy import integrate, stats
 
 COMMA = FuncFormatter(lambda value, _: f"{value:g}".replace(".", ","))
 PERCENT = FuncFormatter(lambda value, _: f"{value:.0%}")
@@ -73,5 +77,108 @@ def floating():
     save(fig, "so-thuc-va-on-dinh-so")
 
 
+def bayes():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.6), width_ratios=(1, 1.12))
+    theta = np.linspace(0.35, 0.999, 600)
+    for (k, n), color, name in (((0, 0), MUTED, "chưa có đánh giá"), ((3, 3), ORANGE, "3 khen trên 3"), ((18, 20), BLUE, "18 khen trên 20"), ((180, 200), GREEN, "180 khen trên 200")):
+        curve = stats.beta(8 + k, 2 + n - k).pdf(theta)
+        left.plot(theta, curve, color=color, lw=2.6, label=name)
+        left.fill_between(theta, curve, color=color, alpha=0.12)
+    left.set(xlim=(0.35, 1), ylim=(0, 20), xlabel="tỉ lệ khách khen thật", title="Càng nhiều đánh giá, càng ít nghi ngờ")
+    left.set_yticks([])
+    left.xaxis.set_major_formatter(PERCENT)
+    legend_below(left, 2)
+
+    count = np.arange(3, 31)
+    right.bar(count - 0.21, stats.poisson(15).pmf(count), 0.4, color=ORANGE, label="tin chắc sức mua là 15")
+    right.bar(count + 0.21, stats.nbinom(49, 3.25 / 4.25).pmf(count), 0.4, color=BLUE, label="giữ cả phân phối")
+    right.plot([21.5, 21.5], [0, 0.062], color=TEXT, lw=1.4, ls="--")
+    right.text(22, 0.058, "bán hơn 21 ổ", color=TEXT, fontsize=12, va="center")
+    right.text(22, 0.050, "5%", color=ORANGE, fontsize=13, va="center")
+    right.text(25, 0.050, "8%", color=BLUE, fontsize=13, va="center")
+    right.set(xlim=(2.4, 30.6), ylim=(0, 0.112), xlabel="số ổ bán được ngày mai", title="Hai cách đoán ngày mai")
+    right.set_yticks([0, 0.05, 0.1])
+    right.yaxis.set_major_formatter(PERCENT)
+    legend_below(right, 2)
+    fig.tight_layout(w_pad=2)
+    save(fig, "suy-luan-bayes")
+
+
+def random_sampling():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.7), width_ratios=(1, 1.15))
+    rng = np.random.default_rng(0)
+    exact = integrate.quad(lambda x: np.exp(-3 * (x - 0.3) ** 2), 0, 1)[0]
+    for d, color, sides in ((1, BLUE, (4, 8, 16, 64, 256, 1024)), (8, ORANGE, (2, 3, 4, 5))):
+        grid = [abs((np.exp(-3 * ((np.arange(m) + 0.5) / m - 0.3) ** 2).mean() / exact) ** d - 1) for m in sides]
+        left.plot([m**d for m in sides], grid, color=color, lw=2.4, ls="--", marker="s", ms=5, label=f"chia lưới, {d} chiều")
+        sizes = [4, 16, 64, 256, 1024, 4096, 16384, 65536]
+        errors = []
+        for n in sizes:
+            runs = [np.exp(-3 * ((rng.random((n, d)) - 0.3) ** 2).sum(axis=1)).mean() / exact**d - 1 for _ in range(60)]
+            errors.append(np.sqrt(np.mean(np.square(runs))))
+        left.plot(sizes, errors, color=color, lw=2.4, marker="o", ms=5, label=f"Monte Carlo, {d} chiều")
+    left.set(xscale="log", yscale="log", xlim=(3, 6e5), ylim=(6e-6, 2), xlabel="số điểm phải tính", title="Sai số khi số chiều tăng")
+    power_ticks(left, "x", (1, 2, 3, 4, 5))
+    power_ticks(left, "y", (-5, -4, -3, -2, -1, 0))
+    legend_below(left, 2)
+
+    x = (np.array([24, 26, 27, 28, 29, 30, 30, 31, 32, 33, 34, 35]) - 30) / 3
+    y = np.array([0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1])
+    height = lambda t: np.sum(y * (t[0] + t[1] * x) - np.logaddexp(0, t[0] + t[1] * x)) - t @ t / 12.5
+    right.axhspan(0.28, 3.96, color=LINE, alpha=0.45, lw=0)
+    for step, color, name in ((0.05, ORANGE, "bước 0,05"), (12, PINK, "bước 12"), (1, GREEN, "bước 1")):
+        t, path = np.array([0.0, -4.0]), []
+        for _ in range(1000):
+            new = t + step * rng.normal(size=2)
+            if np.log(rng.random()) < height(new) - height(t):
+                t = new
+            path.append(t[1])
+        right.plot(path, color=color, lw=1.6 if step == 1 else 2.6, label=name)
+    right.text(990, -0.7, "dải 95% của posterior", color=MUTED, fontsize=11, ha="right")
+    right.set(xlim=(0, 1000), ylim=(-4.6, 7), xlabel="bước đi thứ mấy", title="Ba người đi lang thang")
+    right.set_yticks([-4, -2, 0, 2, 4, 6])
+    legend_below(right, 3)
+    fig.tight_layout(w_pad=2)
+    save(fig, "monte-carlo-va-chuoi-markov")
+
+
+def anova_f(groups):
+    everything = np.concatenate(groups)
+    between = sum(len(g) * (g.mean() - everything.mean()) ** 2 for g in groups) / (len(groups) - 1)
+    within = sum(((g - g.mean()) ** 2).sum() for g in groups) / (len(everything) - len(groups))
+    return between / within
+
+
+def choose_test():
+    fig, axes = plt.subplots(1, 3, figsize=(12.6, 4.2), width_ratios=(1, 1, 1.25))
+    quiet = np.array([[31, 28, 35, 30, 33, 29], [36, 38, 33, 40, 35, 37], [30, 34, 32, 29, 36, 31]], float)
+    means = quiet.mean(axis=1, keepdims=True)
+    noisy = means + 4 * (quiet - means)
+    for ax, data, title in zip(axes, (quiet, noisy), ("Ít ồn", "Ồn gấp bốn")):
+        for k, (row, color) in enumerate(zip(data, (BLUE, ORANGE, GREEN))):
+            ax.scatter(k + np.linspace(-0.24, 0.24, 6), row, color=color, s=46, alpha=0.9, lw=0)
+            ax.plot([k - 0.36, k + 0.36], [row.mean()] * 2, color=TEXT, lw=2.4)
+        ax.set(xlim=(-0.6, 2.6), ylim=(10, 58), title=f"{title}: F = {anova_f(list(data)):.1f}".replace(".", ","))
+        ax.set_xticks(range(3), ["thợ 0", "thợ 1", "thợ 2"], fontsize=12)
+        ax.tick_params(axis="x", length=0)
+    axes[0].set_ylabel("phút thay xích")
+
+    rng = np.random.default_rng(0)
+    pool = quiet.ravel()
+    shuffled = [anova_f(np.split(rng.permutation(pool), 3)) for _ in range(10_000)]
+    right = axes[2]
+    right.hist(np.minimum(shuffled, 9.9), bins=np.arange(0, 10.2, 0.25), color=MUTED, alpha=0.75)
+    seen = anova_f(list(quiet))
+    right.plot([seen, seen], [0, 1500], color=PINK, lw=2.6)
+    right.text(seen, 1580, "F thật: 7,9", color=PINK, ha="center", va="bottom", fontsize=13)
+    right.set(xlim=(0, 10), xlabel="F sau mỗi lần xáo nhãn thợ", title="Xáo nhãn 10.000 lần")
+    right.set_yticks([])
+    fig.tight_layout(w_pad=2)
+    save(fig, "chon-kiem-dinh-thong-ke")
+
+
 if __name__ == "__main__":
     floating()
+    bayes()
+    random_sampling()
+    choose_test()

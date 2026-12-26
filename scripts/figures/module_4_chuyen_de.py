@@ -5,16 +5,21 @@
 - llm-hien-dai.svg (bài llm-hien-dai): KV cache theo số đầu key và value, bộ chia việc của MoE, số token mỗi lượt khi viết nháp.
 - can-chinh-va-suy-luan.svg (bài can-chinh-va-suy-luan): GRPO từ hai điểm xuất phát, điểm máy chấm và chất lượng thật khi chọn trong nhiều câu, trả lời ngay so với viết ra các bước.
 - rag-nang-cao.svg (bài rag-nang-cao): số lần so sánh và độ đầy đủ của HNSW, tỉ lệ tìm đủ mục theo loại câu hỏi.
+- vit-va-clip.svg (bài vit-clip-da-phuong-thuc): ảnh cắt thành token, và bảng điểm của CLIP khi câu viết bằng tiếng Anh rồi tiếng Việt. Ảnh mẫu lấy từ scikit-image, đều thuộc phạm vi công cộng hoặc CC0.
 
 Các con số đo từ mô hình thật được chép từ output của chính bài học, vì chạy lại cần tải mô hình hàng trăm MB.
 Chạy từ thư mục gốc: python scripts/figures/module_4_chuyen_de.py
 """
 
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.ticker import FuncFormatter
 from module_1 import BLUE, GREEN, LINE, MUTED, ORANGE, PINK, SURFACE, TEXT, arrow, save
 
+HERE = Path(__file__).parent
 COMMA = FuncFormatter(lambda value, _: f"{value:g}".replace(".", ","))
 PERCENT = FuncFormatter(lambda value, _: f"{value:.0%}")
 
@@ -216,9 +221,57 @@ def retrieval():
     save(fig, "rag-nang-cao")
 
 
+def patches_and_clip():
+    d = np.load(HERE / "du_lieu" / "clip.npz")
+    fig = plt.figure(figsize=(9.6, 6.6))
+    rows = fig.add_gridspec(2, 1, height_ratios=(1, 2.2), hspace=0.2, left=0.02, right=0.98, top=0.97, bottom=0.17)
+    top = fig.add_subplot(rows[0])
+    top.imshow(d["meo"], extent=(0, 7, 0, 7), interpolation="none")
+    for k in range(8):
+        top.plot([k, k], [0, 7], color=SURFACE, lw=1.6)
+        top.plot([0, 7], [k, k], color=SURFACE, lw=1.6)
+    arrow(top, (7.5, 3.5), (9.1, 3.5), TEXT)
+    size, gap = 1.5, 0.28
+    names = ["gom", 1, 2, 3, 4, 5, 6, 7, 49]
+    for k, name in enumerate(names):
+        x = 9.6 + k * (size + gap) + (0.9 if name == 49 else 0)
+        if name == "gom":
+            top.add_patch(plt.Rectangle((x, 2.75), size, size, facecolor=ORANGE, edgecolor="none"))
+        else:
+            r, c = divmod(name - 1, 7)
+            top.imshow(d["meo"][24 * r:24 * r + 24, 24 * c:24 * c + 24], extent=(x, x + size, 2.75, 2.75 + size), interpolation="none")
+        top.text(x + size / 2, 2.35, name, color=ORANGE if name == "gom" else TEXT, ha="center", va="top", fontsize=12)
+    top.text(9.6 + 8 * (size + gap) + 0.34, 3.5, "...", color=TEXT, ha="center", va="center", fontsize=14)
+    top.text(9.6, 5.3, "ViT cắt ảnh thành 49 mảnh, mỗi mảnh là một token", color=TEXT, fontsize=13)
+    top.text(9.6, 0.75, "thêm một token trống để gom thông tin cả bức ảnh", color=ORANGE, fontsize=12)
+    top.set(xlim=(-1.2, 27.4), ylim=(-0.1, 7.1))
+    top.axis("off")
+
+    english = ["cat", "coffee", "rocket", "moon", "horse", "coins", "astronaut", "man, camera"]
+    vietnamese = ["mèo", "cà phê", "tên lửa", "mặt trăng", "ngựa", "đồng xu", "phi hành gia", "máy ảnh"]
+    shade = LinearSegmentedColormap.from_list("diem", [SURFACE, BLUE, "#dff1ff"])
+    pair = rows[1].subgridspec(1, 2, wspace=0.12)
+    for k, (key, words, title) in enumerate((("anh", english, "Câu tiếng Anh: đúng cả 8"), ("viet", vietnamese, "Câu tiếng Việt: đúng 3 trên 8"))):
+        ax = fig.add_subplot(pair[k])
+        S = d[key]
+        ax.imshow(S, cmap=shade, vmin=0, vmax=0.37)
+        for i in range(8):
+            ax.imshow(d["nho"][i], extent=(-1.62, -0.66, i + 0.46, i - 0.46), interpolation="none")
+            j = S[i].argmax()
+            ax.add_patch(plt.Rectangle((j - 0.45, i - 0.45), 0.9, 0.9, fill=False, edgecolor=GREEN if i == j else PINK, lw=2.4))
+        ax.set(xlim=(-1.7, 7.5), ylim=(7.5, -0.5), title=title)
+        ax.set_xticks(range(8), words, rotation=40, ha="right", rotation_mode="anchor", fontsize=12)
+        ax.set_yticks([])
+        ax.tick_params(length=0)
+        for side in ax.spines.values():
+            side.set_visible(False)
+    save(fig, "vit-va-clip")
+
+
 if __name__ == "__main__":
     bert()
     prompting()
     modern_llm()
     alignment()
     retrieval()
+    patches_and_clip()

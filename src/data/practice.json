@@ -22,7 +22,7 @@
       "id": "toan-ung-dung",
       "title": "Toán viết thành code",
       "description": "Đạo hàm, khử Gauss, trị riêng, Bayes, bootstrap: tự viết một lần để công thức không còn là chữ trên giấy.",
-      "exercises": ["dao-ham-bang-so", "gradient-bang-so", "can-bac-hai-newton", "chia-doi-tim-nghiem", "khu-gauss", "chieu-len-cot", "truc-giao-hoa", "luy-thua-lap", "nen-hang-thap", "tich-phan-so", "cong-kahan", "phuong-sai-mot-luot", "uoc-luong-pi", "cap-nhat-niem-tin", "entropy-va-kl", "bootstrap-ci", "kiem-dinh-hoan-vi", "tuong-quan"]
+      "exercises": ["dao-ham-bang-so", "gradient-bang-so", "can-bac-hai-newton", "chia-doi-tim-nghiem", "khu-gauss", "chieu-len-cot", "truc-giao-hoa", "luy-thua-lap", "nen-hang-thap", "tich-phan-so", "cong-kahan", "phuong-sai-mot-luot", "uoc-luong-pi", "phan-phoi-dung", "pagerank", "metropolis", "cap-nhat-niem-tin", "kha-nang-b-hon-a", "khoang-ngan-nhat", "dat-hang-it-tiec-nhat", "entropy-va-kl", "bootstrap-ci", "kiem-dinh-hoan-vi", "khi-binh-phuong", "f-anova", "mann-whitney-u", "tuong-quan"]
     },
     {
       "id": "ml-tu-dau",
